@@ -614,20 +614,23 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
             )}
           </For>
           <Show when={typesFilter().filter(Boolean).length < 2}>
-            <Select
-              ref={(el) => boxes.add(el)}
-              class="dz-box flex-1"
-              options={[{ value: "", label: "Type (Up to 2)" },
-                ...(typesFilter().filter(Boolean).length === 1 ? [{ value: "pure:" + typesFilter().find(Boolean), label: `Pure ${typesFilter().find(Boolean)} only` }] : []),
-                ...TYPES.toSorted((a, b) => a.label.localeCompare(b.label)).filter((o) => o.value && !typesFilter().includes(o.value))]}
-              value=""
-              oninput={(e) => {
-                const v = e.currentTarget.value;
-                resetBoxes();
-                if (!v) return;
-                setTypesFilter((prev) => v.startsWith("pure:") ? [v.slice(5), v.slice(5)] : packTwo([...prev.filter(Boolean), v]));
-              }}
-            />
+            <div class="dz-box relative flex-1">
+              <Select
+                ref={(el) => boxes.add(el)}
+                class="dz-box dz-box-blank w-full"
+                options={[{ value: "", label: `Type ${typesFilter().filter(Boolean).length ? `(${typesFilter().filter(Boolean).length}/2)` : "(Up to 2)"}` },
+                  ...(typesFilter().filter(Boolean).length === 1 ? [{ value: "pure:" + typesFilter().find(Boolean), label: `Pure ${typesFilter().find(Boolean)} only` }] : []),
+                  ...TYPES.toSorted((a, b) => a.label.localeCompare(b.label)).filter((o) => o.value && !typesFilter().includes(o.value))]}
+                value=""
+                oninput={(e) => {
+                  const v = e.currentTarget.value;
+                  resetBoxes();
+                  if (!v) return;
+                  setTypesFilter((prev) => v.startsWith("pure:") ? [v.slice(5), v.slice(5)] : packTwo([...prev.filter(Boolean), v]));
+                }}
+              />
+              <span class="dz-box-label">Type <i>{typesFilter().filter(Boolean).length ? `(${typesFilter().filter(Boolean).length}/2)` : "(Up to 2)"}</i></span>
+            </div>
           </Show>
         </div>
 
@@ -641,17 +644,20 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
             )}
           </For>
           <Show when={abilityFilter().filter(Boolean).length < 3}>
-            <Select
-              ref={(el) => boxes.add(el)}
-              class="dz-box flex-1"
-              options={[{ value: "", label: "Abilities (Up to 3)" }, ...abilityOptions().filter((o) => o.value && !abilityFilter().includes(o.value))]}
-              value=""
-              oninput={(e) => {
-                const v = e.currentTarget.value;
-                resetBoxes();
-                if (v) setAbilityFilter((prev) => packThree([...prev.filter(Boolean), v]));
-              }}
-            />
+            <div class="dz-box relative flex-1">
+              <Select
+                ref={(el) => boxes.add(el)}
+                class="dz-box dz-box-blank w-full"
+                options={[{ value: "", label: `Abilities ${abilityFilter().filter(Boolean).length ? `(${abilityFilter().filter(Boolean).length}/3)` : "(Up to 3)"}` }, ...abilityOptions().filter((o) => o.value && !abilityFilter().includes(o.value))]}
+                value=""
+                oninput={(e) => {
+                  const v = e.currentTarget.value;
+                  resetBoxes();
+                  if (v) setAbilityFilter((prev) => packThree([...prev.filter(Boolean), v]));
+                }}
+              />
+              <span class="dz-box-label">Abilities <i>{abilityFilter().filter(Boolean).length ? `(${abilityFilter().filter(Boolean).length}/3)` : "(Up to 3)"}</i></span>
+            </div>
           </Show>
         </div>
 
@@ -668,17 +674,20 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
               </span>
             )}
           </For>
-          <Select
-            ref={(el) => boxes.add(el)}
-            class="dz-box flex-1"
-            options={[{ value: "", label: "Moves (Unlimited)" }, ...moveOptions().filter((o) => o.value && !movesFilter().some((m) => m[0] === o.value))]}
-            value=""
-            oninput={(e) => {
-              const v = e.currentTarget.value;
-              resetBoxes();
-              if (v) setMovesFilter((prev) => [...prev, [v, true] as [string, boolean]]);
-            }}
-          />
+          <div class="dz-box relative flex-1">
+            <Select
+              ref={(el) => boxes.add(el)}
+              class="dz-box dz-box-blank w-full"
+              options={[{ value: "", label: "Moves (Unlimited)" }, ...moveOptions().filter((o) => o.value && !movesFilter().some((m) => m[0] === o.value))]}
+              value=""
+              oninput={(e) => {
+                const v = e.currentTarget.value;
+                resetBoxes();
+                if (v) setMovesFilter((prev) => [...prev, [v, true] as [string, boolean]]);
+              }}
+            />
+            <span class="dz-box-label">Moves <i>{"(Unlimited)"}</i></span>
+          </div>
         </div>
 
         <Show when={itemPick()}>
