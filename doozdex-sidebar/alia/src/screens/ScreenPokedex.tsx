@@ -172,6 +172,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
     // searching abilities: Pokemon with every one first, then (2+ abilities) the ones with only some of them, then
     // the ones whose own ability includes the effects (Star Power -> Levitate), then signature items
     const someMons: any[] = [];
+    const someItemMons: any[] = []; // only some of the abilities, at least one of them from a signature item
     const grantedMons: any[] = [];
     const grants = calcData()?.grants ?? {};
 
@@ -238,7 +239,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
         if (own.length === af.length) standardMons.push(p);
         else if (covered === af.length && viaItem.length) signatureItemMons.push(p);
         else if (covered === af.length) grantedMons.push(p);
-        else if (af.length > 1 && covered > 0) someMons.push(p);
+        else if (af.length > 1 && covered > 0) (viaItem.length ? someItemMons : someMons).push(p);
         else continue;      } else {
         standardMons.push(p);
       }
@@ -296,6 +297,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
     }
     signatureItemMons.sort(sortFn);
     someMons.sort(sortFn);
+    someItemMons.sort(sortFn);
     grantedMons.sort(sortFn);
 
     const result: PokemonRowItem[] = standardMons.map((p, i) => ({
@@ -309,14 +311,13 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
       result.push({ type: "header", label, sub });
       list.forEach((p, i) => result.push({ type: "item", data: p, famStart: or === "num" && i > 0 && p.family !== list[i - 1].family }));
     };
-    section(someMons, `Has some of these abilities (${af.join(" / ")})`);
-    section(grantedMons, `Abilities that include the effects of ${af.join(" / ")}`);
     // signature items: each item's row (icon + in-game description) above the Pokemon it gives the ability to
-    if (signatureItemMons.length) {
-      result.push({ type: "header", label: `Gains the effects of ${af.join(" / ")} via a signature item` });
+    const byItemSection = (list: any[], label?: string) => {
+      if (!list.length) return;
+      if (label) result.push({ type: "header", label });
       const info = itemInfo() ?? {};
       const byItem = new Map<string, any[]>();
-      for (const p of signatureItemMons) {
+      for (const p of list) {
         const items = (datasetData?.signatureItems[nameToId(p.name)] ?? "").split(" / ").filter(Boolean);
         const missing = af.filter((a) => !p.abilities.includes(a));
         const it = items.find((i) => (ITEM_ABILITIES[i] ?? []).some((a) => missing.includes(a))) ?? items[0] ?? "";
@@ -327,7 +328,14 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
         if (it) result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: true, n: mons.length });
         mons.forEach((p) => result.push({ type: "item", data: p }));
       }
-    }
+    };
+    // only some of the abilities: the ones that have them themselves, then the ones that get some from their item
+    // (under that item's row, in the same group)
+    if (!someMons.length && someItemMons.length) result.push({ type: "header", label: `Has some of these abilities (${af.join(" / ")})` });
+    section(someMons, `Has some of these abilities (${af.join(" / ")})`);
+    byItemSection(someItemMons);
+    section(grantedMons, `Abilities that include the effects of ${af.join(" / ")}`);
+    byItemSection(signatureItemMons, `Gains the effects of ${af.join(" / ")} via a signature item`);
 
     let rows = result;
 
