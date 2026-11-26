@@ -575,6 +575,29 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
         </div>
 
         <Show when={filtersOpen()}>
+        <div class="flex gap-1">
+          <For each={[
+            { on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
+            { on: "Doozian Form", off: "Not Doozian", third: "Unchanged", v: doozState, set: setDoozState },
+            { on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
+          ]}>
+            {(f) => (
+              <Button
+                class={cn("flex-1 text-xs", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
+                title={(f as any).third ? "Click: Doozian forms · again: not Doozian · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
+                onclick={() => f.set((f as any).third ? (f.v() === 0 ? 1 : f.v() === 1 ? -1 : f.v() === -1 ? 2 : 0) : cycle(f.v()))}
+              >
+                {f.v() === 2 ? (f as any).third : f.v() === -1 ? f.off : f.on}
+              </Button>
+            )}
+          </For>
+          <Show when={megaOnly()}>
+            <Button class="dz-filter-on flex-none px-2 text-xs font-bold" title="Remove the Mega filter" onclick={() => setMegaOnly(false)}>
+              Mega ✕
+            </Button>
+          </Show>
+        </div>
+
         {/* one box per category: pick from the dropdown, picks show as chips (✕ removes; a move chip toggles learns / doesn't) */}
         <div class="flex flex-wrap items-center gap-1">
           <For each={typesFilter().filter(Boolean).length === 2 && typesFilter()[0] === typesFilter()[1] ? [typesFilter()[0]!] : typesFilter().filter(Boolean)}>
@@ -648,29 +671,6 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
               if (v) setMovesFilter((prev) => [...prev, [v, true] as [string, boolean]]);
             }}
           />
-        </div>
-
-        <div class="flex gap-1">
-          <For each={[
-            { on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
-            { on: "Doozian Form", off: "Not Doozian", third: "Unchanged", v: doozState, set: setDoozState },
-            { on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
-          ]}>
-            {(f) => (
-              <Button
-                class={cn("flex-1 text-xs", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
-                title={(f as any).third ? "Click: Doozian forms · again: not Doozian · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
-                onclick={() => f.set((f as any).third ? (f.v() === 0 ? 1 : f.v() === 1 ? -1 : f.v() === -1 ? 2 : 0) : cycle(f.v()))}
-              >
-                {f.v() === 2 ? (f as any).third : f.v() === -1 ? f.off : f.on}
-              </Button>
-            )}
-          </For>
-          <Show when={megaOnly()}>
-            <Button class="dz-filter-on flex-none px-2 text-xs font-bold" title="Remove the Mega filter" onclick={() => setMegaOnly(false)}>
-              Mega ✕
-            </Button>
-          </Show>
         </div>
 
         <Show when={itemPick()}>
