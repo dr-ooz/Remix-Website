@@ -160,7 +160,7 @@ select optgroup {
 /* the category box keeps a usable width next to its chips */
 .dz-box { min-width: 120px; }
 /* the category box's label sits over the select (the select's own text is hidden, its option list is not) */
-.dz-box-blank { color: transparent; }
+.dz-box-blank { color: transparent !important; }
 .dz-box-label {
   position: absolute;
   inset: 0 18px 0 4px;
