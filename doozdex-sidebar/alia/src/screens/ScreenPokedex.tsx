@@ -87,16 +87,15 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
     typesFilter().filter(Boolean).length + abilityFilter().filter(Boolean).length + movesFilter().filter((m) => m[0]).length +
     (sigState() ? 1 : 0) + (doozState() ? 1 : 0) + (tcState() ? 1 : 0) + (itemPick() ? 1 : 0) + (megaOnly() ? 1 : 0);
   const clearFilters = () => {
-    setTypesFilter(["", ""]); setAbilityFilter(["", "", ""]); setMovesFilter([["", true], ["", true], ["", true], ["", true]]);
+    setTypesFilter(["", ""]); setAbilityFilter(["", "", ""]); setMovesFilter([]);
     setSigState(0); setDoozState(0); setTcState(0); setItemPick(""); setMegaOnly(false);
   };
 
-  const [movesFilter, setMovesFilter] = createSignal<[string, boolean][]>([
-    ["", true],
-    ["", true],
-    ["", true],
-    ["", true],
-  ]);
+  // moves: any number, each [move, learns it?]
+  const [movesFilter, setMovesFilter] = createSignal<[string, boolean][]>([]);
+  // types / abilities keep their fixed slots ("" = empty; the same type twice = pure)
+  const packTwo = (l: string[]) => [l[0] ?? "", l[1] ?? ""];
+  const packThree = (l: string[]) => [l[0] ?? "", l[1] ?? "", l[2] ?? ""];
 
   let parentRef: HTMLDivElement;
 
@@ -536,7 +535,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
     setSearchText("");
     if (s.kind === "type") setTypesFilter((l) => put(l, s.value, (x) => !x, (x) => x === s.value));
     else if (s.kind === "ability") setAbilityFilter((l) => put(l, s.value, (x) => !x, (x) => x === s.value));
-    else if (s.kind === "move") setMovesFilter((l) => put(l, [s.value, true] as [string, boolean], (x) => !x[0], (x) => x[0] === s.value));
+    else if (s.kind === "move") setMovesFilter((l) => (l.some((x) => x[0] === s.value) ? l : [...l, [s.value, true] as [string, boolean]]));
     else if (s.kind === "item") setItemPick(s.value);
     else if (s.value === "sig") setSigState(1);
     else if (s.value === "doozian") setDoozState(1);
@@ -544,8 +543,6 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
     else if (s.value === "mega") setMegaOnly(true);
     setFiltersOpen(true);
   };
-  // the cells' empty labels: (Type 1) (Type 2), (Ability 1-3), (Move 1-4)
-  const named = (opts: Option[], label: string) => [{ value: "", label }, ...opts.filter((o) => o.value)];
 
   return (
     <>
@@ -578,87 +575,79 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
         </div>
 
         <Show when={filtersOpen()}>
-        <div class="flex gap-1">
-          <Index each={typesFilter()}>
-            {(t, index) => (
-              <div class="flex min-w-0 flex-1 items-center gap-0.5">
-                <Show when={t()}>
-                  <button type="button" class="dz-x" title="Remove" onClick={() => setTypesFilter((prev) => prev.map((x, i) => (i === index ? "" : x)))}>✕</button>
-                </Show>
-                <Select
-                  class={cn(t() && "dz-set")}
-                  options={named(TYPES.toSorted((a, b) => a.label.localeCompare(b.label)), `(Type ${index + 1})`)}
-                  value={t()}
-                  oninput={(e) =>
-                    setTypesFilter((prev) => {
-                      const next = [...prev];
-                      next[index] = e.currentTarget.value;
-                      return next;
-                    })
-                  }
-                />
-              </div>
+        {/* one box per category: pick from the dropdown, picks show as chips (✕ removes; a move chip toggles learns / doesn't) */}
+        <div class="flex flex-wrap items-center gap-1">
+          <For each={typesFilter().filter(Boolean).length === 2 && typesFilter()[0] === typesFilter()[1] ? [typesFilter()[0]!] : typesFilter().filter(Boolean)}>
+            {(t) => (
+              <span class="dz-chip dz-set">
+                {typesFilter()[0] === typesFilter()[1] ? `Pure ${t}` : t}
+                <button type="button" class="dz-x" title="Remove" onClick={() => setTypesFilter((prev) => prev[0] === prev[1] ? ["", ""] : packTwo(prev.filter((x) => x && x !== t)))}>✕</button>
+              </span>
             )}
-          </Index>
+          </For>
+          <Show when={typesFilter().filter(Boolean).length < 2}>
+            <Select
+              class="dz-box flex-1"
+              options={[{ value: "", label: "Type (Up to 2)" },
+                ...(typesFilter().filter(Boolean).length === 1 ? [{ value: "pure:" + typesFilter().find(Boolean), label: `Pure ${typesFilter().find(Boolean)} only` }] : []),
+                ...TYPES.toSorted((a, b) => a.label.localeCompare(b.label)).filter((o) => o.value && !typesFilter().includes(o.value))]}
+              value=""
+              oninput={(e) => {
+                const v = e.currentTarget.value;
+                const el = e.currentTarget; queueMicrotask(() => { el.value = ""; });
+                if (!v) return;
+                setTypesFilter((prev) => v.startsWith("pure:") ? [v.slice(5), v.slice(5)] : packTwo([...prev.filter(Boolean), v]));
+              }}
+            />
+          </Show>
         </div>
 
-        <div class="flex gap-1">
-          <Index each={abilityFilter()}>
-            {(t, index) => (
-              <div class="flex min-w-0 flex-1 items-center gap-0.5">
-                <Show when={t()}>
-                  <button type="button" class="dz-x" title="Remove" onClick={() => setAbilityFilter((prev) => prev.map((x, i) => (i === index ? "" : x)))}>✕</button>
-                </Show>
-                <Select
-                  class={cn("text-[11px]", t() && "dz-set dz-set-light")}
-                  options={named(abilityOptions(), `(Ability ${index + 1})`)}
-                  value={t()}
-                  oninput={(e) =>
-                    setAbilityFilter((prev) => {
-                      const next = [...prev];
-                      next[index] = e.currentTarget.value;
-                      return next;
-                    })
-                  }
-                />
-              </div>
+        <div class="flex flex-wrap items-center gap-1">
+          <For each={abilityFilter().filter(Boolean)}>
+            {(a) => (
+              <span class="dz-chip dz-set dz-set-light">
+                {abilityOptions().find((o) => o.value === a)?.label ?? a}
+                <button type="button" class="dz-x" title="Remove" onClick={() => setAbilityFilter((prev) => packThree(prev.filter((x) => x && x !== a)))}>✕</button>
+              </span>
             )}
-          </Index>
+          </For>
+          <Show when={abilityFilter().filter(Boolean).length < 3}>
+            <Select
+              class="dz-box flex-1"
+              options={[{ value: "", label: "Abilities (Up to 3)" }, ...abilityOptions().filter((o) => o.value && !abilityFilter().includes(o.value))]}
+              value=""
+              oninput={(e) => {
+                const v = e.currentTarget.value;
+                const el = e.currentTarget; queueMicrotask(() => { el.value = ""; });
+                if (v) setAbilityFilter((prev) => packThree([...prev.filter(Boolean), v]));
+              }}
+            />
+          </Show>
         </div>
 
-        <div class="grid grid-cols-2 gap-1">
-          <Index each={movesFilter()}>
-            {(t, index) => (
-              <div class="flex min-w-0 items-center gap-0.5">
-                <Show when={t()[0]}>
-                  <button type="button" class="dz-x" title="Remove" onClick={() => setMovesFilter((prev) => prev.map((x, i) => (i === index ? ["", true] as [string, boolean] : x)))}>✕</button>
-                </Show>
-                <Checkbox
-                  checked={t()[1]}
-                  title="Ticked: learns it. Crossed: doesn't learn it"
-                  onchange={(e) =>
-                    setMovesFilter((prev) => {
-                      const next = [...prev];
-                      next[index] = [next[index]![0], e.currentTarget.checked];
-                      return next;
-                    })
-                  }
-                />
-                <Select
-                  class={cn(t()[0] && (t()[1] ? "dz-set" : "dz-set-not"))}
-                  options={named(moveOptions(), `(Move ${index + 1})`)}
-                  value={t()[0]}
-                  oninput={(e) =>
-                    setMovesFilter((prev) => {
-                      const next = [...prev];
-                      next[index] = [e.currentTarget.value, true];
-                      return next;
-                    })
-                  }
-                />
-              </div>
+        <div class="flex flex-wrap items-center gap-1">
+          <For each={movesFilter().filter((m) => m[0])}>
+            {(m) => (
+              <span
+                class={cn("dz-chip cursor-pointer", m[1] ? "dz-set" : "dz-set-not")}
+                title="Click: learns it ↔ doesn't learn it"
+                onClick={() => setMovesFilter((prev) => prev.map((x) => (x[0] === m[0] ? [x[0], !x[1]] as [string, boolean] : x)))}
+              >
+                {m[1] ? "" : "Not "}{moveOptions().find((o) => o.value === m[0])?.label ?? m[0]}
+                <button type="button" class="dz-x" title="Remove" onClick={(e) => { e.stopPropagation(); setMovesFilter((prev) => prev.filter((x) => x[0] !== m[0])); }}>✕</button>
+              </span>
             )}
-          </Index>
+          </For>
+          <Select
+            class="dz-box flex-1"
+            options={[{ value: "", label: "Moves (Unlimited)" }, ...moveOptions().filter((o) => o.value && !movesFilter().some((m) => m[0] === o.value))]}
+            value=""
+            oninput={(e) => {
+              const v = e.currentTarget.value;
+              const el = e.currentTarget; queueMicrotask(() => { el.value = ""; });
+              if (v) setMovesFilter((prev) => [...prev, [v, true] as [string, boolean]]);
+            }}
+          />
         </div>
 
         <div class="flex gap-1">

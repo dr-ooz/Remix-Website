@@ -141,3 +141,21 @@ select optgroup {
 .dz-set.dz-set-light {
   font-weight: normal;
 }
+
+/* a picked filter (type / ability / move) as a chip beside its category box */
+.dz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 0 1px 0 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+}
+.dz-chip.dz-set-not { color: #ffd0d0; }
+/* the category box keeps a usable width next to its chips */
+.dz-box { min-width: 120px; }
