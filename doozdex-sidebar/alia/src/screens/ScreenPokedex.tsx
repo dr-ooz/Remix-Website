@@ -96,6 +96,10 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
   // types / abilities keep their fixed slots ("" = empty; the same type twice = pure)
   const packTwo = (l: string[]) => [l[0] ?? "", l[1] ?? ""];
   const packThree = (l: string[]) => [l[0] ?? "", l[1] ?? "", l[2] ?? ""];
+  // the category boxes always show their label ("Type (Up to 2)"...): the option list changes after a pick, which
+  // would otherwise leave the box on whatever option took the picked one's place
+  const boxes = new Set<HTMLSelectElement>();
+  const resetBoxes = () => setTimeout(() => boxes.forEach((b) => { if (b.isConnected) b.selectedIndex = 0; else boxes.delete(b); }));
 
   let parentRef: HTMLDivElement;
 
@@ -530,6 +534,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
     next[i < 0 ? next.length - 1 : i] = v;
     return next;
   };
+  createEffect(on([typesFilter, abilityFilter, movesFilter], resetBoxes));
   const pickSuggestion = (s: any) => {
     if (s.kind === "pokemon") { setSearchText(s.value); return; }
     setSearchText("");
@@ -610,6 +615,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
           </For>
           <Show when={typesFilter().filter(Boolean).length < 2}>
             <Select
+              ref={(el) => boxes.add(el)}
               class="dz-box flex-1"
               options={[{ value: "", label: "Type (Up to 2)" },
                 ...(typesFilter().filter(Boolean).length === 1 ? [{ value: "pure:" + typesFilter().find(Boolean), label: `Pure ${typesFilter().find(Boolean)} only` }] : []),
@@ -617,7 +623,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
               value=""
               oninput={(e) => {
                 const v = e.currentTarget.value;
-                const el = e.currentTarget; queueMicrotask(() => { el.value = ""; });
+                resetBoxes();
                 if (!v) return;
                 setTypesFilter((prev) => v.startsWith("pure:") ? [v.slice(5), v.slice(5)] : packTwo([...prev.filter(Boolean), v]));
               }}
@@ -636,12 +642,13 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
           </For>
           <Show when={abilityFilter().filter(Boolean).length < 3}>
             <Select
+              ref={(el) => boxes.add(el)}
               class="dz-box flex-1"
               options={[{ value: "", label: "Abilities (Up to 3)" }, ...abilityOptions().filter((o) => o.value && !abilityFilter().includes(o.value))]}
               value=""
               oninput={(e) => {
                 const v = e.currentTarget.value;
-                const el = e.currentTarget; queueMicrotask(() => { el.value = ""; });
+                resetBoxes();
                 if (v) setAbilityFilter((prev) => packThree([...prev.filter(Boolean), v]));
               }}
             />
@@ -662,12 +669,13 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
             )}
           </For>
           <Select
+            ref={(el) => boxes.add(el)}
             class="dz-box flex-1"
             options={[{ value: "", label: "Moves (Unlimited)" }, ...moveOptions().filter((o) => o.value && !movesFilter().some((m) => m[0] === o.value))]}
             value=""
             oninput={(e) => {
               const v = e.currentTarget.value;
-              const el = e.currentTarget; queueMicrotask(() => { el.value = ""; });
+              resetBoxes();
               if (v) setMovesFilter((prev) => [...prev, [v, true] as [string, boolean]]);
             }}
           />
