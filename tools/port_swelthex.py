@@ -191,7 +191,7 @@ NP = r"D:\Remix Hex Editing\New Pokemon"
 GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1): "Mega Dragonite", (143, 1): "Gmax Snorlax",
                      (604, 1): "Mega Eelektross", (652, 1): "Mega Chesnaught", (655, 1): "Mega Delphox", (689, 1): "Mega Barbaracle",
                      (691, 1): "Mega Dragalge", (780, 1): "Mega Drampa", (249, 0): "Clefable evo (Lugia slot)",
-                     (250, 0): "Gmax Meowth evo (Ho-Oh slot)"}
+                     (250, 0): "Gmax Meowth evo (Ho-Oh slot)", (711, 2): "Alibite (Seviper-Zangoose pre-evo)"}
 CALC_SPRITE_COPY = {(384, 0): "onix"}  # Onix pre-evo placeholder = Onix's sprite
 
 
