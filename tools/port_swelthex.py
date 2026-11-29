@@ -181,7 +181,7 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
                # Minior: the 7 Meteor shells (forms 0-6) and 7 cores (7-13) all use the calc's colour names
                774: [(i, "M-" + n) for i, n in enumerate(MINIOR)] + [(7 + i, n) for i, n in enumerate(MINIOR)],
                # 2026-11-28/29 new megas (game form 1, neighbour-trick models, stats in donor entries)
-               99: [(0, "Normal"), (1, "Gmax")], 143: [(0, "Normal"), (1, "Gmax")], 478: [(0, "Normal"), (1, "Mega")], 149: [(0, "Normal"), (1, "Mega")], 604: [(0, "Normal"), (1, "Mega")],
+               99: [(0, "Normal"), (1, "Mega")], 143: [(0, "Normal"), (1, "Mega")], 478: [(0, "Normal"), (1, "Mega")], 149: [(0, "Normal"), (1, "Mega")], 604: [(0, "Normal"), (1, "Mega")],
                652: [(0, "Normal"), (1, "Mega")], 655: [(0, "Normal"), (1, "Mega")], 689: [(0, "Normal"), (1, "Mega")], 691: [(0, "Normal"), (1, "Mega")], 780: [(0, "Normal"), (1, "Mega")]}
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
