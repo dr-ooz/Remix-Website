@@ -139,6 +139,7 @@ def main(romfs, hexdir, dry, calc=None):
     move_pp(romfs, hexdir, dry, report)
     if calc:
         calc_species_names(calc, hexdir, dry, report)
+        pkhex_names(hexdir, dry, report)
         remix_forms(calc, hexdir, dry, report)
         remix_learnsets(calc, hexdir, dry, report)
         sprites(calc, hexdir, dry, report)
@@ -178,7 +179,30 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
                # Raticate: form 0 = Rabid, form 1 = an unused dummy, form 2 = Plague (the game's Totem slot, a real form now)
                20: [(0, "Rabid"), (1, "Unused"), (2, "Plague")],
                # Minior: the 7 Meteor shells (forms 0-6) and 7 cores (7-13) all use the calc's colour names
-               774: [(i, "M-" + n) for i, n in enumerate(MINIOR)] + [(7 + i, n) for i, n in enumerate(MINIOR)]}
+               774: [(i, "M-" + n) for i, n in enumerate(MINIOR)] + [(7 + i, n) for i, n in enumerate(MINIOR)],
+               # 2026-11-28/29 new megas (game form 1, neighbour-trick models, stats in donor entries)
+               99: [(1, "Gmax")], 143: [(1, "Gmax")], 478: [(1, "Mega")], 149: [(1, "Mega")], 604: [(1, "Mega")],
+               652: [(1, "Mega")], 655: [(1, "Mega")], 689: [(1, "Mega")], 691: [(1, "Mega")], 780: [(1, "Mega")]}
+
+# PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
+PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Meowth Evo", 384: "Onix Pre-Evo"}
+# box sprites from the game minisprites (New Pokemon/<kit>/minisprite, game orientation -> mirrored like the calc's)
+NP = r"D:\Remix Hex Editing\New Pokemon"
+GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1): "Mega Dragonite", (143, 1): "Gmax Snorlax",
+                     (604, 1): "Mega Eelektross", (652, 1): "Mega Chesnaught", (655, 1): "Mega Delphox", (689, 1): "Mega Barbaracle",
+                     (691, 1): "Mega Dragalge", (780, 1): "Mega Drampa", (249, 0): "Clefable evo (Lugia slot)",
+                     (250, 0): "Gmax Meowth evo (Ho-Oh slot)"}
+CALC_SPRITE_COPY = {(384, 0): "onix"}  # Onix pre-evo placeholder = Onix's sprite
+
+
+def pkhex_names(hexdir, dry, report):
+    path = os.path.join(hexdir, "PKHeX.Core", "Resources", "text", "other", "en", "text_Species_en.txt")
+    lines = open(path, encoding="utf-8").read().split("\n")
+    for i, n in PKHEX_NAMES.items():
+        lines[i] = n
+    report.append("PKHeX-only species names: %s" % ", ".join("%d %s" % kv for kv in PKHEX_NAMES.items()))
+    if not dry:
+        open(path, "w", encoding="utf-8", newline="").write("\n".join(lines))
 
 
 def remix_forms(calc, hexdir, dry, report):
@@ -459,6 +483,16 @@ def sprites(calc, hexdir, dry, report):
         if num == 773:  # the recoloured Silvally sprites get the default Silvally's size
             icon = icon.crop(icon.getbbox()).resize(silv_size, Image.NEAREST)
         write_sprite(icon, num, n, img, dry)
+        done += 1
+    for (num, n), kit in GAME_ICON_SPRITES.items():
+        path = os.path.join(NP, kit, "minisprite", kit + " minisprite.png")
+        if not os.path.exists(path):
+            missing.append(kit)
+            continue
+        write_sprite(Image.open(path).convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT), num, n, img, dry)
+        done += 1
+    for (num, n), fname in CALC_SPRITE_COPY.items():
+        write_sprite(Image.open(os.path.join(src, fname + ".png")).convert("RGBA"), num, n, img, dry)
         done += 1
     report.append("species sprites: %d written, %d without a calc sprite: %s" % (done, len(missing), ", ".join(missing[:40])))
     register_sprites(hexdir, dry, report)
