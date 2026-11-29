@@ -185,7 +185,8 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
                652: [(0, "Normal"), (1, "Mega")], 655: [(0, "Normal"), (1, "Mega")], 689: [(0, "Normal"), (1, "Mega")], 691: [(0, "Normal"), (1, "Mega")], 780: [(0, "Normal"), (1, "Mega")]}
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
-PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Meowth Evo", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal"}
+PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Meowth Evo", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal",
+               808: "Meltan (#808)", 809: "Melmetal (#809)"}  # names must be unique (PKHeX crashes otherwise); 808/809 are past the USUM dex
 # box sprites from the game minisprites (New Pokemon/<kit>/minisprite, used as drawn - the user draws them facing the PKHeX way)
 NP = r"D:\Remix Hex Editing\New Pokemon"
 GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1): "Mega Dragonite", (143, 1): "Gmax Snorlax",
@@ -200,6 +201,9 @@ def pkhex_names(hexdir, dry, report):
     lines = open(path, encoding="utf-8").read().split("\n")
     for i, n in PKHEX_NAMES.items():
         lines[i] = n
+    dup = sorted({n for n in lines[1:] if n and lines[1:].count(n) > 1})
+    if dup:  # PKHeX's SpeciesName dictionary needs unique names: a duplicate crashes RemixHex on startup
+        raise SystemExit("duplicate species names (RemixHex would crash on startup): %s" % dup)
     report.append("PKHeX-only species names: %s" % ", ".join("%d %s" % kv for kv in PKHEX_NAMES.items()))
     if not dry:
         open(path, "w", encoding="utf-8", newline="").write("\n".join(lines))
