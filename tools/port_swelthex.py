@@ -185,14 +185,14 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
                652: [(0, "Normal"), (1, "Mega")], 655: [(0, "Normal"), (1, "Mega")], 689: [(0, "Normal"), (1, "Mega")], 691: [(0, "Normal"), (1, "Mega")], 780: [(0, "Normal"), (1, "Mega")]}
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
-PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Meowth Evo", 384: "Onix Pre-Evo"}
+PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Meowth Evo", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal"}
 # box sprites from the game minisprites (New Pokemon/<kit>/minisprite, used as drawn - the user draws them facing the PKHeX way)
 NP = r"D:\Remix Hex Editing\New Pokemon"
 GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1): "Mega Dragonite", (143, 1): "Gmax Snorlax",
                      (604, 1): "Mega Eelektross", (652, 1): "Mega Chesnaught", (655, 1): "Mega Delphox", (689, 1): "Mega Barbaracle",
                      (691, 1): "Mega Dragalge", (780, 1): "Mega Drampa", (249, 0): "Clefable evo (Lugia slot)",
                      (250, 0): "Gmax Meowth evo (Ho-Oh slot)", (711, 2): "Alibite (Seviper-Zangoose pre-evo)"}
-CALC_SPRITE_COPY = {(384, 0): "onix"}  # Onix pre-evo placeholder = Onix's sprite
+CALC_SPRITE_COPY = {(384, 0): "onix", (487, 0): "meltan", (493, 0): "melmetal"}  # Onix pre-evo placeholder = Onix's sprite
 
 
 def pkhex_names(hexdir, dry, report):
