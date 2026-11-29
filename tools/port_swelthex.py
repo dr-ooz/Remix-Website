@@ -186,7 +186,7 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
 PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Meowth Evo", 384: "Onix Pre-Evo"}
-# box sprites from the game minisprites (New Pokemon/<kit>/minisprite, game orientation -> mirrored like the calc's)
+# box sprites from the game minisprites (New Pokemon/<kit>/minisprite, used as drawn - the user draws them facing the PKHeX way)
 NP = r"D:\Remix Hex Editing\New Pokemon"
 GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1): "Mega Dragonite", (143, 1): "Gmax Snorlax",
                      (604, 1): "Mega Eelektross", (652, 1): "Mega Chesnaught", (655, 1): "Mega Delphox", (689, 1): "Mega Barbaracle",
@@ -489,7 +489,7 @@ def sprites(calc, hexdir, dry, report):
         if not os.path.exists(path):
             missing.append(kit)
             continue
-        write_sprite(Image.open(path).convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT), num, n, img, dry)
+        write_sprite(Image.open(path).convert("RGBA"), num, n, img, dry)
         done += 1
     for (num, n), fname in CALC_SPRITE_COPY.items():
         write_sprite(Image.open(os.path.join(src, fname + ".png")).convert("RGBA"), num, n, img, dry)
