@@ -54,7 +54,7 @@
 "4": {
 "priority": 0,
 "hitMin": 2,
-"hitMax": 5,
+"hitMax": 2,
 "drainRecoil": 0,
 "crit": 0,
 "target": 0,

@@ -1,7 +1,8 @@
 // Move Guide page: the Remix Move Guide sheet drawn 1:1 (cells, merges, colors, rich text, Comfortaa) from
 // moveguide/move_guide.json (imported once by tools/build_move_guide.py; edit it on the site from then on).
 //  - Headers collapse their section: h0 = the big "All Moves Organized by Type" dropdown, h1 = a type or a
-//    category, h2 = a sub-category. Everything starts closed.
+//    category, h2 = a sub-category, h3 = a sub-header pill that is NOT a dropdown (its rows open with the h2 above
+//    it: Fixed-Hit Moves > 2 Hit Moves / 3+ Hit Moves). Everything starts closed.
 //  - The table of contents is the sheet's own (its cells jump to their category).
 //  - Type sections use the website's type colors; every move row has one fixed height and at most two lines.
 //  - Localhost: Edit guide (Sheets-style editor panel, src/js/remix_sheet_editor.js), Colors, move/resize the
@@ -197,10 +198,10 @@
 		return "background:linear-gradient(" + mix("#21588a", "#4a3576") + "," + mix("#173f66", "#33245a") + ");border-color:" + mix("#8fc8ff", "#b9a3f0");
 	}
 	function pillHead(r, i) {
-		if (zone(r) !== "body" || i < catStart || !(r.k === "h1" || r.k === "h2") || r.c.length !== 1) return "";
+		if (zone(r) !== "body" || i < catStart || !(r.k === "h1" || r.k === "h2" || r.k === "h3") || r.c.length !== 1) return "";
 		var t = headTitle(r).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 		if (!t) return "";
-		if (r.k === "h2") {
+		if (r.k === "h2" || r.k === "h3") {
 			var sub = Object.keys(SUB_ICONS).filter(function (k) { return headTitle(r).indexOf(k) === 0; })[0];
 			return "<div class='mg-hpill mg-hpill-2'>" + (sub ? iconGroup([SUB_ICONS[sub]]) : "") + "<span class='mg-hpill-t'>" + t + "</span>" + (sub ? iconGroup([SUB_ICONS[sub]]) : "") + "</div>";
 		}
@@ -949,7 +950,7 @@
 			changed: markDirty,
 			undo: function () { restore(undo, redo); },
 			redo: function () { restore(redo, undo); },
-			kinds: [["row", "Normal row"], ["h0", "Big dropdown (whole group)"], ["h1", "Header (type / category)"], ["h2", "Sub-header"], ["intro", "Info blurb"], ["toc", "Table of contents"]]
+			kinds: [["row", "Normal row"], ["h0", "Big dropdown (whole group)"], ["h1", "Header (type / category)"], ["h2", "Sub-header"], ["h3", "Sub-header (no dropdown)"], ["intro", "Info blurb"], ["toc", "Table of contents"]]
 		});
 		editor.start();
 	}

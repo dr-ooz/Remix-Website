@@ -33,16 +33,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": 2,
   "makesContact": true
  },
- "OLD Comet Punch": {
-  "bp": 15,
-  "type": "Psychic",
+ "Double Iron Bash": {
+  "bp": 45,
+  "type": "Steel",
   "category": "Physical",
-  "zp": 140,
-  "pp": 5,
-  "multihit": [
-   2,
-   5
-  ],
+  "zp": 100,
+  "pp": 15,
+  "multihit": 2,
   "makesContact": true
  },
  "Seismic Fist": {

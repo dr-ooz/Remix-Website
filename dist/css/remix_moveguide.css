@@ -458,3 +458,5 @@ table.mg td.mg-toctitle { position: relative; }
 
 /* move-category icons (traced from the guide's own Physical/Special/Status icons): wider than tall */
 .ci.ci-cat, .mg-hpill-2 .ci.ci-cat { width: 1.2em; }
+/* h3: a sub-header pill that isn't a dropdown (2 Hit / 3+ Hit Moves under Fixed-Hit Moves) */
+#mg-guide tr.mg-h3 td, #mg-guide tr.mg-h3 td * { text-decoration: none !important; }

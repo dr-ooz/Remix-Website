@@ -1036,7 +1036,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 - Disable
 
 Swablu (M) @ Kee Berry
-Ability: Cloud Nine
+Ability: Water Bubble
 Level: 13
 EVs: 252 HP / 252 SpD
 Calm Nature
@@ -4146,7 +4146,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 - Disable
 
 Swablu (M) @ Kee Berry
-Ability: Cloud Nine
+Ability: Water Bubble
 Level: 13
 EVs: 252 HP / 252 SpD
 Calm Nature
@@ -4215,7 +4215,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 - Disable
 
 Swablu (M) @ Kee Berry
-Ability: Cloud Nine
+Ability: Water Bubble
 Level: 13
 EVs: 252 HP / 252 SpD
 Calm Nature
@@ -5389,7 +5389,7 @@ IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 === [gen7] Fisherman Hisato (#257) ===
 
 Dhelmise @ Sitrus Berry
-Ability: Steelworker
+Ability: Seaweed
 Level: 36
 Serious Nature
 - Aqua Break
@@ -11171,7 +11171,7 @@ Level: 66
 EVs: 252 Atk / 252 Spe
 Hasty Nature
 - Tail Slap
-- OLD Comet Punch
+- Double Iron Bash
 - Double Hit
 - Fury Swipes
 
@@ -13007,12 +13007,11 @@ Timid Nature
 
 === [gen7] Gentleman Reginald (#563) ===
 
-Seaking
-Ability: Lightning Rod
+Drampa
+Ability: Water Bubble
 Level: 100
 Serious Nature
-- Spectral Beam
-- Hydro Pump
+- Surf
 
 Jolteon @ Focus Sash
 Ability: Sinister
@@ -14538,7 +14537,7 @@ Cinccino @ Life Orb
 Ability: Technician
 Level: 70
 Jolly Nature
-- OLD Comet Punch
+- Double Iron Bash
 - Double Hit
 - Tail Slap
 - Swords Dance
@@ -15084,7 +15083,7 @@ Ability: Magic Guard
 Level: 17
 EVs: 252 HP / 252 Atk
 Adamant Nature
-- OLD Comet Punch
+- Double Iron Bash
 - Metal Maw
 - Double Hit
 - Dizzying Punches
