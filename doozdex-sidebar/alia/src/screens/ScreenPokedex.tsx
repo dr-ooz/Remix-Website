@@ -484,7 +484,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     // folded forms (Minior / Furfrou) still count
     const shown = [...new Set(groupedAndSorted().flatMap((r) =>
       r.type === "item" ? [(r as any).data as PokemonData] : r.type === "forms" && !r.open ? r.mons : []))];
-    if (!pd) return { mons: shown.length, lines: 0 };
+    // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
+    const species = new Set(shown.map((p) => (p as any).baseSpecies || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
+    if (!pd) return { mons: shown.length, species, lines: 0 };
     const byName: Record<string, any> = {};
     for (const p of Object.values(pd)) byName[p.name] = p;
     const roots = new Set<string>();
@@ -497,7 +499,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       while (byName[n]?.prevo && byName[byName[n].prevo] && guard++ < 6) n = byName[n].prevo;
       roots.add(n);
     }
-    return { mons: shown.length, lines: roots.size };
+    return { mons: shown.length, species, lines: roots.size };
   });
 
   const virtualizer = createVirtualizer({
@@ -576,7 +578,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             suggest={suggestions()}
             onPick={pickSuggestion}
             max={10}
-            placeholder="Search anything..."
+            placeholder="Search anything... (click the tabs above to switch)"
             title="Pokémon, types, abilities, moves, items, or a filter (New Pokemon, Signature Item, Type Changed, New Evo Lines)"
           />
         </div>
@@ -614,7 +616,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           ]}>
             {(f) => (
               <Button
-                class={cn("flex-1 text-xs", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
+                class={cn("flex-1 py-1 text-[13px] leading-tight", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
                 title={(f as any).toggle ? "Whole evolution lines that gained a new Pokemon (click again: off)" : (f as any).third ? "Click: new Pokemon + Doozian forms · again: the rest · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
                 onclick={() => (f as any).set((f as any).toggle ? (f.v() ? 0 : 1) : (f as any).third ? (f.v() === 0 ? 1 : f.v() === 1 ? -1 : f.v() === -1 ? 2 : 0) : cycle(f.v()))}
               >
@@ -758,7 +760,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           <div class="flex flex-1 flex-col text-center">
             <div class="whitespace-nowrap">Click a Pokémon to see its full changes!</div>
             <div class="text-xs font-normal text-white/70">
-              {counts().mons} Pokémon · {counts().lines} evolution line{counts().lines === 1 ? "" : "s"}
+              {counts().mons} {counts().mons === 1 ? "entry" : "entries"} · {counts().species} species · {counts().lines} evolution line{counts().lines === 1 ? "" : "s"}
             </div>
             <Show when={doozState() === 1}>
               <label class="mx-auto mt-0.5 flex items-center gap-1 text-[11px] font-normal">
