@@ -160,6 +160,24 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return options;
   });
 
+  // Typing an ability's name (when no Pokemon or type name matches first) lists the Pokemon with it, as if it were
+  // picked in the Abilities box, and shows its description card; a Pokemon match always wins (like the suggestions)
+  const previewAbility = createMemo(() => {
+    const sf = searchFilter();
+    const pd = pokedex();
+    if (sf.length < 2 || !pd) return "";
+    if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
+    if (TYPES.some((t) => t.value && nameToId(t.value).startsWith(sf))) return "";
+    const ids = abilityOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.value)] as const);
+    return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
+  });
+  // the abilities whose cards show above the list: the picked ones + the typed one
+  const cardAbilities = () => {
+    const l = abilityFilter().filter(Boolean);
+    const pa = previewAbility();
+    return pa && !l.includes(pa) ? [...l, pa] : l;
+  };
+
   const groupedAndSorted = createMemo<PokemonRowItem[]>(() => {
     const data = pokedex();
     if (!data) return [];
@@ -167,10 +185,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const di = datasetId();
     const datasetData = DATASET_IDS.find((i) => i.value === di);
 
-    const sf = nameToId(searchFilter());
+    const pa = previewAbility();
+    const sf = pa ? "" : nameToId(searchFilter()); // a typed ability filters by ability, not by name
     const tf = typesFilter();
     const pureTyped = new Set(tf).size === 1;
-    const af = abilityFilter().filter(Boolean);
+    const af = cardAbilities();
     const mf = movesFilter();
 
     const standardMons: any[] = [];
@@ -748,9 +767,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         </div>
 
         {/* searching by ability: each picked ability's in-game description on top (up to 3) */}
-        <Show when={abilityFilter().some(Boolean)}>
+        <Show when={cardAbilities().length}>
           <div class="flex flex-col gap-1">
-            <For each={abilityFilter().filter(Boolean)}>
+            <For each={cardAbilities()}>
               {(a) => (
                 <div class="dz-abil-card rounded border px-2 py-1 text-[12px] leading-snug">
                   <b class="text-[13px]">{abilityOptions().find((o) => o.value === a)?.label ?? a}</b>
