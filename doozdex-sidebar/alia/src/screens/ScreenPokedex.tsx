@@ -160,14 +160,19 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return options;
   });
 
-  // Typing an ability's name (when no Pokemon or type name matches first) lists the Pokemon with it, as if it were
-  // picked in the Abilities box, and shows its description card; a Pokemon match always wins (like the suggestions)
+  // What the typed text means, in this order: a type ("fir" -> Fire: lists that type, as if picked in the Type box;
+  // "steelix" isn't the start of a type, so it stays a name), then a Pokemon name, then an ability (lists the Pokemon
+  // with it + its description card)
+  const previewType = createMemo(() => {
+    const sf = searchFilter();
+    if (sf.length < 2) return "";
+    return TYPES.find((t) => t.value && nameToId(t.value).startsWith(sf))?.value ?? "";
+  });
   const previewAbility = createMemo(() => {
     const sf = searchFilter();
     const pd = pokedex();
-    if (sf.length < 2 || !pd) return "";
+    if (sf.length < 2 || !pd || previewType()) return "";
     if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
-    if (TYPES.some((t) => t.value && nameToId(t.value).startsWith(sf))) return "";
     const ids = abilityOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.value)] as const);
     return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
   });
@@ -186,8 +191,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const datasetData = DATASET_IDS.find((i) => i.value === di);
 
     const pa = previewAbility();
-    const sf = pa ? "" : nameToId(searchFilter()); // a typed ability filters by ability, not by name
-    const tf = typesFilter();
+    const pt = previewType();
+    const sf = pa || pt ? "" : nameToId(searchFilter()); // a typed type / ability filters by it, not by name
+    const tf0 = typesFilter();
+    // the typed type goes in a free Type slot (both full: it's ignored)
+    const tf = pt && !tf0.includes(pt) && tf0.includes("") ? (() => { const x = [...tf0]; x[x.indexOf("")] = pt; return x; })() : tf0;
     const pureTyped = new Set(tf).size === 1;
     const af = cardAbilities();
     const mf = movesFilter();
