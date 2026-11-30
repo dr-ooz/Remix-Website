@@ -96,7 +96,7 @@ var REMIX_SINGLE_ABILITY = {
  "Mesprit": "Levitate",
  "Azelf": "Levitate",
  "Regigigas": "Slow Start",
- "Giratina-Origin": "Levitate",
+ "Meltan": "Magnet Pull",
  "Cresselia": "Levitate",
  "Phione": "Seaweed",
  "Manaphy": "Seaweed",
@@ -133,7 +133,7 @@ var REMIX_SINGLE_ABILITY = {
  "Meloetta-Techno": "Good Fortune",
  "Meloetta-Pirouette": "Good Fortune",
  "Genesect": "Instinct",
- "Greninja-Ash": "Battle Bond",
+ "Greninja-Mega": "Battle Bond",
  "Furfrou": "Fur Coat",
  "Furfrou-Heart": "Fur Coat",
  "Furfrou-Star": "Fur Coat",
@@ -211,6 +211,8 @@ var REMIX_SINGLE_ABILITY = {
  "Zygarde-Core": "Power Construct",
  "Zygarde-Complete": "Power Construct",
  "Mewtwo-Mega": "Insomnia",
+ "Eelektross-Mega": "Levitate",
+ "Melmetal": "Iron Fist",
  "Castform-Sandy": "Forecast"
 };
 // Ability a blank set should start with: the only ability if there's just one, otherwise blank.

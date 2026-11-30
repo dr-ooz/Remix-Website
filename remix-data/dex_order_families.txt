@@ -21,6 +21,7 @@ Oddish, Gloom, Vileplume, Bellossom
 Paras, Parasect
 Diglett, Drugtrio, Drumtrio
 Wackitt, Tauros, Cryogonal
+Kantonian Meowth, Mewlong
 Meowth, Persian, Persian-Mega
 Poliwag, Poliwhirl, Poliwrath, Politoed
 Farfetch’d
@@ -38,12 +39,12 @@ Shellder, Cloyster
 Psyduck, Golduck
 Goldeen, Seaking
 Gastly, Haunter, Gengar, Gengar-Mega
-Cleffa, Clefairy, Clefable
-Krabby, Kingler
+Cleffa, Clefairy, Clefable, Cryptfable
+Krabby, Kingler, Kingler-Mega
 Zubat, Golbat, Crobat
 Cubone, Marowak, Marowak-Alola
 Tyrogue, Hitmonlee, Hitmonchan, Hitmontop
-Munchlax, Snorlax
+Munchlax, Snorlax, Snorlax-Mega
 Pindle, Herakuna, Pinsir, Pinsir-Mega, Heracross, Heracross-Mega
 Scnypper, Scyther, Scizor, Scizor-Mega
 Kangakid, Kangaskhan, Kangaskhan-Mega
@@ -57,6 +58,7 @@ Mime Jr., Mr. Mime, Bouffalant
 Lickitung, Lickilicky
 Rhyhorn, Rhydon, Rhyperior
 Magnemite, Magneton, Magnezone
+Meltan, Melmetal
 Onix, Steelix, Steelix-Mega
 Elekid, Electabuzz, Electivire
 Magby, Magmar, Magmortar
@@ -70,7 +72,7 @@ Nidoran, Nidorino, Nidorina, Nidoking, Nidoqueen
 Growlithe, Arcanine
 Magikarp, Gyarados, Gyarados-Mega
 Horsea, Seadra, Kingdra
-Dratini, Dragonair, Dragonite
+Dratini, Dragonair, Dragonite, Dragonite-Mega
 Eevee, Vaporeon, Jolteon, Flareon, Umbreon, Espeon, Glaceon, Leafeon, Sylveon, Raikou, Entei, Suicune
 Avicero, Articuno, Zapdos, Moltres
 Mew, Mewtwo
@@ -113,7 +115,6 @@ Togepi, Togetic, Togekiss
 Unown, Stantler, Sigilyph
 Larvitar, Pupitar, Tyranitar, Tyranitar-Mega
 Celebi
-Lugia, Ho-Oh
 Treecko, Grovyle, Sceptile, Sceptile-Mega
 Torchic, Combusken, Blaziken, Blaziken-Mega
 Mudkip, Marshtomp, Swampert, Swampert-Mega
@@ -136,7 +137,7 @@ Mawile, Mawile-Mega
 Electrike, Manectric, Manectric-Mega
 Pupulse, Jolbeat, Fluibeat, Vitabeat
 Meditite, Medicham, Medicham-Mega
-Zangoose, Seviper
+Alibite, Zangoose, Seviper
 Chingling, Chimecho
 Numel, Camerupt, Camerupt-Mega
 Spoink, Grumpig
@@ -150,14 +151,14 @@ Wailmer, Wailord
 Baltoy, Claydol
 Lileep, Cradily
 Anorith, Armaldo
-Solrock, Lunatone
+Minior, Minior-Twinkle, Minior-Blaze, Minior-Surge, Minior-Verdant, Minior-Tidal, Minior-Frost, Minior-Draco, Solrock, Lunatone
 Shuppet, Banette, Banette-Mega
 Duskull, Dusclops, Dusknoir
 Nosepass, Probopass
 Swablu, Altaria, Altaria-Mega
 Lunare, Absol, Absol-Mega
 Castform, Castform-Sunny, Castform-Rainy, Castform-Snowy, Castform-Sandy
-Snorunt, Froslass, Glalie, Glalie-Mega
+Snorunt, Froslass, Froslass-Mega, Glalie, Glalie-Mega
 Spheal, Sealeo, Walrein
 Slakoth, Vigoroth, Slaking
 Feebas, Milotic
@@ -243,12 +244,12 @@ Shelmet, Accelgor
 Stunfisk
 Frillish, Jellicent
 Vanillite, Vanillish, Vanilluxe
-Foongus, Amoonguss
 Joltik, Galvantula
 Ferroseed, Ferrothorn
 Klink, Klinklang
 Solosis, Duosion, Reuniclus
-Tynamo, Eelektrik, Eelektross
+Tynamo, Eelektrik, Eelektross, Eelektross-Mega
+Foongus, Amoonguss
 Elgyem, Beheeyem
 Litwick, Lampent, Chandelure
 Cubchoo, Beartic
@@ -266,9 +267,9 @@ Achroma, Genesect, Magearna
 Cobalion, Terrakion, Virizion, Keldeo, Keldeo-Resolute
 Tornadus, Tornadus-Therian, Thundurus, Thundurus-Therian, Landorus, Landorus-Therian
 Kyurem, Kyurem-Black, Kyurem-White
-Chespin, Quilladin, Chesnaught
-Fennekin, Braixen, Delphox
-Froakie, Frogadier, Greninja, Greninja-Ash
+Chespin, Quilladin, Chesnaught, Chesnaught-Mega
+Fennekin, Braixen, Delphox, Delphox-Mega
+Froakie, Frogadier, Greninja, Greninja-Mega
 Bunnelby, Diggersby
 Fletchling, Fletchinder, Talonflame
 Flabebe, Floette, Floette-Eternal, Florges
@@ -279,8 +280,8 @@ Espurr, Meowstic, Meowstic-F
 Helioptile, Heliolisk
 Spritzee, Aromatisse
 Swirlix, Slurpuff
-Binacle, Barbaracle
-Skrelp, Dragalge
+Binacle, Barbaracle, Barbaracle-Mega
+Skrelp, Dragalge, Dragalge-Mega
 Clauncher, Clawitzer
 Inkay, Malamar
 Hawlucha
@@ -322,14 +323,13 @@ Sandygast, Palossand
 Komala
 Mimikyu
 Wimpod, Golisopod
-Minior, Minior-Twinkle, Minior-Blaze, Minior-Surge, Minior-Verdant, Minior-Tidal, Minior-Frost, Minior-Draco
 Torkoal, Turtonator
-Dunsparce, Drampa
+Dunsparce, Drampa, Drampa-Mega
 Snagghoul, Dhelmise
 Jangmo-o, Hakamo-o, Kommo-o
 Tapu Bibi, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini
 Marshadow
-Type: Null, Silvally
+Type: Null, Silvally, Silvally-Fighting, Silvally-Flying, Silvally-Poison, Silvally-Ground, Silvally-Rock, Silvally-Bug, Silvally-Ghost, Silvally-Steel, Silvally-Fire, Silvally-Water, Silvally-Grass, Silvally-Electric, Silvally-Psychic, Silvally-Ice, Silvally-Dragon, Silvally-Dark, Silvally-Fairy
 Ditto
 Neurego, Nihilego
 Chrysalyx, Pheromosa, Buzzwole

@@ -213,6 +213,14 @@
     ]
    },
    {
+    "id": "mewlong",
+    "label": "Kantonian Meowth & Mewlong",
+    "members": [
+     "Kantonian Meowth",
+     "Mewlong"
+    ]
+   },
+   {
     "id": "meowth",
     "label": null,
     "members": [
@@ -366,7 +374,8 @@
     "members": [
      "Cleffa",
      "Clefairy",
-     "Clefable"
+     "Clefable",
+     "Cryptfable"
     ]
    },
    {
@@ -374,7 +383,8 @@
     "label": null,
     "members": [
      "Krabby",
-     "Kingler"
+     "Kingler",
+     "Kingler-Mega"
     ]
    },
    {
@@ -410,7 +420,8 @@
     "label": null,
     "members": [
      "Munchlax",
-     "Snorlax"
+     "Snorlax",
+     "Snorlax-Mega"
     ]
    },
    {
@@ -533,6 +544,14 @@
      "Magnemite",
      "Magneton",
      "Magnezone"
+    ]
+   },
+   {
+    "id": "meltan",
+    "label": null,
+    "members": [
+     "Meltan",
+     "Melmetal"
     ]
    },
    {
@@ -659,7 +678,8 @@
     "members": [
      "Dratini",
      "Dragonair",
-     "Dragonite"
+     "Dragonite",
+     "Dragonite-Mega"
     ]
    },
    {
@@ -1022,14 +1042,6 @@
     ]
    },
    {
-    "id": "lugia",
-    "label": null,
-    "members": [
-     "Lugia",
-     "Ho-Oh"
-    ]
-   },
-   {
     "id": "treecko",
     "label": null,
     "members": [
@@ -1225,8 +1237,9 @@
    },
    {
     "id": "zangoose",
-    "label": "Seviper & Zangoose",
+    "label": "Alibite, Seviper & Zangoose",
     "members": [
+     "Alibite",
      "Zangoose",
      "Seviper"
     ]
@@ -1414,6 +1427,7 @@
     "members": [
      "Snorunt",
      "Froslass",
+     "Froslass-Mega",
      "Glalie",
      "Glalie-Mega"
     ]
@@ -2185,7 +2199,8 @@
     "members": [
      "Tynamo",
      "Eelektrik",
-     "Eelektross"
+     "Eelektross",
+     "Eelektross-Mega"
     ]
    },
    {
@@ -2352,7 +2367,8 @@
     "members": [
      "Chespin",
      "Quilladin",
-     "Chesnaught"
+     "Chesnaught",
+     "Chesnaught-Mega"
     ]
    },
    {
@@ -2361,7 +2377,8 @@
     "members": [
      "Fennekin",
      "Braixen",
-     "Delphox"
+     "Delphox",
+     "Delphox-Mega"
     ]
    },
    {
@@ -2371,7 +2388,7 @@
      "Froakie",
      "Frogadier",
      "Greninja",
-     "Greninja-Ash"
+     "Greninja-Mega"
     ]
    },
    {
@@ -2471,7 +2488,8 @@
     "label": null,
     "members": [
      "Binacle",
-     "Barbaracle"
+     "Barbaracle",
+     "Barbaracle-Mega"
     ]
    },
    {
@@ -2479,7 +2497,8 @@
     "label": null,
     "members": [
      "Skrelp",
-     "Dragalge"
+     "Dragalge",
+     "Dragalge-Mega"
     ]
    },
    {
@@ -2840,7 +2859,8 @@
     "label": null,
     "members": [
      "Dunsparce",
-     "Drampa"
+     "Drampa",
+     "Drampa-Mega"
     ]
    },
    {

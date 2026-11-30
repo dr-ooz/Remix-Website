@@ -5122,7 +5122,7 @@ Timid Nature
 - Aura Sphere
 - Earth Power
 
-Clefable @ Babiri Berry
+Cryptfable @ Babiri Berry
 Ability: Unaware
 Level: 53
 EVs: 252 HP / 252 SpA
@@ -5604,7 +5604,7 @@ Adamant Nature
 
 === [gen7] Preschooler Nancy (#266) ===
 
-Clefable @ Sitrus Berry
+Cryptfable @ Sitrus Berry
 Ability: Steel Wool
 Level: 31
 Serious Nature
@@ -10511,7 +10511,7 @@ IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 === [gen7] Teacher Emily (#485) ===
 
-Meowth @ Oran Berry
+Kantonian Meowth @ Oran Berry
 Ability: Technician
 Level: 10
 Jolly Nature
@@ -10532,7 +10532,7 @@ Naughty Nature
 
 === [gen7] Teacher Emily (#486) ===
 
-Meowth @ Oran Berry
+Kantonian Meowth @ Oran Berry
 Ability: Technician
 Level: 10
 Jolly Nature
@@ -10553,7 +10553,7 @@ Naughty Nature
 
 === [gen7] Teacher Emily (#487) ===
 
-Meowth @ Oran Berry
+Kantonian Meowth @ Oran Berry
 Ability: Technician
 Level: 10
 Jolly Nature
@@ -14113,7 +14113,7 @@ Modest Nature
 - Sludge Bomb
 - Aura Sphere
 
-Clefable @ Life Orb
+Cryptfable @ Life Orb
 Ability: Magic Guard
 Level: 70
 Modest Nature

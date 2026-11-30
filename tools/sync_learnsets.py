@@ -10,7 +10,7 @@ TM / tutor entries ([move index, "tm"|"tutor"...]) are kept as they are.
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from refresh_ability_names import garc_files
-from sync_personal import FORM_MAP, personal_index
+from sync_personal import FORM_MAP, personal_index, REMIX_MEGAS
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "remix-data")
 
@@ -32,13 +32,26 @@ def main(romfs):
     path = os.path.join(DATA, "learnsets.json")
     rows = json.load(open(path, encoding="utf-8"))
     rows += [[] for _ in range(len(dex) - len(rows))]
+    # new species in a reused slot: TM / tutor entries (kept from the extractor) come from the Pokemon whose data
+    # the slot copied, not the slot's old owner (Lugia's TMs on the new Clefable)
+    TM_DONOR = {249: 36, 250: 53, 487: 81, 493: 81}  # Clefable <- Clefable/Cryptfable, Mewlong <- Persian, Meltan/Melmetal <- Magnemite
+    row_of = {}
+    for i, e in enumerate(dex):
+        row_of.setdefault(e["num"], i)
+    for num, donor in TM_DONOR.items():
+        if num in row_of and donor in row_of:
+            i, j = row_of[num], row_of[donor]
+            rows[i] = [x for x in (rows[i] or []) if isinstance(x[1], int)] + [x for x in (rows[j] or []) if not isinstance(x[1], int)]
     seen, changed = {}, 0
     for i, e in enumerate(dex):
         num, form = e["num"], e.get("form", "")
         k = seen.get(num, 0)
         seen[num] = k + 1
         n = FORM_MAP[num][form] if num in FORM_MAP and form in FORM_MAP[num] else k
-        new = levelup(learn, personal_index(pers, num, n)) + [x for x in (rows[i] or []) if not isinstance(x[1], int)]
+        if form == "Mega" and any(num == m for _, m in REMIX_MEGAS):
+            new = []  # Remix megas: their stats sit in a retired donor entry whose learnset isn't theirs -> the base's moves
+        else:
+            new = levelup(learn, personal_index(pers, num, n)) + [x for x in (rows[i] or []) if not isinstance(x[1], int)]
         if new != rows[i]:
             changed += 1
         rows[i] = new

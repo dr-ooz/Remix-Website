@@ -62,6 +62,7 @@
   "Cleffa",
   "Clefairy",
   "Clefable",
+  "Cryptfable",
   "Electrike",
   "Manectric",
   "Manectric-Mega",
@@ -296,7 +297,10 @@
   "Achroma",
   "Neurego",
   "Chrysalyx",
-  "Guzzleon"
+  "Guzzleon",
+  "Kantonian Meowth",
+  "Mewlong",
+  "Alibite"
  ],
  "redesigned": [
   "Swablu",
@@ -336,10 +340,13 @@
   "Miltick",
   "Wackitt",
   "Kangakid",
+  "Kantonian Meowth",
+  "Mewlong",
   "Lunare",
   "Scnypper",
   "Pindle",
   "Herakuna",
+  "Alibite",
   "Paneeni",
   "Chimpeace",
   "Chimpower",

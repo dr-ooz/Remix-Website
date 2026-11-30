@@ -62,7 +62,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     }
     return to.concat(ar || Array.prototype.slice.call(from));
 };
-var e_1, _a, e_2, _b, e_3, _c, e_4, _d, e_5, _e, e_6, _f, e_7, _g, e_8, _h, e_9, _j, e_10, _k, e_11, _l, e_12, _m;
+var e_1, _a, e_2, _b, e_3, _c, e_4, _d, e_5, _e, e_6, _f, e_7, _g, e_8, _h, e_9, _j, e_10, _k, e_11, _l, e_12, _m, e_13, _o;
 exports.__esModule = true;
 
 var util_1 = require("../util");
@@ -10135,11 +10135,11 @@ var REMIX_COSMETIC_FORMS = [
     ["Burmy", ["Sandy", "Trash"]],
 ];
 var _loop_1 = function (base, forms) {
-    var e_13, _7;
+    var e_14, _10;
     var b = SM[base];
     b.otherFormes = forms.map(function (f) { return "".concat(base, "-").concat(f); });
     try {
-        for (var forms_1 = (e_13 = void 0, __values(forms)), forms_1_1 = forms_1.next(); !forms_1_1.done; forms_1_1 = forms_1.next()) {
+        for (var forms_1 = (e_14 = void 0, __values(forms)), forms_1_1 = forms_1.next(); !forms_1_1.done; forms_1_1 = forms_1.next()) {
             var f = forms_1_1.value;
             var form = (0, util_1.extend)(true, {}, b);
             delete form.otherFormes;
@@ -10147,17 +10147,17 @@ var _loop_1 = function (base, forms) {
             SM["".concat(base, "-").concat(f)] = form;
         }
     }
-    catch (e_13_1) { e_13 = { error: e_13_1 }; }
+    catch (e_14_1) { e_14 = { error: e_14_1 }; }
     finally {
         try {
-            if (forms_1_1 && !forms_1_1.done && (_7 = forms_1["return"])) _7.call(forms_1);
+            if (forms_1_1 && !forms_1_1.done && (_10 = forms_1["return"])) _10.call(forms_1);
         }
-        finally { if (e_13) throw e_13.error; }
+        finally { if (e_14) throw e_14.error; }
     }
 };
 try {
     for (var REMIX_COSMETIC_FORMS_1 = __values(REMIX_COSMETIC_FORMS), REMIX_COSMETIC_FORMS_1_1 = REMIX_COSMETIC_FORMS_1.next(); !REMIX_COSMETIC_FORMS_1_1.done; REMIX_COSMETIC_FORMS_1_1 = REMIX_COSMETIC_FORMS_1.next()) {
-        var _o = __read(REMIX_COSMETIC_FORMS_1_1.value, 2), base = _o[0], forms = _o[1];
+        var _p = __read(REMIX_COSMETIC_FORMS_1_1.value, 2), base = _p[0], forms = _p[1];
         _loop_1(base, forms);
     }
 }
@@ -10187,6 +10187,30 @@ finally {
         abilities: Object.assign({}, geodude.abilities), baseSpecies: "Geodude"
     };
     geodude.otherFormes = (geodude.otherFormes || []).concat("Geodude-Steam");
+    try {
+        for (var _q = __values(["Kingler", "Snorlax", "Dragonite", "Froslass", "Eelektross", "Chesnaught", "Delphox",
+            "Barbaracle", "Dragalge", "Drampa"]), _r = _q.next(); !_r.done; _r = _q.next()) {
+            var base = _r.value;
+            var b = SM[base];
+            SM["".concat(base, "-Mega")] = {
+                types: b.types.slice(), bs: Object.assign({}, b.bs), weightkg: b.weightkg,
+                abilities: Object.assign({}, b.abilities), baseSpecies: base
+            };
+            b.otherFormes = (b.otherFormes || []).concat("".concat(base, "-Mega"));
+        }
+    }
+    catch (e_2_1) { e_2 = { error: e_2_1 }; }
+    finally {
+        try {
+            if (_r && !_r.done && (_b = _q["return"])) _b.call(_q);
+        }
+        finally { if (e_2) throw e_2.error; }
+    }
+    SM["Gourgeist-Large"] = Object.assign({}, SM["Gourgeist-Small"], { otherFormes: undefined, baseSpecies: undefined, weightkg: 12 });
+    SM["Lugia"].weightkg = 40;
+    SM["Ho-Oh"].weightkg = 32;
+    Object.assign(SM["Giratina"], { weightkg: 8, gender: "N" });
+    Object.assign(SM["Arceus"], { weightkg: 800, gender: "N" });
 }
 delete SM["Pikachu-Cosplay"];
 delete SM["Pikachu-Rock-Star"];
@@ -10204,43 +10228,43 @@ delete SM["Pikachu-Libre"];
             delete SM[name_1];
         }
     }
-    catch (e_2_1) { e_2 = { error: e_2_1 }; }
-    finally {
-        try {
-            if (remove_1_1 && !remove_1_1.done && (_b = remove_1["return"])) _b.call(remove_1);
-        }
-        finally { if (e_2) throw e_2.error; }
-    }
-    var old = Object.assign({}, SM);
-    try {
-        for (var _p = __values(Object.keys(SM)), _q = _p.next(); !_q.done; _q = _p.next()) {
-            var name_2 = _q.value;
-            delete SM[name_2];
-        }
-    }
     catch (e_3_1) { e_3 = { error: e_3_1 }; }
     finally {
         try {
-            if (_q && !_q.done && (_c = _p["return"])) _c.call(_p);
+            if (remove_1_1 && !remove_1_1.done && (_c = remove_1["return"])) _c.call(remove_1);
         }
         finally { if (e_3) throw e_3.error; }
     }
+    var old = Object.assign({}, SM);
     try {
-        for (var _r = __values(Object.keys(old)), _s = _r.next(); !_s.done; _s = _r.next()) {
-            var name_3 = _s.value;
-            SM[newName(name_3)] = old[name_3];
+        for (var _s = __values(Object.keys(SM)), _t = _s.next(); !_t.done; _t = _s.next()) {
+            var name_2 = _t.value;
+            delete SM[name_2];
         }
     }
     catch (e_4_1) { e_4 = { error: e_4_1 }; }
     finally {
         try {
-            if (_s && !_s.done && (_d = _r["return"])) _d.call(_r);
+            if (_t && !_t.done && (_d = _s["return"])) _d.call(_s);
         }
         finally { if (e_4) throw e_4.error; }
     }
     try {
-        for (var _t = __values(Object.keys(SM)), _u = _t.next(); !_u.done; _u = _t.next()) {
-            var name_4 = _u.value;
+        for (var _u = __values(Object.keys(old)), _v = _u.next(); !_v.done; _v = _u.next()) {
+            var name_3 = _v.value;
+            SM[newName(name_3)] = old[name_3];
+        }
+    }
+    catch (e_5_1) { e_5 = { error: e_5_1 }; }
+    finally {
+        try {
+            if (_v && !_v.done && (_e = _u["return"])) _e.call(_u);
+        }
+        finally { if (e_5) throw e_5.error; }
+    }
+    try {
+        for (var _w = __values(Object.keys(SM)), _x = _w.next(); !_x.done; _x = _w.next()) {
+            var name_4 = _x.value;
             var d = SM[name_4];
             if (d.baseSpecies) {
                 var base = newName(d.baseSpecies);
@@ -10251,12 +10275,12 @@ delete SM["Pikachu-Libre"];
             }
         }
     }
-    catch (e_5_1) { e_5 = { error: e_5_1 }; }
+    catch (e_6_1) { e_6 = { error: e_6_1 }; }
     finally {
         try {
-            if (_u && !_u.done && (_e = _t["return"])) _e.call(_t);
+            if (_x && !_x.done && (_f = _w["return"])) _f.call(_w);
         }
-        finally { if (e_5) throw e_5.error; }
+        finally { if (e_6) throw e_6.error; }
     }
     var _loop_2 = function (name_5) {
         var d = SM[name_5];
@@ -10270,17 +10294,17 @@ delete SM["Pikachu-Libre"];
             delete d.otherFormes;
     };
     try {
-        for (var _v = __values(Object.keys(SM)), _w = _v.next(); !_w.done; _w = _v.next()) {
-            var name_5 = _w.value;
+        for (var _y = __values(Object.keys(SM)), _z = _y.next(); !_z.done; _z = _y.next()) {
+            var name_5 = _z.value;
             _loop_2(name_5);
         }
     }
-    catch (e_6_1) { e_6 = { error: e_6_1 }; }
+    catch (e_7_1) { e_7 = { error: e_7_1 }; }
     finally {
         try {
-            if (_w && !_w.done && (_f = _v["return"])) _f.call(_v);
+            if (_z && !_z.done && (_g = _y["return"])) _g.call(_y);
         }
-        finally { if (e_6) throw e_6.error; }
+        finally { if (e_7) throw e_7.error; }
     }
 }
 exports.REMIX_PERSONAL_UNMATCHED = [];
@@ -10295,37 +10319,37 @@ exports.REMIX_PERSONAL_UNMATCHED = [];
     var remove = remix_species_renames_1.REMIX_SPECIES_RENAMES.remove, rename = remix_species_renames_1.REMIX_SPECIES_RENAMES.rename;
     var renameLoose = {};
     try {
-        for (var _x = __values(Object.keys(rename)), _y = _x.next(); !_y.done; _y = _x.next()) {
-            var k = _y.value;
+        for (var _0 = __values(Object.keys(rename)), _1 = _0.next(); !_1.done; _1 = _0.next()) {
+            var k = _1.value;
             renameLoose[loose(k)] = rename[k];
-        }
-    }
-    catch (e_7_1) { e_7 = { error: e_7_1 }; }
-    finally {
-        try {
-            if (_y && !_y.done && (_g = _x["return"])) _g.call(_x);
-        }
-        finally { if (e_7) throw e_7.error; }
-    }
-    var removed = new Set(remove.map(loose));
-    var byLoose = {};
-    try {
-        for (var _z = __values(Object.keys(SM)), _0 = _z.next(); !_0.done; _0 = _z.next()) {
-            var name_6 = _0.value;
-            byLoose[loose(name_6)] = name_6;
         }
     }
     catch (e_8_1) { e_8 = { error: e_8_1 }; }
     finally {
         try {
-            if (_0 && !_0.done && (_h = _z["return"])) _h.call(_z);
+            if (_1 && !_1.done && (_h = _0["return"])) _h.call(_0);
         }
         finally { if (e_8) throw e_8.error; }
     }
+    var removed = new Set(remove.map(loose));
+    var byLoose = {};
+    try {
+        for (var _2 = __values(Object.keys(SM)), _3 = _2.next(); !_3.done; _3 = _2.next()) {
+            var name_6 = _3.value;
+            byLoose[loose(name_6)] = name_6;
+        }
+    }
+    catch (e_9_1) { e_9 = { error: e_9_1 }; }
+    finally {
+        try {
+            if (_3 && !_3.done && (_j = _2["return"])) _j.call(_2);
+        }
+        finally { if (e_9) throw e_9.error; }
+    }
     var applied = new Set();
     try {
-        for (var _1 = __values(Object.keys(remix_personal_1.REMIX_PERSONAL)), _2 = _1.next(); !_2.done; _2 = _1.next()) {
-            var name_7 = _2.value;
+        for (var _4 = __values(Object.keys(remix_personal_1.REMIX_PERSONAL)), _5 = _4.next(); !_5.done; _5 = _4.next()) {
+            var name_7 = _5.value;
             var calcName = ALIAS[loose(name_7)] || name_7;
             if (calcName === "Castform-Sandy" && !remix_personal_1.REMIX_PERSONAL[name_7].types.includes("Flying"))
                 continue;
@@ -10347,12 +10371,12 @@ exports.REMIX_PERSONAL_UNMATCHED = [];
             applied.add(target);
         }
     }
-    catch (e_9_1) { e_9 = { error: e_9_1 }; }
+    catch (e_10_1) { e_10 = { error: e_10_1 }; }
     finally {
         try {
-            if (_2 && !_2.done && (_j = _1["return"])) _j.call(_1);
+            if (_5 && !_5.done && (_k = _4["return"])) _k.call(_4);
         }
-        finally { if (e_9) throw e_9.error; }
+        finally { if (e_10) throw e_10.error; }
     }
     if (SM["Castform-Sandy"] && SM["Castform-Snowy"] && !applied.has("Castform-Sandy")) {
         SM["Castform-Sandy"].bs = Object.assign({}, SM["Castform-Snowy"].bs);
@@ -10361,8 +10385,8 @@ exports.REMIX_PERSONAL_UNMATCHED = [];
         SM["Georupt-Steam"].bs = Object.assign({}, SM["Georupt-Magma"].bs);
     if (applied.has("Silvally")) {
         try {
-            for (var _3 = __values(Object.keys(SM)), _4 = _3.next(); !_4.done; _4 = _3.next()) {
-                var name_8 = _4.value;
+            for (var _6 = __values(Object.keys(SM)), _7 = _6.next(); !_7.done; _7 = _6.next()) {
+                var name_8 = _7.value;
                 var d = SM[name_8];
                 if (d.baseSpecies !== "Silvally")
                     continue;
@@ -10371,12 +10395,12 @@ exports.REMIX_PERSONAL_UNMATCHED = [];
                 d.bs = Object.assign({}, SM["Silvally"].bs);
             }
         }
-        catch (e_10_1) { e_10 = { error: e_10_1 }; }
+        catch (e_11_1) { e_11 = { error: e_11_1 }; }
         finally {
             try {
-                if (_4 && !_4.done && (_k = _3["return"])) _k.call(_3);
+                if (_7 && !_7.done && (_l = _6["return"])) _l.call(_6);
             }
-            finally { if (e_10) throw e_10.error; }
+            finally { if (e_11) throw e_11.error; }
         }
     }
     var _loop_3 = function (name_9) {
@@ -10392,17 +10416,17 @@ exports.REMIX_PERSONAL_UNMATCHED = [];
         d.bs = Object.assign({}, SM[d.baseSpecies].bs);
     };
     try {
-        for (var _5 = __values(Object.keys(SM)), _6 = _5.next(); !_6.done; _6 = _5.next()) {
-            var name_9 = _6.value;
+        for (var _8 = __values(Object.keys(SM)), _9 = _8.next(); !_9.done; _9 = _8.next()) {
+            var name_9 = _9.value;
             _loop_3(name_9);
         }
     }
-    catch (e_11_1) { e_11 = { error: e_11_1 }; }
+    catch (e_12_1) { e_12 = { error: e_12_1 }; }
     finally {
         try {
-            if (_6 && !_6.done && (_l = _5["return"])) _l.call(_5);
+            if (_9 && !_9.done && (_m = _8["return"])) _m.call(_8);
         }
-        finally { if (e_11) throw e_11.error; }
+        finally { if (e_12) throw e_12.error; }
     }
 }
 var SS_PATCH = {
@@ -12802,11 +12826,11 @@ try {
         gen++;
     }
 }
-catch (e_12_1) { e_12 = { error: e_12_1 }; }
+catch (e_13_1) { e_13 = { error: e_13_1 }; }
 finally {
     try {
-        if (SPECIES_1_1 && !SPECIES_1_1.done && (_m = SPECIES_1["return"])) _m.call(SPECIES_1);
+        if (SPECIES_1_1 && !SPECIES_1_1.done && (_o = SPECIES_1["return"])) _o.call(SPECIES_1);
     }
-    finally { if (e_12) throw e_12.error; }
+    finally { if (e_13) throw e_13.error; }
 }
 //# sourceMappingURL=species.js.map

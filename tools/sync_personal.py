@@ -23,8 +23,16 @@ FORM_MAP = {
     718: {"50%": 0, "10%": 1, "Core": 2, "Complete": 4},  # Zygarde (form 3 = 50% that can go Complete)
     774: {"": 0, "Red": 7, "Orange": 8, "Yellow": 9, "Green": 10, "Blue": 11, "Indigo": 12, "Violet": 13},  # Minior
 }
+# Remix megas (2026-11-29): personal form 1 of the base species (stats live in a retired donor entry the game's
+# form index points to - Pumpkaboo/Pikachu caps/Totem Salazzle/Greninja f1)
+REMIX_MEGAS = [("Kingler", 99), ("Snorlax", 143), ("Dragonite", 149), ("Froslass", 478), ("Eelektross", 604),
+               ("Chesnaught", 652), ("Delphox", 655), ("Barbaracle", 689), ("Dragalge", 691), ("Drampa", 780)]
+for _name, _num in REMIX_MEGAS:
+    FORM_MAP[_num] = {"": 0, "Mega": 1}
 # forms the extractor doesn't list: (species name, number, form name)
 ADD_FORMS = [("Mewtwo", 150, ""), ("Mewtwo", 150, "Mega-Y"), ("Gourgeist", 711, ""), ("Gourgeist", 711, "Large"), ("Pumpkaboo", 710, "Super"), ("Zygarde", 718, "Core"), ("Zygarde", 718, "Complete")]
+ADD_FORMS += [(_name, _num, "Mega") for _name, _num in REMIX_MEGAS]
+ADD_FORMS += [("Arceus", 493, "")]  # Melmetal's slot (the extractor never listed Arceus)
 
 
 def personal_index(f, num, form):

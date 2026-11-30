@@ -129,6 +129,7 @@
   "holders": [
    "Dragonair",
    "Dragonite",
+   "Dragonite-Mega",
    "Dratini",
    "Kingdra"
   ],
@@ -372,7 +373,8 @@
  },
  "Spell Tag": {
   "holders": [
-   "Froslass"
+   "Froslass",
+   "Froslass-Mega"
   ],
   "abilities": [
    "Cursed Body",

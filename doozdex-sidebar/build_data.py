@@ -376,7 +376,8 @@ if os.path.exists(species_src):
     vt_path = os.path.join(CALC, "remix-data", "vanilla_types.json")
     real_vanilla = {k: list(dict.fromkeys(TYPES[t] for t in v))
                     for k, v in (json.load(open(vt_path, encoding="utf8")).items() if os.path.exists(vt_path) else [])}
-    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam"}
+    # Clefable = the new Clefable (Lugia slot): not the original Clefable, so not compared until Dooz gives its "vanilla" types
+    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Clefable"}
     for p in pokedex.values():
         old = None
         if p["name"] not in NOT_COMPARED:

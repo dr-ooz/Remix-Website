@@ -3,13 +3,30 @@ exports.__esModule = true;
 
 exports.REMIX_SPECIES_RENAMES = {
     "remove": [
-        "Meowth",
         "Rattata-Alola",
         "Raticate-Alola",
         "Mewtwo-Mega-X",
         "Vivillon-Fancy",
         "Vivillon-Pokeball",
-        "Latios-Mega"
+        "Latios-Mega",
+        "Giratina-Origin",
+        "Arceus-Bug",
+        "Arceus-Dark",
+        "Arceus-Dragon",
+        "Arceus-Electric",
+        "Arceus-Fighting",
+        "Arceus-Fire",
+        "Arceus-Flying",
+        "Arceus-Ghost",
+        "Arceus-Grass",
+        "Arceus-Ground",
+        "Arceus-Ice",
+        "Arceus-Poison",
+        "Arceus-Psychic",
+        "Arceus-Rock",
+        "Arceus-Steel",
+        "Arceus-Water",
+        "Arceus-Fairy"
     ],
     "rename": {
         "Geodude": "Georupt-Magma",
@@ -71,10 +88,25 @@ exports.REMIX_SPECIES_RENAMES = {
         "Dugtrio-Alola": "Drumtrio",
         "Burmy-Sandy": "Burmy-Sand",
         "Wormadam-Sandy": "Wormadam-Sand",
-        "Wishiwashi": "Wishiwashi-Solo"
+        "Wishiwashi": "Wishiwashi-Solo",
+        "Meowth": "Kantonian Meowth",
+        "Lugia": "Clefable",
+        "Clefable": "Cryptfable",
+        "Ho-Oh": "Mewlong",
+        "Giratina": "Meltan",
+        "Arceus": "Melmetal",
+        "Gourgeist-Large": "Alibite",
+        "Greninja-Ash": "Greninja-Mega"
     },
     "noOldNameSearch": [
-        "Kangakid"
+        "Kangakid",
+        "Clefable",
+        "Cryptfable",
+        "Mewlong",
+        "Meltan",
+        "Melmetal",
+        "Kantonian Meowth",
+        "Alibite"
     ]
 };
 //# sourceMappingURL=remix_species_renames.js.map

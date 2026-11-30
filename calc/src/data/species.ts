@@ -10145,6 +10145,25 @@ for (const [base, forms] of REMIX_COSMETIC_FORMS) {
     abilities: Object.assign({}, geodude.abilities), baseSpecies: "Geodude",
   } as any;
   geodude.otherFormes = (geodude.otherFormes || []).concat("Geodude-Steam");
+  // Remix megas (2026-11-29, personal form 1 of the base): the base's data until the game's personal data
+  // (remix-data/pokedex.json "Mega" forms) sets their types + stats below.
+  for (const base of ["Kingler", "Snorlax", "Dragonite", "Froslass", "Eelektross", "Chesnaught", "Delphox",
+    "Barbaracle", "Dragalge", "Drampa"]) {
+    const b = SM[base] as any;
+    SM[`${base}-Mega`] = {
+      types: b.types.slice(), bs: Object.assign({}, b.bs), weightkg: b.weightkg,
+      abilities: Object.assign({}, b.abilities), baseSpecies: base,
+    } as any;
+    b.otherFormes = (b.otherFormes || []).concat(`${base}-Mega`);
+  }
+  // Gourgeist-Large = Alibite's slot (renamed below); the calc's base data only had Small + Super
+  SM["Gourgeist-Large"] = Object.assign({}, SM["Gourgeist-Small"] as any, {otherFormes: undefined, baseSpecies: undefined, weightkg: 12});
+  // weights for new species living in a legendary's slot (renamed below): Lugia -> Clefable, Ho-Oh -> Mewlong,
+  // Giratina -> Meltan, Arceus -> Melmetal
+  (SM["Lugia"] as any).weightkg = 40;
+  (SM["Ho-Oh"] as any).weightkg = 32;
+  Object.assign(SM["Giratina"] as any, {weightkg: 8, gender: "N"});
+  Object.assign(SM["Arceus"] as any, {weightkg: 800, gender: "N"});
 }
 
 delete SM["Pikachu-Cosplay"];

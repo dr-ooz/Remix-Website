@@ -1,14 +1,31 @@
 {
  "_readme": "Remix species names. 'remove' runs first, then 'rename' (calc name -> Remix name). A renamed form whose name no longer starts with its base's name becomes its own species (no form toggle). Old names still work in the Pokemon search.",
- "noOldNameSearch": ["Kangakid"],
+ "noOldNameSearch": ["Kangakid", "Clefable", "Cryptfable", "Mewlong", "Meltan", "Melmetal", "Kantonian Meowth", "Alibite"],
  "remove": [
-  "Meowth",
   "Rattata-Alola",
   "Raticate-Alola",
   "Mewtwo-Mega-X",
   "Vivillon-Fancy",
   "Vivillon-Pokeball",
-  "Latios-Mega"
+  "Latios-Mega",
+  "Giratina-Origin",
+  "Arceus-Bug",
+  "Arceus-Dark",
+  "Arceus-Dragon",
+  "Arceus-Electric",
+  "Arceus-Fighting",
+  "Arceus-Fire",
+  "Arceus-Flying",
+  "Arceus-Ghost",
+  "Arceus-Grass",
+  "Arceus-Ground",
+  "Arceus-Ice",
+  "Arceus-Poison",
+  "Arceus-Psychic",
+  "Arceus-Rock",
+  "Arceus-Steel",
+  "Arceus-Water",
+  "Arceus-Fairy"
  ],
  "rename": {
   "Geodude": "Georupt-Magma",
@@ -70,6 +87,14 @@
   "Dugtrio-Alola": "Drumtrio",
   "Burmy-Sandy": "Burmy-Sand",
   "Wormadam-Sandy": "Wormadam-Sand",
-  "Wishiwashi": "Wishiwashi-Solo"
+  "Wishiwashi": "Wishiwashi-Solo",
+  "Meowth": "Kantonian Meowth",
+  "Lugia": "Clefable",
+  "Clefable": "Cryptfable",
+  "Ho-Oh": "Mewlong",
+  "Giratina": "Meltan",
+  "Arceus": "Melmetal",
+  "Gourgeist-Large": "Alibite",
+  "Greninja-Ash": "Greninja-Mega"
  }
 }
