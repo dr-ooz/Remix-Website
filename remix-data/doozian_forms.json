@@ -50,6 +50,7 @@
   "Kabutops",
   "Krabby",
   "Kingler",
+  "Kingler-Mega",
   "Diglett",
   "Drugtrio",
   "Drumtrio",
@@ -277,7 +278,10 @@
   "Sharpedo-Mega",
   "Garchomp-Mega",
   "Ditto",
-  "Kangakid"
+  "Kangakid",
+  "Kantonian Meowth",
+  "Mewlong",
+  "Dragalge-Mega"
  ],
  "new": [
   "Bounsour",
@@ -298,8 +302,6 @@
   "Neurego",
   "Chrysalyx",
   "Guzzleon",
-  "Kantonian Meowth",
-  "Mewlong",
   "Alibite"
  ],
  "redesigned": [
@@ -340,8 +342,6 @@
   "Miltick",
   "Wackitt",
   "Kangakid",
-  "Kantonian Meowth",
-  "Mewlong",
   "Lunare",
   "Scnypper",
   "Pindle",

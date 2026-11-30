@@ -58,7 +58,6 @@ Mime Jr., Mr. Mime, Bouffalant
 Lickitung, Lickilicky
 Rhyhorn, Rhydon, Rhyperior
 Magnemite, Magneton, Magnezone
-Meltan, Melmetal
 Onix, Steelix, Steelix-Mega
 Elekid, Electabuzz, Electivire
 Magby, Magmar, Magmortar
@@ -329,6 +328,7 @@ Snagghoul, Dhelmise
 Jangmo-o, Hakamo-o, Kommo-o
 Tapu Bibi, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini
 Marshadow
+Meltan, Melmetal
 Type: Null, Silvally, Silvally-Fighting, Silvally-Flying, Silvally-Poison, Silvally-Ground, Silvally-Rock, Silvally-Bug, Silvally-Ghost, Silvally-Steel, Silvally-Fire, Silvally-Water, Silvally-Grass, Silvally-Electric, Silvally-Psychic, Silvally-Ice, Silvally-Dragon, Silvally-Dark, Silvally-Fairy
 Ditto
 Neurego, Nihilego

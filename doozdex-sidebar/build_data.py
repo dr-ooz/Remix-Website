@@ -376,12 +376,19 @@ if os.path.exists(species_src):
     vt_path = os.path.join(CALC, "remix-data", "vanilla_types.json")
     real_vanilla = {k: list(dict.fromkeys(TYPES[t] for t in v))
                     for k, v in (json.load(open(vt_path, encoding="utf8")).items() if os.path.exists(vt_path) else [])}
-    # Clefable = the new Clefable (Lugia slot): not the original Clefable, so not compared until Dooz gives its "vanilla" types
-    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Clefable"}
+    # Brand-new species aren't compared (not type changes, just new Pokemon)
+    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite"}
+    # "vanilla" types for Pokemon living in reused slots / new megas (Dooz 2026-11-30); megas not listed here (Mega
+    # Barbaracle...) keep their design's types = unchanged
+    VANILLA_NEW = {"Clefable": ["Fairy"], "Cryptfable": ["Fairy"], "Kantonian Meowth": ["Normal"], "Mewlong": ["Normal"],
+                   "Kingler-Mega": ["Water"], "Dragalge-Mega": ["Poison", "Dragon"], "Snorlax-Mega": ["Normal"],
+                   "Eelektross-Mega": ["Electric"], "Drampa-Mega": ["Normal", "Dragon"]}
     for p in pokedex.values():
         old = None
         if p["name"] not in NOT_COMPARED:
-            for cand in [*p.get("oldNames", []), p["name"]]:
+            if p["name"] in VANILLA_NEW:
+                old = VANILLA_NEW[p["name"]]
+            for cand in ([] if old else [*p.get("oldNames", []), p["name"]]):
                 if cand in real_vanilla:
                     old = real_vanilla[cand]
                     break

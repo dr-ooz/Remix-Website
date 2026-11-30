@@ -547,14 +547,6 @@
     ]
    },
    {
-    "id": "meltan",
-    "label": null,
-    "members": [
-     "Meltan",
-     "Melmetal"
-    ]
-   },
-   {
     "id": "onix",
     "label": null,
     "members": [
@@ -2896,6 +2888,14 @@
     "label": null,
     "members": [
      "Marshadow"
+    ]
+   },
+   {
+    "id": "meltan",
+    "label": null,
+    "members": [
+     "Meltan",
+     "Melmetal"
     ]
    },
    {
