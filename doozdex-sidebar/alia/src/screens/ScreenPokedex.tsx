@@ -571,14 +571,19 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   return (
     <>
       <div class="flex flex-col gap-1 p-1 pt-0">
-        <div class="flex items-center gap-1">
+        <div class="relative flex items-center gap-1">
+          {/* the hint is drawn over the empty box (a placeholder can't mix sizes): big "Search anything...", small italic note */}
+          <Show when={!searchText()}>
+            <span class="pointer-events-none absolute top-1/2 left-1 z-10 -translate-y-1/2 whitespace-nowrap text-white/50">
+              Search anything... <i class="text-[10px] text-white/40">(click the tabs above to switch)</i>
+            </span>
+          </Show>
           <Input
             value={searchText()}
             oninput={(e) => setSearchText(e.currentTarget.value)}
             suggest={suggestions()}
             onPick={pickSuggestion}
             max={10}
-            placeholder="Search anything... (click the tabs above to switch)"
             title="Pokémon, types, abilities, moves, items, or a filter (New Pokemon, Signature Item, Type Changed, New Evo Lines)"
           />
         </div>
