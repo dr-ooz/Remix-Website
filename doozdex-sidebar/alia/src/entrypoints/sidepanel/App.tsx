@@ -30,8 +30,8 @@ const HelpPanel = (props: { onClose: () => void }) => {
         <li>Click a move for options, double-click to open it in the MoveDex (again to jump to its next spot), the corner pins it, right-click shows who learns it.</li>
         <li><b>Effect</b> sorts by the MoveDex categories; <b>Rarity</b> by how many Pokémon learn a move (tiers can be hidden).</li>
       </ul>
-      <div class="mt-3 border-t border-[#8a5ab8]/50 pt-2 text-center">
-        The sidebar functionality is built off of{" "}
+      <div class="mt-3 border-t border-[#8a5ab8]/50 pt-2 text-center [text-wrap:balance]">
+        The basic sidebar functionality is built off of{" "}
         <a href="https://alicedcodes.github.io" target="_blank" rel="noopener" class="font-bold text-[#c9a6ef] underline">Alia</a>
         's original Pokémon/move search browser extension. Special thanks to them!{" "}
         <span class="text-[#ff6fb1]">♥</span> Everything else here, and the rest of the website, is by Dooz.
