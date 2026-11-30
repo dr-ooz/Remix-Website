@@ -43,11 +43,16 @@
 		"color:#e6dcff;font:12px/1.3 sans-serif}" +
 		"body.dz-mobile #dz-mobilebar{display:flex}" +
 		"#dz-mobilebar span{flex:1 1 auto}#dz-mobilebar b{color:#c9a6ef}" +
-		"#dz-mobilebar button{flex:none;border:2px solid #ff6fb1;border-radius:8px;background:#ef1c7b;color:#fff;font:bold 13px/1.1 sans-serif;" +
-		"padding:7px 10px;cursor:pointer}" +
+		"#dz-mobilebar .dz-full{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}" +
+		"#dz-mobilebar .dz-full small{font:italic 10px/1 sans-serif;color:#a59cb3}" +
+		"#dz-mobilebar button{border:2px solid #ff6fb1;border-radius:8px;background:#ef1c7b;color:#fff;font:bold 12px/1 sans-serif;" +
+		"padding:4px 9px;cursor:pointer}" +
 		// a phone that chose the full website: a small button back to the mobile version
-		"#dz-tomobile{position:fixed;right:8px;bottom:8px;z-index:2100;border:2px solid #8a5ab8;border-radius:8px;background:#221d2a;" +
-		"color:#e6dcff;font:bold 13px/1 sans-serif;padding:8px 10px}";
+		// a phone on the full website: a big bar across the top of the sidebar (the page is zoomed out, so it's large)
+		"body.dz-phonefull.dz-open #dz-panel{display:flex;flex-direction:column}" +
+		"body.dz-phonefull #dz-panel iframe{flex:1 1 auto;height:auto;min-height:0}" +
+		"#dz-tomobile{flex:none;width:100%;border:0;border-bottom:4px solid #ff6fb1;background:#ef1c7b;color:#fff;" +
+		"font:bold 34px/1.1 sans-serif;padding:14px 8px;cursor:pointer;text-align:center}";
 
 	var panel, frame;
 
@@ -70,17 +75,18 @@
 		panel.querySelector("#dz-close").onclick = function () { window.remixToggleDoozdex(false); };
 		var bar = document.createElement("div");
 		bar.id = "dz-mobilebar";
-		bar.innerHTML = "<span><b>Mobile version</b>: just the DoozDex (Pok&eacute;mon, abilities, moves, type chart). " +
-			"The calc and guides are on the full website.</span><button type='button'>View the full website</button>";
+		bar.innerHTML = "<span><b>Mobile version</b> only shows the search features by default for ease of viewing.</span>" +
+			"<span class='dz-full'><button type='button'>View the full website</button><small>Unoptimized for mobile</small></span>";
 		bar.querySelector("button").onclick = function () { save(KEY_DESKTOP, "1"); location.reload(); };
 		panel.insertBefore(bar, panel.firstChild);
 		if (PHONE && !MOBILE) {
 			var back = document.createElement("button");
 			back.type = "button";
 			back.id = "dz-tomobile";
-			back.innerHTML = "&#128241; Mobile version";
+			back.innerHTML = "&#128241; Back to the<br>mobile version";
 			back.onclick = function () { save(KEY_DESKTOP, "0"); location.reload(); };
-			document.body.appendChild(back);
+			panel.insertBefore(back, panel.firstChild);
+			document.body.classList.add("dz-phonefull");
 		}
 		var reopen = document.createElement("button");
 		reopen.type = "button";
@@ -119,7 +125,7 @@
 			frame = document.createElement("iframe");
 			// ?v= stops the browser reusing a stale page after a rebuild
 			// (its script/css files have hashed names, so they never go stale).
-			frame.src = "./doozdex-sidebar/index.html?v=" + Date.now();
+			frame.src = "./doozdex-sidebar/index.html?v=" + Date.now() + (MOBILE ? "&mobile=1" : ""); // mobile=1: phone-only options
 			frame.title = "DoozDex";
 			panel.appendChild(frame);
 		}

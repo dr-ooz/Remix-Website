@@ -176,6 +176,32 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const ids = abilityOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.value)] as const);
     return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
   });
+  // then a move (when no type / Pokemon / ability matches): lists the Pokemon that learn it, with the move's card on top
+  const previewMove = createMemo(() => {
+    const sf = searchFilter();
+    const pd = pokedex();
+    if (sf.length < 2 || !pd || previewType() || previewAbility()) return "";
+    if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
+    if (abilityOptions().some((o) => o.value && nameToId(o.value).includes(sf))) return "";
+    const ids = moveOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.label)] as const);
+    return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
+  });
+  // the moves whose cards show above the list: the picked "learns it" moves + the typed one
+  const cardMoves = () => {
+    const l = movesFilter().filter((m) => m[0] && m[1]).map((m) => m[0]);
+    const pm = previewMove();
+    return pm && !l.includes(pm) ? [...l, pm] : l;
+  };
+  // right-click a move card: who learns it and when (same panel as the Moves tab)
+  const [openMove, setOpenMove] = createSignal("");
+  const [pinnedMoves, setPinnedMoves] = usePinnedMoves();
+  const togglePin = (name: string) => setPinnedMoves((s) => { const n = new Set(s); if (n.has(name)) n.delete(name); else n.add(name); return n; });
+  const jumpToMoveDex = (name: string) => {
+    let top: any = window;
+    try { top = window.top ?? window; void top.location.href; } catch { top = window; }
+    if (typeof top.remixMoveGuideJump === "function") { top.remixMoveGuideJump(name); return; }
+    top.location.href = new URL("moveguide.html#move=" + encodeURIComponent(name), top.location.href).href;
+  };
   // the abilities whose cards show above the list: the picked ones + the typed one
   const cardAbilities = () => {
     const l = abilityFilter().filter(Boolean);
@@ -192,7 +218,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
 
     const pa = previewAbility();
     const pt = previewType();
-    const sf = pa || pt ? "" : nameToId(searchFilter()); // a typed type / ability filters by it, not by name
+    const pm = previewMove();
+    const sf = pa || pt || pm ? "" : nameToId(searchFilter()); // a typed type / ability / move filters by it, not by name
     const tf0 = typesFilter();
     // the typed type goes in a free Type slot (both full: it's ignored)
     const tf = pt && !tf0.includes(pt) && tf0.includes("") ? (() => { const x = [...tf0]; x[x.indexOf("")] = pt; return x; })() : tf0;
@@ -202,7 +229,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const typedId = nameToId(searchFilter());
     const typeNameHit = (p: PokemonData) => !!pt && nameToId((p as any).baseSpecies || p.name.split("-")[0]).startsWith(typedId);
     const af = cardAbilities();
-    const mf = movesFilter();
+    const mf = pm && !movesFilter().some((m) => m[0] === pm) ? [...movesFilter(), [pm, true] as [string, boolean]] : movesFilter();
 
     const standardMons: any[] = [];
     const signatureItemMons: any[] = [];
@@ -797,6 +824,27 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           </div>
         </Show>
 
+        {/* searching by move: the move's card on top (right-click: who learns it and when; double-click: MoveDex) */}
+        <Show when={cardMoves().length && moves()}>
+          <div class="flex flex-col border-x border-t" title="Right-click: who learns it and when · Double-click: open in the MoveDex">
+            <For each={cardMoves()}>
+              {(id) => (
+                <Show when={moves()![id]}>
+                  {(m) => (
+                    <Move
+                      data={m()}
+                      pinUnpin={() => togglePin(m().name)}
+                      pinned={pinnedMoves().has(m().name)}
+                      open={() => setOpenMove(m().name)}
+                      jump={() => jumpToMoveDex(m().name)}
+                    />
+                  )}
+                </Show>
+              )}
+            </For>
+          </div>
+        </Show>
+
         <div class="flex items-center gap-1 text-sm font-bold">
           <div class="flex flex-1 flex-col text-center">
             <div class="whitespace-nowrap">Click a Pokémon to see its full changes!</div>
@@ -851,9 +899,14 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         </div>
       </div>
 
+      <Show when={openMove()}>
+        <div class="relative min-h-0 flex-auto">
+          <LearnsMove move={openMove()} close={() => setOpenMove("")} datasetId={datasetId()!} />
+        </div>
+      </Show>
       <div
         ref={(el) => (parentRef = el)}
-        class={cn("flex-auto overflow-auto", groupedAndSorted().length > 0 && "border-t")}
+        class={cn("flex-auto overflow-auto", groupedAndSorted().length > 0 && "border-t", openMove() && "hidden")}
       >
         <RowVirtualizer class="border-x" virtualizer={virtualizer} items={groupedAndSorted()}>
           {(d) =>

@@ -45,6 +45,11 @@ const Layout = () => {
   const [screen, setScreen] = createSignal("pokedex");
   const [helpOpen, setHelpOpen] = createSignal(false);
   const [toolsEl, setToolsEl] = createSignal<HTMLDivElement>();
+  // mobile version (the site's phone mode loads the sidebar with ?mobile=1): the Type Chart can be hidden for more room
+  const MOBILE = new URLSearchParams(location.search).has("mobile");
+  // hidden by default on mobile (tap the Type Chart row to show it; the choice is remembered)
+  const [chartHidden, setChartHiddenRaw] = createSignal(MOBILE && (() => { try { return localStorage.getItem("dzChartHidden") !== "0"; } catch { return true; } })());
+  const setChartHidden = (v: boolean) => { setChartHiddenRaw(v); try { localStorage.setItem("dzChartHidden", v ? "1" : "0"); } catch { /* private mode */ } };
   // Moves tab: the Type Chart above the Move Search (default), or flipped (remembered per browser)
   const [chartFirst, setChartFirstRaw] = createSignal((() => { try { return localStorage.getItem("dzChartFirst") !== "0"; } catch { return true; } })());
   const flipMovesTab = () => {
@@ -53,15 +58,32 @@ const Layout = () => {
     try { localStorage.setItem("dzChartFirst", v ? "1" : "0"); } catch { /* private mode */ }
   };
   // a section label on the Moves tab; the top one carries the flip button
-  const SectionLabel = (props: { label: string; top: boolean }) => (
-    <div class="flex shrink-0 items-center px-1.5 pt-1 text-sm font-bold">
-      <span class="flex-1">{props.label}</span>
+  const SectionLabel = (props: { label: string; top: boolean; chart?: boolean }) => (
+    <div
+      class={cn("flex shrink-0 items-center gap-1 px-1.5 pt-1 text-sm font-bold", MOBILE && props.chart && "cursor-pointer")}
+      onClick={() => { if (MOBILE && props.chart) setChartHidden(!chartHidden()); }}
+    >
+      <span class="flex-1">
+        {props.label}
+        <Show when={MOBILE && props.chart && chartHidden()}>
+          <span class="ml-1 text-[11px] font-normal italic text-white/60">(hidden - tap to show)</span>
+        </Show>
+      </span>
+      <Show when={MOBILE && props.chart}>
+        <button
+          type="button"
+          class="cursor-pointer rounded border px-1 text-[10px] leading-[16px] font-normal text-white/70 hover:text-white"
+          title="Hide or show the Type Chart (more room for the Move Search)"
+        >
+          {chartHidden() ? "▾ Show" : "▴ Hide"}
+        </button>
+      </Show>
       <Show when={props.top}>
         <button
           type="button"
           class="cursor-pointer rounded border px-1 text-[10px] leading-[16px] font-normal text-white/70 hover:text-white"
           title="Swap the Type Chart and the Move Search"
-          onClick={flipMovesTab}
+          onClick={(e) => { e.stopPropagation(); flipMovesTab(); }}
         >
           ⇅ Swap
         </button>
@@ -161,8 +183,10 @@ const Layout = () => {
           </Match>
           <Match when={screen() === "moves"}>
             <div class="flex shrink-0 flex-col" style={{ order: chartFirst() ? 0 : 1 }}>
-              <SectionLabel label="Type Chart:" top={chartFirst()} />
-              <ScreenTypeChart />
+              <SectionLabel label="Type Chart:" top={chartFirst()} chart />
+              <Show when={!chartHidden()}>
+                <ScreenTypeChart />
+              </Show>
             </div>
             <div class="flex min-h-0 flex-auto flex-col overflow-hidden" style={{ order: chartFirst() ? 1 : 0 }}>
               <SectionLabel label="Move Search:" top={!chartFirst()} />
