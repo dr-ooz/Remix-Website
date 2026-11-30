@@ -147,7 +147,7 @@ const Layout = () => {
           >
             {helpOpen() ? "Close help" : "How to use"}
           </button>
-          <div ref={setToolsEl} class="flex min-h-0 gap-1 [&>*]:flex-1" />
+          <div ref={setToolsEl} class="flex min-h-0 flex-1 [&>div]:flex [&>div]:flex-1 [&>div]:gap-1 [&>div>*]:flex-1" />
         </div>
       </div>
       <Show when={helpOpen()}>

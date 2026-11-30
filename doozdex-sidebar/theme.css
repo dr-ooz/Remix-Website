@@ -173,12 +173,11 @@ select optgroup {
 }
 .dz-box-label i { margin-left: 0.35em; font-size: 0.6em; opacity: 0.85; }
 
-/* the two top tabs: outlined so they read as tabs, not filters; the open tab is the pressed / dimmed one */
+/* the two top tabs: outlined so they read as tabs, not filters; the open tab is blue, the other one grey */
 .dz-tab { border: 2px solid; transition: background-color .15s, color .15s; }
-.dz-tab-off { border-color: #7fa6d9; background: #121a2a; color: #ffffff; box-shadow: 0 0 6px #7fa6d955; }
-.dz-tab-off:hover { background: #1a2640; }
-.dz-tab-on { border-color: #ffffff40; background: #ffffff12; color: #ffffff8c; cursor: default;
-  text-shadow: 0 1px 0 #000, 0 -1px 0 #ffffff22; box-shadow: inset 0 2px 5px #000a; }
+.dz-tab-on { border-color: #7fa6d9; background: #121a2a; color: #ffffff; box-shadow: 0 0 6px #7fa6d955; cursor: default; }
+.dz-tab-off { border-color: #ffffff40; background: #ffffff0d; color: #ffffff8c; }
+.dz-tab-off:hover { background: #ffffff1a; color: #ffffffcc; }
 
 /* an ability's description above the list when filtering by it */
 .dz-abil-card { border-color: color-mix(in srgb, var(--color-white) 30%, transparent); background: color-mix(in srgb, var(--color-white) 6%, transparent); }

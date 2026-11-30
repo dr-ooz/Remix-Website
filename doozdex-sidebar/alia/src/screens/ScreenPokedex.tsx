@@ -585,21 +585,21 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         <Show when={props.toolsSlot}>
           {(slot) => (
             <Portal mount={slot()}>
-          <Show when={activeCount()}>
-            <Button class="px-0.5 py-0 text-[10px] leading-[1.05] whitespace-nowrap" title="Clear every filter" onclick={clearFilters}>
-              <span class="flex flex-col"><span>Clear</span><span>Filters</span></span>
-            </Button>
-          </Show>
-          <Button
-            class={cn("px-0.5 py-0 whitespace-nowrap", activeCount() && "dz-filter-on")}
-            title={filtersOpen() ? "Hide the filters" : "Show the filters"}
-            onclick={() => setFiltersOpen(!filtersOpen())}
-          >
-            <span class="flex flex-col text-[10px] leading-[1.05]">
-              <span>{filtersOpen() ? "Hide" : "Show"}</span>
-              <span>Filters{activeCount() ? ` (${activeCount()})` : ""}</span>
-            </span>
-          </Button>
+              {/* no filters on: one wide "Hide Filter Categories"; with filters: Hide Filters + Clear Filters side by side */}
+              <Button
+                class={cn("min-w-0 px-0.5 py-0 text-[10px] leading-[1.05]", activeCount() && "dz-filter-on")}
+                title={filtersOpen() ? "Hide the filter categories" : "Show the filter categories"}
+                onclick={() => setFiltersOpen(!filtersOpen())}
+              >
+                {activeCount()
+                  ? `${filtersOpen() ? "Hide" : "Show"} Filters (${activeCount()})`
+                  : `${filtersOpen() ? "Hide" : "Show"} Filter Categories`}
+              </Button>
+              <Show when={activeCount()}>
+                <Button class="min-w-0 px-0.5 py-0 text-[10px] leading-[1.05]" title="Clear every filter" onclick={clearFilters}>
+                  Clear Filters
+                </Button>
+              </Show>
             </Portal>
           )}
         </Show>
