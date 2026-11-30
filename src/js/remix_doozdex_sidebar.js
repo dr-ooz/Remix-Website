@@ -6,6 +6,12 @@
 	var KEY_OPEN = "remixDoozdexOpen";
 	var KEY_WIDTH = "remixDoozdexWidth";
 	var MIN_W = 360, MAX_W = 900, DEFAULT_W = 390;
+	// Phones / small touch screens get the mobile version: just the DoozDex, full screen, with a bar on top to open the
+	// full website (remembered). Desktop never changes (it needs a touch-only screen that is small).
+	var KEY_DESKTOP = "remixForceDesktop";
+	var TOUCH = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+	var PHONE = TOUCH && Math.min(screen.width, screen.height) <= 820;
+	var MOBILE = PHONE && load(KEY_DESKTOP) !== "1";
 
 	function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 	function save(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
@@ -26,7 +32,22 @@
 		"#dz-reopen{position:fixed;top:8px;left:0;z-index:2000;border:2px solid #ff6fb1;border-left:0;border-radius:0 10px 10px 0;" +
 		"background:#ef1c7b;color:#fff;font:bold 15px/1.15 sans-serif;padding:9px 12px 9px 10px;cursor:pointer;display:none;text-align:left;" +
 		"box-shadow:0 2px 8px rgba(0,0,0,.45)}" +
-		"#dz-reopen:hover{background:#ff3d93}body:not(.dz-open) #dz-reopen{display:block}";
+		"#dz-reopen:hover{background:#ff3d93}body:not(.dz-open) #dz-reopen{display:block}" +
+		// mobile version: the panel is the whole page; the rest of the site is hidden until "View the full website"
+		"body.dz-mobile{margin:0!important;overflow:hidden}" +
+		"body.dz-mobile>*:not(#dz-panel){display:none!important}" +
+		"body.dz-mobile #dz-panel{display:flex!important;flex-direction:column;width:100vw;height:100dvh;border:0;box-shadow:none;background:#17141c}" +
+		"body.dz-mobile #dz-panel iframe{flex:1 1 auto;height:auto;min-height:0}" +
+		"body.dz-mobile #dz-grip,body.dz-mobile #dz-close,body.dz-mobile #dz-reopen{display:none!important}" +
+		"#dz-mobilebar{display:none;flex:none;align-items:center;gap:8px;padding:6px 8px;background:#221d2a;border-bottom:2px solid #8a5ab8;" +
+		"color:#e6dcff;font:12px/1.3 sans-serif}" +
+		"body.dz-mobile #dz-mobilebar{display:flex}" +
+		"#dz-mobilebar span{flex:1 1 auto}#dz-mobilebar b{color:#c9a6ef}" +
+		"#dz-mobilebar button{flex:none;border:2px solid #ff6fb1;border-radius:8px;background:#ef1c7b;color:#fff;font:bold 13px/1.1 sans-serif;" +
+		"padding:7px 10px;cursor:pointer}" +
+		// a phone that chose the full website: a small button back to the mobile version
+		"#dz-tomobile{position:fixed;right:8px;bottom:8px;z-index:2100;border:2px solid #8a5ab8;border-radius:8px;background:#221d2a;" +
+		"color:#e6dcff;font:bold 13px/1 sans-serif;padding:8px 10px}";
 
 	var panel, frame;
 
@@ -47,6 +68,20 @@
 			'<button type="button" id="dz-close" title="Close the DoozDex sidebar">&times;</button>';
 		document.body.appendChild(panel);
 		panel.querySelector("#dz-close").onclick = function () { window.remixToggleDoozdex(false); };
+		var bar = document.createElement("div");
+		bar.id = "dz-mobilebar";
+		bar.innerHTML = "<span><b>Mobile version</b>: just the DoozDex (Pok&eacute;mon, abilities, moves, type chart). " +
+			"The calc and guides are on the full website.</span><button type='button'>View the full website</button>";
+		bar.querySelector("button").onclick = function () { save(KEY_DESKTOP, "1"); location.reload(); };
+		panel.insertBefore(bar, panel.firstChild);
+		if (PHONE && !MOBILE) {
+			var back = document.createElement("button");
+			back.type = "button";
+			back.id = "dz-tomobile";
+			back.innerHTML = "&#128241; Mobile version";
+			back.onclick = function () { save(KEY_DESKTOP, "0"); location.reload(); };
+			document.body.appendChild(back);
+		}
 		var reopen = document.createElement("button");
 		reopen.type = "button";
 		reopen.id = "dz-reopen";
@@ -96,6 +131,20 @@
 	function init() {
 		build();
 		setWidth(Number(load(KEY_WIDTH)) || DEFAULT_W);
+		if (MOBILE) {
+			// phone-sized layout (the pages have no viewport tag, so phones would show them zoomed out)
+			if (!document.querySelector("meta[name=viewport]")) {
+				var vp = document.createElement("meta");
+				vp.name = "viewport";
+				vp.content = "width=device-width, initial-scale=1";
+				document.head.appendChild(vp);
+			}
+			document.body.classList.add("dz-mobile");
+			var open = load(KEY_OPEN);
+			window.remixToggleDoozdex(true);
+			if (open !== null) save(KEY_OPEN, open); // the desktop's open/closed choice stays as it was
+			return;
+		}
 		window.remixToggleDoozdex(load(KEY_OPEN) !== "0"); // open by default; closing it is remembered
 	}
 

@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+    <!-- phones (touch-only, small screen) get the mobile version (remix_doozdex_sidebar.js); its viewport has to be set before layout -->
+    <script>(function(){try{if(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=820&&localStorage.getItem("remixForceDesktop")!=="1")document.write('<meta name="viewport" content="width=device-width, initial-scale=1">')}catch(e){}})();</script>
     <link rel="icon" href="./img/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="256x256" href="./img/favicon.png">
     <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
@@ -36,6 +38,6 @@
 <script src="./js/remix_type_colors.js?b98ab375"></script>
 <script src="./js/remix_sheet_editor.js?57dc72b9"></script>
 <script src="./js/remix_moveguide.js?8f95998e"></script>
-<script src="./js/remix_doozdex_sidebar.js?e296b649"></script>
+<script src="./js/remix_doozdex_sidebar.js?6aa415a3"></script>
 </body>
 </html>

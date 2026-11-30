@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+    <!-- phones (touch-only, small screen) get the mobile version (remix_doozdex_sidebar.js); its viewport has to be set before layout -->
+    <script>(function(){try{if(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=820&&localStorage.getItem("remixForceDesktop")!=="1")document.write('<meta name="viewport" content="width=device-width, initial-scale=1">')}catch(e){}})();</script>
     <link rel="icon" href="./img/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="256x256" href="./img/favicon.png">
     <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
@@ -1703,7 +1705,7 @@ function toggleTheme() {
     <script type="text/javascript" src="./js/remix_bossguide.js?97bcaed2"></script>
     <script type="text/javascript" src="./js/remix_compact.js?67af1f46"></script>
     <script type="text/javascript" src="./js/remix_sections.js?139b1464"></script>
-    <script type="text/javascript" src="./js/remix_doozdex_sidebar.js?e296b649"></script>
+    <script type="text/javascript" src="./js/remix_doozdex_sidebar.js?6aa415a3"></script>
 </div>
 
 <div class="credits"><b>Ultra Remix Calc edits by Dooz.</b> <i><a href="https://calc.pokemonshowdown.com/" target="_blank" rel="noopener">Base Damage Calc</a> mechanics created by Honko and maintained by Austin and Kris.</i></div>
