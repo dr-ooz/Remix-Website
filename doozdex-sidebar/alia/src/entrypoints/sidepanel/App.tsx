@@ -1,10 +1,50 @@
 import { createSignal, onMount, For, Switch, Match, Show } from "solid-js";
 
+// tab labels, two lines each
+const TAB_LINES: Record<string, string[]> = { pokedex: ["Pokemon", "& Abilities"], moves: ["Moves &", "Type Chart"] };
+
+// "How to use": what the sidebar does + the credit to Alia
+const HelpPanel = (props: { onClose: () => void }) => {
+  const H = (p: { t: string }) => <b class="mt-2 block text-[13px] text-[#c9a6ef]">{p.t}</b>;
+  return (
+    <div class="mx-1 mb-1 max-h-[60vh] shrink-0 overflow-auto rounded border-2 border-[#8a5ab8] bg-[#221d2a] p-2 text-xs leading-snug">
+      <div class="flex items-center justify-between">
+        <b class="text-sm text-[#c9a6ef]">How to use the DoozDex sidebar</b>
+        <button class="cursor-pointer px-1 text-[#a59cb3]" onClick={() => props.onClose()}>✕</button>
+      </div>
+      <H t="Pokemon & Abilities tab" />
+      <ul class="ml-4 list-disc">
+        <li><b>Search anything</b>: a Pokémon, type, ability, move, item or filter. Picking a type / ability / move from the suggestions adds it as a filter.</li>
+        <li><b>Click a Pokémon</b> to see its full changes, learnset and type chart.</li>
+        <li><b>Type</b> (up to 2, pick one twice for a pure type), <b>Abilities</b> (up to 3) and <b>Moves</b> (as many as you like): picks show as chips, ✕ removes one, click a move chip to switch between "learns it" and "doesn't learn it".</li>
+        <li><b>New Pokemon</b>: click once for Dooz's new Pokémon and Doozian forms (you can choose which section comes first), again for the ones that aren't, again for unchanged designs, again to turn it off.</li>
+        <li><b>Signature Item</b> and <b>Type Changed</b>: click for only those, again for only the ones without, again to turn off.</li>
+        <li><b>New Evo Lines</b>: whole evolution lines that gained a new Pokémon.</li>
+        <li><b>Sort</b> by dex order, A-Z or a stat (click again to reverse). Forms like Minior, Rotom or Castform fold into one row: click it to open them.</li>
+        <li><b>Clear Filters</b> resets everything; <b>Hide Filters</b> folds the filter area away.</li>
+      </ul>
+      <H t="Moves & Type Chart tab" />
+      <ul class="ml-4 list-disc">
+        <li><b>Type Chart</b>: pick a Pokémon (and an ability / item) to see what hits it; abilities that change the chart can be shown together. ⇅ Swap puts the Move Search on top.</li>
+        <li><b>Move Search</b>: type a type, an effect (Recoil, Priority, Setup...) or a move name; a Pokémon's full name lists its learnset.</li>
+        <li>Click a move for options, double-click to open it in the MoveDex (again to jump to its next spot), the corner pins it, right-click shows who learns it.</li>
+        <li><b>Effect</b> sorts by the MoveDex categories; <b>Rarity</b> by how many Pokémon learn a move (tiers can be hidden).</li>
+      </ul>
+      <div class="mt-3 border-t border-[#8a5ab8]/50 pt-2 text-center">
+        Thanks to{" "}
+        <a href="https://alicedcodes.github.io" target="_blank" rel="noopener" class="font-bold text-[#c9a6ef] underline">Alia</a>{" "}
+        for her help on the sidebar functionality!
+      </div>
+    </div>
+  );
+};
+
 const Layout = () => {
   const [inputValue, setInputValue] = createSignal(DATASET_IDS[0]!.value);
   const [updatingData, setUpdatingData] = createSignal(false);
   const [screen, setScreen] = createSignal("pokedex");
   const [helpOpen, setHelpOpen] = createSignal(false);
+  const [toolsEl, setToolsEl] = createSignal<HTMLDivElement>();
   // Moves tab: the Type Chart above the Move Search (default), or flipped (remembered per browser)
   const [chartFirst, setChartFirstRaw] = createSignal((() => { try { return localStorage.getItem("dzChartFirst") !== "0"; } catch { return true; } })());
   const flipMovesTab = () => {
@@ -82,58 +122,42 @@ const Layout = () => {
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
     >
-      {/* Remix: credit to Alia + the Help panel */}
-      <div class="flex shrink-0 items-center gap-1 px-1 pt-1">
-        {/* one row: the text shrinks to the row's width (container query units) */}
-        <div class="min-w-0 flex-1 px-1 py-[3px] text-center leading-none [container-type:inline-size]">
-          <span class="whitespace-nowrap" style={{ "font-size": "min(12px, 3.55cqi)" }}>
-            Thanks to{" "}
-            <a href="https://alicedcodes.github.io" target="_blank" rel="noopener" class="font-bold text-[#c9a6ef] underline">
-              Alia
-            </a>{" "}
-            for her help on the sidebar functionality!
-          </span>
-        </div>
-        <Button
-          class="h-[20px] shrink-0 border-2 border-[#8a5ab8] bg-[#221d2a] px-1.5 text-[11px] leading-none font-bold text-[#c9a6ef]"
-          onClick={() => setHelpOpen(!helpOpen())}
-        >
-          Help?
-        </Button>
-      </div>
-      <Show when={helpOpen()}>
-        <div class="mx-1 mt-1 shrink-0 rounded border-2 border-[#8a5ab8] bg-[#221d2a] p-2 text-xs">
-          <div class="mb-1 flex items-center justify-between">
-            <b class="text-sm text-[#c9a6ef]">DoozDex sidebar help</b>
-            <button class="cursor-pointer px-1 text-[#a59cb3]" onClick={() => setHelpOpen(false)}>
-              ✕
-            </button>
-          </div>
-          <p class="text-[#a59cb3] italic">Guides and instructions coming soon.</p>
-        </div>
-      </Show>
-
-      <div class="flex h-8 shrink-0 gap-1 p-1">
+      {/* Remix header: the two tabs (outlined, two lines each) + a side column (How to use; the Pokemon tab's
+          Clear / Hide Filters buttons are put into toolsSlot by ScreenPokedex) */}
+      <div class="flex shrink-0 gap-1 p-1">
         <For each={SCREENS}>
           {(page) => (
-            <Button
-              class="flex-1"
+            <button
+              type="button"
+              class={cn("dz-tab flex-1 cursor-pointer rounded-md px-1 py-0.5 text-[15px] leading-[1.1] font-bold", screen() === page.value ? "dz-tab-on" : "dz-tab-off")}
               onClick={() => {
                 setScreen(page.value);
                 void storage.setItem("session:screen", page.value);
               }}
-              disabled={screen() === page.value}
             >
-              {page.label}
-            </Button>
+              <For each={TAB_LINES[page.value] ?? [page.label]}>{(line) => <span class="block">{line}</span>}</For>
+            </button>
           )}
         </For>
+        <div class="flex w-[112px] shrink-0 flex-col gap-1">
+          <button
+            type="button"
+            class="h-[20px] cursor-pointer rounded border-2 border-[#8a5ab8] bg-[#221d2a] px-1 text-[11px] leading-none font-bold text-[#c9a6ef] hover:bg-[#2d2538]"
+            onClick={() => setHelpOpen(!helpOpen())}
+          >
+            {helpOpen() ? "Close help" : "How to use"}
+          </button>
+          <div ref={setToolsEl} class="flex min-h-0 gap-1 [&>*]:flex-1" />
+        </div>
       </div>
+      <Show when={helpOpen()}>
+        <HelpPanel onClose={() => setHelpOpen(false)} />
+      </Show>
 
       <div class="flex flex-auto flex-col overflow-hidden">
         <Switch>
           <Match when={screen() === "pokedex"}>
-            <ScreenPokedex datasetId={datasetId()} />
+            <ScreenPokedex datasetId={datasetId()} toolsSlot={toolsEl()} />
           </Match>
           <Match when={screen() === "moves"}>
             <div class="flex shrink-0 flex-col" style={{ order: chartFirst() ? 0 : 1 }}>

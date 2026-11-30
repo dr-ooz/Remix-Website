@@ -302,7 +302,9 @@
   "Neurego",
   "Chrysalyx",
   "Guzzleon",
-  "Alibite"
+  "Alibite",
+  "Castform-Sandy",
+  "Mewlong"
  ],
  "redesigned": [
   "Swablu",
@@ -332,7 +334,7 @@
   "Medicham-Mega",
   "Lanturn"
  ],
- "_readme": "Dooz's list (2026-11-22). doozian = proper Doozian forms; new = new pre-evolutions/evolutions that are their own Pokemon (listed at the end, after a divider; also Doozian); redesigned = redesigned but not Doozian (not 'Unchanged'). A line includes its Megas. Castform-Sandy and Zygarde-Core stay regular. The new section is listed in this order (Bounsour first). newOrder = the New Pokemon section in order (a name may also be in the main list: Pupulse line, Miltick, Wackitt show twice); renamed = a last \"Renamed\" section (these also stay in the main list); mainExclude = only in the New section.",
+ "_readme": "Dooz's list (2026-11-22). doozian = proper Doozian forms; new = new pre-evolutions/evolutions that are their own Pokemon (listed at the end, after a divider; also Doozian); redesigned = redesigned but not Doozian (not 'Unchanged'). A line includes its Megas. Zygarde-Core stays regular (Castform-Sandy is in the New section since 2026-11-30). The new section is listed in this order (Bounsour first). newOrder = the New Pokemon section in order (a name may also be in the main list: Pupulse line, Miltick, Wackitt show twice); renamed = a last \"Renamed\" section (these also stay in the main list); mainExclude = only in the New section.",
  "newOrder": [
   "Bounsour",
   "Pupulse",
@@ -342,6 +344,7 @@
   "Miltick",
   "Wackitt",
   "Kangakid",
+  "Mewlong",
   "Lunare",
   "Scnypper",
   "Pindle",
@@ -352,6 +355,7 @@
   "Chimpower",
   "Snagghoul",
   "Primora",
+  "Castform-Sandy",
   "Georupt-Magma",
   "Georupt-Steam",
   "Tapu Bibi",

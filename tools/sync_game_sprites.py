@@ -87,7 +87,8 @@ def icon(member):
 
 # site-only size tweaks (the game icon stays as it is): calc sprite file -> scale, shrunk around its feet / centre
 SITE_SCALE = {"lugia": 0.85,  # Clefable (Lugia slot): wings were cut off in the sidebar; body ~ Cryptfable's (Dooz 2026-11-30)
-              "clefable": 1.05}  # Cryptfable (Clefable slot) 5% bigger
+              "clefable": 1.05,  # Cryptfable (Clefable slot) 5% bigger
+              "druddigon": 1.07, "aerodactyl": 1.07, "aerodactyl-mega": 1.07}  # a bit bigger (Dooz 2026-11-30)
 # site-only pixel fixes after the scale: calc sprite file -> {(x, y): RGBA}
 SITE_PIXELS = {"lugia": {(12, 19): (255, 255, 255, 255), (12, 20): (82, 164, 180, 255)}}  # 2nd eye lost in the 0.85 shrink
 

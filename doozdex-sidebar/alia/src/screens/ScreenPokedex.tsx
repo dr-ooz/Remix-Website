@@ -1,8 +1,9 @@
+import { Portal } from "solid-js/web";
 import { statBars, ROW_H_BARS } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
-import { useItemInfo, itemIconUrl, useCalcData } from "@/utils/calcData";
+import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
@@ -35,10 +36,11 @@ const FORM_GRID_ROW_H = 30;
 const stripH = (species: string, n: number) =>
   FORM_GRID[species] ? Math.ceil(n / FORM_GRID[species]!) * FORM_GRID_ROW_H + 4 : FORMS_STRIP_H;
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
-const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon" };
+const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
+  "Dragonite-Mega": "Dragon Scale", "Kingler-Mega": "Chipped Tooth" };
 const cycle = (v: number) => (v === 0 ? 1 : v === 1 ? -1 : 0); // a main filter: off -> on -> reversed -> off
 
-export const ScreenPokedex = (props: { datasetId: string }) => {
+export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElement }) => {
   onMount(() => useOPT()![1](null));
 
   const datasetId = useDatasetId();
@@ -76,8 +78,12 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
   const [itemPick, setItemPick] = createSignal("");
   // Mega: only Mega Evolutions, each under its base form (the base forms can be hidden)
   const [megaOnly, setMegaOnly] = createSignal(false);
+  // New Evo Lines: whole families (dex-order lines) that hold a new Pokemon (Dooz's "new" list)
+  const [evoLines, setEvoLines] = createSignal(false);
+  const newLineFams = createMemo(() => new Set(Object.values(pokedex() ?? {}).filter((p: any) => p.doozianNew).map((p: any) => p.family)));
   const [hideBase, setHideBase] = createSignal(false);
   const itemInfo = useItemInfo();
+  const abilityDescs = useAbilityDescs();
   // abilities that include other abilities' effects, per Pokemon (from the calc: Star Power -> Levitate...)
   const calcData = useCalcData();
   // the filter block can fold away (remembered)
@@ -85,10 +91,10 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
   const setFiltersOpen = (v: boolean) => { setFiltersOpenRaw(v); try { localStorage.setItem("dzFiltersOpen", v ? "1" : "0"); } catch { /* private mode */ } };
   const activeCount = () =>
     typesFilter().filter(Boolean).length + abilityFilter().filter(Boolean).length + movesFilter().filter((m) => m[0]).length +
-    (sigState() ? 1 : 0) + (doozState() ? 1 : 0) + (tcState() ? 1 : 0) + (itemPick() ? 1 : 0) + (megaOnly() ? 1 : 0);
+    (sigState() ? 1 : 0) + (doozState() ? 1 : 0) + (tcState() ? 1 : 0) + (itemPick() ? 1 : 0) + (megaOnly() ? 1 : 0) + (evoLines() ? 1 : 0);
   const clearFilters = () => {
     setTypesFilter(["", ""]); setAbilityFilter(["", "", ""]); setMovesFilter([]);
-    setSigState(0); setDoozState(0); setTcState(0); setItemPick(""); setMegaOnly(false);
+    setSigState(0); setDoozState(0); setTcState(0); setItemPick(""); setMegaOnly(false); setEvoLines(false);
   };
 
   // moves: any number, each [move, learns it?]
@@ -226,6 +232,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
       if ((sigState() === 1 || ip) && /-Mega(-[XY])?$/.test(p.name) &&
           !(MEGA_STONE_ITEMS[p.name] && (!ip || MEGA_STONE_ITEMS[p.name] === ip))) continue;
       if (megaOnly() && !/-Mega(-[XY])?$/.test(p.name)) continue;
+      if (evoLines() && !newLineFams().has((p as any).family)) continue;
 
       if (af.length > 0) {
         const sigItem = datasetData?.signatureItems[id];
@@ -515,7 +522,8 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
   // everything the search box can suggest, Pokemon first (like the Showdown dex)
   const FILTERS = [
     { label: "Signature Item", tag: "Filter", kind: "filter", value: "sig" },
-    { label: "Doozian Form", tag: "Filter", kind: "filter", value: "doozian" },
+    { label: "New Pokemon", tag: "Filter", kind: "filter", value: "doozian" },
+    { label: "New Evo Lines", tag: "Filter", kind: "filter", value: "evolines" },
     { label: "Type Changed", tag: "Filter", kind: "filter", value: "typeChanged" },
     { label: "Mega", tag: "Filter", kind: "filter", value: "mega" },
   ];
@@ -552,6 +560,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
     else if (s.kind === "item") setItemPick(s.value);
     else if (s.value === "sig") setSigState(1);
     else if (s.value === "doozian") setDoozState(1);
+    else if (s.value === "evolines") setEvoLines(true);
     else if (s.value === "typeChanged") setTcState(1);
     else if (s.value === "mega") setMegaOnly(true);
     setFiltersOpen(true);
@@ -568,15 +577,21 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
             onPick={pickSuggestion}
             max={10}
             placeholder="Search anything..."
-            title="Pokémon, types, abilities, moves, items, or a filter (Signature Item, Doozian Form, Type Changed)"
+            title="Pokémon, types, abilities, moves, items, or a filter (New Pokemon, Signature Item, Type Changed, New Evo Lines)"
           />
+        </div>
+
+        {/* Clear / Hide Filters live in the header's side column (App.tsx), under "How to use" */}
+        <Show when={props.toolsSlot}>
+          {(slot) => (
+            <Portal mount={slot()}>
           <Show when={activeCount()}>
-            <Button class="flex-none px-1.5 py-0 text-[10px] leading-[1.05] whitespace-nowrap" title="Clear every filter" onclick={clearFilters}>
+            <Button class="px-0.5 py-0 text-[10px] leading-[1.05] whitespace-nowrap" title="Clear every filter" onclick={clearFilters}>
               <span class="flex flex-col"><span>Clear</span><span>Filters</span></span>
             </Button>
           </Show>
           <Button
-            class={cn("flex-none px-1.5 py-0 whitespace-nowrap", activeCount() && "dz-filter-on")}
+            class={cn("px-0.5 py-0 whitespace-nowrap", activeCount() && "dz-filter-on")}
             title={filtersOpen() ? "Hide the filters" : "Show the filters"}
             onclick={() => setFiltersOpen(!filtersOpen())}
           >
@@ -585,27 +600,30 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
               <span>Filters{activeCount() ? ` (${activeCount()})` : ""}</span>
             </span>
           </Button>
-        </div>
+            </Portal>
+          )}
+        </Show>
 
         <Show when={filtersOpen()}>
-        <div class="flex gap-1">
+        <div class="grid grid-cols-2 gap-1">
           <For each={[
+            { on: "New Pokemon", off: "Not New / Doozian", third: "Unchanged", v: doozState, set: setDoozState },
             { on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
-            { on: "Doozian Form", off: "Not Doozian", third: "Unchanged", v: doozState, set: setDoozState },
             { on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
+            { on: "New Evo Lines", toggle: true, v: () => (evoLines() ? 1 : 0), set: (v: number) => setEvoLines(!!v) },
           ]}>
             {(f) => (
               <Button
                 class={cn("flex-1 text-xs", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
-                title={(f as any).third ? "Click: Doozian forms · again: not Doozian · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
-                onclick={() => f.set((f as any).third ? (f.v() === 0 ? 1 : f.v() === 1 ? -1 : f.v() === -1 ? 2 : 0) : cycle(f.v()))}
+                title={(f as any).toggle ? "Whole evolution lines that gained a new Pokemon (click again: off)" : (f as any).third ? "Click: new Pokemon + Doozian forms · again: the rest · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
+                onclick={() => (f as any).set((f as any).toggle ? (f.v() ? 0 : 1) : (f as any).third ? (f.v() === 0 ? 1 : f.v() === 1 ? -1 : f.v() === -1 ? 2 : 0) : cycle(f.v()))}
               >
-                {f.v() === 2 ? (f as any).third : f.v() === -1 ? f.off : f.on}
+                {f.v() === 2 ? (f as any).third : f.v() === -1 ? (f as any).off : f.on}
               </Button>
             )}
           </For>
           <Show when={megaOnly()}>
-            <Button class="dz-filter-on flex-none px-2 text-xs font-bold" title="Remove the Mega filter" onclick={() => setMegaOnly(false)}>
+            <Button class="dz-filter-on col-span-2 px-2 text-xs font-bold" title="Remove the Mega filter" onclick={() => setMegaOnly(false)}>
               Mega ✕
             </Button>
           </Show>
@@ -721,6 +739,20 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
             )}
           </For>
         </div>
+
+        {/* searching by ability: each picked ability's in-game description on top (up to 3) */}
+        <Show when={abilityFilter().some(Boolean)}>
+          <div class="flex flex-col gap-1">
+            <For each={abilityFilter().filter(Boolean)}>
+              {(a) => (
+                <div class="dz-abil-card rounded border px-2 py-1 text-[12px] leading-snug">
+                  <b class="text-[13px]">{abilityOptions().find((o) => o.value === a)?.label ?? a}</b>
+                  <span class="text-white/80"> - {abilityDescs()?.[abilityOptions().find((o) => o.value === a)?.label ?? a] ?? "..."}</span>
+                </div>
+              )}
+            </For>
+          </div>
+        </Show>
 
         <div class="flex items-center gap-1 text-sm font-bold">
           <div class="flex flex-1 flex-col text-center">

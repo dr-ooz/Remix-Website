@@ -49,3 +49,17 @@ export const useEffectCats = () => {
   }
   return effectCats;
 };
+
+// abilities.json (build_data.py): ability -> its in-game description (shown above the list when filtering by ability)
+const [abilityDescs, setAbilityDescs] = createSignal<Record<string, string> | null>(null);
+let abilitiesStarted = false;
+export const useAbilityDescs = () => {
+  if (!abilitiesStarted) {
+    abilitiesStarted = true;
+    fetch(((globalThis as any).__DZ_BASE ?? "") + "abilities.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setAbilityDescs(d))
+      .catch(() => { /* no descriptions then */ });
+  }
+  return abilityDescs;
+};

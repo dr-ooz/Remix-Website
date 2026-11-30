@@ -186,6 +186,7 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Dratini",
                 "Dragonair",
                 "Dragonite",
+                "Dragonite-Mega",
                 "Kingdra"
             ],
             "boost": {
@@ -329,6 +330,7 @@ exports.REMIX_ITEM_EFFECTS = {
     "Chipped Tooth": [
         {
             "species": [
+                "Alibite",
                 "Seviper",
                 "Snubbull",
                 "Granbull"
@@ -352,7 +354,8 @@ exports.REMIX_ITEM_EFFECTS = {
         {
             "species": [
                 "Krabby",
-                "Kingler"
+                "Kingler",
+                "Kingler-Mega"
             ],
             "abilities": [
                 "Battle Armor",
@@ -362,7 +365,8 @@ exports.REMIX_ITEM_EFFECTS = {
         {
             "species": [
                 "Krabby",
-                "Kingler"
+                "Kingler",
+                "Kingler-Mega"
             ],
             "drainPct": 50
         }

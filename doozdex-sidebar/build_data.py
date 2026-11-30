@@ -345,6 +345,8 @@ if os.path.exists(guide_path):
                 cats[-1]["moves"].append(mid)
     for i, mid in enumerate(eff):
         moves[mid]["effectOrder"] = i
+    with open(os.path.join(OUT, "abilities.json"), "w", encoding="utf8") as f:  # ability -> in-game description
+        json.dump({str(a[0]).replace("’", "'"): a[1] for a in read("abilities.json") if a[0] and not str(a[0]).startswith("OLD ")}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(OUT, "effect_cats.json"), "w", encoding="utf8") as f:
         json.dump([{"name": c["name"], "moves": c["moves"]} for c in cats if c["moves"]], f, ensure_ascii=False, separators=(",", ":"))
 

@@ -184,6 +184,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Dratini",
     "Dragonair",
     "Dragonite",
+    "Dragonite-Mega",
     "Kingdra"
    ],
    "boost": {
@@ -327,6 +328,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
  "Chipped Tooth": [
   {
    "species": [
+    "Alibite",
     "Seviper",
     "Snubbull",
     "Granbull"
@@ -350,7 +352,8 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
   {
    "species": [
     "Krabby",
-    "Kingler"
+    "Kingler",
+    "Kingler-Mega"
    ],
    "abilities": [
     "Battle Armor",
@@ -360,7 +363,8 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
   {
    "species": [
     "Krabby",
-    "Kingler"
+    "Kingler",
+    "Kingler-Mega"
    ],
    "drainPct": 50
   }

@@ -220,6 +220,7 @@
     "Dratini",
     "Dragonair",
     "Dragonite",
+    "Dragonite-Mega",
     "Kingdra"
    ],
    "boost": {
@@ -363,6 +364,7 @@
  "Chipped Tooth": [
   {
    "species": [
+    "Alibite",
     "Seviper",
     "Snubbull",
     "Granbull"
@@ -386,7 +388,8 @@
   {
    "species": [
     "Krabby",
-    "Kingler"
+    "Kingler",
+    "Kingler-Mega"
    ],
    "abilities": [
     "Battle Armor",
@@ -396,7 +399,8 @@
   {
    "species": [
     "Krabby",
-    "Kingler"
+    "Kingler",
+    "Kingler-Mega"
    ],
    "drainPct": 50
   }
