@@ -28,7 +28,7 @@ const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4
 const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open: just the label)
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
 // species with many look-alike forms: folded under the first one (folded by default in the item groups)
-const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys"];
+const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castform"];
 // folded forms shown as a grid (columns) instead of one strip: Silvally's 17 Memory forms = 9 on top, 8 below
 const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
@@ -449,7 +449,7 @@ export const ScreenPokedex = (props: { datasetId: string }) => {
       const defOpen = !(sigState() === 1 || ip);
       // Minior colors + Furfrou trims stay folded until the viewer opens them, as long as every form is listed (plain
       // dex, a name search, Fur Coat...); a filter only some forms pass (one trim's ability) shows those forms in full
-      const FOLD_ALWAYS = ["Minior", "Furfrou", "Silvally", "Rotom", "Deoxys"];
+      const FOLD_ALWAYS = ["Minior", "Furfrou", "Silvally", "Rotom", "Deoxys", "Castform"];
       const allForms: Record<string, number> = {};
       Object.values(data).forEach((p) => { const sp = speciesOf(p as PokemonData); if (sp) allForms[sp] = (allForms[sp] ?? 0) + 1; });
       rows.forEach((r, i) => {

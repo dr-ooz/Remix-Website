@@ -157,7 +157,7 @@ Nosepass, Probopass
 Swablu, Altaria, Altaria-Mega
 Lunare, Absol, Absol-Mega
 Castform, Castform-Sunny, Castform-Rainy, Castform-Snowy, Castform-Sandy
-Snorunt, Froslass, Froslass-Mega, Glalie, Glalie-Mega
+Snorunt, Glalie, Glalie-Mega, Froslass, Froslass-Mega
 Spheal, Sealeo, Walrein
 Slakoth, Vigoroth, Slaking
 Feebas, Milotic
