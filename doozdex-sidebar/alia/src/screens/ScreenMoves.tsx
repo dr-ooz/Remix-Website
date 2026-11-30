@@ -27,9 +27,10 @@ export function ScreenMoves() {
     for (const p of Object.values(px)) {
       for (const m of p.learntMoves) u.add(nameToId(m[0]));
     }
-    // moves nobody learns right now (Steel Wingbeat, Thunder Wave...) still show; only Z-Moves and Struggle don't
-    const isZ = (n: number) => (n >= 622 && n <= 658) || (n >= 695 && n <= 703) || n === 719 || (n >= 723 && n <= 728);
-    for (const m of Object.values(moves() ?? {})) if (!isZ(m.num) && m.num !== 165) u.add(nameToId(m.name));
+    // moves nobody learns right now (Steel Wingbeat, Thunder Wave, exclusive Z-Moves...) still show; only the generic
+    // type Z-Moves (Breakneck Blitz ... Twinkle Tackle, 622-657) and Struggle don't
+    const genericZ = (n: number) => n >= 622 && n <= 657;
+    for (const m of Object.values(moves() ?? {})) if (!genericZ(m.num) && m.num !== 165) u.add(nameToId(m.name));
 
     return u;
   });
