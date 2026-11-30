@@ -10,13 +10,14 @@ interface InputProps extends Solid.JSX.InputHTMLAttributes<HTMLInputElement> {
   suggest?: Suggestion[];
   onPick?: (item: any) => void;
   max?: number;
+  rankFirst?: boolean; // order by rank (kind) first, then exact / starts / contains
 }
 const labelOf = (s: Suggestion) => (typeof s === "string" ? s : s.label);
 
 const key = (s: string) => s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export const Input = (props: InputProps) => {
-  const [local, rest] = splitProps(props, ["class", "autocompleteList", "suggest", "onPick", "oninput", "onInput", "max"]);
+  const [local, rest] = splitProps(props, ["class", "autocompleteList", "suggest", "onPick", "oninput", "onInput", "max", "rankFirst"]);
   const [text, setText] = createSignal("");
   const [open, setOpen] = createSignal(false);
   const [active, setActive] = createSignal(0);
@@ -31,10 +32,15 @@ export const Input = (props: InputProps) => {
       const k = key(labelOf(n));
       if (k === q) { if (typeof n !== "string") exact.push(n); continue; }
       if (k.startsWith(q)) starts.push(n);
-      else if (k.includes(q)) has.push(n);
+      // rankFirst: only at the start of a word ("ste" -> Georupt-Steam, not Cloyster / "interactionS TErrain")
+      else if (local.rankFirst ? labelOf(n).split(/[^A-Za-z0-9]+/).some((w) => key(w).startsWith(q)) : k.includes(q)) has.push(n);
     }
     const r = (x: Suggestion) => (typeof x === "string" ? 0 : x.rank ?? 0);
     const by = (a: Suggestion, b: Suggestion) => r(a) - r(b);
+    if (local.rankFirst) {
+      const tier = (x: Suggestion) => (exact.includes(x) ? 0 : starts.includes(x) ? 1 : 2);
+      return [...exact, ...starts, ...has].sort((a, b) => r(a) - r(b) || tier(a) - tier(b)).slice(0, local.max ?? 8);
+    }
     return [...exact.sort(by), ...starts.sort(by), ...has.sort(by)].slice(0, local.max ?? 8);
   });
 

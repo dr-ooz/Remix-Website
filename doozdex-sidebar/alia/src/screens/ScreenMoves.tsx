@@ -27,6 +27,9 @@ export function ScreenMoves() {
     for (const p of Object.values(px)) {
       for (const m of p.learntMoves) u.add(nameToId(m[0]));
     }
+    // moves nobody learns right now (Steel Wingbeat, Thunder Wave...) still show; only Z-Moves and Struggle don't
+    const isZ = (n: number) => (n >= 622 && n <= 658) || (n >= 695 && n <= 703) || n === 719 || (n >= 723 && n <= 728);
+    for (const m of Object.values(moves() ?? {})) if (!isZ(m.num) && m.num !== 165) u.add(nameToId(m.name));
 
     return u;
   });
@@ -84,8 +87,21 @@ export function ScreenMoves() {
   const [typeFilter, setTypeFilter] = createSignal("");
   const [categoryFilter, setCategoryFilter] = createSignal("");
 
-  // Pokemon names offered under the search box (picking one shows its learnset)
-  const pokemonNames = createMemo(() => Object.values(pokedex() ?? {}).map((p) => p.name).toSorted());
+  // the search box's suggestions: types, then effects (MoveDex categories + Physical / Special / Status), then Pokemon
+  // (picking a type / category sets that filter, an effect lists its moves, a Pokemon shows its learnset)
+  const suggestions = createMemo(() => [
+    ...TYPES.filter((t) => t.value).map((t) => ({ label: t.label, tag: "Type", kind: "type", value: t.value, rank: 0 })),
+    ...(effectCats() ?? []).map((c) => ({ label: c.name, tag: "Effect", kind: "effect", value: c.name, rank: 1 })),
+    ...CATEGORIES.filter((c) => c.value).map((c) => ({ label: c.label, tag: "Category", kind: "category", value: c.value, rank: 1 })),
+    ...Object.values(pokedex() ?? {}).map((p) => ({ label: p.name, tag: "Pokémon", kind: "pokemon", value: p.name, rank: 2 })),
+  ]);
+  const pickSuggestion = (s: any) => {
+    if (s.kind === "pokemon") { setSearchFilter(s.value); return; }
+    setSearchFilter("");
+    if (s.kind === "type") setTypeFilter(s.value);
+    else if (s.kind === "category") setCategoryFilter(s.value);
+    else if (s.kind === "effect") { if (order() !== "eff") setOrder("eff"); setEffectPick(s.value); parentRef?.scrollTo({ top: 0 }); }
+  };
 
   // The Pokemon whose learnset the search shows: exact name, else its old (game) name, else the
   // shortest name starting with what's typed ("bulba" -> Bulbasaur, "mime" -> Mime Jr.).
@@ -96,11 +112,27 @@ export function ScreenMoves() {
     if (pd[sf]) return pd[sf];
     const all = Object.entries(pd);
     const old = all.find(([, p]) => ((p as any).oldNames ?? []).some((o: string) => nameToId(o) === sf));
-    if (old) return old[1];
-    if (sf.length < 3) return undefined;
-    const starts = all.filter(([id]) => id.startsWith(sf)).sort((a, b) => a[0].length - b[0].length || a[0].localeCompare(b[0]));
-    return starts[0]?.[1];
+    return old?.[1]; // only a full name (typed or picked): "ste" lists Steel moves, not Steelix's learnset
   });
+
+  // typing without a Pokemon: a move matches by its type (first), an effect keyword (its MoveDex category, or
+  // Physical / Special / Status), or its own name; 0 / 1 / 2 = that order, -1 = no match
+  const wordStarts = (label: string, q: string) => label.toLowerCase().split(/[^a-z0-9]+/).some((w) => w && w.startsWith(q));
+  const keywordMoves = createMemo(() => {
+    const q = searchFilter().trim().toLowerCase().replace(/[^a-z0-9 ]/g, "");
+    const s = new Set<string>();
+    if (q.length < 2) return s;
+    for (const c of effectCats() ?? []) if (wordStarts(c.name, q)) c.moves.forEach((m) => s.add(m));
+    return s;
+  });
+  const searchRank = (m: MoveData) => {
+    const sf = nameToId(searchFilter());
+    if (!sf) return 0;
+    if (nameToId(m.type).startsWith(sf)) return 0;
+    const id = nameToId(m.name);
+    if (keywordMoves().has(id) || (sf.length >= 2 && nameToId(m.category).startsWith(sf))) return 1;
+    return id.includes(sf) ? 2 : -1;
+  };
 
   const filtered = createMemo(() => {
     const mv = moves();
@@ -119,7 +151,7 @@ export function ScreenMoves() {
     return Object.values(mv).filter((m) => {
       const id = nameToId(m.name);
       if (!u.has(id)) return false;
-      if (sf && !p?.find((i) => nameToId(i[0]) === id) && !id.includes(sf)) return false;
+      if (sf && (p ? !p.find((i) => nameToId(i[0]) === id) && !id.includes(sf) : searchRank(m) < 0)) return false;
       if (tf && m.type !== tf) return false;
       if (cf && m.category !== cf) return false;
       return true;
@@ -158,6 +190,8 @@ export function ScreenMoves() {
       if (ma && mb) return pk!.indexOf(ma) - pk!.indexOf(mb);
       if (ma) return -1;
       if (mb) return 1;
+      // typed text: type matches, then effect keywords, then names
+      if (!pk) { const ra = searchRank(a), rb = searchRank(b); if (ra !== rb) return ra - rb; }
 
       switch (or) {
         case "a-z":
@@ -207,8 +241,10 @@ export function ScreenMoves() {
           class="flex-3"
           value={searchFilter()}
           oninput={(e) => setSearchFilter(e.currentTarget.value)}
-          suggest={pokemonNames()}
-          onPick={(n) => setSearchFilter(n)}
+          suggest={suggestions()}
+          onPick={pickSuggestion}
+          rankFirst
+          max={10}
           placeholder="Search..."
         />
 
