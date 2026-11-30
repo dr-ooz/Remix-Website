@@ -85,8 +85,20 @@ def icon(member):
     return np.ascontiguousarray(np.rot90(img[::-1], 1))  # tiles run bottom-up
 
 
-def calc_sprite(member):
-    return Image.fromarray(icon(member)).transpose(Image.FLIP_LEFT_RIGHT).crop((12, 1, 52, 31))
+# site-only size tweaks (the game icon stays as it is): calc sprite file -> scale, shrunk around its feet / centre
+SITE_SCALE = {"lugia": 0.85}  # Clefable (Lugia slot): wings were cut off in the sidebar; body ~ Cryptfable's (Dooz 2026-11-30)
+
+
+def calc_sprite(member, name=""):
+    im = Image.fromarray(icon(member)).transpose(Image.FLIP_LEFT_RIGHT).crop((12, 1, 52, 31))
+    s = SITE_SCALE.get(name)
+    box = im.getbbox() if s else None
+    if box:
+        c = im.crop(box)
+        c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.NEAREST)
+        im = Image.new("RGBA", im.size)
+        im.paste(c, ((box[0] + box[2]) // 2 - c.width // 2, box[3] - c.height))
+    return im
 
 
 def icon_member(code, species, form):
@@ -105,7 +117,7 @@ def main(remix, dry=False):
         slots[name] = icon_member(code, sp, fm)
     changed, colors = [], {}
     for name, m in sorted(slots.items()):
-        new = calc_sprite(a062[m])
+        new = calc_sprite(a062[m], name)
         path = os.path.join(OUT, name + ".png")
         old = np.asarray(Image.open(path).convert("RGBA")).astype(int) if os.path.exists(path) else None
         nw = np.asarray(new.convert("RGBA")).astype(int)
