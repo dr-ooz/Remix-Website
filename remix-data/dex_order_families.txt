@@ -318,13 +318,13 @@ Comfey
 Bounsweet, Bounsour, Steenee, Tsareena
 Chimpeace, Oranguru
 Chimpower, Passimian
-Sandygast, Palossand
 Komala
 Mimikyu
+Sandygast, Palossand
+Snagghoul, Dhelmise
 Wimpod, Golisopod
 Torkoal, Turtonator
 Dunsparce, Drampa, Drampa-Mega
-Snagghoul, Dhelmise
 Jangmo-o, Hakamo-o, Kommo-o
 Tapu Bibi, Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini
 Marshadow
