@@ -1,6 +1,6 @@
 {
  "_readme": "Remix species names. 'remove' runs first, then 'rename' (calc name -> Remix name). A renamed form whose name no longer starts with its base's name becomes its own species (no form toggle). Old names still work in the Pokemon search.",
- "noOldNameSearch": ["Kangakid", "Clefable", "Cryptfable", "Mewlong", "Meltan", "Melmetal", "Kantonian Meowth", "Alibite"],
+ "noOldNameSearch": ["Kangakid", "Clefable", "Cryptfable", "Mewlong", "Meltan", "Melmetal", "Meowth-Lucky", "Alibite"],
  "remove": [
   "Rattata-Alola",
   "Raticate-Alola",
@@ -30,7 +30,7 @@
  "rename": {
   "Geodude": "Georupt-Magma",
   "Geodude-Alola": "Geodude",
-  "Meowth-Alola": "Meowth",
+  "Meowth-Alola": "Meowth-Dune",
   "Pidgeotto": "Avicero",
   "Audino-Mega": "Vitabeat",
   "Latias-Mega": "Scnypper",
@@ -88,7 +88,7 @@
   "Burmy-Sandy": "Burmy-Sand",
   "Wormadam-Sandy": "Wormadam-Sand",
   "Wishiwashi": "Wishiwashi-Solo",
-  "Meowth": "Kantonian Meowth",
+  "Meowth": "Meowth-Lucky",
   "Lugia": "Clefable",
   "Clefable": "Cryptfable",
   "Ho-Oh": "Mewlong",

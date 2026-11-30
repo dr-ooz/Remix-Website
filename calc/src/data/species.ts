@@ -11541,6 +11541,8 @@ const SS_PATCH: { [name: string]: DeepPartial<SpeciesData> } = {
 };
 
 const SS: { [name: string]: SpeciesData } = extend(true, {}, SM, SS_PATCH);
+// Remix renames can leave a patch-only entry with no stats (SS_PATCH "Meowth" after Meowth -> Meowth-Lucky/-Dune)
+for (const name of Object.keys(SS)) if (!(SS[name] as any).bs) delete SS[name];
 
 delete SS["Pikachu-Starter"];
 delete SS["Eevee-Starter"];

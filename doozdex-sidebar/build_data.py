@@ -380,7 +380,7 @@ if os.path.exists(species_src):
     NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite"}
     # "vanilla" types for Pokemon living in reused slots / new megas (Dooz 2026-11-30); megas not listed here (Mega
     # Barbaracle...) keep their design's types = unchanged
-    VANILLA_NEW = {"Clefable": ["Fairy"], "Cryptfable": ["Fairy"], "Kantonian Meowth": ["Normal"], "Mewlong": ["Normal"],
+    VANILLA_NEW = {"Clefable": ["Fairy"], "Cryptfable": ["Fairy"], "Meowth-Lucky": ["Normal"], "Meowth-Dune": ["Dark"], "Mewlong": ["Normal"],
                    "Kingler-Mega": ["Water"], "Dragalge-Mega": ["Poison", "Dragon"], "Snorlax-Mega": ["Normal"],
                    "Eelektross-Mega": ["Electric"], "Drampa-Mega": ["Normal", "Dragon"]}
     for p in pokedex.values():

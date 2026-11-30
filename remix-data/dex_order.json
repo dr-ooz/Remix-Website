@@ -213,18 +213,10 @@
     ]
    },
    {
-    "id": "mewlong",
-    "label": "Kantonian Meowth & Mewlong",
-    "members": [
-     "Kantonian Meowth",
-     "Mewlong"
-    ]
-   },
-   {
     "id": "meowth",
     "label": null,
     "members": [
-     "Meowth",
+     "Meowth-Dune",
      "Persian",
      "Persian-Mega"
     ]
@@ -644,6 +636,14 @@
     "members": [
      "Growlithe",
      "Arcanine"
+    ]
+   },
+   {
+    "id": "mewlong",
+    "label": "Meowth (Lucky) & Mewlong",
+    "members": [
+     "Meowth-Lucky",
+     "Mewlong"
     ]
    },
    {

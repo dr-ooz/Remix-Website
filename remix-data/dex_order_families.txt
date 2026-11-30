@@ -21,8 +21,7 @@ Oddish, Gloom, Vileplume, Bellossom
 Paras, Parasect
 Diglett, Drugtrio, Drumtrio
 Wackitt, Tauros, Cryogonal
-Kantonian Meowth, Mewlong
-Meowth, Persian, Persian-Mega
+Meowth-Dune, Persian, Persian-Mega
 Poliwag, Poliwhirl, Poliwrath, Politoed
 Farfetch’d
 Abra, Kadabra, Alakazam, Alakazam-Mega
@@ -69,6 +68,7 @@ Tyrunt, Tyrantrum, Druddigon, Aerodactyl, Aerodactyl-Mega
 Voltorb, Electrode
 Nidoran, Nidorino, Nidorina, Nidoking, Nidoqueen
 Growlithe, Arcanine
+Meowth-Lucky, Mewlong
 Magikarp, Gyarados, Gyarados-Mega
 Horsea, Seadra, Kingdra
 Dratini, Dragonair, Dragonite, Dragonite-Mega

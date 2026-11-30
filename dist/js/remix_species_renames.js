@@ -29,7 +29,7 @@ var REMIX_SPECIES_RENAMES = {
  "rename": {
   "Geodude": "Georupt-Magma",
   "Geodude-Alola": "Geodude",
-  "Meowth-Alola": "Meowth",
+  "Meowth-Alola": "Meowth-Dune",
   "Pidgeotto": "Avicero",
   "Audino-Mega": "Vitabeat",
   "Latias-Mega": "Scnypper",
@@ -87,7 +87,7 @@ var REMIX_SPECIES_RENAMES = {
   "Burmy-Sandy": "Burmy-Sand",
   "Wormadam-Sandy": "Wormadam-Sand",
   "Wishiwashi": "Wishiwashi-Solo",
-  "Meowth": "Kantonian Meowth",
+  "Meowth": "Meowth-Lucky",
   "Lugia": "Clefable",
   "Clefable": "Cryptfable",
   "Ho-Oh": "Mewlong",
@@ -103,7 +103,7 @@ var REMIX_SPECIES_RENAMES = {
   "Mewlong",
   "Meltan",
   "Melmetal",
-  "Kantonian Meowth",
+  "Meowth-Lucky",
   "Alibite"
  ]
 };

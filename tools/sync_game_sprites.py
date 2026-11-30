@@ -26,7 +26,7 @@ ICON_TABLE, CODE_BASE = 0x5BDD50, 0x100000  # code.bin: 16 bytes per species {u1
 # calc sprite file -> (species, form) in the game's icon table
 ICON_FORMS = {
     "lugia": (249, 0), "ho-oh": (250, 0), "giratina": (487, 0), "arceus": (493, 0),  # Clefable, Mewlong, Meltan, Melmetal
-    "clefable": (36, 0), "meowth": (52, 0), "meowth-alola": (52, 1),                  # Cryptfable, Kantonian Meowth, Meowth
+    "clefable": (36, 0), "meowth": (52, 0), "meowth-alola": (52, 1),                  # Cryptfable, Meowth-Lucky, Meowth-Dune
     "gourgeist-large": (711, 2), "pumpkaboo-super": (710, 3),                         # Alibite, Snagghoul
     "geodude-steam": (19, 1), "rattata-alola": (19, 1), "greninja-ash": (658, 2),     # Georupt-Steam, Mega Greninja
     "kingler-mega": (99, 1), "snorlax-mega": (143, 1), "dragonite-mega": (149, 1), "froslass-mega": (478, 1),
@@ -86,7 +86,10 @@ def icon(member):
 
 
 # site-only size tweaks (the game icon stays as it is): calc sprite file -> scale, shrunk around its feet / centre
-SITE_SCALE = {"lugia": 0.85}  # Clefable (Lugia slot): wings were cut off in the sidebar; body ~ Cryptfable's (Dooz 2026-11-30)
+SITE_SCALE = {"lugia": 0.85,  # Clefable (Lugia slot): wings were cut off in the sidebar; body ~ Cryptfable's (Dooz 2026-11-30)
+              "clefable": 1.05}  # Cryptfable (Clefable slot) 5% bigger
+# site-only pixel fixes after the scale: calc sprite file -> {(x, y): RGBA}
+SITE_PIXELS = {"lugia": {(12, 19): (255, 255, 255, 255), (12, 20): (82, 164, 180, 255)}}  # 2nd eye lost in the 0.85 shrink
 
 
 def calc_sprite(member, name=""):
@@ -98,6 +101,8 @@ def calc_sprite(member, name=""):
         c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.NEAREST)
         im = Image.new("RGBA", im.size)
         im.paste(c, ((box[0] + box[2]) // 2 - c.width // 2, box[3] - c.height))
+    for (x, y), px in SITE_PIXELS.get(name, {}).items():
+        im.putpixel((x, y), px)
     return im
 
 

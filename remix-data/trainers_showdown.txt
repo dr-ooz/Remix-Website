@@ -4082,7 +4082,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 
 === [gen7] Beauty Carolyn (#211) ===
 
-Meowth (F)
+Meowth-Dune (F)
 Ability: Pickup
 Level: 14
 Hardy Nature
@@ -10511,7 +10511,7 @@ IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 === [gen7] Teacher Emily (#485) ===
 
-Kantonian Meowth @ Oran Berry
+Meowth-Lucky @ Oran Berry
 Ability: Technician
 Level: 10
 Jolly Nature
@@ -10532,7 +10532,7 @@ Naughty Nature
 
 === [gen7] Teacher Emily (#486) ===
 
-Kantonian Meowth @ Oran Berry
+Meowth-Lucky @ Oran Berry
 Ability: Technician
 Level: 10
 Jolly Nature
@@ -10553,7 +10553,7 @@ Naughty Nature
 
 === [gen7] Teacher Emily (#487) ===
 
-Kantonian Meowth @ Oran Berry
+Meowth-Lucky @ Oran Berry
 Ability: Technician
 Level: 10
 Jolly Nature
