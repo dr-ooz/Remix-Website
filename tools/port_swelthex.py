@@ -182,7 +182,9 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
                774: [(i, "M-" + n) for i, n in enumerate(MINIOR)] + [(7 + i, n) for i, n in enumerate(MINIOR)],
                # 2026-11-28/29 new megas (game form 1, neighbour-trick models, stats in donor entries)
                99: [(0, "Normal"), (1, "Mega")], 143: [(0, "Normal"), (1, "Mega")], 478: [(0, "Normal"), (1, "Mega")], 149: [(0, "Normal"), (1, "Mega")], 604: [(0, "Normal"), (1, "Mega")],
-               652: [(0, "Normal"), (1, "Mega")], 655: [(0, "Normal"), (1, "Mega")], 689: [(0, "Normal"), (1, "Mega")], 691: [(0, "Normal"), (1, "Mega")], 780: [(0, "Normal"), (1, "Mega")]}
+               652: [(0, "Normal"), (1, "Mega")], 655: [(0, "Normal"), (1, "Mega")], 689: [(0, "Normal"), (1, "Mega")], 691: [(0, "Normal"), (1, "Mega")], 780: [(0, "Normal"), (1, "Mega")],
+               687: [(0, "Normal"), (1, "Mega")],                      # 2026-11-30 Mega Malamar
+               487: [(0, "Normal"), (1, "Giratina-Origin")]}           # 2026-11-30 Meltan slot: form 1 = Giratina Origin (boss)
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
 PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Mewlong", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal",
@@ -193,7 +195,7 @@ GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1
                      (604, 1): "Mega Eelektross", (652, 1): "Mega Chesnaught", (655, 1): "Mega Delphox", (689, 1): "Mega Barbaracle",
                      (691, 1): "Mega Dragalge", (780, 1): "Mega Drampa", (249, 0): "Clefable evo (Lugia slot)",
                      (250, 0): "Gmax Meowth evo (Ho-Oh slot)", (711, 2): "Alibite (Seviper-Zangoose pre-evo)",
-                     (487, 0): "Meltan (Giratina slot)", (493, 0): "Melmetal (Arceus slot)"}
+                     (487, 0): "Meltan (Giratina slot)", (493, 0): "Melmetal (Arceus slot)", (687, 1): "Mega Malamar"}
 CALC_SPRITE_COPY = {(384, 0): "onix"}  # Onix pre-evo placeholder = Onix's sprite
 
 
