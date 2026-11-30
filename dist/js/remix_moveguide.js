@@ -407,20 +407,22 @@
 	}
 	// jump to a move's row (the first one in the guide): open its dropdowns, scroll to it, flash it.
 	// The DoozDex sidebar calls this ("Jump to MoveDex" / double-click); other pages link to moveguide.html#move=Name
+	// A move can be in the guide more than once (Double Iron Bash: 2 Hit Moves + the Steel section): jumping to the same
+	// move again (double-click it again in the sidebar) goes to its next place, and a small note above the row says so
+	var lastJump = {name: "", k: 0, t: 0};
 	function jumpToMove(name) {
 		if (!data) return false;
 		// a name cell can be "Pay Day > Gold Rush" (renamed moves) with notes on the next line: match any part of the first line
 		var norm = function (t) { return t.replace(/[‘’]/g, "'").toLowerCase(); };
-		var want = norm(String(name).trim()), at = -1, loose = -1;
-		data.rows.some(function (r, x) {
-			if (zone(r) !== "body" || !isMoveRow(r)) return false;
-			var first = norm(plain(r.c[0][3].split(/<br>|\n/)[0]));
-			if (first.split(/>|→/).some(function (p) { return p.replace(/[*()]/g, "").trim() === want; })) { at = x; return true; }
-			if (loose < 0 && first.indexOf(want) !== -1) loose = x;
-			return false;
+		var want = norm(String(name).trim()), hits = [], loose = [];
+		data.rows.forEach(function (r, x) {
+			if (zone(r) !== "body" || !isMoveRow(r)) return;
+			var first = norm(plain(r.c[0][3].split(/<br[^>]*>|\n/)[0])); // <br style=...> too
+			if (first.split(/>|→/).some(function (p) { return p.replace(/[*()]/g, "").trim() === want; })) hits.push(x);
+			else if (first.indexOf(want) !== -1) loose.push(x);
 		});
-		if (at < 0) at = loose;
-		if (at < 0) { // not in the guide (Z-moves, a few others): say so instead of doing nothing
+		if (!hits.length) hits = loose;
+		if (!hits.length) { // not in the guide (Z-moves, a few others): say so instead of doing nothing
 			var t = document.createElement("div");
 			t.className = "mg-toast";
 			t.textContent = name + " isn't in the MoveDex yet";
@@ -428,14 +430,37 @@
 			setTimeout(function () { t.remove(); }, 2600);
 			return false;
 		}
+		var now = Date.now(), k = lastJump.name === want && now - lastJump.t < 20000 ? (lastJump.k + 1) % hits.length : 0;
+		lastJump = {name: want, k: k, t: now};
+		var at = hits[k];
 		goTo(at);
 		var tr = $(".mg-page tr[data-i='" + at + "']");
 		if (tr) {
 			tr.scrollIntoView({block: "center"});
-			setTimeout(function () { tr.scrollIntoView({block: "center"}); }, 120); // again once the opened sections have laid out
 			tr.classList.remove("mg-jumpflash"); void tr.offsetWidth; tr.classList.add("mg-jumpflash");
+			setTimeout(function () {
+				tr.scrollIntoView({block: "center"}); // again once the opened sections have laid out
+				if (hits.length > 1) jumpNote(tr, k, hits.length);
+			}, 120);
 		}
 		return true;
+	}
+	// the note above a jumped-to row, shown as long as the yellow highlight
+	function jumpNote(tr, k, n) {
+		$$(".mg-jumpnote").forEach(function (e) { e.remove(); });
+		// centered over the part of the row you can see (the name cell can be under the DoozDex sidebar)
+		var rr = tr.getBoundingClientRect(), box = ($("#mg-guide") || document.body).getBoundingClientRect();
+		var panel = document.getElementById("dz-panel"), prr = panel ? panel.getBoundingClientRect() : null;
+		var pr = prr && prr.width > 0 && prr.left < 50 ? prr.right : 0; // the sidebar (fixed, on the left) when it's open
+		var lx = Math.max(rr.left, box.left, pr, 0), rx = Math.min(rr.right, box.right, window.innerWidth);
+		var r = {left: lx, width: Math.max(0, rx - lx), top: rr.top}, note = document.createElement("div");
+		note.className = "mg-jumpnote";
+		note.innerHTML = "<b>Spot " + (k + 1) + " of " + n + "</b> where this move is listed<br>" +
+			(k + 1 < n ? "Double-click it again to jump to the next one" : "Double-click it again to go back to the first one");
+		document.body.appendChild(note);
+		note.style.left = Math.max(8, r.left + r.width / 2 - note.offsetWidth / 2) + "px";
+		note.style.top = Math.max(8, r.top - note.offsetHeight - 8) + "px";
+		setTimeout(function () { note.remove(); }, 3000);
 	}
 	window.remixMoveGuideJump = jumpToMove;
 	function jumpFromHash() {
