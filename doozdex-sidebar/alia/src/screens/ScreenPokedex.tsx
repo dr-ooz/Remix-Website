@@ -196,7 +196,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const tf0 = typesFilter();
     // the typed type goes in a free Type slot (both full: it's ignored)
     const tf = pt && !tf0.includes(pt) && tf0.includes("") ? (() => { const x = [...tf0]; x[x.indexOf("")] = pt; return x; })() : tf0;
-    const pureTyped = new Set(tf).size === 1;
+    // a typed type still lists the Pokemon whose own name starts with the text first ("ste" -> Steelix, Steenee, then
+    // every Steel type);
+    // form names don't count ("fire" doesn't bring Silvally-Fire)
+    const typedId = nameToId(searchFilter());
+    const typeNameHit = (p: PokemonData) => !!pt && nameToId((p as any).baseSpecies || p.name.split("-")[0]).startsWith(typedId);
     const af = cardAbilities();
     const mf = movesFilter();
 
@@ -225,9 +229,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       if (sf && !searchHit(p) && !hitFamilies.has((p as any).family)) continue;
 
       let typesMatch = true;
-      for (let i = 0; i < tf.length; i++) {
-        const t = tf[i]!;
-        if (t && (!p.types.includes(t) || (pureTyped && p.types.length !== 1))) {
+      const tfp = typeNameHit(p) ? tf0 : tf; // a name hit only needs the Type box's own picks
+      for (let i = 0; i < tfp.length; i++) {
+        const t = tfp[i]!;
+        if (t && (!p.types.includes(t) || (new Set(tfp).size === 1 && p.types.length !== 1))) {
           typesMatch = false;
           break;
         }
@@ -317,6 +322,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     };
 
     standardMons.sort(sortFn);
+    if (pt) { // the name hits first, then the rest of the type (stable)
+      const hits = standardMons.filter(typeNameHit);
+      if (hits.length) standardMons.splice(0, standardMons.length, ...hits, ...standardMons.filter((p) => !typeNameHit(p)));
+    }
     // searching: each family together, the Pokemon that match the search first, then the rest of their family
     if (sf) {
       const groups = new Map<any, { hits: any[]; rest: any[] }>();
