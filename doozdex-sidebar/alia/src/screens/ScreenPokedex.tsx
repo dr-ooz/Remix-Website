@@ -4,7 +4,7 @@ import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
+import { ITEM_ABILITIES, DOOZIAN_ORDER, TYPE_COLOURS } from "@/utils/constants";
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
 
@@ -577,6 +577,18 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return { mons: shown.length, species, lines: roots.size };
   });
 
+  // the evolution-line gap's borders take the type colors next to them: the line above ends on its last row's lower
+  // type, the line below starts with its first row's upper type
+  const famGapColours = (d: PokemonRowItem) => {
+    const rows = groupedAndSorted(), i = rows.indexOf(d), prev = rows[i - 1];
+    const below = d.type === "item" ? d.data.types[0] : undefined;
+    const above = prev?.type === "item" ? prev.data.types[prev.data.types.length - 1] : undefined;
+    return {
+      "border-top-color": (above && TYPE_COLOURS[above]) || undefined,
+      "border-bottom-color": (below && TYPE_COLOURS[below]) || undefined,
+    };
+  };
+
   const virtualizer = createVirtualizer({
     get count() {
       return groupedAndSorted()?.length ?? 0;
@@ -924,7 +936,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             d.type === "item" ? (
               <div class="relative h-full" style={{ "padding-top": (d as any).famStart ? `${FAM_GAP}px` : undefined }}>
                 <Show when={(d as any).famStart}>
-                  <div class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0" style={{ height: `${FAM_GAP + 1}px`, "z-index": 45 }} />
+                  <div
+                    class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0"
+                    style={{ height: `${FAM_GAP + 1}px`, "z-index": 45, ...famGapColours(d) }}
+                  />
                 </Show>
                 <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} />
               </div>
