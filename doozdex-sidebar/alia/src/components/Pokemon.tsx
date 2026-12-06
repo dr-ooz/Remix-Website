@@ -56,14 +56,17 @@ export const setStatBars = (on: boolean) => {
   try { localStorage.setItem(BARS_KEY, on ? "on" : "off"); } catch {}
 };
 
-export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: string }) => {
+export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: string; noLine?: boolean }) => {
   return (
     <div
       class={cn("relative flex h-full border-b border-transparent", props.data.range && "cursor-pointer")}
       onclick={() => props.data.range && openRange(props.data.range, props.sheetId)}
     >
       {/* the line under each Pokemon, drawn on top so it runs the full width (over the type column too) */}
-      <div class="dz-row-line pointer-events-none absolute right-0 left-0" style={{ "z-index": 40 }} />
+      {/* (not under the last Pokemon of an evolution line: the gap's white line is its edge there) */}
+      <Show when={!props.noLine}>
+        <div class="dz-row-line pointer-events-none absolute right-0 left-0" style={{ "z-index": 40 }} />
+      </Show>
       <Types data={props.data} />
 
       <Sprite data={props.data} datasetId={props.datasetId} />

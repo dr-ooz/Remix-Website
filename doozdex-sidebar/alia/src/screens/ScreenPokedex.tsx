@@ -4,7 +4,7 @@ import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER, TYPE_COLOURS } from "@/utils/constants";
+import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
 
@@ -34,7 +34,7 @@ const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castf
 const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
 // between two evolution lines: a black gap this tall (the line above keeps its gray bottom border, the next starts with one)
-const FAM_GAP = 6; // light 1px border (over the row line above) + 5px black + light 1px border; the gap starts 1px up
+const FAM_GAP = 7; // inside the next line's first row: 1px white + 5px black + 1px white (the row above drops its gray line)
 // "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
 const NEW_GRID_COLS = 9;
 const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
@@ -577,17 +577,31 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return { mons: shown.length, species, lines: roots.size };
   });
 
-  // the evolution-line gap's borders take the type colors next to them: the line above ends on its last row's lower
-  // type, the line below starts with its first row's upper type
-  const famGapColours = (d: PokemonRowItem) => {
-    const rows = groupedAndSorted(), i = rows.indexOf(d), prev = rows[i - 1];
-    const below = d.type === "item" ? d.data.types[0] : undefined;
-    const above = prev?.type === "item" ? prev.data.types[prev.data.types.length - 1] : undefined;
-    return {
-      "border-top-color": (above && TYPE_COLOURS[above]) || undefined,
-      "border-bottom-color": (below && TYPE_COLOURS[below]) || undefined,
-    };
-  };
+  // the last Pokemon of each evolution line (the next row starts a new line): no gray line under it
+  // each evolution line is a white box: sides on every row of the line (Pokemon + "show forms" rows), a white top
+  // where a line starts right under a section label, a white bottom where one ends before a label / the end
+  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms";
+  const lineBox = createMemo(() => {
+    const rows = groupedAndSorted(), top = new Set<PokemonRowItem>(), bottom = new Set<PokemonRowItem>();
+    rows.forEach((r, i) => {
+      if (!inLine(r)) return;
+      if (!inLine(rows[i - 1]) && !(r as any).famStart) top.add(r);
+      if (!inLine(rows[i + 1])) bottom.add(r);
+    });
+    return { top, bottom };
+  });
+  const LineSides = (p: { d: PokemonRowItem; gap?: boolean }) => (
+    <div
+      class="dz-line-sides pointer-events-none absolute right-0 bottom-0 left-0"
+      classList={{ "dz-line-top": lineBox().top.has(p.d), "dz-line-bottom": lineBox().bottom.has(p.d) }}
+      style={{ top: p.gap ? `${FAM_GAP}px` : "0", "z-index": 46 }}
+    />
+  );
+  const lineEnds = createMemo(() => {
+    const rows = groupedAndSorted(), out = new Set<PokemonRowItem>();
+    rows.forEach((r, i) => { if (i > 0 && (r as any).famStart) out.add(rows[i - 1]!); });
+    return out;
+  });
 
   const virtualizer = createVirtualizer({
     get count() {
@@ -931,24 +945,26 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         ref={(el) => (parentRef = el)}
         class={cn("flex-auto overflow-auto", groupedAndSorted().length > 0 && "border-t", openMove() && "hidden")}
       >
-        <RowVirtualizer class="border-x" virtualizer={virtualizer} items={groupedAndSorted()}>
+        <RowVirtualizer virtualizer={virtualizer} items={groupedAndSorted()}>
           {(d) =>
             d.type === "item" ? (
               <div class="relative h-full" style={{ "padding-top": (d as any).famStart ? `${FAM_GAP}px` : undefined }}>
                 <Show when={(d as any).famStart}>
                   <div
                     class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0"
-                    style={{ height: `${FAM_GAP + 2}px`, "z-index": 45, ...famGapColours(d) }}
+                    style={{ height: `${FAM_GAP}px`, "z-index": 45 }}
                   />
                 </Show>
-                <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} />
+                <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} noLine={lineEnds().has(d) || lineBox().bottom.has(d)} />
+                <LineSides d={d} gap={(d as any).famStart} />
               </div>
             ) : d.type === "forms" ? (
               <button
                 type="button"
-                class="flex h-full w-full cursor-pointer flex-col border-b text-white/80 hover:bg-white/5 hover:text-white"
+                class={cn("relative flex h-full w-full cursor-pointer flex-col text-white/80 hover:bg-white/5 hover:text-white", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}
                 onClick={() => setFormsFlip((m) => ({ ...m, [d.species]: !d.open }))}
               >
+                <LineSides d={d} />
                 <div class="flex w-full flex-none items-center justify-center text-[13px] font-bold" style={{ height: `${FORMS_H}px` }}>
                   {d.open ? `▴ Hide the other ${d.species} forms` : `▾ Show ${d.n} more ${d.species} form${d.n === 1 ? "" : "s"}`}
                 </div>

@@ -68,9 +68,10 @@ select optgroup {
 
 /* the thin line between Pokemon (inside a family) */
 .dz-row-line {
-  bottom: -1px;
-  height: 2px;
-  background: color-mix(in srgb, var(--color-white) 30%, var(--color-black));
+  /* a 1px border (borders snap to whole screen pixels, so every line is the same at 125% scaling too) */
+  bottom: 0;
+  height: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 30%, var(--color-black));
 }
 
 /* Remix dex order: a solid white line where one family ends and the next starts; it covers the
@@ -82,13 +83,26 @@ select optgroup {
   background: var(--color-white);
 }
 
-/* between two evolution lines: a small black gap ("void") between two white borders (the line's outer
-   edges); rows inside one line keep the thin gray line */
+/* between two evolution lines: a black gap with a white line on each side (the row above drops its gray
+   line); rows inside one line keep the thin gray line */
 .dz-family-gap {
-  top: -2px !important; /* covers both pixels of the gray row line above */
-  background: var(--color-black);
-  border-top: 1px solid color-mix(in srgb, var(--color-white) 90%, var(--color-black));
-  border-bottom: 1px solid color-mix(in srgb, var(--color-white) 90%, var(--color-black));
+  top: 0;
+  background: #000; /* darker than the sidebar's own background */
+  border-top: 1px solid var(--color-white); /* borders snap to whole screen pixels: the same everywhere */
+  border-bottom: 1px solid var(--color-white);
+}
+
+/* each evolution line's white box: left + right on every row of the line, top / bottom where the line meets a
+   section label (between two lines the gap's white lines are the top and bottom) */
+.dz-line-sides {
+  border-left: 2px solid var(--color-white);
+  border-right: 1px solid var(--color-white);
+}
+.dz-line-sides.dz-line-top {
+  border-top: 1px solid var(--color-white);
+}
+.dz-line-sides.dz-line-bottom {
+  border-bottom: 1px solid var(--color-white);
 }
 
 /* a filter toggle that is on (Signature Item / Doozian Form / Type Changed) */

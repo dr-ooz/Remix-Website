@@ -18,9 +18,10 @@ export const RowVirtualizer = <T,>(props: RowVirtualizerProps<T>) => {
           <div
             style={{
               height: `${virtualRow.size}px`,
-              transform: `translateY(${virtualRow.start}px)`,
+              // top (not a transform): rows snap to whole screen pixels, so 1px lines look the same on every row at 125% scaling
+              top: `${virtualRow.start}px`,
             }}
-            class="absolute top-0 left-0 w-full"
+            class="absolute left-0 w-full"
           >
             {props.children(props.items[virtualRow.index]!, virtualRow.index)}
           </div>
