@@ -82,11 +82,13 @@ select optgroup {
   background: var(--color-white);
 }
 
-/* between two evolution lines: a small black gap ("void"); a gray border on each side (the row above already has one
-   at its bottom; this adds the next line's top one) */
+/* between two evolution lines: a small black gap ("void") between two white borders (the line's outer
+   edges); rows inside one line keep the thin gray line */
 .dz-family-gap {
+  top: -1px !important;
   background: var(--color-black);
-  border-bottom: 2px solid color-mix(in srgb, var(--color-white) 30%, var(--color-black));
+  border-top: 2px solid var(--color-white);
+  border-bottom: 2px solid var(--color-white);
 }
 
 /* a filter toggle that is on (Signature Item / Doozian Form / Type Changed) */

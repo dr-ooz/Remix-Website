@@ -34,7 +34,7 @@ const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castf
 const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
 // between two evolution lines: a black gap this tall (the line above keeps its gray bottom border, the next starts with one)
-const FAM_GAP = 8; // = 1px of the row line above + 5px black + 2px gray
+const FAM_GAP = 8; // white 2px (over the row line above) + 5px black + white 2px; the gap starts 1px up
 // "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
 const NEW_GRID_COLS = 9;
 const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
@@ -924,7 +924,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             d.type === "item" ? (
               <div class="relative h-full" style={{ "padding-top": (d as any).famStart ? `${FAM_GAP}px` : undefined }}>
                 <Show when={(d as any).famStart}>
-                  <div class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0" style={{ height: `${FAM_GAP}px`, "z-index": 30 }} />
+                  <div class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0" style={{ height: `${FAM_GAP + 1}px`, "z-index": 45 }} />
                 </Show>
                 <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} />
               </div>
