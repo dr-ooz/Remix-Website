@@ -509,7 +509,9 @@ if os.path.exists(order_path):  # the board's order wins; anything new goes at t
     board = json.load(open(order_path, encoding="utf8")).get("items", [])
     featured = [i for i in board if i in sig_items] + [i for i in featured if i not in board]
 SEMI_SIGNATURE = FEATURED_FIRST
-semi_end = featured.index("Cell Battery") if "Cell Battery" in featured else -1  # Cell Battery = last semi-signature item (Dooz 2026-11-30: Solar Panel is a signature item)
+# the semi-signature group ends at the last of these (Dooz 2026-11-30 / 12-05: ... Cell Battery, Shell Bell, Spoiled Milk;
+# Solar Panel is a signature item)
+semi_end = max([featured.index(i) for i in ("Cell Battery", "Shell Bell", "Spoiled Milk") if i in featured] or [-1])
 
 item_info = {}
 for name in sig_items:
