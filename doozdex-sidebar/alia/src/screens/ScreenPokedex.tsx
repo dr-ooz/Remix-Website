@@ -34,7 +34,7 @@ const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castf
 const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
 // between two evolution lines: a black gap this tall (the line above keeps its gray bottom border, the next starts with one)
-const FAM_GAP = 8; // white 2px (over the row line above) + 5px black + white 2px; the gap starts 1px up
+const FAM_GAP = 6; // light 1px border (over the row line above) + 5px black + light 1px border; the gap starts 1px up
 // "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
 const NEW_GRID_COLS = 9;
 const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
