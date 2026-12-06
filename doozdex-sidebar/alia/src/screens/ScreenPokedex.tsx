@@ -33,6 +33,8 @@ const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castf
 // folded forms shown as a grid (columns) instead of one strip: Silvally's 17 Memory forms = 9 on top, 8 below
 const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
+// between two evolution lines: a black gap this tall (the line above keeps its gray bottom border, the next starts with one)
+const FAM_GAP = 8; // = 1px of the row line above + 5px black + 2px gray
 // "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
 const NEW_GRID_COLS = 9;
 const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
@@ -75,7 +77,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // item groups: "Show only items" folds every group; each item's arrow folds / opens just that one
   const [itemsOnly, setItemsOnly] = createSignal(false);
   // Doozian filter: which section comes first (remembered)
-  const [dzFirst, setDzFirstRaw] = createSignal<string>((() => { try { return localStorage.getItem("dzDoozianFirst") || "new"; } catch { return "new"; } })());
+  const [dzFirst, setDzFirstRaw] = createSignal<string>((() => { try { const v = localStorage.getItem("dzDoozianFirst"); return v === "main" ? "main" : "new"; } catch { return "new"; } })());
   const setDzFirst = (v: string) => { setDzFirstRaw(v); try { localStorage.setItem("dzDoozianFirst", v); } catch { /* private mode */ } };
   const [itemFlip, setItemFlip] = createSignal<Record<string, boolean>>({});
   const [newOpen, setNewOpen] = createSignal(false); // New Pokémon Species section: folded until opened
@@ -419,21 +421,25 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     if (doozState() === 1) {
       const byName = new Map<string, PokemonData>();
       rows.forEach((r) => { if (r.type === "item") byName.set(r.data.name, r.data); });
-      const onlyNew = new Set([...(DOOZIAN_ORDER.mainExclude ?? []), ...Object.values(data).filter((p) => (p as any).doozianNew).map((p) => p.name)]);
+      const alsoMain = new Set(DOOZIAN_ORDER.alsoMain ?? []);
+      const onlyNew = new Set([...(DOOZIAN_ORDER.mainExclude ?? []), ...Object.values(data).filter((p) => (p as any).doozianNew && !alsoMain.has(p.name)).map((p) => p.name)]);
       const lines = (list: PokemonData[], dividers: boolean): PokemonRowItem[] =>
         list.map((p, i) => ({ type: "item", data: p, famStart: dividers && i > 0 && (p as any).family !== (list[i - 1] as any).family }));
       const main = rows.filter((r) => r.type === "item" && !onlyNew.has(r.data.name)).map((r) => (r as any).data as PokemonData);
       const pick = (names?: string[]) => (names ?? []).map((n) => byName.get(n)).filter(Boolean) as PokemonData[];
       const news = pick(DOOZIAN_ORDER.newOrder), renamed = pick(DOOZIAN_ORDER.renamed);
+      // the folded grid: the new species themselves (not Lucky Meowth beside Mewlong, not the renamed ones)
+      const notInGrid = new Set(DOOZIAN_ORDER.notInGrid ?? []);
+      const grid = news.filter((p) => !notInGrid.has(p.name));
+      // New Species (open): the new species, then the renamed Pokemon under their own label (all also in Doozian Forms)
       const sections: Record<string, PokemonRowItem[]> = {
         main: main.length ? [{ type: "header", label: "Doozian Forms" } as PokemonRowItem, ...lines(main, or === "num")] : [],
-        new: news.length ? [{ type: "header", label: "New Pokémon Species", sub: "Doozian pre-evolutions & evolutions", fold: { open: newOpen(), mons: news } } as PokemonRowItem,
-          ...(newOpen() ? lines(news, true) : [])] : [],
-        renamed: renamed.length ? [{ type: "header", label: "Renamed" } as PokemonRowItem, ...lines(renamed, true)] : [],
+        new: news.length || renamed.length ? [{ type: "header", label: "New Species", sub: "Doozian pre-evolutions & evolutions", fold: { open: newOpen(), mons: grid } } as PokemonRowItem,
+          ...(newOpen() ? [...lines(news, true), ...(renamed.length ? [{ type: "header", label: "Renamed" } as PokemonRowItem, ...lines(renamed, true)] : [])] : [])] : [],
       };
-      // the chosen section first, the others in their usual order after it
+      // the chosen section first, the other after it
       const first = dzFirst();
-      rows = [first, ...["main", "new", "renamed"].filter((k) => k !== first)].flatMap((k) => sections[k] ?? []);
+      rows = [first, ...["new", "main"].filter((k) => k !== first)].flatMap((k) => sections[k] ?? []);
     }
 
     // Mega: each Mega under its base form (once per base: Charizard over both Megas), unless base forms are hidden
@@ -580,8 +586,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const t = groupedAndSorted()[i]?.type;
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
-      if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : 16 + newGridH(r.fold.mons.length)) : 0);
-      return t === "itemhead" ? ITEM_HEAD_H : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : statBars() ? ROW_H_BARS : 58;
+      if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
+      return t === "itemhead" ? ITEM_HEAD_H : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -865,9 +871,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   value={dzFirst()}
                   onChange={(e) => { setDzFirst(e.currentTarget.value); parentRef?.scrollTo({ top: 0 }); }}
                 >
+                  <option value="new">New Species</option>
                   <option value="main">Doozian Forms</option>
-                  <option value="new">New Pokémon Species</option>
-                  <option value="renamed">Renamed</option>
                 </select>
               </label>
             </Show>
@@ -917,9 +922,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         <RowVirtualizer class="border-x" virtualizer={virtualizer} items={groupedAndSorted()}>
           {(d) =>
             d.type === "item" ? (
-              <div class="relative h-full">
+              <div class="relative h-full" style={{ "padding-top": (d as any).famStart ? `${FAM_GAP}px` : undefined }}>
                 <Show when={(d as any).famStart}>
-                  <div class="dz-family-line pointer-events-none absolute right-0 left-0" style={{ "z-index": 50 }} />
+                  <div class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0" style={{ height: `${FAM_GAP}px`, "z-index": 30 }} />
                 </Show>
                 <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} />
               </div>
@@ -1005,12 +1010,14 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     title={fold().open ? "Fold the new Pokémon away" : "Show the new Pokémon"}
                     onClick={() => setNewOpen(!fold().open)}
                   >
-                    <div class="text-xs font-bold">{fold().open ? "▾" : "▸"} {d.label} <span class="font-normal text-white/60">({fold().mons.length})</span></div>
+                    <div class="text-xs font-bold">
+                      {fold().open ? "▾" : "▸"} {d.label} <span class="font-normal text-white/60">({fold().mons.length})</span>
+                      <Show when={!fold().open}>
+                        {" "}<span class="text-[11px] font-semibold text-sky-300">(click to view them all)</span>
+                      </Show>
+                    </div>
                     <Show when={d.sub}>
                       <div class="text-xs text-white/75">{d.sub}</div>
-                    </Show>
-                    <Show when={!fold().open}>
-                      <div class="text-xs font-semibold text-sky-300">Click to view them all</div>
                     </Show>
                     <Show when={!fold().open}>
                       <div class="mt-1 flex w-full flex-wrap content-start justify-center">
