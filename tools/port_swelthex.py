@@ -198,7 +198,8 @@ GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1
                      (691, 1): "Mega Dragalge", (780, 1): "Mega Drampa", (249, 0): "Clefable evo (Lugia slot)",
                      (250, 0): "Gmax Meowth evo (Ho-Oh slot)", (711, 2): "Alibite (Seviper-Zangoose pre-evo)",
                      (487, 0): "Meltan (Giratina slot)", (493, 0): "Melmetal (Arceus slot)", (687, 1): "Mega Malamar",
-                     (545, 1): "Mega Scolipede"}
+                     (545, 1): "Mega Scolipede",
+                     (351, 0): "Sandy Castform"}  # 2026-12-06: the game's Castform box icon (a062 1154) is the Sandy one
 CALC_SPRITE_COPY = {(384, 0): "onix"}  # Onix pre-evo placeholder = Onix's sprite
 
 

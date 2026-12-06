@@ -106,5 +106,8 @@ var REMIX_SPECIES_RENAMES = {
   "Meowth-Lucky",
   "Alibite",
   "Guzzleon"
- ]
+ ],
+ "searchNames": {
+  "Guzzleon": "Kecleon"
+ }
 };

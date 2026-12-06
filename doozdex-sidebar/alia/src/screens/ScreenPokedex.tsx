@@ -580,7 +580,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const t = groupedAndSorted()[i]?.type;
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
-      if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
+      if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : 16 + newGridH(r.fold.mons.length)) : 0);
       return t === "itemhead" ? ITEM_HEAD_H : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : statBars() ? ROW_H_BARS : 58;
     },
   });
@@ -1008,6 +1008,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     <div class="text-xs font-bold">{fold().open ? "▾" : "▸"} {d.label} <span class="font-normal text-white/60">({fold().mons.length})</span></div>
                     <Show when={d.sub}>
                       <div class="text-xs text-white/75">{d.sub}</div>
+                    </Show>
+                    <Show when={!fold().open}>
+                      <div class="text-xs font-semibold text-sky-300">Click to view them all</div>
                     </Show>
                     <Show when={!fold().open}>
                       <div class="mt-1 flex w-full flex-wrap content-start justify-center">

@@ -170,6 +170,8 @@ for i, d in enumerate(dex):
         p["baseSpecies"], p["form"] = d["species"], FORM_LABEL[pid]
     if to_id(raw) != pid and name not in renames.get("noOldNameSearch", []):
         p["oldNames"] = [raw]  # the game's own name, so searching it still finds the renamed mon
+    if name in renames.get("searchNames", {}):
+        p["oldNames"] = p.get("oldNames", []) + [renames["searchNames"][name]]  # e.g. Guzzleon <- "Kecleon"
     if d.get("prevo") is not None:
         p["prevo"] = renamed(raw_names[d["prevo"]])
     if d.get("evos"):

@@ -10,6 +10,10 @@ var REMIX_OLD_NAME_SEARCH = {};
 for (var remixNew in REMIX_OLD_NAME) {
 	if (!(typeof REMIX_SPECIES_RENAMES !== "undefined" && (REMIX_SPECIES_RENAMES.noOldNameSearch || []).indexOf(remixNew) !== -1)) REMIX_OLD_NAME_SEARCH[remixNew] = REMIX_OLD_NAME[remixNew];
 }
+// extra search names (species_renames.json "searchNames": Guzzleon is still found by typing Kecleon)
+if (typeof REMIX_SPECIES_RENAMES !== "undefined" && REMIX_SPECIES_RENAMES.searchNames) {
+	for (var remixSN in REMIX_SPECIES_RENAMES.searchNames) REMIX_OLD_NAME_SEARCH[remixSN] = REMIX_SPECIES_RENAMES.searchNames[remixSN];
+}
 // Sprite fixes on top of the renames (name -> calc name whose sprite file to use)
 var REMIX_SPRITE_SWAP = {}; // e.g. { "Name": "Old Calc Name" }
 function remixSpriteFile(name) {

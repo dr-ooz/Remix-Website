@@ -108,6 +108,9 @@ exports.REMIX_SPECIES_RENAMES = {
         "Meowth-Lucky",
         "Alibite",
         "Guzzleon"
-    ]
+    ],
+    "searchNames": {
+        "Guzzleon": "Kecleon"
+    }
 };
 //# sourceMappingURL=remix_species_renames.js.map

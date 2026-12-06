@@ -1,5 +1,7 @@
 {
  "_readme": "Remix species names. 'remove' runs first, then 'rename' (calc name -> Remix name). A renamed form whose name no longer starts with its base's name becomes its own species (no form toggle). Old names still work in the Pokemon search.",
+ "searchNames": {"Guzzleon": "Kecleon"},
+ "_searchNames": "extra name the Pokemon search also matches (Guzzleon still lives under Kecleon for players, though its slot is Necrozma Dawn Wings)",
  "noOldNameSearch": ["Kangakid", "Clefable", "Cryptfable", "Mewlong", "Meltan", "Melmetal", "Meowth-Lucky", "Alibite", "Guzzleon"],
  "remove": [
   "Rattata-Alola",
