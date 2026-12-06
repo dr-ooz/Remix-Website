@@ -580,12 +580,19 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // the last Pokemon of each evolution line (the next row starts a new line): no gray line under it
   // each evolution line is a white box: sides on every row of the line (Pokemon + "show forms" rows), a white top
   // where a line starts right under a section label, a white bottom where one ends before a label / the end
-  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms";
+  // (a signature item's row + the Pokemon that hold it make one box too)
+  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms" || r?.type === "itemhead";
+  // rows that start a new box right under another one: the black gap + white lines go at their top
+  const gapStarts = createMemo(() => {
+    const rows = groupedAndSorted(), out = new Set<PokemonRowItem>();
+    rows.forEach((r, i) => { if (i > 0 && ((r as any).famStart || (r.type === "itemhead" && inLine(rows[i - 1])))) out.add(r); });
+    return out;
+  });
   const lineBox = createMemo(() => {
     const rows = groupedAndSorted(), top = new Set<PokemonRowItem>(), bottom = new Set<PokemonRowItem>();
     rows.forEach((r, i) => {
       if (!inLine(r)) return;
-      if (!inLine(rows[i - 1]) && !(r as any).famStart) top.add(r);
+      if (!inLine(rows[i - 1]) && !gapStarts().has(r)) top.add(r);
       if (!inLine(rows[i + 1])) bottom.add(r);
     });
     return { top, bottom };
@@ -599,7 +606,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   );
   const lineEnds = createMemo(() => {
     const rows = groupedAndSorted(), out = new Set<PokemonRowItem>();
-    rows.forEach((r, i) => { if (i > 0 && (r as any).famStart) out.add(rows[i - 1]!); });
+    rows.forEach((r, i) => { if (gapStarts().has(r)) out.add(rows[i - 1]!); });
     return out;
   });
 
@@ -613,7 +620,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
-      return t === "itemhead" ? ITEM_HEAD_H : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -1003,10 +1010,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 </Show>
               </button>
             ) : d.type === "itemhead" ? (
-              <div class="dz-itemhead relative flex h-full items-center gap-2 border-b px-1">
-                <Show when={groupedAndSorted()[0] !== d}>
-                  <div class="dz-family-line pointer-events-none absolute top-0 right-0 left-0" style={{ "z-index": 50 }} />
-                </Show>
+              <div class="relative h-full" style={{ "padding-top": gapStarts().has(d) ? `${FAM_GAP}px` : undefined }}>
+              <Show when={gapStarts().has(d)}>
+                <div class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0" style={{ height: `${FAM_GAP}px`, "z-index": 45 }} />
+              </Show>
+              <LineSides d={d} gap={gapStarts().has(d)} />
+              <div class={cn("dz-itemhead relative flex h-full items-center gap-2 px-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
                 <button
                   type="button"
                   class="flex h-full w-5 flex-none cursor-pointer flex-col items-center justify-center text-[12px] text-white/70 hover:text-white"
@@ -1025,6 +1034,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <div class="text-[13px] leading-tight font-bold">{d.name}</div>
                   <div class="line-clamp-4 text-[11px] leading-[1.2] text-white/80">{d.desc}</div>
                 </div>
+              </div>
               </div>
             ) : (
               <Show when={(d as any).fold} fallback={
