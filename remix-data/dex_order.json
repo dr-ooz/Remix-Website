@@ -1169,6 +1169,13 @@
     ]
    },
    {
+    "id": "kecleon",
+    "label": null,
+    "members": [
+     "Kecleon"
+    ]
+   },
+   {
     "id": "spinda",
     "label": null,
     "members": [
@@ -2990,13 +2997,6 @@
     "members": [
      "Poipole",
      "Naganadel"
-    ]
-   },
-   {
-    "id": "kecleon",
-    "label": null,
-    "members": [
-     "Kecleon"
     ]
    },
    {
