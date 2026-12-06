@@ -75,7 +75,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // item groups: "Show only items" folds every group; each item's arrow folds / opens just that one
   const [itemsOnly, setItemsOnly] = createSignal(false);
   // Doozian filter: which section comes first (remembered)
-  const [dzFirst, setDzFirstRaw] = createSignal<string>((() => { try { return localStorage.getItem("dzDoozianFirst") || "main"; } catch { return "main"; } })());
+  const [dzFirst, setDzFirstRaw] = createSignal<string>((() => { try { return localStorage.getItem("dzDoozianFirst") || "new"; } catch { return "new"; } })());
   const setDzFirst = (v: string) => { setDzFirstRaw(v); try { localStorage.setItem("dzDoozianFirst", v); } catch { /* private mode */ } };
   const [itemFlip, setItemFlip] = createSignal<Record<string, boolean>>({});
   const [newOpen, setNewOpen] = createSignal(false); // New Pokémon Species section: folded until opened
