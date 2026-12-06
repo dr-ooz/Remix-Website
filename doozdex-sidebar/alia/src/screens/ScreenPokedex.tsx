@@ -22,7 +22,7 @@ const ORDERS: Option<Order>[] = [
 
 type PokemonRowItem =
   | { type: "item"; data: PokemonData; famStart?: boolean }
-  | { type: "header"; label: string; sub?: string }
+  | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[] } }
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] };
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
@@ -33,6 +33,9 @@ const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castf
 // folded forms shown as a grid (columns) instead of one strip: Silvally's 17 Memory forms = 9 on top, 8 below
 const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
+// "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
+const NEW_GRID_COLS = 9;
+const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
 const stripH = (species: string, n: number) =>
   FORM_GRID[species] ? Math.ceil(n / FORM_GRID[species]!) * FORM_GRID_ROW_H + 4 : FORMS_STRIP_H;
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
@@ -75,6 +78,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const [dzFirst, setDzFirstRaw] = createSignal<string>((() => { try { return localStorage.getItem("dzDoozianFirst") || "main"; } catch { return "main"; } })());
   const setDzFirst = (v: string) => { setDzFirstRaw(v); try { localStorage.setItem("dzDoozianFirst", v); } catch { /* private mode */ } };
   const [itemFlip, setItemFlip] = createSignal<Record<string, boolean>>({});
+  const [newOpen, setNewOpen] = createSignal(false); // New Pokémon Species section: folded until opened
   const [itemPick, setItemPick] = createSignal("");
   // Mega: only Mega Evolutions, each under its base form (the base forms can be hidden)
   const [megaOnly, setMegaOnly] = createSignal(false);
@@ -423,7 +427,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const news = pick(DOOZIAN_ORDER.newOrder), renamed = pick(DOOZIAN_ORDER.renamed);
       const sections: Record<string, PokemonRowItem[]> = {
         main: main.length ? [{ type: "header", label: "Doozian Forms" } as PokemonRowItem, ...lines(main, or === "num")] : [],
-        new: news.length ? [{ type: "header", label: "New Pokémon Species", sub: "Doozian pre-evolutions & evolutions" } as PokemonRowItem, ...lines(news, true)] : [],
+        new: news.length ? [{ type: "header", label: "New Pokémon Species", sub: "Doozian pre-evolutions & evolutions", fold: { open: newOpen(), mons: news } } as PokemonRowItem,
+          ...(newOpen() ? lines(news, true) : [])] : [],
         renamed: renamed.length ? [{ type: "header", label: "Renamed" } as PokemonRowItem, ...lines(renamed, true)] : [],
       };
       // the chosen section first, the others in their usual order after it
@@ -546,7 +551,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const pd = pokedex();
     // folded forms (Minior / Furfrou) still count
     const shown = [...new Set(groupedAndSorted().flatMap((r) =>
-      r.type === "item" ? [(r as any).data as PokemonData] : r.type === "forms" && !r.open ? r.mons : []))];
+      r.type === "item" ? [(r as any).data as PokemonData] : r.type === "forms" && !r.open ? r.mons
+        : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
     // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
     const species = new Set(shown.map((p) => (p as any).baseSpecies || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
     if (!pd) return { mons: shown.length, species, lines: 0 };
@@ -574,7 +580,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const t = groupedAndSorted()[i]?.type;
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
-      if (t === "header") return r.sub ? 36 : 22;
+      if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
       return t === "itemhead" ? ITEM_HEAD_H : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : statBars() ? ROW_H_BARS : 58;
     },
   });
@@ -985,12 +991,57 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 </div>
               </div>
             ) : (
+              <Show when={(d as any).fold} fallback={
               <div class="flex h-full flex-col items-center justify-center border-b px-1 text-center leading-tight">
                 <div class="text-xs font-bold">{d.label}</div>
                 <Show when={d.sub}>
                   <div class="text-xs text-white/75">{d.sub}</div>
                 </Show>
-              </div>
+              </div>}>
+                {(fold: () => { open: boolean; mons: PokemonData[] }) => (
+                  <button
+                    type="button"
+                    class="flex h-full w-full cursor-pointer flex-col items-center border-b px-1 pt-0.5 text-center leading-tight hover:bg-white/5"
+                    title={fold().open ? "Fold the new Pokémon away" : "Show the new Pokémon"}
+                    onClick={() => setNewOpen(!fold().open)}
+                  >
+                    <div class="text-xs font-bold">{fold().open ? "▾" : "▸"} {d.label} <span class="font-normal text-white/60">({fold().mons.length})</span></div>
+                    <Show when={d.sub}>
+                      <div class="text-xs text-white/75">{d.sub}</div>
+                    </Show>
+                    <Show when={!fold().open}>
+                      <div class="mt-1 flex w-full flex-wrap content-start justify-center">
+                        <For each={fold().mons}>
+                          {(p) => {
+                            const [top, bottom] = (p as any).spriteY ?? [0, 30];
+                            const w = (p as any).spriteW ?? 40, h = bottom - top;
+                            return (
+                              <div
+                                class="flex min-w-0 flex-none items-center justify-center [container-type:size]"
+                                style={{ width: `${100 / NEW_GRID_COLS}%`, height: `${FORM_GRID_ROW_H}px` }}
+                                title={p.name}
+                              >
+                                <div
+                                  class="-scale-x-100"
+                                  style={{
+                                    width: `min(100cqw, ${(100 * w) / h}cqh)`,
+                                    "aspect-ratio": `${w} / ${h}`,
+                                    "background-image": `url(/calcsprites/${nameToId(p.name)}.png)`,
+                                    "background-size": `100% ${(3000 / h).toFixed(3)}%`,
+                                    "background-position": `0 ${h < 30 ? ((100 * top) / (30 - h)).toFixed(3) : 0}%`,
+                                    "background-repeat": "no-repeat",
+                                    "image-rendering": "pixelated",
+                                  }}
+                                />
+                              </div>
+                            );
+                          }}
+                        </For>
+                      </div>
+                    </Show>
+                  </button>
+                )}
+              </Show>
             )
           }
         </RowVirtualizer>
