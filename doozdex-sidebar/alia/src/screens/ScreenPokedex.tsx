@@ -938,7 +938,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 <Show when={(d as any).famStart}>
                   <div
                     class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0"
-                    style={{ height: `${FAM_GAP + 1}px`, "z-index": 45, ...famGapColours(d) }}
+                    style={{ height: `${FAM_GAP + 2}px`, "z-index": 45, ...famGapColours(d) }}
                   />
                 </Show>
                 <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} />

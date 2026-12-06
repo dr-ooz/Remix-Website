@@ -85,7 +85,7 @@ select optgroup {
 /* between two evolution lines: a small black gap ("void") between two white borders (the line's outer
    edges); rows inside one line keep the thin gray line */
 .dz-family-gap {
-  top: -1px !important;
+  top: -2px !important; /* covers both pixels of the gray row line above */
   background: var(--color-black);
   border-top: 1px solid color-mix(in srgb, var(--color-white) 90%, var(--color-black));
   border-bottom: 1px solid color-mix(in srgb, var(--color-white) 90%, var(--color-black));
