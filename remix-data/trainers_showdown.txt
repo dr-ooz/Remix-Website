@@ -1813,7 +1813,7 @@ IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 === [gen7] Team Skull Grunt (#88) ===
 
 Raticate-Alola @ Sitrus Berry
-Ability: Hustle
+Ability: Suction Cups
 Level: 30
 Hardy Nature
 - Fire Fang
@@ -6437,7 +6437,7 @@ Serious Nature
 === [gen7] Team Skull Grunt (#316) ===
 
 Raticate-Alola @ Sitrus Berry
-Ability: Gluttony
+Ability: Contrary
 Level: 42
 Serious Nature
 - Fake Out
@@ -10181,7 +10181,7 @@ Jolly Nature
 - Parting Shot
 
 Raticate-Alola @ Darkinium Z
-Ability: Gluttony
+Ability: Contrary
 Level: 36
 EVs: 252 Atk / 252 Spe
 Jolly Nature

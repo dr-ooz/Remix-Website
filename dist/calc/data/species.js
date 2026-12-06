@@ -10189,7 +10189,7 @@ finally {
     geodude.otherFormes = (geodude.otherFormes || []).concat("Geodude-Steam");
     try {
         for (var _r = __values(["Kingler", "Snorlax", "Dragonite", "Froslass", "Eelektross", "Chesnaught", "Delphox",
-            "Barbaracle", "Dragalge", "Drampa"]), _s = _r.next(); !_s.done; _s = _r.next()) {
+            "Barbaracle", "Dragalge", "Drampa", "Scolipede", "Malamar"]), _s = _r.next(); !_s.done; _s = _r.next()) {
             var base = _s.value;
             var b = SM[base];
             SM["".concat(base, "-Mega")] = {
@@ -10211,6 +10211,7 @@ finally {
     SM["Ho-Oh"].weightkg = 32;
     Object.assign(SM["Giratina"], { weightkg: 8, gender: "N" });
     Object.assign(SM["Arceus"], { weightkg: 800, gender: "N" });
+    Object.assign(SM["Necrozma-Dawn-Wings"], { weightkg: 22, gender: undefined });
 }
 delete SM["Pikachu-Cosplay"];
 delete SM["Pikachu-Rock-Star"];

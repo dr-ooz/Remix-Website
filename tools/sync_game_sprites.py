@@ -32,6 +32,7 @@ ICON_FORMS = {
     "kingler-mega": (99, 1), "snorlax-mega": (143, 1), "dragonite-mega": (149, 1), "froslass-mega": (478, 1),
     "eelektross-mega": (604, 1), "chesnaught-mega": (652, 1), "delphox-mega": (655, 1), "barbaracle-mega": (689, 1),
     "dragalge-mega": (691, 1), "drampa-mega": (780, 1),
+    "scolipede-mega": (545, 1), "malamar-mega": (687, 1), "necrozma-dawn-wings": (800, 2),   # 2026-12-06; Dawn Wings = Guzzleon
 }
 
 

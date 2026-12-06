@@ -10148,7 +10148,7 @@ for (const [base, forms] of REMIX_COSMETIC_FORMS) {
   // Remix megas (2026-11-29, personal form 1 of the base): the base's data until the game's personal data
   // (remix-data/pokedex.json "Mega" forms) sets their types + stats below.
   for (const base of ["Kingler", "Snorlax", "Dragonite", "Froslass", "Eelektross", "Chesnaught", "Delphox",
-    "Barbaracle", "Dragalge", "Drampa"]) {
+    "Barbaracle", "Dragalge", "Drampa", "Scolipede", "Malamar"]) {
     const b = SM[base] as any;
     SM[`${base}-Mega`] = {
       types: b.types.slice(), bs: Object.assign({}, b.bs), weightkg: b.weightkg,
@@ -10164,6 +10164,8 @@ for (const [base, forms] of REMIX_COSMETIC_FORMS) {
   (SM["Ho-Oh"] as any).weightkg = 32;
   Object.assign(SM["Giratina"] as any, {weightkg: 8, gender: "N"});
   Object.assign(SM["Arceus"] as any, {weightkg: 800, gender: "N"});
+  // Necrozma-Dawn-Wings -> Guzzleon (2026-12-06, moved out of Kecleon's slot): Kecleon's weight, not genderless
+  Object.assign(SM["Necrozma-Dawn-Wings"] as any, {weightkg: 22, gender: undefined});
 }
 
 delete SM["Pikachu-Cosplay"];

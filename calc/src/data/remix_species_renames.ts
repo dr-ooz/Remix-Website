@@ -55,7 +55,7 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Shellos-East": "Neurego",
   "Gastrodon": "Gastrodon-West",
   "Silcoon": "Chrysalyx",
-  "Kecleon": "Guzzleon",
+  "Necrozma-Dawn-Wings": "Guzzleon",
   "Meloetta": "Meloetta-Techno",
   "Persian-Alola": "Persian-Mega",
   "Raticate-Alola-Totem": "Raticate-Plague",
@@ -104,6 +104,7 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Meltan",
   "Melmetal",
   "Meowth-Lucky",
-  "Alibite"
+  "Alibite",
+  "Guzzleon"
  ]
 };

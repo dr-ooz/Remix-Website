@@ -57,7 +57,7 @@ exports.REMIX_SPECIES_RENAMES = {
         "Shellos-East": "Neurego",
         "Gastrodon": "Gastrodon-West",
         "Silcoon": "Chrysalyx",
-        "Kecleon": "Guzzleon",
+        "Necrozma-Dawn-Wings": "Guzzleon",
         "Meloetta": "Meloetta-Techno",
         "Persian-Alola": "Persian-Mega",
         "Raticate-Alola-Totem": "Raticate-Plague",
@@ -106,7 +106,8 @@ exports.REMIX_SPECIES_RENAMES = {
         "Meltan",
         "Melmetal",
         "Meowth-Lucky",
-        "Alibite"
+        "Alibite",
+        "Guzzleon"
     ]
 };
 //# sourceMappingURL=remix_species_renames.js.map

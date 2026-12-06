@@ -26,7 +26,8 @@ FORM_MAP = {
 # Remix megas (2026-11-29): personal form 1 of the base species (stats live in a retired donor entry the game's
 # form index points to - Pumpkaboo/Pikachu caps/Totem Salazzle/Greninja f1)
 REMIX_MEGAS = [("Kingler", 99), ("Snorlax", 143), ("Dragonite", 149), ("Froslass", 478), ("Eelektross", 604),
-               ("Chesnaught", 652), ("Delphox", 655), ("Barbaracle", 689), ("Dragalge", 691), ("Drampa", 780)]
+               ("Chesnaught", 652), ("Delphox", 655), ("Barbaracle", 689), ("Dragalge", 691), ("Drampa", 780),
+               ("Scolipede", 545), ("Malamar", 687)]   # 2026-11-30 megas (site 2026-12-06)
 for _name, _num in REMIX_MEGAS:
     FORM_MAP[_num] = {"": 0, "Mega": 1}
 # forms the extractor doesn't list: (species name, number, form name)

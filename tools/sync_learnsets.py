@@ -42,6 +42,13 @@ def main(romfs):
         if num in row_of and donor in row_of:
             i, j = row_of[num], row_of[donor]
             rows[i] = [x for x in (rows[i] or []) if isinstance(x[1], int)] + [x for x in (rows[j] or []) if not isinstance(x[1], int)]
+    # forms in a reused slot (2026-12-06): Guzzleon = Necrozma Dawn Wings slot, its TM/tutor list = Kecleon's (where it used to live)
+    FORM_TM_DONOR = {(800, "Dawn Wings"): (352, "")}
+    at = {(e["num"], e.get("form", "")): i for i, e in enumerate(dex)}
+    for key, donor in FORM_TM_DONOR.items():
+        if key in at and donor in at:
+            i, j = at[key], at[donor]
+            rows[i] = [x for x in (rows[i] or []) if isinstance(x[1], int)] + [x for x in (rows[j] or []) if not isinstance(x[1], int)]
     seen, changed = {}, 0
     for i, e in enumerate(dex):
         num, form = e["num"], e.get("form", "")

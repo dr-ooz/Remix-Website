@@ -189,7 +189,8 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
 PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Mewlong", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal",
-               808: "Meltan (#808)", 809: "Melmetal (#809)"}  # names must be unique (PKHeX crashes otherwise); 808/809 are past the USUM dex
+               808: "Meltan (#808)", 809: "Melmetal (#809)",
+               352: "Kecleon"}  # 2026-12-06 Guzzleon left the Kecleon slot (now Necrozma form 2): put the old rename back  # names must be unique (PKHeX crashes otherwise); 808/809 are past the USUM dex
 # box sprites from the game minisprites (New Pokemon/<kit>/minisprite, used as drawn - the user draws them facing the PKHeX way)
 NP = r"D:\Remix Hex Editing\New Pokemon"
 GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1): "Mega Dragonite", (143, 1): "Gmax Snorlax",
