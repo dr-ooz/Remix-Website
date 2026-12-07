@@ -10164,7 +10164,7 @@ for (const [base, forms] of REMIX_COSMETIC_FORMS) {
   (SM["Ho-Oh"] as any).weightkg = 32;
   Object.assign(SM["Giratina"] as any, {weightkg: 8, gender: "N"});
   Object.assign(SM["Arceus"] as any, {weightkg: 800, gender: "N"});
-  // Regiflow (2026-12-06, Goomy copies): Kyogre -> Regiflow-Water, Gourgeist (Average, not in the calc's base data) -> Regiflow-Fire,
+  // Regiflow (2026-12-06, Goomy copies): Kyogre -> Regiflow-Bubble, Gourgeist (Average, not in the calc's base data) -> Regiflow-Lava,
   // Rayquaza-Mega -> Regiflow-Mud; Goomy's weight + gender
   SM["Gourgeist"] = Object.assign({}, SM["Gourgeist-Small"] as any, {otherFormes: undefined, baseSpecies: undefined});
   for (const n of ["Gourgeist", "Kyogre", "Rayquaza-Mega"]) Object.assign(SM[n] as any, {weightkg: 2.8, gender: undefined});

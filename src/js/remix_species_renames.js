@@ -96,8 +96,8 @@ var REMIX_SPECIES_RENAMES = {
   "Arceus": "Melmetal",
   "Gourgeist-Large": "Alibite",
   "Greninja-Ash": "Greninja-Mega",
-  "Kyogre": "Regiflow-Water",
-  "Gourgeist": "Regiflow-Fire",
+  "Kyogre": "Regiflow-Bubble",
+  "Gourgeist": "Regiflow-Lava",
   "Rayquaza-Mega": "Regiflow-Mud"
  },
  "noOldNameSearch": [
@@ -110,8 +110,8 @@ var REMIX_SPECIES_RENAMES = {
   "Meowth-Lucky",
   "Alibite",
   "Guzzleon",
-  "Regiflow-Water",
-  "Regiflow-Fire",
+  "Regiflow-Bubble",
+  "Regiflow-Lava",
   "Regiflow-Mud"
  ],
  "searchNames": {

@@ -1516,20 +1516,14 @@
     ]
    },
    {
-    "id": "regiflow",
-    "label": null,
-    "members": [
-     "Regiflow-Water",
-     "Regiflow-Fire",
-     "Regiflow-Mud"
-    ]
-   },
-   {
     "id": "regirock",
     "label": null,
     "members": [
+     "Regiflow-Mud",
      "Regirock",
+     "Regiflow-Bubble",
      "Regice",
+     "Regiflow-Lava",
      "Registeel",
      "Regigigas"
     ]

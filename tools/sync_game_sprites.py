@@ -111,7 +111,7 @@ def calc_sprite(member, name=""):
 
 def icon_member(code, species, form):
     base, fem, fl, al, n, _ = struct.unpack_from("<HHIIHH", code, ICON_TABLE - CODE_BASE + 16 * species)
-    if form == 0 or not fl or form >= n:
+    if not fl or form >= n:  # (form 0 too: the list's first entry can differ from the base icon, e.g. Regiflow-Lava)
         return base
     return struct.unpack_from("<H", code, fl - CODE_BASE + 2 * form)[0]
 

@@ -34,7 +34,7 @@ for _name, _num in REMIX_MEGAS:
 # forms the extractor doesn't list: (species name, number, form name)
 ADD_FORMS = [("Mewtwo", 150, ""), ("Mewtwo", 150, "Mega-Y"), ("Gourgeist", 711, ""), ("Gourgeist", 711, "Large"), ("Pumpkaboo", 710, "Super"), ("Zygarde", 718, "Core"), ("Zygarde", 718, "Complete")]
 ADD_FORMS += [(_name, _num, "Mega") for _name, _num in REMIX_MEGAS]
-ADD_FORMS += [("Kyogre", 382, ""), ("Rayquaza", 384, "Mega")]  # Regiflow-Water / Regiflow-Mud slots (2026-12-06; Regiflow-Fire = Gourgeist "")
+ADD_FORMS += [("Kyogre", 382, ""), ("Rayquaza", 384, "Mega")]  # Regiflow-Bubble / Regiflow-Mud slots (2026-12-06; Regiflow-Lava = Gourgeist "")
 ADD_FORMS += [("Arceus", 493, "")]  # Melmetal's slot (the extractor never listed Arceus)
 
 

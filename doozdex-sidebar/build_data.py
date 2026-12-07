@@ -381,7 +381,7 @@ if os.path.exists(species_src):
     real_vanilla = {k: list(dict.fromkeys(TYPES[t] for t in v))
                     for k, v in (json.load(open(vt_path, encoding="utf8")).items() if os.path.exists(vt_path) else [])}
     # Brand-new species aren't compared (not type changes, just new Pokemon)
-    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite", "Regiflow-Water", "Regiflow-Fire", "Regiflow-Mud"}
+    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite", "Regiflow-Bubble", "Regiflow-Lava", "Regiflow-Mud"}
     # "vanilla" types for Pokemon living in reused slots / new megas (Dooz 2026-11-30); megas not listed here (Mega
     # Barbaracle...) keep their design's types = unchanged
     VANILLA_NEW = {"Clefable": ["Fairy"], "Cryptfable": ["Fairy"], "Meowth-Lucky": ["Normal"], "Meowth-Dune": ["Dark"], "Mewlong": ["Normal"],

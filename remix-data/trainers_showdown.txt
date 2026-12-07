@@ -12050,7 +12050,7 @@ Serious Nature
 
 === [gen7] Team Aqua Archie (#541) ===
 
-Regiflow-Water @ Blue Orb
+Regiflow-Bubble @ Blue Orb
 Ability: Sap Sipper
 Level: 100
 EVs: 252 HP / 252 Def
