@@ -473,13 +473,11 @@ function bgCard(n, species, label, set, info) {
 		if (!mv) { h += "<div class='bg-move bg-empty' data-slot='" + slot + "'>" + drag + "—</div>"; return; }
 		var md = moves[mv] || {}, type = bgMoveType(species, set, mv, md.type || "Normal");
 		var ai = REMIX_MOVE_AI_BP[mv], bp = ai ? ai[0] : 0, boosted = ai && ai[0] !== ai[1];
-		var why = ai ? "Switch-in AI power: " + ai[1] + (ai[2] > 1 ? " x" + ai[2] + " hits" : "") + (ai[3] ? " x1.5 always-crit" : "") +
-			(boosted ? " = " + ai[0] : "") + ". " : "";
 		var fp = mv === "Fling" && set.item && md.remix && md.remix.flingPower && md.remix.flingPower[set.item];
 		if (fp) { bp = fp; boosted = false; }
 		var mn = bgMoveNote(mv, ai, info && info.doubles), note = mn.note, star = mn.star;
 		var zm = bgZMove(species, set, mv, type), zKey = label + "|" + species + "|" + slot, zOn = zm && bgZOn[zKey];
-		var shown = mv, tip = why + (REMIX_MOVE_DESCS[mv] || "");
+		var shown = mv, tip = REMIX_MOVE_DESCS[mv] || "";  // just the in-game text (the AI power is already on the move)
 		if (zOn) { shown = zm.name; bp = zm.bp; boosted = false; star = false; note = zm.note; tip = zm.name + (zm.note ? ": " + zm.note : ""); }
 		var zBox = "";
 		// a long name (14+ letters) keeps its full size: its BP moves to the start of the note ("(105 BP) | 35 BP, Hits 3x")
@@ -984,8 +982,9 @@ $(document).on("mouseenter", "#bg-row [data-tip]", function () {
 	if (!t || bgEditing) return;
 	var tip = $("#bg-tip");
 	if (!tip.length) tip = $("<div id='bg-tip'></div>").appendTo("body");
-	var r = this.getBoundingClientRect();
-	tip.text(t).css({left: Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - 330),
+	var r = this.getBoundingClientRect(), wide = $(this).hasClass("bg-move");  // move text: a wider, shorter box
+	tip.toggleClass("bg-tip-wide", wide);
+	tip.text(t).css({left: Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - (wide ? 530 : 330)),
 		top: r.bottom + window.scrollY + 4}).show();
 }).on("mouseleave", "#bg-row [data-tip]", function () { $("#bg-tip").hide(); });
 

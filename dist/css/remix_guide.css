@@ -68,6 +68,7 @@
 .bg-editing [data-tip] { cursor: default; }
 #bg-tip { position: absolute; z-index: 9999; max-width: 320px; background: #111; color: #fff; border: 1px solid #888; border-radius: 4px;
 	padding: 6px 8px; font-size: 12px; line-height: 1.35; pointer-events: none; display: none; box-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+#bg-tip.bg-tip-wide { max-width: 520px; }
 
 /* ===== Calc layout tweaks (remix_compact.js) ===== */
 .rf-io-row { margin-top: 8px; }

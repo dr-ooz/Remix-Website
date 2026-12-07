@@ -1007,7 +1007,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     style={{ height: `${FAM_GAP}px`, "z-index": 45 }}
                   />
                 </Show>
-                <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} noLine={lineEnds().has(d) || lineBox().bottom.has(d)} />
+                <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} noLine={lineEnds().has(d) || lineBox().bottom.has(d)}
+                  onAbility={(a) => { setAbilityFilter((l) => put(l, a, (x) => !x, (x) => x === a)); parentRef?.scrollTo({ top: 0 }); }} />
                 <LineSides d={d} gap={(d as any).famStart} />
               </div>
             ) : d.type === "forms" ? (

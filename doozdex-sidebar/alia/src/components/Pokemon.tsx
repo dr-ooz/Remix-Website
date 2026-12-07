@@ -57,7 +57,7 @@ export const setStatBars = (on: boolean) => {
   try { localStorage.setItem(BARS_KEY, on ? "on" : "off"); } catch {}
 };
 
-export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: string; noLine?: boolean }) => {
+export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: string; noLine?: boolean; onAbility?: (a: string) => void }) => {
   return (
     <div
       class={cn("relative flex h-full border-b border-transparent", props.data.range && "cursor-pointer")}
@@ -96,7 +96,7 @@ export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: 
 
       <div class="min-w-0 flex-1" />
 
-      <Abilities data={props.data} />
+      <Abilities data={props.data} onAbility={props.onAbility} />
     </div>
   );
 };
@@ -232,18 +232,56 @@ const StatBars = (props: { data: PokemonData }) => (
 // Ability names too wide for the column, shortened for the sidebar only (full name on hover).
 const ABILITY_SHORT: Record<string, string> = { "Paralyzing Venom": "Paralyz. Venom" };
 
-// hovering an ability shows its in-game description
-const Abilities = (props: { data: PokemonData }) => {
+// hovering an ability shows its in-game description at once, in a dark box like the boss guide's
+// (one shared box on the page); clicking one adds it to the ability filter
+let tipEl: HTMLDivElement | null = null;
+const tipBox = () => {
+  if (!tipEl) {
+    tipEl = document.createElement("div");
+    Object.assign(tipEl.style, {
+      position: "fixed", zIndex: "9999", maxWidth: "300px", background: "#111", color: "#fff", border: "1px solid #888",
+      borderRadius: "4px", padding: "6px 8px", fontSize: "12px", lineHeight: "1.35", pointerEvents: "none", display: "none",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.6)", textAlign: "left", fontWeight: "normal",
+    });
+    document.body.appendChild(tipEl);
+    // the list scrolls under a still mouse: hide instead of leaving the box on another row
+    window.addEventListener("scroll", () => { tipEl!.style.display = "none"; }, true);
+  }
+  return tipEl;
+};
+const showTip = (el: HTMLElement, name: string, desc: string, clickable: boolean) => {
+  const t = tipBox();
+  t.replaceChildren();
+  const b = document.createElement("b");
+  b.textContent = name + ": ";
+  const hint = document.createElement("div");
+  hint.textContent = "Click: filter by this ability";
+  Object.assign(hint.style, { color: "#7dd3fc", fontSize: "11px", marginTop: "3px" });
+  t.append(b, desc);
+  if (clickable) t.append(hint);
+  t.style.display = "block";
+  const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = `${Math.max(4, Math.min(r.right - w, window.innerWidth - w - 4))}px`;
+  t.style.top = `${r.bottom + 4 + h > window.innerHeight ? r.top - h - 4 : r.bottom + 4}px`;
+};
+const hideTip = () => { if (tipEl) tipEl.style.display = "none"; };
+
+const Abilities = (props: { data: PokemonData; onAbility?: (a: string) => void }) => {
   const descs = useAbilityDescs();
   return (
-  <div class="flex w-24 shrink-0 flex-col justify-center gap-[3px] py-1 text-[10px] leading-[12px] font-bold">
-    <For each={props.data.abilities}>
-      {(v) => (
-        <div class="bg-ability/25 cursor-help py-px text-center" title={descs()?.[v] ? `${v}: ${descs()![v]}` : ABILITY_SHORT[v] ? v : undefined}>
-          {ABILITY_SHORT[v] ?? v}
-        </div>
-      )}
-    </For>
-  </div>
+    <div class="flex w-24 shrink-0 flex-col justify-center gap-[3px] py-1 text-[10px] leading-[12px] font-bold">
+      <For each={props.data.abilities}>
+        {(v) => (
+          <div
+            class={cn("bg-ability/25 py-px text-center", props.onAbility && "cursor-pointer hover:bg-ability/45")}
+            onMouseEnter={(e) => showTip(e.currentTarget, v, descs()?.[v] ?? "", !!props.onAbility)}
+            onMouseLeave={hideTip}
+            onClick={(e) => { if (!props.onAbility) return; e.stopPropagation(); hideTip(); props.onAbility(v); }}
+          >
+            {ABILITY_SHORT[v] ?? v}
+          </div>
+        )}
+      </For>
+    </div>
   );
 };
