@@ -34,7 +34,7 @@ const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side 
 const SEASONS = ["spring", "winter", "autumn"];
 const SEASONS_TEXT = "Seasonal Spirit changes effects based on the form you choose!";
 // the text wraps to a 2nd line when the sidebar is narrow (it used to be cut off)
-const SEASONS_TEXT_H = 30, SEASONS_STRIP_H = 60;
+const SEASONS_TEXT_H = 34, SEASONS_STRIP_H = 60;
 // evolution notes: a box like the Seasonal Spirit one under a line that can also evolve into other Pokemon
 // (after: the line, by any member; mons: the minisprites shown)
 const EVO_NOTES = [
@@ -1046,7 +1046,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               >
                 <LineSides d={d} />
                 <div
-                  class="flex w-full flex-none items-center justify-center overflow-hidden px-2 text-center text-[12px] leading-tight font-normal text-white"
+                  class="flex w-full flex-none items-center justify-center overflow-hidden px-2 text-center text-[13px] leading-tight font-normal text-balance text-white"
                   style={{ height: `${SEASONS_TEXT_H}px` }}
                 >
                   {SEASONS_TEXT}
@@ -1078,7 +1078,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               <div class={cn("relative flex h-full w-full flex-col text-white/80", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
                 <LineSides d={d} />
                 <div
-                  class="flex w-full flex-none items-center justify-center overflow-hidden px-2 text-center text-[12px] leading-tight font-normal text-white"
+                  class="flex w-full flex-none items-center justify-center overflow-hidden px-2 text-center text-[13px] leading-tight font-normal text-balance text-white"
                   style={{ height: `${SEASONS_TEXT_H}px` }}
                 >
                   {EVO_NOTES[d.note]!.text}
