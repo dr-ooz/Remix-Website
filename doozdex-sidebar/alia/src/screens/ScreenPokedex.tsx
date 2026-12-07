@@ -32,7 +32,7 @@ const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open:
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
 // Seasonal Spirit box under Sawsbuck (looks like a folded forms row, but doesn't open): the seasons the rows don't show
 const SEASONS = ["spring", "winter", "autumn"];
-const SEASONS_TEXT = "Seasonal Spirit changes effects based on the form you choose!";
+const SEASONS_TEXT = "Seasonal Spirit changes effects based on your form!";
 // the text wraps to a 2nd line when the sidebar is narrow (it used to be cut off)
 const SEASONS_TEXT_H = 34, SEASONS_STRIP_H = 60;
 // evolution notes: a box like the Seasonal Spirit one under a line that can also evolve into other Pokemon
@@ -58,6 +58,8 @@ const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castf
 // folded forms shown as a grid (columns) instead of one strip: Silvally's 17 Memory forms = 9 on top, 8 below
 const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
+// folded label instead of "Show N more forms"
+const FORMS_LABEL: Record<string, string> = { Silvally: "Every Silvally form is part Steel!" };
 // between two evolution lines: a black gap this tall (the line above keeps its gray bottom border, the next starts with one)
 const FAM_GAP = 7; // inside the next line's first row: 1px white + 5px black + 1px white (the row above drops its gray line)
 // "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
@@ -1016,7 +1018,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               >
                 <LineSides d={d} />
                 <div class="flex w-full flex-none items-center justify-center text-[13px] font-bold" style={{ height: `${FORMS_H}px` }}>
-                  {d.open ? `▴ Hide the other ${d.species} forms` : `▾ Show ${d.n} more ${d.species} form${d.n === 1 ? "" : "s"}`}
+                  {d.open ? `▴ Hide the other ${d.species} forms`
+                    : FORMS_LABEL[d.species] ? <span class="whitespace-nowrap">▾ {FORMS_LABEL[d.species]} <span class="text-[11px] font-semibold text-sky-300">(Click to show all)</span></span>
+                    : `▾ Show ${d.n} more ${d.species} form${d.n === 1 ? "" : "s"}`}
                 </div>
                 {/* folded: every hidden form's minisprite, evenly spaced, each sized to fit its share of the row */}
                 <Show when={!d.open}>

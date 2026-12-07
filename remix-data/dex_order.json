@@ -2809,13 +2809,7 @@
     "label": null,
     "members": [
      "Chimpeace",
-     "Oranguru"
-    ]
-   },
-   {
-    "id": "chimpower",
-    "label": null,
-    "members": [
+     "Oranguru",
      "Chimpower",
      "Passimian"
     ]
@@ -2939,7 +2933,10 @@
     "id": "ditto",
     "label": null,
     "members": [
-     "Ditto"
+     "Ditto",
+     "Xurkitree",
+     "Celesteela",
+     "Kartana"
     ]
    },
    {
@@ -2957,27 +2954,6 @@
      "Chrysalyx",
      "Pheromosa",
      "Buzzwole"
-    ]
-   },
-   {
-    "id": "xurkitree",
-    "label": null,
-    "members": [
-     "Xurkitree"
-    ]
-   },
-   {
-    "id": "celesteela",
-    "label": null,
-    "members": [
-     "Celesteela"
-    ]
-   },
-   {
-    "id": "kartana",
-    "label": null,
-    "members": [
-     "Kartana"
     ]
    },
    {

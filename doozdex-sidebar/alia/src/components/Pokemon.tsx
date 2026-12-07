@@ -1,3 +1,4 @@
+import { useAbilityDescs } from "@/utils/calcData";
 // Edited copy of Alia's Pokemon row (calc sidebar version). Same look and size
 // as her original, plus:
 // - the sprite sits centred in its space and slides left as the text gets
@@ -231,14 +232,18 @@ const StatBars = (props: { data: PokemonData }) => (
 // Ability names too wide for the column, shortened for the sidebar only (full name on hover).
 const ABILITY_SHORT: Record<string, string> = { "Paralyzing Venom": "Paralyz. Venom" };
 
-const Abilities = (props: { data: PokemonData }) => (
+// hovering an ability shows its in-game description
+const Abilities = (props: { data: PokemonData }) => {
+  const descs = useAbilityDescs();
+  return (
   <div class="flex w-24 shrink-0 flex-col justify-center gap-[3px] py-1 text-[10px] leading-[12px] font-bold">
     <For each={props.data.abilities}>
       {(v) => (
-        <div class="bg-ability/25 py-px text-center" title={ABILITY_SHORT[v] ? v : undefined}>
+        <div class="bg-ability/25 cursor-help py-px text-center" title={descs()?.[v] ? `${v}: ${descs()![v]}` : ABILITY_SHORT[v] ? v : undefined}>
           {ABILITY_SHORT[v] ?? v}
         </div>
       )}
     </For>
   </div>
-);
+  );
+};
