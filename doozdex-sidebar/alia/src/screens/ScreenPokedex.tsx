@@ -1079,7 +1079,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               <div class={cn("relative flex h-full w-full items-center justify-center gap-1 px-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
                 <LineSides d={d} />
                 <div
-                  class="h-[32px] w-[32px] flex-none"
+                  class="h-[32px] w-[32px] flex-none -scale-x-100"
                   title={(Object.values(pokedex() ?? {}).find((p) => nameToId(p.name) === EVO_NOTES[d.note]!.mons[0]) as any)?.name}
                   style={{
                     "background-image": `url(/calcsprites/${EVO_NOTES[d.note]!.mons[0]}.png)`,
@@ -1104,7 +1104,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <For each={EVO_NOTES[d.note]!.mons}>
                     {(m) => (
                       <div
-                        class="h-[56px] w-[58px] min-w-0 flex-shrink"
+                        class="h-[56px] w-[58px] min-w-0 flex-shrink -scale-x-100"
                         title={(Object.values(pokedex() ?? {}).find((p) => nameToId(p.name) === m) as any)?.name ?? m}
                         style={{
                           "background-image": `url(/calcsprites/${m}.png)`,
