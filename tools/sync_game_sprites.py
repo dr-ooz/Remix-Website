@@ -34,6 +34,9 @@ ICON_FORMS = {
     "dragalge-mega": (691, 1), "drampa-mega": (780, 1),
     "scolipede-mega": (545, 1), "malamar-mega": (687, 1), "necrozma-dawn-wings": (800, 2),   # 2026-12-06; Dawn Wings = Guzzleon
     "kyogre": (382, 0), "gourgeist": (711, 0), "rayquaza-mega": (384, 1),         # Regiflow Water / Fire / Mud
+    # seasons (2026-12-06): game form 0 Spring, 1 Summer, 2 Autumn, 3 Winter (the plain name = Spring)
+    "deerling": (585, 0), "deerling-summer": (585, 1), "deerling-autumn": (585, 2), "deerling-winter": (585, 3),
+    "sawsbuck": (586, 0), "sawsbuck-summer": (586, 1), "sawsbuck-autumn": (586, 2), "sawsbuck-winter": (586, 3),
 }
 
 

@@ -24,10 +24,15 @@ type PokemonRowItem =
   | { type: "item"; data: PokemonData; famStart?: boolean }
   | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[] } }
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
-  | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] };
+  | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
+  | { type: "seasons" };
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
 const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open: just the label)
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
+// Seasonal Spirit box under Sawsbuck (looks like a folded forms row, but doesn't open): the seasons the rows don't show
+const SEASONS = ["spring", "winter", "autumn"];
+const SEASONS_TEXT = "Seasonal Spirit changes effects based on the form you choose!";
+const SEASONS_TEXT_H = 18, SEASONS_STRIP_H = 60; // one line of text, then the sprites (same scale as the rows: 56px = 30px sprite)
 // species with many look-alike forms: folded under the first one (folded by default in the item groups)
 const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castform"];
 // folded forms shown as a grid (columns) instead of one strip: Silvally's 17 Memory forms = 9 on top, 8 below
@@ -549,6 +554,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       rows = out;
     }
 
+    // Seasonal Spirit box: under the Deerling line (whichever of Deerling / Sawsbuck is listed last)
+    {
+      const at = (n: string) => rows.findIndex((r) => r.type === "item" && (r as any).data.name === n);
+      const i = Math.max(at("Sawsbuck"), at("Deerling"));
+      if (i >= 0) rows = [...rows.slice(0, i + 1), { type: "seasons" }, ...rows.slice(i + 1)];
+    }
+
     return rows;
   });
 
@@ -581,7 +593,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // each evolution line is a white box: sides on every row of the line (Pokemon + "show forms" rows), a white top
   // where a line starts right under a section label, a white bottom where one ends before a label / the end
   // (a signature item's row + the Pokemon that hold it make one box too)
-  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms" || r?.type === "itemhead";
+  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms" || r?.type === "seasons" || r?.type === "itemhead";
   // rows that start a new box right under another one: the black gap + white lines go at their top
   const gapStarts = createMemo(() => {
     const rows = groupedAndSorted(), out = new Set<PokemonRowItem>();
@@ -620,7 +632,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
-      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "seasons" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -1009,6 +1021,41 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   </div>
                 </Show>
               </button>
+            ) : d.type === "seasons" ? (
+              <div
+                class={cn("relative flex h-full w-full flex-col text-white/80", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}
+                title="Deerling / Sawsbuck: Spring, Winter, Autumn"
+              >
+                <LineSides d={d} />
+                <div
+                  class="flex w-full flex-none items-end justify-center overflow-hidden px-2 text-[12px] leading-none font-normal whitespace-nowrap text-white"
+                  style={{ height: `${SEASONS_TEXT_H}px` }}
+                >
+                  {SEASONS_TEXT}
+                </div>
+                <div class="flex w-full min-h-0 flex-auto items-end justify-evenly px-2 pb-1" style={{ height: `${SEASONS_STRIP_H}px` }}>
+                  <For each={SEASONS}>
+                    {(s) => (
+                      <div class="flex h-full flex-none items-end" title={s[0]!.toUpperCase() + s.slice(1)}>
+                        <For each={["deerling", "sawsbuck"]}>
+                          {(sp) => (
+                            <div
+                              class="h-[56px] w-[58px] -scale-x-100"
+                              style={{
+                                "background-image": `url(/calcsprites/${sp}${s}.png)`,
+                                "background-size": "contain",
+                                "background-position": "center bottom",
+                                "background-repeat": "no-repeat",
+                                "image-rendering": "pixelated",
+                              }}
+                            />
+                          )}
+                        </For>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </div>
             ) : d.type === "itemhead" ? (
               <div class="relative h-full" style={{ "padding-top": gapStarts().has(d) ? `${FAM_GAP}px` : undefined }}>
               <Show when={gapStarts().has(d)}>

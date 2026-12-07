@@ -527,6 +527,11 @@ for name in sig_items:
 with open(os.path.join(OUT, "items.json"), "w", encoding="utf8") as f:
     json.dump(item_info, f, ensure_ascii=False, separators=(",", ":"))
 
+# Seasonal Spirit box (under Sawsbuck): the seasons the rows don't show (Summer is the default picture)
+for sp in ("deerling", "sawsbuck"):
+    for season, fname in (("spring", sp), ("winter", sp + "-winter"), ("autumn", sp + "-autumn")):
+        save_sprite(sp + season, {}, fname)
+
 with open(os.path.join(OUT, "data.json"), "w", encoding="utf8") as f:
     json.dump({"pokedex": pokedex, "moves": moves, "sheetId": ""}, f, ensure_ascii=False, separators=(",", ":"))
 

@@ -368,8 +368,8 @@ def move_pp(romfs, hexdir, dry, report):
 
 # ---- sprites: the calc's Remix minisprites and item icons (same naming as the DoozDex sidebar build)
 SPRITE_ALIAS = {"nidoranf": "nidoran-f", "nidoranm": "nidoran-m", "basculinblue": "basculin-blue-striped",
-                "zygarde50": "zygarde", "mimikyubusted": "mimikyu", "mimikyubustedtotem": "mimikyu",
-                "deerling": "deerling-summer", "sawsbuck": "sawsbuck-summer"}
+                "zygarde50": "zygarde", "mimikyubusted": "mimikyu", "mimikyubustedtotem": "mimikyu"}
+# (Deerling / Sawsbuck: form 0 = Spring = the plain sprite; the other seasons are in extra_sprites)
 
 
 def to_id(n):
@@ -399,6 +399,9 @@ def extra_sprites():
     out = dict(EXTRA_SPRITES)
     for n, v in enumerate(VIVILLON):
         out[(666, n)] = "vivillon-" + v if v else "vivillon"
+    for num, sp in ((585, "deerling"), (586, "sawsbuck")):
+        for n, season in enumerate(("summer", "autumn", "winter"), 1):
+            out[(num, n)] = sp + "-" + season
     for n, t in enumerate(SILVALLY):
         out[(773, n)] = "silvally-" + t if t else "silvally"  # per-type sprites (game a/0/6/2 1156-1172)
     return out
