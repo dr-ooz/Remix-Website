@@ -304,7 +304,10 @@
   "Guzzleon",
   "Alibite",
   "Castform-Sandy",
-  "Mewlong"
+  "Mewlong",
+  "Regiflow-Water",
+  "Regiflow-Fire",
+  "Regiflow-Mud"
  ],
  "redesigned": [
   "Swablu",
@@ -364,7 +367,10 @@
   "Achroma",
   "Neurego",
   "Chrysalyx",
-  "Guzzleon"
+  "Guzzleon",
+  "Regiflow-Water",
+  "Regiflow-Fire",
+  "Regiflow-Mud"
  ],
  "renamed": [
   "Cryptfable",

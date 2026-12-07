@@ -188,7 +188,7 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
                487: [(0, "Normal"), (1, "Giratina-Origin")]}           # 2026-11-30 Meltan slot: form 1 = Giratina Origin (boss)
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
-PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Mewlong", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal",
+PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Mewlong", 382: "Regiflow", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal",
                808: "Meltan (#808)", 809: "Melmetal (#809)",
                352: "Kecleon"}  # 2026-12-06 Guzzleon left the Kecleon slot (now Necrozma form 2): put the old rename back  # names must be unique (PKHeX crashes otherwise); 808/809 are past the USUM dex
 # box sprites from the game minisprites (New Pokemon/<kit>/minisprite, used as drawn - the user draws them facing the PKHeX way)
@@ -198,7 +198,10 @@ GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1
                      (691, 1): "Mega Dragalge", (780, 1): "Mega Drampa", (249, 0): "Clefable evo (Lugia slot)",
                      (250, 0): "Gmax Meowth evo (Ho-Oh slot)", (711, 2): "Alibite (Seviper-Zangoose pre-evo)",
                      (487, 0): "Meltan (Giratina slot)", (493, 0): "Melmetal (Arceus slot)", (687, 1): "Mega Malamar",
-                     (545, 1): "Mega Scolipede"}  # (Sandy Castform = battle-only Castform form 4: no RemixHex form, regular Castform keeps its own sprite)
+                     (545, 1): "Mega Scolipede",
+                     # 2026-12-06 Regiflow (the user's minisprites, file names differ from the kit name)
+                     (382, 0): ("Regiflow", "RegiflowWaterMinisprite.png"), (711, 0): ("Regiflow", "RegiflowLavaMinisprite.png"),
+                     (384, 1): ("Regiflow", "RegiflowMudMinisprite.png")}  # (Sandy Castform = battle-only Castform form 4: no RemixHex form, regular Castform keeps its own sprite)
 CALC_SPRITE_COPY = {(384, 0): "onix"}  # Onix pre-evo placeholder = Onix's sprite
 
 
@@ -495,7 +498,8 @@ def sprites(calc, hexdir, dry, report):
         write_sprite(icon, num, n, img, dry)
         done += 1
     for (num, n), kit in GAME_ICON_SPRITES.items():
-        path = os.path.join(NP, kit, "minisprite", kit + " minisprite.png")
+        kit, fname = kit if isinstance(kit, tuple) else (kit, kit + " minisprite.png")
+        path = os.path.join(NP, kit, "minisprite", fname)
         if not os.path.exists(path):
             missing.append(kit)
             continue

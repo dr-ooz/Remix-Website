@@ -21,6 +21,7 @@ FORM_MAP = {
     710: {"": 0, "Super": 3},                     # Pumpkaboo (form 3 = Snagghoul, Dhelmise pre-evo)
     711: {"": 0, "Small": 1, "Large": 2, "Super": 3},  # Gourgeist
     718: {"50%": 0, "10%": 1, "Core": 2, "Complete": 4},  # Zygarde (form 3 = 50% that can go Complete)
+    384: {"": 0, "Mega": 1},                       # Rayquaza (form 1 = Mega Rayquaza slot = Regiflow-Mud)
     774: {"": 0, "Red": 7, "Orange": 8, "Yellow": 9, "Green": 10, "Blue": 11, "Indigo": 12, "Violet": 13},  # Minior
 }
 # Remix megas (2026-11-29): personal form 1 of the base species (stats live in a retired donor entry the game's
@@ -33,6 +34,7 @@ for _name, _num in REMIX_MEGAS:
 # forms the extractor doesn't list: (species name, number, form name)
 ADD_FORMS = [("Mewtwo", 150, ""), ("Mewtwo", 150, "Mega-Y"), ("Gourgeist", 711, ""), ("Gourgeist", 711, "Large"), ("Pumpkaboo", 710, "Super"), ("Zygarde", 718, "Core"), ("Zygarde", 718, "Complete")]
 ADD_FORMS += [(_name, _num, "Mega") for _name, _num in REMIX_MEGAS]
+ADD_FORMS += [("Kyogre", 382, ""), ("Rayquaza", 384, "Mega")]  # Regiflow-Water / Regiflow-Mud slots (2026-12-06; Regiflow-Fire = Gourgeist "")
 ADD_FORMS += [("Arceus", 493, "")]  # Melmetal's slot (the extractor never listed Arceus)
 
 

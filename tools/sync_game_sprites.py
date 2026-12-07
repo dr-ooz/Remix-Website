@@ -33,6 +33,7 @@ ICON_FORMS = {
     "eelektross-mega": (604, 1), "chesnaught-mega": (652, 1), "delphox-mega": (655, 1), "barbaracle-mega": (689, 1),
     "dragalge-mega": (691, 1), "drampa-mega": (780, 1),
     "scolipede-mega": (545, 1), "malamar-mega": (687, 1), "necrozma-dawn-wings": (800, 2),   # 2026-12-06; Dawn Wings = Guzzleon
+    "kyogre": (382, 0), "gourgeist": (711, 0), "rayquaza-mega": (384, 1),         # Regiflow Water / Fire / Mud
 }
 
 

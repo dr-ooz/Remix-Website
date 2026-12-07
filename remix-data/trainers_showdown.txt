@@ -8199,6 +8199,16 @@ Naive Nature
 - Drain Punch
 - Fire Blast
 
+Regiflow-Mud (F) @ White Herb
+Ability: Sap Sipper
+Level: 100
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+- Dragon Ascent
+- Divebomb
+- Iron Tail
+- Flare Blitz
+
 
 === [gen7] Aether Foundation Faba (#410) ===
 
@@ -12040,6 +12050,16 @@ Serious Nature
 
 === [gen7] Team Aqua Archie (#541) ===
 
+Regiflow-Water @ Blue Orb
+Ability: Sap Sipper
+Level: 100
+EVs: 252 HP / 252 Def
+Bold Nature
+- Torrential Pulse
+- Ice Beam
+- Hurricane
+- Thunder
+
 Castform @ Focus Sash
 Ability: Forecast
 Level: 100
@@ -13649,6 +13669,16 @@ Naive Nature
 - Iron Tail
 - Drain Punch
 - Fire Blast
+
+Regiflow-Mud (F) @ White Herb
+Ability: Sap Sipper
+Level: 100
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+- Dragon Ascent
+- Divebomb
+- Iron Tail
+- Flare Blitz
 
 
 === [gen7] Team Rainbow Rocket Grunt (#584) ===

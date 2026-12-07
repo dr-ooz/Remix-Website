@@ -1,8 +1,23 @@
 {
  "_readme": "Remix species names. 'remove' runs first, then 'rename' (calc name -> Remix name). A renamed form whose name no longer starts with its base's name becomes its own species (no form toggle). Old names still work in the Pokemon search.",
- "searchNames": {"Guzzleon": "Kecleon"},
+ "searchNames": {
+  "Guzzleon": "Kecleon"
+ },
  "_searchNames": "extra name the Pokemon search also matches (Guzzleon still lives under Kecleon for players, though its slot is Necrozma Dawn Wings)",
- "noOldNameSearch": ["Kangakid", "Clefable", "Cryptfable", "Mewlong", "Meltan", "Melmetal", "Meowth-Lucky", "Alibite", "Guzzleon"],
+ "noOldNameSearch": [
+  "Kangakid",
+  "Clefable",
+  "Cryptfable",
+  "Mewlong",
+  "Meltan",
+  "Melmetal",
+  "Meowth-Lucky",
+  "Alibite",
+  "Guzzleon",
+  "Regiflow-Water",
+  "Regiflow-Fire",
+  "Regiflow-Mud"
+ ],
  "remove": [
   "Rattata-Alola",
   "Raticate-Alola",
@@ -27,7 +42,8 @@
   "Arceus-Rock",
   "Arceus-Steel",
   "Arceus-Water",
-  "Arceus-Fairy"
+  "Arceus-Fairy",
+  "Kyogre-Primal"
  ],
  "rename": {
   "Geodude": "Georupt-Magma",
@@ -97,6 +113,9 @@
   "Giratina": "Meltan",
   "Arceus": "Melmetal",
   "Gourgeist-Large": "Alibite",
-  "Greninja-Ash": "Greninja-Mega"
+  "Greninja-Ash": "Greninja-Mega",
+  "Kyogre": "Regiflow-Water",
+  "Gourgeist": "Regiflow-Fire",
+  "Rayquaza-Mega": "Regiflow-Mud"
  }
 }

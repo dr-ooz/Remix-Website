@@ -24,7 +24,8 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Arceus-Rock",
   "Arceus-Steel",
   "Arceus-Water",
-  "Arceus-Fairy"
+  "Arceus-Fairy",
+  "Kyogre-Primal"
  ],
  "rename": {
   "Geodude": "Georupt-Magma",
@@ -94,7 +95,10 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Giratina": "Meltan",
   "Arceus": "Melmetal",
   "Gourgeist-Large": "Alibite",
-  "Greninja-Ash": "Greninja-Mega"
+  "Greninja-Ash": "Greninja-Mega",
+  "Kyogre": "Regiflow-Water",
+  "Gourgeist": "Regiflow-Fire",
+  "Rayquaza-Mega": "Regiflow-Mud"
  },
  "noOldNameSearch": [
   "Kangakid",
@@ -105,7 +109,10 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Melmetal",
   "Meowth-Lucky",
   "Alibite",
-  "Guzzleon"
+  "Guzzleon",
+  "Regiflow-Water",
+  "Regiflow-Fire",
+  "Regiflow-Mud"
  ],
  "searchNames": {
   "Guzzleon": "Kecleon"
