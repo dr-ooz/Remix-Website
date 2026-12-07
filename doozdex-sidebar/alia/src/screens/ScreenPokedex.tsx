@@ -37,6 +37,7 @@ const SEASONS_TEXT = "Seasonal Spirit changes effects based on the form you choo
 const SEASONS_TEXT_H = 34, SEASONS_STRIP_H = 60;
 // evolution notes: a box like the Seasonal Spirit one under a line that can also evolve into other Pokemon
 // (after: the line, by any member; mons: the minisprites shown)
+const NOTE_ONE_H = 40; // a note with one Pokemon: one line, its minisprite (smaller) then the text
 const EVO_NOTES = [
   { after: "Mew", text: "Mew's unstable DNA allows you to choose to evolve into various Pokemon!",
     mons: ["celebi", "jirachi", "uxie", "mesprit", "azelf", "victini", "marshadow"] },
@@ -650,7 +651,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
-      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -1073,6 +1074,22 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     )}
                   </For>
                 </div>
+              </div>
+            ) : d.type === "evonote" && EVO_NOTES[d.note]!.mons.length === 1 ? (
+              <div class={cn("relative flex h-full w-full items-center justify-center gap-1 px-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
+                <LineSides d={d} />
+                <div
+                  class="h-[32px] w-[32px] flex-none"
+                  title={(Object.values(pokedex() ?? {}).find((p) => nameToId(p.name) === EVO_NOTES[d.note]!.mons[0]) as any)?.name}
+                  style={{
+                    "background-image": `url(/calcsprites/${EVO_NOTES[d.note]!.mons[0]}.png)`,
+                    "background-size": "contain",
+                    "background-position": "center",
+                    "background-repeat": "no-repeat",
+                    "image-rendering": "pixelated",
+                  }}
+                />
+                <div class="min-w-0 truncate text-[13px] leading-tight font-normal text-white">{EVO_NOTES[d.note]!.text}</div>
               </div>
             ) : d.type === "evonote" ? (
               <div class={cn("relative flex h-full w-full flex-col text-white/80", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
