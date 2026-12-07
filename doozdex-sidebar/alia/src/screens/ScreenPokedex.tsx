@@ -21,7 +21,7 @@ const ORDERS: Option<Order>[] = [
 ];
 
 type PokemonRowItem =
-  | { type: "item"; data: PokemonData; famStart?: boolean }
+  | { type: "item"; data: PokemonData; famStart?: boolean; extra?: boolean } // extra: shown under an opened evolution note
   | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[] } }
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
@@ -43,7 +43,16 @@ const EVO_NOTES = [
     mons: ["celebi", "jirachi", "uxie", "mesprit", "azelf", "victini", "marshadow"] },
   { after: "Mime Jr.", text: "Mime Jr. can also choose to evolve into Blacephalon!", mons: ["blacephalon"] },
   { after: "Unown", text: "Unown can also choose to evolve into Stakataka!", mons: ["stakataka"] },
-]; // one line of text, then the sprites (same scale as the rows: 56px = 30px sprite)
+  // the other way round: under the Pokemon they can evolve into
+  { after: "Celebi", text: "Celebi can also evolve from Mew!", mons: ["mew"] },
+  { after: "Jirachi", text: "Jirachi can also evolve from Mew!", mons: ["mew"] },
+  { after: "Uxie", text: "Uxie, Mesprit and Azelf can also evolve from Mew!", mons: ["mew"] },
+  { after: "Victini", text: "Victini can also evolve from Mew!", mons: ["mew"] },
+  { after: "Marshadow", text: "Marshadow can also evolve from Mew!", mons: ["mew"] },
+  { after: "Blacephalon", text: "Blacephalon can also evolve from Mime Jr.!", mons: ["mimejr"] },
+  { after: "Stakataka", text: "Stakataka can also evolve from Unown!", mons: ["unown"] },
+];
+// a note's arrow opens the shown Pokemon's own rows under it // one line of text, then the sprites (same scale as the rows: 56px = 30px sprite)
 // species with many look-alike forms: folded under the first one (folded by default in the item groups)
 const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castform"];
 // folded forms shown as a grid (columns) instead of one strip: Silvally's 17 Memory forms = 9 on top, 8 below
@@ -96,6 +105,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const [dzFirst, setDzFirstRaw] = createSignal<string>((() => { try { const v = localStorage.getItem("dzDoozianFirst"); return v === "main" ? "main" : "new"; } catch { return "new"; } })());
   const setDzFirst = (v: string) => { setDzFirstRaw(v); try { localStorage.setItem("dzDoozianFirst", v); } catch { /* private mode */ } };
   const [itemFlip, setItemFlip] = createSignal<Record<string, boolean>>({});
+  const [noteOpen, setNoteOpen] = createSignal<Record<number, boolean>>({}); // evolution notes opened with their arrow
   const [newOpen, setNewOpen] = createSignal(false); // New Pokémon Species section: folded until opened
   const [itemPick, setItemPick] = createSignal("");
   // Mega: only Mega Evolutions, each under its base form (the base forms can be hidden)
@@ -576,8 +586,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const fam = (Object.values(data).find((p) => p.name === n.after) as any)?.family;
       if (fam == null) return;
       let i = -1;
-      rows.forEach((r, j) => { if (r.type === "item" && (r as any).data.family === fam) i = j; });
-      if (i >= 0) rows = [...rows.slice(0, i + 1), { type: "evonote", note: k }, ...rows.slice(i + 1)];
+      rows.forEach((r, j) => { if (r.type === "item" && !(r as any).extra && (r as any).data.family === fam) i = j; });
+      if (i < 0) return;
+      const kids = noteOpen()[k] ? n.mons.map((m) => data[m]).filter(Boolean).map((p) => ({ type: "item", data: p, extra: true }) as PokemonRowItem) : [];
+      rows = [...rows.slice(0, i + 1), { type: "evonote", note: k }, ...kids, ...rows.slice(i + 1)];
     });
 
     return rows;
@@ -588,7 +600,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const pd = pokedex();
     // folded forms (Minior / Furfrou) still count
     const shown = [...new Set(groupedAndSorted().flatMap((r) =>
-      r.type === "item" ? [(r as any).data as PokemonData] : r.type === "forms" && !r.open ? r.mons
+      r.type === "item" ? ((r as any).extra ? [] : [(r as any).data as PokemonData]) : r.type === "forms" && !r.open ? r.mons
         : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
     // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
     const species = new Set(shown.map((p) => (p as any).baseSpecies || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
@@ -1076,8 +1088,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 </div>
               </div>
             ) : d.type === "evonote" && EVO_NOTES[d.note]!.mons.length === 1 ? (
-              <div class={cn("relative flex h-full w-full items-center justify-center gap-1 px-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
+              <div
+                class={cn("relative flex h-full w-full cursor-pointer items-center justify-center gap-1 pr-4 pl-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}
+                onClick={() => setNoteOpen((o) => ({ ...o, [d.note]: !o[d.note] }))}
+                title="Click: show / hide its data"
+              >
                 <LineSides d={d} />
+                <div class="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-[13px] text-sky-300">{noteOpen()[d.note] ? "▾" : "▸"}</div>
                 <div
                   class="h-[32px] w-[32px] flex-none -scale-x-100"
                   title={(Object.values(pokedex() ?? {}).find((p) => nameToId(p.name) === EVO_NOTES[d.note]!.mons[0]) as any)?.name}
@@ -1089,11 +1106,16 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     "image-rendering": "pixelated",
                   }}
                 />
-                <div class="min-w-0 truncate text-[13px] leading-tight font-normal text-white">{EVO_NOTES[d.note]!.text}</div>
+                <div class="min-w-0 truncate text-[12.5px] leading-tight font-normal text-white">{EVO_NOTES[d.note]!.text}</div>
               </div>
             ) : d.type === "evonote" ? (
-              <div class={cn("relative flex h-full w-full flex-col text-white/80", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
+              <div
+                class={cn("relative flex h-full w-full cursor-pointer flex-col text-white/80", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}
+                onClick={() => setNoteOpen((o) => ({ ...o, [d.note]: !o[d.note] }))}
+                title="Click: show / hide their data"
+              >
                 <LineSides d={d} />
+                <div class="pointer-events-none absolute top-1.5 right-1.5 text-[13px] text-sky-300">{noteOpen()[d.note] ? "▾" : "▸"}</div>
                 <div
                   class="flex w-full flex-none items-center justify-center overflow-hidden px-2 text-center text-[13px] leading-tight font-normal text-balance text-white"
                   style={{ height: `${SEASONS_TEXT_H}px` }}
