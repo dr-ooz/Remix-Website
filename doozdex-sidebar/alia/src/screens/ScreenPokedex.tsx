@@ -25,14 +25,24 @@ type PokemonRowItem =
   | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[] } }
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
-  | { type: "seasons" };
+  | { type: "seasons" }
+  | { type: "evonote"; note: number };
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
 const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open: just the label)
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
 // Seasonal Spirit box under Sawsbuck (looks like a folded forms row, but doesn't open): the seasons the rows don't show
 const SEASONS = ["spring", "winter", "autumn"];
 const SEASONS_TEXT = "Seasonal Spirit changes effects based on the form you choose!";
-const SEASONS_TEXT_H = 18, SEASONS_STRIP_H = 60; // one line of text, then the sprites (same scale as the rows: 56px = 30px sprite)
+// the text wraps to a 2nd line when the sidebar is narrow (it used to be cut off)
+const SEASONS_TEXT_H = 30, SEASONS_STRIP_H = 60;
+// evolution notes: a box like the Seasonal Spirit one under a line that can also evolve into other Pokemon
+// (after: the line, by any member; mons: the minisprites shown)
+const EVO_NOTES = [
+  { after: "Mew", text: "Mew's unstable DNA allows you to choose to evolve into various Pokemon!",
+    mons: ["celebi", "jirachi", "uxie", "mesprit", "azelf", "victini", "marshadow"] },
+  { after: "Mime Jr.", text: "Mime Jr. can also choose to evolve into Blacephalon!", mons: ["blacephalon"] },
+  { after: "Unown", text: "Unown can also choose to evolve into Stakataka!", mons: ["stakataka"] },
+]; // one line of text, then the sprites (same scale as the rows: 56px = 30px sprite)
 // species with many look-alike forms: folded under the first one (folded by default in the item groups)
 const FOLD_SPECIES = ["Furfrou", "Minior", "Silvally", "Rotom", "Deoxys", "Castform"];
 // folded forms shown as a grid (columns) instead of one strip: Silvally's 17 Memory forms = 9 on top, 8 below
@@ -560,6 +570,14 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const i = Math.max(at("Sawsbuck"), at("Deerling"));
       if (i >= 0) rows = [...rows.slice(0, i + 1), { type: "seasons" }, ...rows.slice(i + 1)];
     }
+    // evolution notes: under the last listed member of their line
+    EVO_NOTES.forEach((n, k) => {
+      const fam = (Object.values(data).find((p) => p.name === n.after) as any)?.family;
+      if (fam == null) return;
+      let i = -1;
+      rows.forEach((r, j) => { if (r.type === "item" && (r as any).data.family === fam) i = j; });
+      if (i >= 0) rows = [...rows.slice(0, i + 1), { type: "evonote", note: k }, ...rows.slice(i + 1)];
+    });
 
     return rows;
   });
@@ -593,7 +611,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // each evolution line is a white box: sides on every row of the line (Pokemon + "show forms" rows), a white top
   // where a line starts right under a section label, a white bottom where one ends before a label / the end
   // (a signature item's row + the Pokemon that hold it make one box too)
-  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms" || r?.type === "seasons" || r?.type === "itemhead";
+  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms" || r?.type === "seasons" || r?.type === "evonote" || r?.type === "itemhead";
   // rows that start a new box right under another one: the black gap + white lines go at their top
   const gapStarts = createMemo(() => {
     const rows = groupedAndSorted(), out = new Set<PokemonRowItem>();
@@ -632,7 +650,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
-      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "seasons" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -1028,7 +1046,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               >
                 <LineSides d={d} />
                 <div
-                  class="flex w-full flex-none items-end justify-center overflow-hidden px-2 text-[12px] leading-none font-normal whitespace-nowrap text-white"
+                  class="flex w-full flex-none items-center justify-center overflow-hidden px-2 text-center text-[12px] leading-tight font-normal text-white"
                   style={{ height: `${SEASONS_TEXT_H}px` }}
                 >
                   {SEASONS_TEXT}
@@ -1052,6 +1070,33 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                           )}
                         </For>
                       </div>
+                    )}
+                  </For>
+                </div>
+              </div>
+            ) : d.type === "evonote" ? (
+              <div class={cn("relative flex h-full w-full flex-col text-white/80", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
+                <LineSides d={d} />
+                <div
+                  class="flex w-full flex-none items-center justify-center overflow-hidden px-2 text-center text-[12px] leading-tight font-normal text-white"
+                  style={{ height: `${SEASONS_TEXT_H}px` }}
+                >
+                  {EVO_NOTES[d.note]!.text}
+                </div>
+                <div class="flex w-full min-h-0 flex-auto items-end justify-evenly px-2 pb-1" style={{ height: `${SEASONS_STRIP_H}px` }}>
+                  <For each={EVO_NOTES[d.note]!.mons}>
+                    {(m) => (
+                      <div
+                        class="h-[56px] w-[58px] min-w-0 flex-shrink"
+                        title={(Object.values(pokedex() ?? {}).find((p) => nameToId(p.name) === m) as any)?.name ?? m}
+                        style={{
+                          "background-image": `url(/calcsprites/${m}.png)`,
+                          "background-size": "contain",
+                          "background-position": "center bottom",
+                          "background-repeat": "no-repeat",
+                          "image-rendering": "pixelated",
+                        }}
+                      />
                     )}
                   </For>
                 </div>
