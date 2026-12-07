@@ -215,8 +215,7 @@
   "abilities": [
    "Strong Jaw",
    "Mold Breaker",
-   "Battle Armor",
-   "Iron Barbs"
+   "Battle Armor"
   ]
  },
  "Shiny Scale": {
@@ -375,17 +374,18 @@
  },
  "Spell Tag": {
   "holders": [
-   "Froslass",
-   "Froslass-Mega"
+   "Misdreavus",
+   "Mismagius"
   ],
   "abilities": [
    "Cursed Body",
-   "Ice Body"
+   "Merciless"
   ]
  },
  "Kaleidoscope": {
   "holders": [
    "Bruxish",
+   "Fomantis",
    "Lurantis",
    "Lurantis-Totem"
   ],
@@ -983,6 +983,7 @@
  "Treasure Chest": {
   "holders": [
    "Cofagrigus",
+   "Meowth-Dune",
    "Omanyte",
    "Omastar",
    "Persian",

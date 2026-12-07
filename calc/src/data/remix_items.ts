@@ -356,8 +356,10 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Kingler-Mega"
    ],
    "abilities": [
-    "Battle Armor",
-    "Iron Barbs"
+    "Battle Armor"
+   ],
+   "items": [
+    "Rocky Helmet"
    ]
   },
   {
@@ -366,7 +368,8 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Kingler",
     "Kingler-Mega"
    ],
-   "drainPct": 50
+   "drainPct": 50,
+   "drainFlag": "bite"
   }
  ],
  "Shiny Scale": [
@@ -635,14 +638,12 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
  "Spell Tag": [
   {
    "species": [
-    "Froslass"
+    "Misdreavus",
+    "Mismagius"
    ],
    "abilities": [
     "Cursed Body",
-    "Ice Body"
-   ],
-   "items": [
-    "Covert Cloak"
+    "Merciless"
    ]
   }
  ],
@@ -662,6 +663,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
   },
   {
    "species": [
+    "Fomantis",
     "Lurantis",
     "Lurantis-Totem"
    ],
@@ -1748,6 +1750,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    "species": [
     "Omanyte",
     "Omastar",
+    "Meowth-Dune",
     "Persian",
     "Persian-Mega",
     "Yamask",

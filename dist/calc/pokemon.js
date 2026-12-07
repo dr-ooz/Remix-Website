@@ -168,7 +168,7 @@ var Pokemon = (function () {
             abilities: [], items: [], boost: {}, resist: {}, stab: [], ate: '', addType: '', vsSteel: {},
             moveBoost: {}, stats: [], critImmune: false, alwaysCrit: false, weatherHeal: {}, metronomeStep: 0,
             weatherItems: [], drainPct: 0, drainIfAsleep: false, selfDamagePct: 0,
-            drainType: '', healPct: 0, appetiteDoubles: false,
+            drainType: '', drainFlag: '', healPct: 0, appetiteDoubles: false,
             immune: [], trifecta: false, statusImmune: [], weatherNeutral: false, powerMult: []
         };
         var rules = this.gen.num === 7 && this.item && !['Klutz', 'Disgusted'].includes(this.ability)
@@ -206,6 +206,7 @@ var Pokemon = (function () {
                     fx.drainPct = r.drainPct;
                     fx.drainIfAsleep = !!r.drainIfAsleep;
                     fx.drainType = r.drainType || '';
+                    fx.drainFlag = r.drainFlag || '';
                 }
                 if (r.healPct)
                     fx.healPct = r.healPct;

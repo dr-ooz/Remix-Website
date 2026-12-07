@@ -358,8 +358,10 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Kingler-Mega"
             ],
             "abilities": [
-                "Battle Armor",
-                "Iron Barbs"
+                "Battle Armor"
+            ],
+            "items": [
+                "Rocky Helmet"
             ]
         },
         {
@@ -368,7 +370,8 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Kingler",
                 "Kingler-Mega"
             ],
-            "drainPct": 50
+            "drainPct": 50,
+            "drainFlag": "bite"
         }
     ],
     "Shiny Scale": [
@@ -637,14 +640,12 @@ exports.REMIX_ITEM_EFFECTS = {
     "Spell Tag": [
         {
             "species": [
-                "Froslass"
+                "Misdreavus",
+                "Mismagius"
             ],
             "abilities": [
                 "Cursed Body",
-                "Ice Body"
-            ],
-            "items": [
-                "Covert Cloak"
+                "Merciless"
             ]
         }
     ],
@@ -664,6 +665,7 @@ exports.REMIX_ITEM_EFFECTS = {
         },
         {
             "species": [
+                "Fomantis",
                 "Lurantis",
                 "Lurantis-Totem"
             ],
@@ -1750,6 +1752,7 @@ exports.REMIX_ITEM_EFFECTS = {
             "species": [
                 "Omanyte",
                 "Omastar",
+                "Meowth-Dune",
                 "Persian",
                 "Persian-Mega",
                 "Yamask",

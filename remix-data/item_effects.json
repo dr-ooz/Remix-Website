@@ -392,8 +392,10 @@
     "Kingler-Mega"
    ],
    "abilities": [
-    "Battle Armor",
-    "Iron Barbs"
+    "Battle Armor"
+   ],
+   "items": [
+    "Rocky Helmet"
    ]
   },
   {
@@ -402,7 +404,8 @@
     "Kingler",
     "Kingler-Mega"
    ],
-   "drainPct": 50
+   "drainPct": 50,
+   "drainFlag": "bite"
   }
  ],
  "Shiny Scale": [
@@ -671,14 +674,12 @@
  "Spell Tag": [
   {
    "species": [
-    "Froslass"
+    "Misdreavus",
+    "Mismagius"
    ],
    "abilities": [
     "Cursed Body",
-    "Ice Body"
-   ],
-   "items": [
-    "Covert Cloak"
+    "Merciless"
    ]
   }
  ],
@@ -698,6 +699,7 @@
   },
   {
    "species": [
+    "Fomantis",
     "Lurantis",
     "Lurantis-Totem"
    ],
@@ -1784,6 +1786,7 @@
    "species": [
     "Omanyte",
     "Omastar",
+    "Meowth-Dune",
     "Persian",
     "Persian-Mega",
     "Yamask",

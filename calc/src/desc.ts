@@ -166,7 +166,8 @@ export function getRecovery(
   // Remix items that heal a share of the damage dealt (Dusknoir, Kingler line, Hypno vs a sleeping target)
   const fx = attacker.remixItemFx();
   if (fx.drainPct && (!fx.drainIfAsleep || defender.hasStatus('slp') || defender.hasAbility('Comatose')) &&
-      (!fx.drainType || move.hasType(fx.drainType as any))) {
+      (!fx.drainType || move.hasType(fx.drainType as any)) &&
+      (!fx.drainFlag || !!(move.flags as any)[fx.drainFlag])) {
     const pct = fx.drainPct * (remixAppetite(gen, attacker) ? 2 : 1);
     for (let i = 0; i < minD.length; i++) {
       recovery[0] += Math.min(Math.round(minD[i] * move.hits * pct / 100), defender.maxHP());

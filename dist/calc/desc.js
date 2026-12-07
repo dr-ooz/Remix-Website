@@ -98,7 +98,8 @@ function getRecovery(gen, attacker, defender, move, damage, notation) {
     }
     var fx = attacker.remixItemFx();
     if (fx.drainPct && (!fx.drainIfAsleep || defender.hasStatus('slp') || defender.hasAbility('Comatose')) &&
-        (!fx.drainType || move.hasType(fx.drainType))) {
+        (!fx.drainType || move.hasType(fx.drainType)) &&
+        (!fx.drainFlag || !!move.flags[fx.drainFlag])) {
         var pct = fx.drainPct * (remixAppetite(gen, attacker) ? 2 : 1);
         for (var i = 0; i < minD.length; i++) {
             recovery[0] += Math.min(Math.round(minD[i] * move.hits * pct / 100), defender.maxHP());

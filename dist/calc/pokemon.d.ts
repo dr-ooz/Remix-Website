@@ -38,6 +38,7 @@ export interface RemixItemFx {
     drainIfAsleep: boolean;
     selfDamagePct: number;
     drainType: string;
+    drainFlag: string;
     healPct: number;
     appetiteDoubles: boolean;
     immune: string[];

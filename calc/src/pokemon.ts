@@ -12,7 +12,7 @@ export interface RemixItemFx {
   critImmune: boolean; alwaysCrit: boolean; weatherHeal: {[w: string]: number}; metronomeStep: number;
   weatherItems: Array<{weather: string[]; items: string[]}>;
   drainPct: number; drainIfAsleep: boolean; selfDamagePct: number;
-  drainType: string; healPct: number; appetiteDoubles: boolean;
+  drainType: string; drainFlag: string; healPct: number; appetiteDoubles: boolean;
   immune: string[]; trifecta: boolean; statusImmune: string[]; weatherNeutral: boolean;
   powerMult: Array<{mult: number; weather?: string[]}>;
 }
@@ -166,7 +166,7 @@ export class Pokemon implements State.Pokemon {
       abilities: [], items: [], boost: {}, resist: {}, stab: [], ate: '', addType: '', vsSteel: {},
       moveBoost: {}, stats: [], critImmune: false, alwaysCrit: false, weatherHeal: {}, metronomeStep: 0,
       weatherItems: [], drainPct: 0, drainIfAsleep: false, selfDamagePct: 0,
-      drainType: '', healPct: 0, appetiteDoubles: false,
+      drainType: '', drainFlag: '', healPct: 0, appetiteDoubles: false,
       immune: [], trifecta: false, statusImmune: [], weatherNeutral: false, powerMult: [],
     };
     const rules = this.gen.num === 7 && this.item && !['Klutz', 'Disgusted'].includes(this.ability as string)
@@ -189,7 +189,7 @@ export class Pokemon implements State.Pokemon {
       if (r.critImmune) fx.critImmune = true;
       if (r.alwaysCrit) fx.alwaysCrit = true;
       if (r.metronomeStep) fx.metronomeStep = r.metronomeStep;
-      if (r.drainPct) { fx.drainPct = r.drainPct; fx.drainIfAsleep = !!r.drainIfAsleep; fx.drainType = r.drainType || ''; }
+      if (r.drainPct) { fx.drainPct = r.drainPct; fx.drainIfAsleep = !!r.drainIfAsleep; fx.drainType = r.drainType || ''; fx.drainFlag = r.drainFlag || ''; }
       if (r.healPct) fx.healPct = r.healPct;
       if (r.appetiteDoubles) fx.appetiteDoubles = true;
       if (r.selfDamagePct) fx.selfDamagePct = r.selfDamagePct;
