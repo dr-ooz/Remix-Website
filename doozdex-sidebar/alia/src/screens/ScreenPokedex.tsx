@@ -217,7 +217,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // "crit immunity", "crit immune", "no crits", "anti crit", "crit proof"...: lists every way to avoid crits
   const critKeyword = createMemo(() => {
     const sf = searchFilter();
-    return /^(crit\w*(immun|proof|block|protect|shield|safe|guard)|(no|anti|immun\w*|block|prevent)\w*crit)/.test(sf);
+    return /^(crits?|critical(hits?)?)$|^crit\w*(immun|proof|block|protect|shield|safe|guard)|^(no|anti|immun\w*|block|prevent)\w*crit/.test(sf);
   });
   const previewAbility = createMemo(() => {
     const sf = searchFilter();
@@ -794,6 +794,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       ...moveOptions().filter((o) => o.value).map((o) => ({ label: o.label, tag: "Move", kind: "move", value: o.value, rank: 3 })),
       ...[...items].map((i) => ({ label: i, tag: "Item", kind: "item", value: i, rank: 4 })),
       ...FILTERS.map((f) => ({ ...f, rank: 5 })),
+      // every way to avoid crits (Oblivious, Battle Armor, Good Fortune + their items)
+      { label: "Crit immunity", tag: "Search", kind: "search", value: "crit immunity", rank: 2, keys: " critical hits crits immune no crits anti crit lucky chant" },
     ];
   });
   // a picked suggestion goes into the first free cell of its kind (a full row: the last cell is replaced)
@@ -806,7 +808,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   };
   createEffect(on([typesFilter, abilityFilter, movesFilter], resetBoxes));
   const pickSuggestion = (s: any) => {
-    if (s.kind === "pokemon") { setSearchText(s.value); return; }
+    if (s.kind === "pokemon" || s.kind === "search") { setSearchText(s.value); return; }
     setSearchText("");
     if (s.kind === "type") setTypesFilter((l) => put(l, s.value, (x) => !x, (x) => x === s.value));
     else if (s.kind === "ability") setAbilityFilter((l) => put(l, s.value, (x) => !x, (x) => x === s.value));

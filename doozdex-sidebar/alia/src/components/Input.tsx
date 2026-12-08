@@ -29,7 +29,8 @@ export const Input = (props: InputProps) => {
     // exact names first, then names starting with it, then names containing it; within each, by rank (kind)
     const exact: Suggestion[] = [], starts: Suggestion[] = [], has: Suggestion[] = [];
     for (const n of local.suggest) {
-      const k = key(labelOf(n));
+      // (a suggestion can carry extra words it also answers to: `keys`, e.g. "critical hits" -> Crit immunity)
+      const k = key(labelOf(n) + (typeof n === "string" ? "" : String(n.keys ?? "")));
       if (k === q) { if (typeof n !== "string") exact.push(n); continue; }
       if (k.startsWith(q)) starts.push(n);
       // rankFirst: only at the start of a word ("ste" -> Georupt-Steam, not Cloyster / "interactionS TErrain")
