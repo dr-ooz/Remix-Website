@@ -531,7 +531,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           }
         };
         group("obl", kw.obl, "Oblivious via ability", "Immune to critical hits");
-        group("ba", kw.ba, "Battle Armor via ability", "Immune to critical hits (same effect as Oblivious)");
+        group("ba", kw.ba, "Battle Armor via ability", "Immune to critical hits");
         group("critItems", [...kw.oblItems, ...kw.baItems.filter((p) => !kw.oblItems.includes(p))], "Crit immunity via item",
           "Oblivious, Battle Armor or crit immunity from their item", ["Oblivious", "Battle Armor", "crit"]);
         group("gf", kw.gf, "Good Fortune via ability", "Shields its whole side from critical hits");
