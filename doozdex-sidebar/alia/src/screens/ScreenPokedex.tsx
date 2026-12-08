@@ -1,5 +1,5 @@
 import { Portal } from "solid-js/web";
-import { statBars, ROW_H_BARS } from "../components/Pokemon";
+import { statBars, ROW_H_BARS, SPRITE_SIZE } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
@@ -67,6 +67,14 @@ const NEW_GRID_COLS = 9;
 const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
 const stripH = (species: string, n: number) =>
   FORM_GRID[species] ? Math.ceil(n / FORM_GRID[species]!) * FORM_GRID_ROW_H + 4 : FORMS_STRIP_H;
+// minisprite grids (folded forms, New Species, crit immunity groups...): each sprite drawn at a share of its cell
+// that follows its size in the main list (its visible height x its SPRITE_SIZE), softened so small ones stay
+// readable: Cacnea smaller than Cacturne, Kabuto not giant beside a wide Mega Kingler. Feet on the cell bottom.
+const miniScale = (p: PokemonData) => {
+  const [top, bottom] = (p as any).spriteY ?? [0, 30];
+  const size = (bottom - top) * (SPRITE_SIZE[nameToId(p.name)] ?? 1) / 30;
+  return Math.min(1, Math.max(0.55, Math.pow(size, 0.6)));
+};
 // Battle Armor and Oblivious are the same ability in Remix (crit immunity): each search lists the other too
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
 const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
@@ -1132,14 +1140,14 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                         const w = (p as any).spriteW ?? 40, h = bottom - top;
                         return (
                           <div
-                            class={cn("flex min-w-0 flex-none items-center justify-center [container-type:size]", !FORM_GRID[d.species] && "h-full flex-[1_1_0]")}
+                            class={cn("flex min-w-0 flex-none items-end justify-center [container-type:size]", !FORM_GRID[d.species] && "h-full flex-[1_1_0]")}
                             style={FORM_GRID[d.species] ? { width: `${100 / FORM_GRID[d.species]!}%`, height: `${FORM_GRID_ROW_H}px` } : undefined}
                             title={p.name}
                           >
                             <div
                               class="-scale-x-100"
                               style={{
-                                width: `min(100cqw, ${(100 * w) / h}cqh)`,
+                                width: `min(100cqw, ${(miniScale(p) * 100 * w) / h}cqh)`,
                                 "aspect-ratio": `${w} / ${h}`,
                                 "background-image": `url(/calcsprites/${nameToId(p.name)}.png)`,
                                 "background-size": `100% ${(3000 / h).toFixed(3)}%`,
@@ -1302,14 +1310,14 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                             const w = (p as any).spriteW ?? 40, h = bottom - top;
                             return (
                               <div
-                                class="flex min-w-0 flex-none items-center justify-center [container-type:size]"
+                                class="flex min-w-0 flex-none items-end justify-center [container-type:size]"
                                 style={{ width: `${100 / NEW_GRID_COLS}%`, height: `${FORM_GRID_ROW_H}px` }}
                                 title={p.name}
                               >
                                 <div
                                   class="-scale-x-100"
                                   style={{
-                                    width: `min(100cqw, ${(100 * w) / h}cqh)`,
+                                    width: `min(100cqw, ${(miniScale(p) * 100 * w) / h}cqh)`,
                                     "aspect-ratio": `${w} / ${h}`,
                                     "background-image": `url(/calcsprites/${nameToId(p.name)}.png)`,
                                     "background-size": `100% ${(3000 / h).toFixed(3)}%`,

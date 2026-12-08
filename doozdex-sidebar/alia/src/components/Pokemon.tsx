@@ -19,7 +19,7 @@ const SPRITE_RAISE: Record<string, number> = { snagghoul: 3, delphoxmega: 4 };
 
 // Sprites drawn bigger/smaller than the rest (they grow up from the feet).
 // Whatever the size, a sprite is never drawn past its row's top or bottom.
-const SPRITE_SIZE: Record<string, number> = {
+export const SPRITE_SIZE: Record<string, number> = {
   stoutland: 1.125, turtonator: 1.08, drampa: 1.12, kartana: 0.75, poipole: 0.85, guzzleon: 1.1, dhelmise: 1.2, wishiwashisolo: 0.75, tyrantrum: 1.2, clefable: 1.035, grumpig: 1.2, vanillish: 1.1, vanilluxe: 1.1,
   shiinotic: 1.05, altariamega: 1.05, whiscash: 1.125, gourgeistsmall: 0.9, gourgeistsuper: 1.12,
 };
