@@ -161,7 +161,6 @@ var REMIX_SINGLE_ABILITY = {
  "Grubbin": "Neurotoxin",
  "Charjabug": "Battery",
  "Vikavolt": "Levitate",
- "Vikavolt-Totem": "Levitate",
  "Oricorio": "Dancer",
  "Oricorio-Pom-Pom": "Dancer",
  "Oricorio-Pa'u": "Dancer",

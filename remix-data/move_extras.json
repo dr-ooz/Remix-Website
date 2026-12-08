@@ -3156,7 +3156,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "243": {
 "priority": -6,

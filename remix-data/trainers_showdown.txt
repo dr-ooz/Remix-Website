@@ -4859,7 +4859,7 @@ Adamant Nature
 - Parting Shot
 
 Vikavolt-Totem (M) @ Buginium Z
-Ability: Levitate
+Ability: Rapid Fire
 Level: 55
 EVs: 252 Atk / 252 Spe
 Adamant Nature
@@ -12743,7 +12743,7 @@ Adamant Nature
 - U-turn
 
 Vikavolt-Totem (M) @ Buginium Z
-Ability: Levitate
+Ability: Rapid Fire
 Level: 100
 EVs: 252 HP / 252 Atk
 Adamant Nature
@@ -14993,7 +14993,7 @@ Adamant Nature
 - U-turn
 
 Vikavolt-Totem (M) @ Buginium Z
-Ability: Levitate
+Ability: Rapid Fire
 Level: 100
 EVs: 252 HP / 252 Atk
 Adamant Nature

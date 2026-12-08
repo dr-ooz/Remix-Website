@@ -2183,6 +2183,7 @@ exports.REMIX_MOVES = {
         "zp": 140,
         "pp": 15,
         "makesContact": true,
+        "isBite": true,
         "secondaries": true
     },
     "Mirror Coat": {

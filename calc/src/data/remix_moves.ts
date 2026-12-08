@@ -2181,6 +2181,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Mirror Coat": {
