@@ -48,6 +48,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
  "Comet Shard": [
   {
    "species": [
+    "Minior",
     "Minior-*",
     "Taillow",
     "Swellow"

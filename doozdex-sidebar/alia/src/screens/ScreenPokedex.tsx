@@ -26,7 +26,8 @@ type PokemonRowItem =
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
   | { type: "seasons" }
-  | { type: "evonote"; note: number };
+  | { type: "evonote"; note: number }
+  | { type: "jump"; from: string; to: string }; // a box at the end of an ability search: switch to its variant
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
 const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open: just the label)
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
@@ -77,6 +78,8 @@ const miniScale = (p: PokemonData) => {
 };
 // Battle Armor and Oblivious are the same ability in Remix (crit immunity): each search lists the other too
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
+// abilities that are variants of each other: searching one ends with a box that jumps to the other
+const ABILITY_VARIANT: Record<string, string> = { Intimidate: "Unnerve", Unnerve: "Intimidate" };
 const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
 const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
@@ -543,6 +546,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       }
     }
 
+    // Intimidate <-> Unnerve: a box at the end that switches the search to the other one
+    if (af.length === 1 && ABILITY_VARIANT[af[0]!] && !critKw) result.push({ type: "jump", from: af[0]!, to: ABILITY_VARIANT[af[0]!]! });
     let rows = result;
 
     // Doozian forms: the main list (in its sort), then "New Pokemon" (Dooz's order; the Pupulse line, Miltick and Wackitt
@@ -692,6 +697,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       let i = -1;
       rows.forEach((r, j) => { if (r.type === "item" && !(r as any).extra && (r as any).data.family === fam) i = j; });
       if (i < 0) return;
+      // only when the WHOLE line is listed (a search that only finds Stantler, or only Unown, shows no Stakataka note);
+      // Megas don't count
+      const listed = new Set<string>();
+      rows.forEach((r) => {
+        if (r.type === "item" && !(r as any).extra) listed.add((r as any).data.name);
+        else if (r.type === "forms") r.mons.forEach((m) => listed.add(m.name));
+      });
+      const line = Object.values(data).filter((p) => (p as any).family === fam && !/-Mega(-[XY])?$/.test(p.name));
+      if (!line.every((p) => listed.has(p.name))) return;
       const kids = noteOpen()[k] ? n.mons.map((m) => data[m]).filter(Boolean).map((p) => ({ type: "item", data: p, extra: true }) as PokemonRowItem) : [];
       rows = [...rows.slice(0, i + 1), { type: "evonote", note: k }, ...kids, ...rows.slice(i + 1)];
     });
@@ -767,6 +781,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
+      if (t === "jump") return 40;
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
       return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
@@ -1256,6 +1271,17 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     )}
                   </For>
                 </div>
+              </div>
+            ) : d.type === "jump" ? (
+              <div class="flex h-full w-full items-center px-1 py-1">
+                <button type="button" class="h-full w-full cursor-pointer rounded border border-sky-400/60 text-[12.5px] font-bold text-sky-300 hover:bg-white/5"
+                  onClick={() => {
+                    if (abilityFilter().includes(d.from)) { setAbilityFilter((l) => l.map((x) => (x === d.from ? d.to : x))); setSearchText(""); }
+                    else setSearchText(d.to);
+                    parentRef?.scrollTo({ top: 0 });
+                  }}>
+                  {d.to} is a variant of {d.from}: click to jump to {d.to} ▸
+                </button>
               </div>
             ) : d.type === "itemhead" ? (
               <div class="relative h-full" style={{ "padding-top": gapStarts().has(d) ? `${FAM_GAP}px` : undefined }}>

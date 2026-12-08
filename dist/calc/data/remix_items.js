@@ -50,6 +50,7 @@ exports.REMIX_ITEM_EFFECTS = {
     "Comet Shard": [
         {
             "species": [
+                "Minior",
                 "Minior-*",
                 "Taillow",
                 "Swellow"
