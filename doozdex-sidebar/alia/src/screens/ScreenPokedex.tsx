@@ -1066,7 +1066,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           <div class="flex flex-1 flex-col text-center">
             <div class="whitespace-nowrap">Click a Pokémon to see its full changes!</div>
             <div class="text-xs font-normal text-white/70">
-              {counts().mons} {counts().mons === 1 ? "entry" : "entries"} · {counts().species} species · {counts().lines} evolution line{counts().lines === 1 ? "" : "s"}
+              {counts().mons === counts().species ? `${counts().mons} Pokémon` : `${counts().mons} ${counts().mons === 1 ? "entry" : "entries"} · ${counts().species} species`} · {counts().lines} evolution line{counts().lines === 1 ? "" : "s"}
             </div>
             <Show when={doozState() === 1}>
               <label class="mx-auto mt-0.5 flex items-center gap-1 text-[11px] font-normal">
