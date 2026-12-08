@@ -524,7 +524,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         };
         group("obl", kw.obl, "Oblivious via ability", "Immune to critical hits");
         group("ba", kw.ba, "Battle Armor via ability", "Immune to critical hits (same effect as Oblivious)");
-        group("critItems", [...kw.oblItems, ...kw.baItems.filter((p) => !kw.oblItems.includes(p))], "Signature items that grant crit immunity",
+        group("critItems", [...kw.oblItems, ...kw.baItems.filter((p) => !kw.oblItems.includes(p))], "Crit immunity via item",
           "Oblivious, Battle Armor or crit immunity from their item", ["Oblivious", "Battle Armor", "crit"]);
         group("gf", kw.gf, "Good Fortune via ability", "Shields its whole side from critical hits");
         group("gfItems", kw.gfItems, "Good Fortune via item", "Items that grant Good Fortune / Lucky Chant", ["fortune"]);
@@ -754,7 +754,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const t = groupedAndSorted()[i]?.type;
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
-      if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) : 0);
+      // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
+      if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
       return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
