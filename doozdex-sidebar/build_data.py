@@ -440,6 +440,16 @@ if os.path.exists(fx_path):
                 chart.update({"Fire": 0, "Ice": 0, "Electric": 0})
             abil = e.get("abilities", [])
             add_type = e.get("addType")
+            # crit protection from the item (the Battle Armor / Oblivious / "crit immunity" searches list these, Dooz
+            # 2026-12-08): kind "Oblivious" / "Battle Armor" = grants it by name, "crit" = just crit
+            # immunity, "fortune" = Good Fortune (Lucky Chant for its side)
+            # (named: the ability it grants, Shell Armor counted as Battle Armor)
+            kind = ("Oblivious" if "Oblivious" in abil else "Battle Armor" if ("Battle Armor" in abil or "Shell Armor" in abil)
+                    else "crit" if e.get("critImmune") else "fortune" if "Good Fortune" in abil else "")
+            if kind:
+                for p in pokedex.values():
+                    if holds(e["species"], p) and not any(c["name"] == item for c in p.get("critItems", [])):
+                        p.setdefault("critItems", []).append({"name": item, "kind": kind})
             if not chart and not abil and not add_type:
                 continue
             pats = list(e["species"]) + list((sig.get(item) or {}).get("holders", []))

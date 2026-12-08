@@ -22,7 +22,7 @@ const ORDERS: Option<Order>[] = [
 
 type PokemonRowItem =
   | { type: "item"; data: PokemonData; famStart?: boolean; extra?: boolean } // extra: shown under an opened evolution note
-  | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[] } }
+  | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[]; key?: string } }
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
   | { type: "seasons" }
@@ -67,6 +67,9 @@ const NEW_GRID_COLS = 9;
 const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
 const stripH = (species: string, n: number) =>
   FORM_GRID[species] ? Math.ceil(n / FORM_GRID[species]!) * FORM_GRID_ROW_H + 4 : FORMS_STRIP_H;
+// Battle Armor and Oblivious are the same ability in Remix (crit immunity): each search lists the other too
+const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
+const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
 const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
   "Dragonite-Mega": "Dragon Scale", "Kingler-Mega": "Chipped Tooth" };
@@ -108,6 +111,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const setDzFirst = (v: string) => { setDzFirstRaw(v); try { localStorage.setItem("dzDoozianFirst", v); } catch { /* private mode */ } };
   const [itemFlip, setItemFlip] = createSignal<Record<string, boolean>>({});
   const [noteOpen, setNoteOpen] = createSignal<Record<number, boolean>>({}); // evolution notes opened with their arrow
+  const [critOpen, setCritOpen] = createSignal<Record<string, boolean>>({}); // "crit immunity" search: its opened groups
   const [newOpen, setNewOpen] = createSignal(false); // New Pokémon Species section: folded until opened
   const [itemPick, setItemPick] = createSignal("");
   // Mega: only Mega Evolutions, each under its base form (the base forms can be hidden)
@@ -202,10 +206,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     if (sf.length < 2) return "";
     return TYPES.find((t) => t.value && nameToId(t.value).startsWith(sf))?.value ?? "";
   });
+  // "crit immunity", "crit immune", "no crits", "anti crit", "crit proof"...: lists every way to avoid crits
+  const critKeyword = createMemo(() => {
+    const sf = searchFilter();
+    return /^(crit\w*(immun|proof|block|protect|shield|safe|guard)|(no|anti|immun\w*|block|prevent)\w*crit)/.test(sf);
+  });
   const previewAbility = createMemo(() => {
     const sf = searchFilter();
     const pd = pokedex();
-    if (sf.length < 2 || !pd || previewType()) return "";
+    if (sf.length < 2 || !pd || previewType() || critKeyword()) return "";
     if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
     const ids = abilityOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.value)] as const);
     return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
@@ -214,7 +223,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const previewMove = createMemo(() => {
     const sf = searchFilter();
     const pd = pokedex();
-    if (sf.length < 2 || !pd || previewType() || previewAbility()) return "";
+    if (sf.length < 2 || !pd || previewType() || previewAbility() || critKeyword()) return "";
     if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
     if (abilityOptions().some((o) => o.value && nameToId(o.value).includes(sf))) return "";
     const ids = moveOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.label)] as const);
@@ -239,6 +248,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // the abilities whose cards show above the list: the picked ones + the typed one
   const cardAbilities = () => {
     const l = abilityFilter().filter(Boolean);
+    if (critKeyword()) return [...new Set([...l, "Oblivious", "Battle Armor", "Good Fortune"])].slice(0, 3);
     const pa = previewAbility();
     return pa && !l.includes(pa) ? [...l, pa] : l;
   };
@@ -253,7 +263,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const pa = previewAbility();
     const pt = previewType();
     const pm = previewMove();
-    const sf = pa || pt || pm ? "" : nameToId(searchFilter()); // a typed type / ability / move filters by it, not by name
+    const sf = pa || pt || pm || critKeyword() ? "" : nameToId(searchFilter()); // a typed type / ability / move filters by it, not by name
     const tf0 = typesFilter();
     // the typed type goes in a free Type slot (both full: it's ignored)
     const tf = pt && !tf0.includes(pt) && tf0.includes("") ? (() => { const x = [...tf0]; x[x.indexOf("")] = pt; return x; })() : tf0;
@@ -273,6 +283,14 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const someItemMons: any[] = []; // only some of the abilities, at least one of them from a signature item
     const grantedMons: any[] = [];
     const grants = calcData()?.grants ?? {};
+    // Battle Armor and Oblivious do the same thing (crit immunity): searching one also lists the other's Pokemon
+    const critClone = af.length === 1 ? CRIT_TWIN[af[0]!] ?? "" : "";
+    // typing "crit immunity" (or similar): every way to avoid crits, grouped
+    const critKw = critKeyword();
+    const kw = { obl: [] as any[], oblItems: [] as any[], ba: [] as any[], baItems: [] as any[], gf: [] as any[], gfItems: [] as any[] };
+    const critExplicitMons: any[] = [];
+    const critAllusionMons: any[] = [];
+    const critCloneMons: any[] = [];
 
     const ip = itemPick();
 
@@ -327,6 +345,17 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       if (megaOnly() && !/-Mega(-[XY])?$/.test(p.name)) continue;
       if (evoLines() && !newLineFams().has((p as any).family)) continue;
 
+      if (critKw) {
+        // a Pokemon goes in every group it belongs to
+        const ci: { name: string; kind: string }[] = (p as any).critItems ?? [];
+        if (p.abilities.includes("Oblivious")) kw.obl.push(p);
+        if (ci.some((c) => c.kind === "Oblivious")) kw.oblItems.push(p);
+        if (p.abilities.includes("Battle Armor") || p.abilities.includes("Shell Armor")) kw.ba.push(p);
+        if (ci.some((c) => c.kind === "Battle Armor" || c.kind === "crit")) kw.baItems.push(p);
+        if (p.abilities.includes("Good Fortune")) kw.gf.push(p);
+        if (ci.some((c) => c.kind === "fortune")) kw.gfItems.push(p);
+        continue;
+      }
       if (af.length > 0) {
         const sigItem = datasetData?.signatureItems[id];
         const sigAbilities = (sigItem && datasetData?.magicItems[sigItem]?.abilities) || [];
@@ -337,7 +366,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         const covered = own.length + viaGrant.length + viaItem.length;
 
         if (own.length === af.length) standardMons.push(p);
-        else if (covered === af.length && viaItem.length) signatureItemMons.push(p);
+        else if (critClone) {
+          // Battle Armor / Oblivious (same effect): items that name it, items that just say crit immunity, then the twin
+          const ci: { name: string; kind: string }[] = ((p as any).critItems ?? []).filter((c: any) => c.kind !== "fortune");
+          if (covered === af.length) grantedMons.push(p);
+          else if (ci.some((c) => c.kind === "Oblivious" || c.kind === "Battle Armor")) critExplicitMons.push(p);
+          else if (ci.length) critAllusionMons.push(p);
+          else if (p.abilities.includes(critClone)) critCloneMons.push(p);
+          else continue;
+        } else if (covered === af.length && viaItem.length) signatureItemMons.push(p);
         else if (covered === af.length) grantedMons.push(p);
         else if (af.length > 1 && covered > 0) (viaItem.length ? someItemMons : someMons).push(p);
         else continue;      } else {
@@ -440,6 +477,59 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     byItemSection(someItemMons);
     section(grantedMons, `Abilities that include the effects of ${af.join(" / ")}`);
     byItemSection(signatureItemMons, `Gains the effects of ${af.join(" / ")} via a signature item`);
+    {
+      // each crit item's row above its holders (a Pokemon with 2 such items goes under the first)
+      const critItemSection = (list: any[], label: string, kinds: string[]) => {
+        if (!list.length) return;
+        result.push({ type: "header", label });
+        const info = itemInfo() ?? {};
+        const byItem = new Map<string, any[]>();
+        for (const p of list) {
+          const ci: { name: string; kind: string }[] = p.critItems ?? [];
+          const it = (ci.find((c) => kinds.includes(c.kind)) ?? ci[0])?.name ?? "";
+          if (!byItem.has(it)) byItem.set(it, []);
+          byItem.get(it)!.push(p);
+        }
+        for (const [it, mons] of byItem) {
+          if (it) result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: true, n: mons.length });
+          mons.forEach((p) => result.push({ type: "item", data: p }));
+        }
+      };
+      if (critClone) {
+        critExplicitMons.sort(sortFn); critAllusionMons.sort(sortFn); critCloneMons.sort(sortFn);
+        // one section: the items that name the ability first, then the ones that just say crit immunity
+        critItemSection([...critExplicitMons, ...critAllusionMons], "Signature items that grant crit immunity", ["Oblivious", "Battle Armor", "crit"]);
+        section(critCloneMons, `${critClone} (same effect as ${af[0]})`);
+      }
+      if (critKw) {
+        for (const l of Object.values(kw)) l.sort(sortFn);
+        // each group folds to a grid of its minisprites (click: its Pokemon in full; item groups under each item's row)
+        const group = (key: string, list: any[], label: string, sub: string, kinds?: string[]) => {
+          if (!list.length) return;
+          const open = !!critOpen()[key];
+          result.push({ type: "header", label, sub, fold: { open, mons: list, key } });
+          if (!open) return;
+          if (!kinds) { list.forEach((p, i) => result.push({ type: "item", data: p, famStart: or === "num" && i > 0 && p.family !== list[i - 1].family })); return; }
+          const info = itemInfo() ?? {};
+          const byItem = new Map<string, any[]>();
+          for (const p of list) {
+            const it = ((p.critItems ?? []) as { name: string; kind: string }[]).find((c) => kinds.includes(c.kind))?.name ?? "";
+            if (!byItem.has(it)) byItem.set(it, []);
+            byItem.get(it)!.push(p);
+          }
+          for (const [it, mons] of byItem) {
+            if (it) result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: true, n: mons.length });
+            mons.forEach((p) => result.push({ type: "item", data: p }));
+          }
+        };
+        group("obl", kw.obl, "Oblivious via ability", "Immune to critical hits");
+        group("ba", kw.ba, "Battle Armor via ability", "Immune to critical hits (same effect as Oblivious)");
+        group("critItems", [...kw.oblItems, ...kw.baItems.filter((p) => !kw.oblItems.includes(p))], "Signature items that grant crit immunity",
+          "Oblivious, Battle Armor or crit immunity from their item", ["Oblivious", "Battle Armor", "crit"]);
+        group("gf", kw.gf, "Good Fortune via ability", "Shields its whole side from critical hits");
+        group("gfItems", kw.gfItems, "Good Fortune via item", "Items that grant Good Fortune / Lucky Chant", ["fortune"]);
+      }
+    }
 
     let rows = result;
 
@@ -903,6 +993,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         {/* searching by ability: each picked ability's in-game description on top (up to 3) */}
         <Show when={cardAbilities().length}>
           <div class="flex flex-col gap-1">
+            {/* Battle Armor / Oblivious / Good Fortune: a link to the full "crit immunity" list */}
+            <Show when={!critKeyword() && cardAbilities().some((a) => CRIT_ABILITIES.includes(a))}>
+              <button type="button" class="cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-[12.5px] font-bold text-sky-300 hover:bg-white/5"
+                onClick={() => { setAbilityFilter((l) => packThree(l.filter((x) => x && !CRIT_ABILITIES.includes(x)))); setSearchText("crit immunity"); parentRef?.scrollTo({ top: 0 }); }}>
+                Click here to see EVERY Pokémon that is immune to critical hits!
+              </button>
+            </Show>
             <For each={cardAbilities()}>
               {(a) => (
                 <div class="dz-abil-card rounded border px-2 py-1 text-[12px] leading-snug">
@@ -1180,12 +1277,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <div class="text-xs text-white/75">{d.sub}</div>
                 </Show>
               </div>}>
-                {(fold: () => { open: boolean; mons: PokemonData[] }) => (
+                {(fold: () => { open: boolean; mons: PokemonData[]; key?: string }) => (
                   <button
                     type="button"
                     class="flex h-full w-full cursor-pointer flex-col items-center border-b px-1 pt-0.5 text-center leading-tight hover:bg-white/5"
-                    title={fold().open ? "Fold the new Pokémon away" : "Show the new Pokémon"}
-                    onClick={() => setNewOpen(!fold().open)}
+                    title={fold().key ? (fold().open ? "Fold this group away" : "Show this group in full") : fold().open ? "Fold the new Pokémon away" : "Show the new Pokémon"}
+                    onClick={() => { const k = fold().key; if (k) setCritOpen((m) => ({ ...m, [k]: !fold().open })); else setNewOpen(!fold().open); }}
                   >
                     <div class="text-xs font-bold">
                       {fold().open ? "▾" : "▸"} {d.label} <span class="font-normal text-white/60">({fold().mons.length})</span>

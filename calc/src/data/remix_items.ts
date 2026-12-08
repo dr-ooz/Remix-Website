@@ -562,6 +562,17 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    "resist": {
     "Psychic": 0.5
    }
+  },
+  {
+   "species": [
+    "Infernape"
+   ],
+   "items": [
+    "Focus Sash"
+   ],
+   "abilities": [
+    "Berserk"
+   ]
   }
  ],
  "Magnet": [
@@ -1251,12 +1262,11 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
   {
    "species": [
     "Komala",
-    "Timburr"
+    "Timburr",
+    "Torterra"
    ],
-   "boost": {
-    "Grass": 1.5
-   },
    "abilities": [
+    "Headstrong",
     "Grassy Guard"
    ],
    "items": [
@@ -1265,12 +1275,12 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
   },
   {
    "species": [
-    "Komala"
+    "Torterra"
    ],
-   "abilities": [
-    "Headstrong",
-    "Filter"
-   ]
+   "items": [
+    "Shed Shell"
+   ],
+   "healPct": 10
   }
  ],
  "Sandy Stinger": [
@@ -1396,6 +1406,17 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    "critImmune": true,
    "abilities": [
     "Mold Breaker"
+   ]
+  },
+  {
+   "species": [
+    "Empoleon"
+   ],
+   "abilities": [
+    "Permafrost"
+   ],
+   "stab": [
+    "Ice"
    ]
   }
  ],

@@ -319,11 +319,13 @@
  },
  "Chi Bracelet": {
   "holders": [
+   "Infernape",
    "Mienfoo",
    "Mienshao"
   ],
   "abilities": [
-   "Technician"
+   "Technician",
+   "Berserk"
   ]
  },
  "Magnet": {
@@ -711,12 +713,12 @@
  "Wooden Log": {
   "holders": [
    "Komala",
-   "Timburr"
+   "Timburr",
+   "Torterra"
   ],
   "abilities": [
-   "Grassy Guard",
    "Headstrong",
-   "Filter"
+   "Grassy Guard"
   ]
  },
  "Sandy Stinger": {
@@ -776,11 +778,13 @@
  },
  "Frozen Crown": {
   "holders": [
+   "Empoleon",
    "Slaking",
    "Tyrantrum"
   ],
   "abilities": [
-   "Mold Breaker"
+   "Mold Breaker",
+   "Permafrost"
   ]
  },
  "Armor Fossil": {
