@@ -515,7 +515,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         const group = (key: string, list: any[], label: string, sub: string, kinds?: string[]) => {
           if (!list.length) return;
           const open = !!critOpen()[key];
-          result.push({ type: "header", label, sub, fold: { open, mons: list, key } });
+          // (the grid shows Minior once, as its Meteor form, not every core)
+          const meteor = Object.values(data).find((p) => p.name === "Minior");
+          const grid = list.flatMap((p, i) => !p.name.startsWith("Minior") ? [p]
+            : list.findIndex((q) => q.name.startsWith("Minior")) === i ? [meteor ?? p] : []);
+          result.push({ type: "header", label, sub, fold: { open, mons: grid, key } });
           if (!open) return;
           if (!kinds) { list.forEach((p, i) => result.push({ type: "item", data: p, famStart: or === "num" && i > 0 && p.family !== list[i - 1].family })); return; }
           const info = itemInfo() ?? {};
