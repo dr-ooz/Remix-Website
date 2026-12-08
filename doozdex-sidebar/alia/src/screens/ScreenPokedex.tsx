@@ -26,8 +26,7 @@ type PokemonRowItem =
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
   | { type: "seasons" }
-  | { type: "evonote"; note: number }
-  | { type: "jump"; from: string; to: string }; // a box at the end of an ability search: switch to its variant
+  | { type: "evonote"; note: number };
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
 const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open: just the label)
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
@@ -78,7 +77,7 @@ const miniScale = (p: PokemonData) => {
 };
 // Battle Armor and Oblivious are the same ability in Remix (crit immunity): each search lists the other too
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
-// abilities that are variants of each other: searching one ends with a box that jumps to the other
+// abilities that are variants of each other: searching one shows the other's card under it (click: its Pokemon below)
 const ABILITY_VARIANT: Record<string, string> = { Intimidate: "Unnerve", Unnerve: "Intimidate" };
 const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
@@ -122,6 +121,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const setDzFirst = (v: string) => { setDzFirstRaw(v); try { localStorage.setItem("dzDoozianFirst", v); } catch { /* private mode */ } };
   const [itemFlip, setItemFlip] = createSignal<Record<string, boolean>>({});
   const [noteOpen, setNoteOpen] = createSignal<Record<number, boolean>>({}); // evolution notes opened with their arrow
+  const [variantOpen, setVariantOpen] = createSignal(false); // Intimidate/Unnerve: the variant's Pokemon shown below
   const [critOpen, setCritOpen] = createSignal<Record<string, boolean>>({}); // "crit immunity" search: its opened groups
   const [newOpen, setNewOpen] = createSignal(false); // New Pokémon Species section: folded until opened
   const [itemPick, setItemPick] = createSignal("");
@@ -296,6 +296,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const grants = calcData()?.grants ?? {};
     // Battle Armor and Oblivious do the same thing (crit immunity): searching one also lists the other's Pokemon
     const critClone = af.length === 1 ? CRIT_TWIN[af[0]!] ?? "" : "";
+    const variantAb = af.length === 1 ? ABILITY_VARIANT[af[0]!] ?? "" : "";
+    const variantMons: any[] = [];
     // typing "crit immunity" (or similar): every way to avoid crits, grouped
     const critKw = critKeyword();
     const kw = { obl: [] as any[], oblItems: [] as any[], ba: [] as any[], baItems: [] as any[], gf: [] as any[], gfItems: [] as any[] };
@@ -368,6 +370,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         continue;
       }
       if (af.length > 0) {
+        if (variantAb && p.abilities.includes(variantAb)) variantMons.push(p);
         const sigItem = datasetData?.signatureItems[id];
         const sigAbilities = (sigItem && datasetData?.magicItems[sigItem]?.abilities) || [];
         const granted = Object.values(grants[id] ?? {}).flat();
@@ -546,8 +549,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       }
     }
 
-    // Intimidate <-> Unnerve: a box at the end that switches the search to the other one
-    if (af.length === 1 && ABILITY_VARIANT[af[0]!] && !critKw) result.push({ type: "jump", from: af[0]!, to: ABILITY_VARIANT[af[0]!]! });
+    // Intimidate <-> Unnerve: once its card (under the searched ability's) is clicked, the variant's Pokemon go at the end
+    if (variantAb && variantOpen() && variantMons.length) {
+      variantMons.sort(sortFn);
+      section(variantMons, `${variantAb} (a variant of ${af[0]})`);
+    }
     let rows = result;
 
     // Doozian forms: the main list (in its sort), then "New Pokemon" (Dooz's order; the Pupulse line, Miltick and Wackitt
@@ -781,7 +787,6 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const r = groupedAndSorted()[i] as any;
       // text-only section rows: just their text plus a few px above and below
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
-      if (t === "jump") return 40;
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
       return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
@@ -826,6 +831,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return next;
   };
   createEffect(on([typesFilter, abilityFilter, movesFilter], resetBoxes));
+  createEffect(on(() => cardAbilities().join("|"), () => setVariantOpen(false), { defer: true }));
   const pickSuggestion = (s: any) => {
     if (s.kind === "pokemon" || s.kind === "search") { setSearchText(s.value); return; }
     setSearchText("");
@@ -1032,10 +1038,31 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             </Show>
             <For each={cardAbilities()}>
               {(a) => (
+                <>
                 <div class="dz-abil-card rounded border px-2 py-1 text-[12px] leading-snug">
                   <b class="text-[13px]">{abilityOptions().find((o) => o.value === a)?.label ?? a}</b>
                   <span class="text-white/80"> - {abilityDescs()?.[abilityOptions().find((o) => o.value === a)?.label ?? a] ?? "..."}</span>
                 </div>
+                {/* its variant (Intimidate <-> Unnerve): its card right under, click = its Pokemon below this list */}
+                <Show when={cardAbilities().length === 1 && ABILITY_VARIANT[a]}>
+                  {(v) => (
+                    <button type="button" class="dz-abil-card cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-left text-[12px] leading-snug hover:bg-white/5"
+                      onClick={() => {
+                        const open = !variantOpen();
+                        setVariantOpen(open);
+                        if (open) requestAnimationFrame(() => {
+                          const i = groupedAndSorted().findIndex((r) => r.type === "header" && r.label.startsWith(v() + " ("));
+                          if (i >= 0) virtualizer.scrollToIndex(i, { align: "start" });
+                        });
+                      }}>
+                      <span class="text-[11px] font-semibold text-sky-300">{variantOpen() ? "▾" : "▸"} Variant: </span>
+                      <b class="text-[13px]">{v()}</b>
+                      <span class="text-white/80"> - {abilityDescs()?.[v()] ?? "..."}</span>
+                      <span class="text-[11px] font-semibold text-sky-300"> {variantOpen() ? "(Click to hide its Pokémon)" : "(Click to show its Pokémon below)"}</span>
+                    </button>
+                  )}
+                </Show>
+                </>
               )}
             </For>
           </div>
@@ -1271,17 +1298,6 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     )}
                   </For>
                 </div>
-              </div>
-            ) : d.type === "jump" ? (
-              <div class="flex h-full w-full items-center px-1 py-1">
-                <button type="button" class="h-full w-full cursor-pointer rounded border border-sky-400/60 text-[12.5px] font-bold text-sky-300 hover:bg-white/5"
-                  onClick={() => {
-                    if (abilityFilter().includes(d.from)) { setAbilityFilter((l) => l.map((x) => (x === d.from ? d.to : x))); setSearchText(""); }
-                    else setSearchText(d.to);
-                    parentRef?.scrollTo({ top: 0 });
-                  }}>
-                  {d.to} is a variant of {d.from}: click to jump to {d.to} ▸
-                </button>
               </div>
             ) : d.type === "itemhead" ? (
               <div class="relative h-full" style={{ "padding-top": gapStarts().has(d) ? `${FAM_GAP}px` : undefined }}>
