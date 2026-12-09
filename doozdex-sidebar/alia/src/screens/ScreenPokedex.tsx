@@ -60,6 +60,8 @@ const FORM_GRID: Record<string, number> = { Silvally: 9 };
 const FORM_GRID_ROW_H = 30;
 // folded label instead of "Show N more forms"
 const FORMS_LABEL: Record<string, string> = { Silvally: "Every Silvally form is part Steel!" };
+// folded forms rows whose whole text is replaced (no "(Click to show all)" after it)
+const FORMS_TEXT: Record<string, string> = { Furfrou: "Show all forms - each with different types!", Minior: "Show all forms - each with different types!" };
 // between two evolution lines: a black gap this tall (the line above keeps its gray bottom border, the next starts with one)
 const FAM_GAP = 7; // inside the next line's first row: 1px white + 5px black + 1px white (the row above drops its gray line)
 // "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
@@ -1174,6 +1176,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 <LineSides d={d} />
                 <div class="flex w-full flex-none items-center justify-center text-[13px] font-bold" style={{ height: `${FORMS_H}px` }}>
                   {d.open ? `▴ Hide the other ${d.species} forms`
+                    : FORMS_TEXT[d.species] ? <span class="whitespace-nowrap">▾ {FORMS_TEXT[d.species]}</span>
                     : FORMS_LABEL[d.species] ? <span class="whitespace-nowrap">▾ {FORMS_LABEL[d.species]} <span class="text-[11px] font-semibold text-sky-300">(Click to show all)</span></span>
                     : `▾ Show ${d.n} more ${d.species} form${d.n === 1 ? "" : "s"}`}
                 </div>
