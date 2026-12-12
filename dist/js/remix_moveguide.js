@@ -754,6 +754,62 @@
 		for (var j = 0; j < r.c.length; j++) { var t = plain(r.c[j][3]); if (TYPE_COLORS[t]) return t; }
 		return null;
 	}
+	// ---- row colors (edit mode): a type's rows all use the same colors column by column, so a type's "template" is what
+	// most of its rows have. A cell keeps its own size / borders / font: it gets the type's class that differs in color only.
+	function clsShape(k) {
+		var m = new RegExp("\\.mg \\." + k + "\\{([^}]*)\\}").exec(data.css);
+		return m ? m[1].split(";").filter(function (x) { return x && !/^(background-color|color):/.test(x); }).sort().join(";") : "";
+	}
+	function most(n) { return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0]; }
+	function typeTemplates() {
+		var T = {};
+		data.rows.forEach(function (r) {
+			if (!isMoveRow(r) || zone(r) !== "body") return;
+			var t = plain(r.c[2] ? r.c[2][3] : ""); if (!TYPE_COLORS[t]) return;
+			T[t] = T[t] || {cols: [], box: {}};
+			r.c.forEach(function (c, j) {
+				var q = T[t].cols[j] = T[t].cols[j] || {cls: {}, bg: {}}, bg = (clsColor[c[0]] || {}).bg;
+				if (c[4] && c[4].st && c[4].st.bg) return;
+				q.cls[c[0]] = (q.cls[c[0]] || 0) + 1;
+				if (bg) q.bg[bg] = (q.bg[bg] || 0) + 1;
+				c[3].replace(/<use [^>]*fill="(#[0-9a-f]{6})"/gi, function (a, f) { T[t].box[f] = (T[t].box[f] || 0) + 1; });
+			});
+		});
+		return T;
+	}
+	function rowTypes() {
+		var T = typeTemplates();
+		return Object.keys(TYPE_COLORS).filter(function (t) { return T[t]; }).map(function (t) { return [t, most(T[t].cols[0].bg), most(T[t].cols[1].bg)]; });
+	}
+	// the rows (and the same moves' rows in the other sections) in a type's colors; returns the rows that were done
+	function rowColors(rows, type) {
+		var T = typeTemplates(), shapes = {}, shape = function (k) { return k in shapes ? shapes[k] : (shapes[k] = clsShape(k)); }, jobs = {};
+		rows.forEach(function (i) {
+			var r = data.rows[i], t = type || plain((r.c[2] || [])[3] || "");
+			if (r.k !== "row" || !T[t] || r.c.length !== T[t].cols.length || isColumnHead(r)) return;
+			jobs[i] = t;
+			var n = moveRowName(r);
+			if (n) data.rows.forEach(function (q, x) { if (!(x in jobs) && rows.indexOf(x) < 0 && q.c.length === r.c.length && moveRowName(q) === n) jobs[x] = t; });
+		});
+		Object.keys(jobs).forEach(function (i) {
+			var tpl = T[jobs[i]];
+			data.rows[i].c.forEach(function (c, j) {
+				var q = tpl.cols[j], bg = most(q.bg), same = {}, st = c[4] && c[4].st;
+				if (st) { delete st.bg; delete st.color; }
+				if ((clsColor[c[0]] || {}).bg !== bg) {
+					Object.keys(q.cls).forEach(function (k) { if ((clsColor[k] || {}).bg === bg && shape(k) === shape(c[0])) same[k] = q.cls[k]; });
+					if (most(same)) c[0] = most(same);
+					else { c[4] = c[4] || {}; st = c[4].st = c[4].st || {}; st.bg = bg; } // no such class: just the fill
+				}
+				if (st && !Object.keys(st).length) delete c[4].st;
+				if (c[4] && !Object.keys(c[4]).length) c.length = 4;
+				if (most(tpl.box)) c[3] = c[3].replace(/(<use [^>]*fill=")#[0-9a-f]{6}/gi, "$1" + most(tpl.box));
+			});
+		});
+		var ids = Object.keys(jobs).map(Number), more = ids.length - rows.filter(function (i) { return i in jobs; }).length;
+		if (more) toast("Also recolored " + more + " other " + (more === 1 ? "entry" : "entries") + " of the same move");
+		return ids;
+	}
 	function typeColorCss() {
 		if (!Object.keys(sheetMain).length) learnSheetColors();
 		var css = "", section = null;
@@ -926,6 +982,7 @@
 		var box = document.createElement("div"); box.innerHTML = r.c[0][3] || "";
 		return box.textContent.replace(/\s+/g, " ").trim();
 	}
+	var fresh = new WeakSet(); // rows duplicated or pasted since the page opened
 	function syncTwins(prevSnap) {
 		if (!prevSnap) return;
 		var prev = JSON.parse(prevSnap).rows, rows = data.rows;
@@ -935,6 +992,8 @@
 		rows.forEach(function (b, i) {
 			var a = prev[i], n = names[i];
 			if (same[i] || !n || !a.c || !b.c || a.c.length !== b.c.length) return;
+			// a row you just duplicated or pasted, now given another move's name: it's a new move, the original keeps its own
+			if (fresh.has(b) && n !== moveRowName(b)) { fresh.delete(b); return; }
 			rows.forEach(function (t, j) {
 				if (j === i || names[j] !== n || !same[j] || !t.c || t.c.length !== b.c.length) return;
 				b.c.forEach(function (cell, x) { if (js(cell) !== js(a.c[x])) t.c[x] = JSON.parse(js(cell)); });
@@ -947,8 +1006,8 @@
 		var k = Object.keys(copied);
 		toast("Also updated " + touched.length + " other " + (touched.length === 1 ? "entry" : "entries") + " of " + (k.length === 1 ? k[0].split("(")[0].trim() : k.length + " moves"));
 	}
-	function markDirty() {
-		syncTwins(undo[undo.length - 1]);
+	function markDirty(how) {
+		if (!(how && how.pasted)) syncTwins(undo[undo.length - 1]); // pasting another move over a row isn't an edit to the old move
 		var now = snap();
 		if (undo[undo.length - 1] !== now) { undo.push(now); if (undo.length > 150) undo.shift(); redo = []; }
 		dirty = true; saveDraftSoon(); editTools();
@@ -976,6 +1035,9 @@
 			rowH: rowH,
 			rerender: render,
 			changed: markDirty,
+			fresh: function (r) { fresh.add(r); },
+			rowTypes: rowTypes,
+			rowColors: rowColors,
 			undo: function () { restore(undo, redo); },
 			redo: function () { restore(redo, undo); },
 			kinds: [["row", "Normal row"], ["h0", "Big dropdown (whole group)"], ["h1", "Header (type / category)"], ["h2", "Sub-header"], ["h3", "Sub-header (no dropdown)"], ["intro", "Info blurb"], ["toc", "Table of contents"]]
@@ -1104,6 +1166,7 @@
 	document.body.classList.add("mg-sitebg"); // the windowed look (dark gray inside, site color around) is the normal look
 	var draft = CAN_EDIT ? load(K_DRAFT, null) : null;
 	fetch("./moveguide/move_guide.json", {cache: "no-cache"}).then(function (r) { return r.json(); }).then(function (d) {
+		if (draft && JSON.stringify(draft) === JSON.stringify(d)) { draft = null; try { localStorage.removeItem(K_DRAFT); } catch (e6) {} } // nothing unsaved in it
 		data = draft && draft.rows ? draft : d;
 		dirty = !!(draft && draft.rows);
 		var st = document.createElement("style"); st.textContent = data.css; document.head.appendChild(st);

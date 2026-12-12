@@ -177,6 +177,11 @@ body.rse-painting .mg-page td { cursor: copy !important; }
 #rse-menu .rse-mi:hover { background: #e8eaed; }
 #rse-menu .rse-mi small { color: #888; }
 #rse-menu .rse-mh { padding: 4px 14px 2px; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .5px; }
+#rse-menu { max-height: calc(100vh - 16px); overflow-y: auto; user-select: none; }
+.rse-rts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; } /* row colors: one chip per type, its two fills */
+#rse-menu .rse-rts { padding: 2px 14px 4px; }
+.rse-rts .rse-rt { font: bold 11px Arial, sans-serif; color: #000; padding: 4px 5px; border: 1px solid rgba(0,0,0,.35); border-radius: 3px; cursor: pointer; text-align: center; }
+.rse-rts .rse-rt:hover { outline: 2px solid #0b57d0; }
 #rse-menu hr { border: 0; border-top: 1px solid #e3e3e3; margin: 4px 0; }
 #rse-size { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 4300; background: #fff; color: #222; border: 1px solid #c7c7c7; border-radius: 6px;
 	padding: 8px 10px; font: 13px Arial, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.25); display: flex; align-items: center; gap: 6px; }
