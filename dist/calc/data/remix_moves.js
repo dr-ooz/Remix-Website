@@ -4028,7 +4028,7 @@ exports.REMIX_MOVES = {
         "type": "Electric",
         "category": "Special",
         "zp": 90,
-        "pp": 2,
+        "pp": 10,
         "secondaries": true,
         "remix": {
             "selfBoost": {
@@ -5485,7 +5485,7 @@ exports.REMIX_MOVES = {
         "type": "Fighting",
         "category": "Physical",
         "zp": 90,
-        "pp": 2,
+        "pp": 10,
         "makesContact": true,
         "secondaries": true,
         "remix": {

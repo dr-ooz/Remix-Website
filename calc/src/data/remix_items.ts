@@ -1280,8 +1280,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    ],
    "items": [
     "Shed Shell"
-   ],
-   "healPct": 10
+   ]
   }
  ],
  "Sandy Stinger": [

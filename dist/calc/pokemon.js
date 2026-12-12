@@ -249,6 +249,9 @@ var Pokemon = (function () {
             case 'Climate Cloak': return ['Shield Dust'];
             case 'Purification': return ['Magic Guard'];
             case 'Rise and Shine': return ['Solar Power'];
+            case 'Bloodbath': return ['Strong Jaw', 'Hydration'];
+            case "Titan's Core": return ['Adaptability'];
+            case 'Inner Focus': return ['Sturdy'];
             case 'Stance Change': return this.name === 'Aegislash-Blade' ? ['Sharpness', 'Levitate'] : ['Battle Armor', 'Levitate'];
             case 'Star Power':
                 return form === 'Meteor' || !form ? ['Levitate'] : ['Levitate', 'Dazzling'];

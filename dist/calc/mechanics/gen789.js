@@ -246,6 +246,9 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
         else if ((isRemixAte = gen.num === 7 && attacker.hasAbility("Plague") && attacker.named("Raticate-Plague") && normal)) {
             type = "Ghost";
         }
+        else if ((isRemixAte = gen.num === 7 && attacker.hasAbility("Ectoplasm") && move.hasType("Poison"))) {
+            type = "Ghost";
+        }
         else if ((isRemixAte = gen.num === 7 && attacker.hasAbility("RKS System") && normal)) {
             type = attacker.types[0];
         }
@@ -1226,6 +1229,10 @@ function calculateBPModsSMSSSV(gen, attacker, defender, move, field, desc, baseP
         desc.attackerAbility = attacker.ability;
     }
     if (gen.num === 7 && attacker.hasAbility("Seaweed") && move.hasType("Grass")) {
+        bpMods.push(6144);
+        desc.attackerAbility = attacker.ability;
+    }
+    if (gen.num === 7 && attacker.hasAbility("Bloodbath") && move.hasType("Water")) {
         bpMods.push(6144);
         desc.attackerAbility = attacker.ability;
     }

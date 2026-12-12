@@ -13027,11 +13027,13 @@ Timid Nature
 
 === [gen7] Gentleman Reginald (#563) ===
 
-Drampa
-Ability: Water Bubble
+Snorlax
+Ability: Gluttony
 Level: 100
 Serious Nature
-- Surf
+- Ice Breaker
+- Psychic
+- Earth Power
 
 Jolteon @ Focus Sash
 Ability: Sinister

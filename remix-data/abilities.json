@@ -492,8 +492,8 @@
   "Torments sleeping foes, costing them 25% of their HP each turn. It can't fall asleep itself."
  ],
  [
-  "Pickpocket",
-  "Steals an item from an attacker that made direct contact."
+  "Ectoplasm",
+  "Its Poison moves become Ghost type and hit 1.2x. Attackers that touch it are coated, lowering Attack, Sp. Atk & Speed by 1."
  ],
  [
   "Sheer Force",
@@ -560,8 +560,8 @@
   "Anticipates an ally's attack and dodges it."
  ],
  [
-  "Moody",
-  "Raises one stat sharply and lowers another every turn."
+  "Bloodbath",
+  "Strong Jaw + a diluted Water Bubble. Biting and Water moves hit 1.5x. Absorbs Water, halves Fire damage, heals in rain. Contact lowers the attacker's Speed."
  ],
  [
   "Overcoat",
@@ -584,8 +584,8 @@
   "Boosts the Pokémon's Speed stat in a sandstorm."
  ],
  [
-  "Wonder Skin",
-  "Makes status moves more likely to miss."
+  "Inner Focus",
+  "Intense concentration blocks one-hit KO's, surving on 1 HP- in addition to blocking flinching."
  ],
  [
   "Analytic",

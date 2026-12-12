@@ -4026,7 +4026,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Electric",
   "category": "Special",
   "zp": 90,
-  "pp": 2,
+  "pp": 10,
   "secondaries": true,
   "remix": {
    "selfBoost": {
@@ -5483,7 +5483,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Fighting",
   "category": "Physical",
   "zp": 90,
-  "pp": 2,
+  "pp": 10,
   "makesContact": true,
   "secondaries": true,
   "remix": {

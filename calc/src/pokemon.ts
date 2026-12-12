@@ -223,6 +223,10 @@ export class Pokemon implements State.Pokemon {
     case 'Climate Cloak': return ['Shield Dust'];
     case 'Purification': return ['Magic Guard'];
     case 'Rise and Shine': return ['Solar Power'];
+    // Remix: Bloodbath = Strong Jaw + Hydration (Water immune, half Fire, rain heal); its 1.5x Water is in the damage code
+    case 'Bloodbath': return ['Strong Jaw', 'Hydration'];
+    case "Titan's Core": return ['Adaptability'];
+    case 'Inner Focus': return ['Sturdy']; // Remix: the new Inner Focus = built-in Sturdy + no flinching
     // Remix: Stance Change = Blade form gets Sharpness, Shield form Battle Armor, both float (Levitate)
     case 'Stance Change': return this.name === 'Aegislash-Blade' ? ['Sharpness', 'Levitate'] : ['Battle Armor', 'Levitate'];
     case 'Star Power':

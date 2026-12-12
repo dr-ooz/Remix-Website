@@ -210,7 +210,8 @@ var REMIX_SINGLE_ABILITY = {
  "Zygarde-Core": "Power Construct",
  "Zygarde-Complete": "Power Construct",
  "Mewtwo-Mega": "Insomnia",
- "Eelektross-Mega": "Levitate",
+ "Kingler-Mega": "Bloodbath",
+ "Eelektross-Mega": "Ectoplasm",
  "Melmetal": "Iron Fist",
  "Castform-Sandy": "Forecast"
 };

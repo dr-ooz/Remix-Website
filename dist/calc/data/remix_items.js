@@ -1282,8 +1282,7 @@ exports.REMIX_ITEM_EFFECTS = {
             ],
             "items": [
                 "Shed Shell"
-            ],
-            "healPct": 10
+            ]
         }
     ],
     "Sandy Stinger": [

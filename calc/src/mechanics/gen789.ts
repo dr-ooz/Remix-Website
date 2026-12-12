@@ -295,6 +295,8 @@ export function calculateSMSSSV(
       type = "Fire"; // Remix: Incinerate = Normal -> Fire, 1.2x
     } else if ((isRemixAte = gen.num === 7 && attacker.hasAbility("Plague") && attacker.named("Raticate-Plague") && normal)) {
       type = "Ghost"; // Remix: Plague form = Ghost-type Aerilate (Normal -> Ghost, 1.2x)
+    } else if ((isRemixAte = gen.num === 7 && attacker.hasAbility("Ectoplasm") && move.hasType("Poison"))) {
+      type = "Ghost"; // Remix: Ectoplasm = Poison -> Ghost, 1.2x
     } else if ((isRemixAte = gen.num === 7 && attacker.hasAbility("RKS System") && normal)) {
       type = attacker.types[0]; // Remix: Normal moves match its Memory type, 1.2x
     } else if (gen.num === 7 && normal && attacker.hasAbility("Star Power") &&
@@ -1571,6 +1573,12 @@ export function calculateBPModsSMSSSV(
 
   // Remix: Seaweed = 1.5x power on Grass moves
   if (gen.num === 7 && attacker.hasAbility("Seaweed") && move.hasType("Grass")) {
+    bpMods.push(6144);
+    desc.attackerAbility = attacker.ability;
+  }
+
+  // Remix: Bloodbath = 1.5x power on Water moves
+  if (gen.num === 7 && attacker.hasAbility("Bloodbath") && move.hasType("Water")) {
     bpMods.push(6144);
     desc.attackerAbility = attacker.ability;
   }

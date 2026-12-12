@@ -82,6 +82,10 @@ const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivio
 // abilities that are variants of each other: searching one shows the other's card under it (click: its Pokemon below)
 const ABILITY_VARIANT: Record<string, string> = { Intimidate: "Unnerve", Unnerve: "Intimidate" };
 const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
+// same effect under another name: searching one lists the others' Pokemon after it
+const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Power", "Pure Power"],
+  ["Mold Breaker", "Turboblaze", "Teravolt"], ["Clear Body", "Full Metal Body"], ["Multiscale", "Energy Shield"],
+  ["Plus", "Minus"]];
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
 const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
   "Dragonite-Mega": "Dragon Scale", "Kingler-Mega": "Chipped Tooth" };
@@ -123,7 +127,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const setDzFirst = (v: string) => { setDzFirstRaw(v); try { localStorage.setItem("dzDoozianFirst", v); } catch { /* private mode */ } };
   const [itemFlip, setItemFlip] = createSignal<Record<string, boolean>>({});
   const [noteOpen, setNoteOpen] = createSignal<Record<number, boolean>>({}); // evolution notes opened with their arrow
-  const [variantOpen, setVariantOpen] = createSignal(false); // Intimidate/Unnerve: the variant's Pokemon shown below
+  const [openRel, setOpenRel] = createSignal<Record<string, boolean>>({}); // related abilities whose Pokemon are shown below
   const [critOpen, setCritOpen] = createSignal<Record<string, boolean>>({}); // "crit immunity" search: its opened groups
   const [newOpen, setNewOpen] = createSignal(false); // New Pokémon Species section: folded until opened
   const [itemPick, setItemPick] = createSignal("");
@@ -265,6 +269,25 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const pa = previewAbility();
     return pa && !l.includes(pa) ? [...l, pa] : l;
   };
+  // one ability searched: its clones, its variant, the abilities that include its effects, and the ones it includes
+  // (includes come from the calc's own rules: calcData grants). auto = their Pokemon are listed without a click
+  const relatedAbilities = createMemo(() => {
+    const picked = cardAbilities();
+    const out: { name: string; tag: "Clone" | "Variant" | "Has its effects" | "Includes"; auto: boolean }[] = [];
+    if (picked.length !== 1) return out;
+    const a = picked[0]!;
+    const includes: Record<string, Set<string>> = {};
+    for (const mon of Object.values(calcData()?.grants ?? {}) as Record<string, string[]>[])
+      for (const [ab, list] of Object.entries(mon)) for (const g of list) (includes[ab] ??= new Set()).add(g);
+    const add = (name: string, tag: (typeof out)[number]["tag"], auto = false) => {
+      if (name !== a && !out.some((r) => r.name === name)) out.push({ name, tag, auto });
+    };
+    for (const g of ABILITY_CLONES) if (g.includes(a)) g.forEach((n) => add(n, "Clone", true));
+    if (ABILITY_VARIANT[a]) add(ABILITY_VARIANT[a]!, "Variant");
+    for (const [ab, set] of Object.entries(includes)) if (set.has(a)) add(ab, "Has its effects", true);
+    for (const n of includes[a] ?? []) add(n, "Includes");
+    return out;
+  });
 
   const groupedAndSorted = createMemo<PokemonRowItem[]>(() => {
     const data = pokedex();
@@ -298,8 +321,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const grants = calcData()?.grants ?? {};
     // Battle Armor and Oblivious do the same thing (crit immunity): searching one also lists the other's Pokemon
     const critClone = af.length === 1 ? CRIT_TWIN[af[0]!] ?? "" : "";
-    const variantAb = af.length === 1 ? ABILITY_VARIANT[af[0]!] ?? "" : "";
-    const variantMons: any[] = [];
+    const rel = relatedAbilities().filter((r) => r.tag !== "Has its effects"); // those are in grantedMons
+    const relMons: Record<string, any[]> = {};
     // typing "crit immunity" (or similar): every way to avoid crits, grouped
     const critKw = critKeyword();
     const kw = { obl: [] as any[], oblItems: [] as any[], ba: [] as any[], baItems: [] as any[], gf: [] as any[], gfItems: [] as any[] };
@@ -372,7 +395,14 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         continue;
       }
       if (af.length > 0) {
-        if (variantAb && p.abilities.includes(variantAb)) variantMons.push(p);
+        const ownsPicked = p.abilities.includes(af[0]!);
+        let inClones = false;
+        for (const r of rel) {
+          if (!p.abilities.includes(r.name) || (r.tag === "Clone" && (ownsPicked || inClones))) continue;
+          (relMons[r.name] ??= []).push(p);
+          if (r.tag === "Clone") inClones = true;
+        }
+        if (inClones) continue; // listed in the clone's own section
         const sigItem = datasetData?.signatureItems[id];
         const sigAbilities = (sigItem && datasetData?.magicItems[sigItem]?.abilities) || [];
         const granted = Object.values(grants[id] ?? {}).flat();
@@ -551,10 +581,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       }
     }
 
-    // Intimidate <-> Unnerve: once its card (under the searched ability's) is clicked, the variant's Pokemon go at the end
-    if (variantAb && variantOpen() && variantMons.length) {
-      variantMons.sort(sortFn);
-      section(variantMons, `${variantAb} (a variant of ${af[0]})`);
+    // related abilities: clones are always listed, variants / included ones once their card is clicked
+    for (const r of rel) {
+      const list = relMons[r.name];
+      if (!list?.length || (!r.auto && !openRel()[r.name])) continue;
+      list.sort(sortFn);
+      section(list, `${r.name} (${r.tag === "Clone" ? "a clone of" : r.tag === "Variant" ? "a variant of" : "part of"} ${af[0]})`);
     }
     let rows = result;
 
@@ -833,7 +865,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return next;
   };
   createEffect(on([typesFilter, abilityFilter, movesFilter], resetBoxes));
-  createEffect(on(() => cardAbilities().join("|"), () => setVariantOpen(false), { defer: true }));
+  createEffect(on(() => cardAbilities().join("|"), () => setOpenRel({}), { defer: true }));
   const pickSuggestion = (s: any) => {
     if (s.kind === "pokemon" || s.kind === "search") { setSearchText(s.value); return; }
     setSearchText("");
@@ -1045,24 +1077,30 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <b class="text-[13px]">{abilityOptions().find((o) => o.value === a)?.label ?? a}</b>
                   <span class="text-white/80"> - {abilityDescs()?.[abilityOptions().find((o) => o.value === a)?.label ?? a] ?? "..."}</span>
                 </div>
-                {/* its variant (Intimidate <-> Unnerve): its card right under, click = its Pokemon below this list */}
-                <Show when={cardAbilities().length === 1 && ABILITY_VARIANT[a]}>
-                  {(v) => (
-                    <button type="button" class="dz-abil-card cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-left text-[12px] leading-snug hover:bg-white/5"
-                      onClick={() => {
-                        const open = !variantOpen();
-                        setVariantOpen(open);
-                        if (open) requestAnimationFrame(() => {
-                          const i = groupedAndSorted().findIndex((r) => r.type === "header" && r.label.startsWith(v() + " ("));
-                          if (i >= 0) virtualizer.scrollToIndex(i, { align: "start" });
-                        });
-                      }}>
-                      <span class="text-[11px] font-semibold text-sky-300">{variantOpen() ? "▾" : "▸"} Variant: </span>
-                      <b class="text-[13px]">{v()}</b>
-                      <span class="text-white/80"> - {abilityDescs()?.[v()] ?? "..."}</span>
-                      <span class="text-[11px] font-semibold text-sky-300"> {variantOpen() ? "(Click to hide its Pokémon)" : "(Click to show its Pokémon below)"}</span>
-                    </button>
-                  )}
+                {/* related abilities (clone / variant / includes): their cards right under, with their Pokemon below */}
+                <Show when={cardAbilities().length === 1}>
+                  <For each={relatedAbilities()}>
+                    {(r) => (
+                      <button type="button" class="dz-abil-card cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-left text-[12px] leading-snug hover:bg-white/5"
+                        title={abilityDescs()?.[r.name]}
+                        onClick={() => {
+                          const open = r.auto || !openRel()[r.name];
+                          if (!r.auto) setOpenRel((o) => ({ ...o, [r.name]: open }));
+                          if (open) requestAnimationFrame(() => {
+                            const head = r.tag === "Has its effects" ? "Abilities that include" : r.name + " (";
+                            const i = groupedAndSorted().findIndex((x) => x.type === "header" && x.label.startsWith(head));
+                            if (i >= 0) virtualizer.scrollToIndex(i, { align: "start" });
+                          });
+                        }}>
+                        <span class="text-[11px] font-semibold text-sky-300">{r.auto ? "" : openRel()[r.name] ? "▾ " : "▸ "}{r.tag}: </span>
+                        <b class="text-[13px]">{r.name}</b>
+                        <Show when={relatedAbilities().length <= 3}>
+                          <span class="text-white/80"> - {abilityDescs()?.[r.name] ?? "..."}</span>
+                        </Show>
+                        <span class="text-[11px] font-semibold text-sky-300"> {r.auto ? "(Pokémon listed below)" : openRel()[r.name] ? "(Click to hide its Pokémon)" : "(Click to show its Pokémon below)"}</span>
+                      </button>
+                    )}
+                  </For>
                 </Show>
                 </>
               )}

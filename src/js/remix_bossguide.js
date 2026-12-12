@@ -225,10 +225,12 @@ function bgAbilityBoosts(ability, mv) {
 	case "Tough Claws": return !!m.makesContact;
 	case "Sheer Force": return !!m.secondaries;
 	case "Reckless": return !!(m.recoil || m.hasCrashDamage);
+	case "Bloodbath": return m.type === "Water" || BG_BOOSTED_MOVES["Strong Jaw"].indexOf(mv) !== -1;
+	case "Ectoplasm": return m.type === "Poison";
 	}
 	return false;
 }
-var BG_RULE_BOOSTS = {"Technician": 1, "Tough Claws": 1, "Sheer Force": 1, "Reckless": 1};
+var BG_RULE_BOOSTS = {"Technician": 1, "Tough Claws": 1, "Sheer Force": 1, "Reckless": 1, "Bloodbath": 1, "Ectoplasm": 1};
 
 // Z-crystals and the berries that weaken a super-effective hit: item name bold, in its type's color.
 var BG_ITEM_TYPES = {
