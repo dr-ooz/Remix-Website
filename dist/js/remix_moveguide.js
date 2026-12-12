@@ -412,16 +412,19 @@
 	var lastJump = {name: "", k: 0, t: 0};
 	function jumpToMove(name) {
 		if (!data) return false;
-		// a name cell can be "Pay Day > Gold Rush" (renamed moves) with notes on the next line: match any part of the first line
+		// a name cell can be "Pay Day > Gold Rush" (renamed moves) with notes on the next line. Only the new name (the last
+		// part) counts: Focus Punch must not land on "Focus Punch > Ice Breaker". An old name is used only when no move has it now
 		var norm = function (t) { return t.replace(/[‘’]/g, "'").toLowerCase(); };
-		var want = norm(String(name).trim()), hits = [], loose = [];
+		var want = norm(String(name).trim()), hits = [], old = [], loose = [];
 		data.rows.forEach(function (r, x) {
 			if (zone(r) !== "body" || !isMoveRow(r)) return;
 			var first = norm(plain(r.c[0][3].split(/<br[^>]*>|\n/)[0])); // <br style=...> too
-			if (first.split(/>|→/).some(function (p) { return p.replace(/[*()]/g, "").trim() === want; })) hits.push(x);
+			var names = first.split(/>|→/).map(function (p) { return p.replace(/[*()]/g, "").trim(); }).filter(Boolean);
+			if (names[names.length - 1] === want) hits.push(x);
+			else if (names.indexOf(want) !== -1) old.push(x);
 			else if (first.indexOf(want) !== -1) loose.push(x);
 		});
-		if (!hits.length) hits = loose;
+		if (!hits.length) hits = old.length ? old : loose;
 		if (!hits.length) { // not in the guide (Z-moves, a few others): say so instead of doing nothing
 			var t = document.createElement("div");
 			t.className = "mg-toast";
