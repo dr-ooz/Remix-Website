@@ -31,6 +31,7 @@ type PokemonRowItem =
   | { type: "seasons" }
   | { type: "evonote"; note: number };
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
+const ITEM_HOW_H = 14; // px: the extra line under the name ("Summons Grassy Terrain when hit")
 const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open: just the label)
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
 // Seasonal Spirit box under Sawsbuck (looks like a folded forms row, but doesn't open): the seasons the rows don't show
@@ -538,7 +539,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         const mons = summonMons[it];
         if (!mons) continue;
         mons.sort(sortFn);
-        result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: true, n: mons.length, how: s.how } as any);
+        result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: (info[it]?.desc ?? "").replace(` ${s.how}.`, ""), open: true, n: mons.length, how: s.how } as any);
         mons.forEach((p) => result.push({ type: "item", data: p }));
       }
     }
@@ -842,7 +843,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // text-only section rows: just their text plus a few px above and below
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
-      return t === "itemhead" ? ITEM_HEAD_H + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "itemhead" ? ITEM_HEAD_H + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -1384,10 +1385,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 <div class="min-w-0 flex-auto">
                   <div class="text-[13px] leading-tight font-bold">
                     {d.name}
-                    <Show when={(d as any).how}>
-                      <span class="ml-1.5 text-[11px] font-semibold text-[#ffd84a] italic">{(d as any).how}</span>
-                    </Show>
                   </div>
+                  <Show when={(d as any).how}>
+                    <div class="truncate text-[11px] leading-[1.2] italic">{(d as any).how}</div>
+                  </Show>
                   <div class="line-clamp-4 text-[11px] leading-[1.2] text-white/80">{d.desc}</div>
                 </div>
               </div>

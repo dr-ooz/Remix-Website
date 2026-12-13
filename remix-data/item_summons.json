@@ -1,5 +1,5 @@
 {
- "_readme": "Signature items that summon weather or terrain: ability that does the same -> what it sets and the items (only the holders that really summon it). The sidebar lists them under that ability's Pokemon.",
+ "_readme": "Signature items that summon weather or terrain: ability that does the same -> what it sets and the items (only the holders that really summon it). The sidebar lists them under that ability's Pokemon. Checked against Battle.cro 2026-12-13: these 8 items are every one whose code sets terrain or weather (Castform's rocks go through Forecast).",
  "Electric Surge": {
   "what": "Electric Terrain",
   "items": {
@@ -60,6 +60,26 @@
      "Tapu Bulu",
      "Skiddo",
      "Gogoat"
+    ],
+    "how": "Summons Grassy Terrain when hit"
+   },
+   "Rich Mulch": {
+    "holders": [
+     "Chikorita",
+     "Bayleef",
+     "Meganium"
+    ],
+    "how": "Summons Grassy Terrain when hit"
+   },
+   "Fairy Flower": {
+    "holders": [
+     "Comfey",
+     "Flabebe",
+     "Floette",
+     "Floette-Eternal",
+     "Florges",
+     "Cutiefly",
+     "Ribombee"
     ],
     "how": "Summons Grassy Terrain when hit"
    }
