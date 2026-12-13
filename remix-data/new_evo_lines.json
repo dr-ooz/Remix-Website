@@ -51,7 +51,7 @@
       "Miltank"
      ],
      "title": "Miltick",
-     "note": "Miltick evolves into Miltank."
+     "note": "Miltick can evolve into Miltank."
     },
     {
      "group": "Bounsweet",
@@ -59,7 +59,7 @@
       "Bounsour"
      ],
      "title": "Bounsweet & Bounsour",
-     "note": "Bounsour joins the line: both Bounsweet and Bounsour evolve into Steenee, then Tsareena."
+     "note": "Bounsour joins the line: both Bounsweet and Bounsour can evolve into Steenee, then Tsareena."
     },
     {
      "group": "Pindle",
@@ -68,7 +68,7 @@
       "Heracross"
      ],
      "title": "Pindle",
-     "note": "Pindle evolves into Herakuna, then Herakuna can become Pinsir or Heracross.",
+     "note": "Pindle can evolve into Herakuna, then Herakuna can become Pinsir or Heracross.",
      "split": true
     },
     {
@@ -77,7 +77,7 @@
       "Scyther"
      ],
      "title": "Scnypper",
-     "note": "Scnypper evolves into Scyther, then Scizor."
+     "note": "Scnypper can evolve into Scyther, then Scizor."
     },
     {
      "group": "Kangakid",
@@ -85,7 +85,7 @@
       "Kangaskhan"
      ],
      "title": "Kangakid",
-     "note": "Kangakid evolves into Kangaskhan."
+     "note": "Kangakid can evolve into Kangaskhan."
     },
     {
      "group": "Primora",
@@ -133,7 +133,7 @@
       "Absol"
      ],
      "title": "Lunare",
-     "note": "Lunare evolves into Absol."
+     "note": "Lunare can evolve into Absol."
     },
     {
      "group": "Snagghoul",
@@ -141,7 +141,7 @@
       "Dhelmise"
      ],
      "title": "Snagghoul",
-     "note": "Snagghoul evolves into Dhelmise."
+     "note": "Snagghoul can evolve into Dhelmise."
     },
     {
      "group": "Chimpeace",
@@ -150,7 +150,7 @@
       "Passimian"
      ],
      "title": "Chimpeace",
-     "note": "Chimpeace evolves into Oranguru, Chimpower evolves into Passimian. Swap between the two to pick which one you get!",
+     "note": "Chimpeace can evolve into Oranguru, Chimpower can evolve into Passimian. Swap between the two to pick which one you get!",
      "split": true
     },
     {
@@ -203,7 +203,7 @@
     {
      "group": "Cleffa",
      "title": "Cleffa",
-     "note": "Cleffa evolves into Clefairy, then Clefairy can become Clefable or Cryptfable.",
+     "note": "Cleffa can evolve into Clefairy, then Clefairy can become Clefable or Cryptfable.",
      "split": true
     },
     {
@@ -212,7 +212,7 @@
       "Carnivoid"
      ],
      "title": "Spellsprout",
-     "note": "Spellsprout evolves into Weepinspell, then Weepinspell can become Victreebrew or Carnivoid.",
+     "note": "Spellsprout can evolve into Weepinspell, then Weepinspell can become Victreebrew or Carnivoid.",
      "split": true
     },
     {
@@ -321,17 +321,17 @@
     {
      "group": "Venomoth",
      "title": "Venomoth",
-     "note": "Metapod now evolves into Venomoth."
+     "note": "Metapod can now evolve into Venomoth."
     },
     {
      "group": "Venonat",
      "title": "Butterfree",
-     "note": "Venonat now evolves into Butterfree."
+     "note": "Venonat can now evolve into Butterfree."
     },
     {
      "group": "Meowth-Lucky",
      "title": "Mewlong",
-     "note": "Meowth (Lucky) evolves into Mewlong."
+     "note": "Meowth (Lucky) can evolve into Mewlong."
     },
     {
      "group": "Luvdisc",
@@ -342,22 +342,22 @@
       "Alomomola"
      ],
      "title": "Luvdisc",
-     "note": "Luvdisc evolves into Alomomola."
+     "note": "Luvdisc can evolve into Alomomola."
     },
     {
      "group": "Burmy-Plant",
      "title": "Burmy (Plant)",
-     "note": "Wormadam (Plant) evolves into Beautifly."
+     "note": "Wormadam (Plant) can evolve into Beautifly."
     },
     {
      "group": "Burmy-Sand",
      "title": "Burmy (Sand)",
-     "note": "Wormadam (Sand) evolves into Mothim."
+     "note": "Wormadam (Sand) can evolve into Mothim."
     },
     {
      "group": "Burmy-Snow",
      "title": "Burmy (Snow)",
-     "note": "Wormadam (Snow) evolves into Vivillon."
+     "note": "Wormadam (Snow) can evolve into Vivillon."
     },
     {
      "group": "Torkoal",
@@ -368,7 +368,7 @@
       "Turtonator"
      ],
      "title": "Torkoal",
-     "note": "Torkoal evolves into Turtonator."
+     "note": "Torkoal can evolve into Turtonator."
     },
     {
      "group": "Dunsparce",
@@ -379,7 +379,7 @@
       "Drampa"
      ],
      "title": "Dunsparce",
-     "note": "Dunsparce evolves into Drampa."
+     "note": "Dunsparce can evolve into Drampa."
     },
     {
      "group": "Mime Jr.",
@@ -442,7 +442,7 @@
       "Registeel"
      ],
      "title": "Regiflow",
-     "note": "Change Regiflow's form to pick your Regi: Mud becomes Regirock, Water becomes Regice, Lava becomes Registeel.",
+     "note": "Change Regiflow's form to pick your Regi: Mud can become Regirock, Water can become Regice, Lava can become Registeel.",
      "split": true
     },
     {
@@ -451,7 +451,7 @@
       "Volcanion"
      ],
      "title": "Georupt",
-     "note": "Change Georupt's form to pick its evolution: Magma becomes Heatran, Steam becomes Volcanion.",
+     "note": "Change Georupt's form to pick its evolution: Magma can become Heatran, Steam can become Volcanion.",
      "mons": [
       "Georupt-Magma",
       "Heatran",
@@ -543,7 +543,7 @@
       "Nihilego"
      ],
      "title": "Neurego",
-     "note": "Neurego evolves into Nihilego."
+     "note": "Neurego can evolve into Nihilego."
     },
     {
      "group": "Chrysalyx",
@@ -561,7 +561,7 @@
       "Guzzlord"
      ],
      "title": "Guzzleon",
-     "note": "Guzzleon evolves into Guzzlord."
+     "note": "Guzzleon can evolve into Guzzlord."
     },
     {
      "mons": [
@@ -636,7 +636,7 @@
       "Latias"
      ],
      "title": "Taillow",
-     "note": "Taillow evolves into Swellow, then Swellow can become Latios or Latias.",
+     "note": "Taillow can evolve into Swellow, then Swellow can become Latios or Latias.",
      "split": true
     },
     {
@@ -680,7 +680,7 @@
       "Manaphy"
      ],
      "title": "Phione",
-     "note": "Phione evolves into Manaphy."
+     "note": "Phione can evolve into Manaphy."
     },
     {
      "group": "Carbink",
@@ -691,7 +691,7 @@
       "Diancie"
      ],
      "title": "Carbink",
-     "note": "Carbink evolves into Diancie."
+     "note": "Carbink can evolve into Diancie."
     }
    ]
   },
@@ -798,7 +798,7 @@
     {
      "group": "Wurmple",
      "title": "Dustox",
-     "note": "Silcoon became Chrysalyx and Beautifly left the line, so Wurmple always becomes Cascoon, then Dustox.",
+     "note": "Silcoon became Chrysalyx and Beautifly left the line, so Wurmple can evolve into Cascoon, then Dustox.",
      "names": [
       "Chrysalyx"
      ]
@@ -806,7 +806,7 @@
     {
      "group": "Pidgey",
      "title": "Pidgeot",
-     "note": "Pidgeotto became Avicero, so Pidgey evolves straight into Pidgeot.",
+     "note": "Pidgeotto became Avicero, so Pidgey can evolve straight into Pidgeot.",
      "names": [
       "Avicero"
      ]
@@ -814,7 +814,7 @@
     {
      "group": "Klink",
      "title": "Klinklang",
-     "note": "Klang became Achroma, so Klink evolves straight into Klinklang.",
+     "note": "Klang became Achroma, so Klink can evolve straight into Klinklang.",
      "names": [
       "Achroma"
      ]
