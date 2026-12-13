@@ -4,8 +4,12 @@
 //    signature items with no revealed holder can be picked, but they're gray, stay unticked and do nothing.
 var REMIX_PUB = typeof RemixView === "undefined" || RemixView.pub;
 function remixMasked(name) { return REMIX_PUB && (typeof RemixView === "undefined" || RemixView.masked(name)); }
-// Signature item none of whose Pokemon is revealed yet: it shows in the lists but can't be switched on.
-function remixItemLocked(item) { return !!item && REMIX_PUB && (typeof RemixView === "undefined" || RemixView.itemMasked(item)); }
+// Signature item none of whose Pokemon is revealed yet: it shows in the lists but can't be switched on. An unrevealed
+// Pokemon can't switch on ANY signature item (locking only its own would give away which ones are its own).
+function remixItemLocked(item, name) {
+	return !!item && REMIX_PUB && (typeof RemixView === "undefined" || RemixView.itemMasked(item) ||
+		!!name && typeof REMIX_ITEM_REVEAL !== "undefined" && !!REMIX_ITEM_REVEAL[item] && remixMasked(name));
+}
 if (REMIX_PUB) (function () {
 	["RBY", "GSC", "ADV", "DPP", "BW", "XY", "SM", "SS", "SV"].forEach(function (k) { window["SETDEX_" + k] = {}; });
 	calc.SPECIES.forEach(function (dex) {
@@ -33,7 +37,7 @@ if (REMIX_PUB) (function () {
 	for (var li in typeof REMIX_ITEM_EFFECTS === "undefined" ? {} : REMIX_ITEM_EFFECTS) if (remixItemLocked(li)) delete REMIX_ITEM_EFFECTS[li];
 	var RealPokemon = calc.Pokemon;
 	var SafePokemon = function (gen, name, options) {
-		if (options && remixItemLocked(options.item)) options = Object.assign({}, options, {item: undefined});
+		if (options && remixItemLocked(options.item, name)) options = Object.assign({}, options, {item: undefined});
 		return new RealPokemon(gen, name, options);
 	};
 	SafePokemon.prototype = RealPokemon.prototype;
@@ -67,21 +71,24 @@ function remixShowUnrevealed() {
 
 // Item box of a locked item: gray and unticked; ticking it only says why.
 function remixMarkLockedItems() {
-	if (REMIX_PUB) $("select.item option").each(function () { $(this).toggleClass("rx-locked", remixItemLocked(this.value)); });
+	if (REMIX_PUB) $(".poke-info").each(function () {
+		var name = remixCurrentSpecies($(this));
+		$(this).find("select.item option").each(function () { $(this).toggleClass("rx-locked", remixItemLocked(this.value, name)); });
+	});
 }
 function remixLockedPop(box) {
 	$(".rx-lockpop").remove();
 	// kept inside the item row, so it stays with it when the page moves
 	var row = box.parent().css("position", "relative");
-	var pop = $("<div class='rx-lockpop' role='status'></div>").text("This item isn't revealed yet!").appendTo(row);
+	var pop = $("<div class='rx-lockpop' role='status'></div>").text(RemixView.itemMasked(box.closest(".poke-info").find("select.item").val()) ? "This item isn't revealed yet!" : "This Pokémon isn't revealed yet!").appendTo(row);
 	pop.css({left: box[0].offsetLeft - 12 + "px", bottom: row[0].clientHeight - box[0].offsetTop + 9 + "px"});
 	clearTimeout(remixLockedPop.t);
 	remixLockedPop.t = setTimeout(function () { pop.remove(); }, 2600);
 }
 if (REMIX_PUB) $(document).on("click", ".remix-item-on", function (e) {
-	if (!remixItemLocked($(this).closest(".poke-info").find("select.item").val())) return;
+	if (!remixHeldLocked($(this).closest(".poke-info"))) return;
 	e.preventDefault();
 	remixLockedPop($(this));
 }).on("change", "select.item", function (e) {
-	if (e.originalEvent && remixItemLocked(this.value)) remixLockedPop($(this).closest(".poke-info").find(".remix-item-on")); // picked by hand
+	if (e.originalEvent && remixHeldLocked($(this).closest(".poke-info"))) remixLockedPop($(this).closest(".poke-info").find(".remix-item-on")); // picked by hand
 });

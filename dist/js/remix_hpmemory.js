@@ -21,7 +21,7 @@ function remixToggleHPMemory() {
 // saved per set id: {cur, max, status, itemOff}
 // public view: a signature item that isn't revealed yet can't be switched on (remix_view_calc.js)
 function remixHeldLocked(pokeInfo) {
-	return typeof remixItemLocked === "function" && remixItemLocked(pokeInfo.find("select.item").first().val());
+	return typeof remixItemLocked === "function" && remixItemLocked(pokeInfo.find("select.item").first().val(), remixCurrentSpecies(pokeInfo));
 }
 var remixSavedHP = {};
 try { remixSavedHP = JSON.parse(sessionStorage.getItem("remixSavedHP") || "{}"); } catch (e) {}
@@ -115,6 +115,7 @@ function remixShowItemOn(pokeInfo) {
 	var locked = remixHeldLocked(pokeInfo);
 	if (locked) pokeInfo.find(".remix-item-on").prop("checked", false);
 	pokeInfo.find(".item").first().toggleClass("rx-locked", locked);
+	if (typeof remixMarkLockedItems === "function") remixMarkLockedItems();
 	pokeInfo.find(".item").first().toggleClass("remix-item-off", !pokeInfo.find(".remix-item-on").is(":checked"));
 	pokeInfo.find(".ability").first().toggleClass("remix-item-off", !pokeInfo.find(".remix-ability-on").is(":checked"));
 }
@@ -191,7 +192,7 @@ function remixMarkTeamHP() {
 		}
 		// held-item badge: the item's own icon at its real size
 		var item = remixSetItem(id);
-		var locked = typeof remixItemLocked === "function" && remixItemLocked(item);
+		var locked = typeof remixItemLocked === "function" && remixItemLocked(item, id.split(" (")[0]);
 		var off = locked || saved && saved.itemOff;
 		var icon = typeof remixItemIcon === "function" ? remixItemIcon(item) : "";
 		var badge = slot.children(".remix-mini-item");
@@ -235,6 +236,14 @@ $(function () {
 		if (box.is(":checked") !== on) box.prop("checked", on).change();
 		remixShowItemOn(info);
 		setTimeout(function () { remixShowItemStatusToggle(info); }, 0);
+	});
+	// switching form can lock / unlock the held item (public view)
+	$(".poke-info").on("change", ".forme", function () {
+		var info = $(this).closest(".poke-info");
+		setTimeout(function () {
+			var was = info.find(".item").first().hasClass("rx-locked"), locked = remixHeldLocked(info);
+			if (was !== locked) info.find(".remix-item-on").prop("checked", !locked).change();
+		}, 0);
 	});
 	$(".poke-info").on("change", ".ability", function () {
 		var box = $(this).closest(".poke-info").find(".remix-ability-on");
