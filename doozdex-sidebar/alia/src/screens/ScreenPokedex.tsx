@@ -3,7 +3,7 @@ import { statBars, ROW_H_BARS, SPRITE_SIZE } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
-import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked } from "@/utils/reveals";
+import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
@@ -27,7 +27,7 @@ const ORDERS: Option<Order>[] = [
 type PokemonRowItem =
   | { type: "item"; data: PokemonData; famStart?: boolean; extra?: boolean } // extra: shown under an opened evolution note
   | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[]; key?: string } }
-  | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number }
+  | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number; total?: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
   | { type: "seasons" }
   | { type: "evonote"; note: number };
@@ -588,7 +588,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         const mons = summonMons[it];
         if (!mons) continue;
         mons.sort(sortFn);
-        result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: s.desc ?? (info[it]?.desc ?? "").replace(` ${s.how}.`, ""), open: true, n: mons.length, how: s.how } as any);
+        result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: s.desc ?? (info[it]?.desc ?? "").replace(` ${s.how}.`, ""), open: true, n: mons.length, total: PUBLIC_VIEW ? s.holders.length : 0, how: s.how } as any);
         mons.forEach((p) => result.push({ type: "item", data: p }));
       }
     }
@@ -746,7 +746,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           lastGroup = g;
         }
         const open = itemFlip()[it] ?? !itemsOnly();
-        rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open, n: groups.get(it)!.length });
+        rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open, n: groups.get(it)!.length, total: itemTotal(it) });
         if (open)
           groups.get(it)!.forEach((p) => rows.push({ type: "item", data: p, famStart: false }));
       }
@@ -755,7 +755,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         .sort((a, b) => (isort === "az" ? a.localeCompare(b) : (info[a]?.order ?? 1e3) - (info[b]?.order ?? 1e3)));
       if (closed.length) {
         if (!ip) rows.push({ type: "header", label: "Unrevealed signature items", sub: "Shown once a Pokémon that uses them is revealed" });
-        for (const it of closed) rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: false, n: 0 });
+        for (const it of closed) rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: false, n: 0, total: itemTotal(it) });
       }
     }
 
@@ -1454,7 +1454,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   onClick={() => setItemFlip((m) => ({ ...m, [d.name]: !d.open }))}
                 >
                   <span>{!d.n ? "" : d.open ? "▾" : "▸"}</span>
-                  <span class="text-[9px]">{d.n || ""}</span>
+                  <span class="text-[9px]">{d.total ? `${d.n}/${d.total}` : d.n || ""}</span>
                 </button>
                 <div
                   class="h-[72px] w-[72px] flex-none bg-contain bg-center bg-no-repeat"

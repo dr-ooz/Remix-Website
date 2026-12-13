@@ -92,6 +92,7 @@ var RemixView = (function () {
 	}
 
 	return {
+		itemTotal: function (item) { return pub && items()[item] ? items()[item].shown.length : 0; }, // 0 = don't show a total
 		itemMasked: itemMasked, itemText: itemText,
 		local: local, pub: pub, state: state, id: id, scrub: scrub, trainerMessage: MESSAGE,
 		// is this Pokemon's data hidden right now? / is the Pokemon itself hidden?

@@ -2,7 +2,7 @@
 // this; without it everything counts as unrevealed. maskPokedex runs where the dex is loaded (DataContext), so every
 // search, filter, count and sort in the sidebar only ever sees the hidden version.
 const V = (globalThis as any).RemixView as
-  | { pub: boolean; state: (n: string) => string; masked: (n: string) => boolean; secret: (n: string) => boolean; itemMasked: (i: string) => boolean; itemText: (i: string, t: string) => string }
+  | { pub: boolean; state: (n: string) => string; masked: (n: string) => boolean; secret: (n: string) => boolean; itemMasked: (i: string) => boolean; itemTotal: (i: string) => number; itemText: (i: string, t: string) => string }
   | undefined;
 export const PUBLIC_VIEW = V ? V.pub : true;
 export const masked = (n: string) => (V ? V.masked(n) : true);
@@ -35,6 +35,8 @@ export const maskPokedex = (pd: Record<string, PokemonData>): Record<string, Pok
 // signature items: hidden text until one holder is revealed, other holders' names as "???"
 export const itemMasked = (item: string) => (V ? V.itemMasked(item) : true);
 export const itemText = (item: string, text: string) => (V ? V.itemText(item, text) : "Unrevealed");
+// how many Pokemon hold it once everything is revealed ("2/4"); 0 in the dev view
+export const itemTotal = (item: string) => V?.itemTotal(item) ?? 0;
 // "143 of 900 Pokemon revealed"
 export const revealCount = (pd: Record<string, PokemonData> | null) => {
   const all = Object.values(pd ?? {}).filter((p) => !p.unusable);
