@@ -2,7 +2,7 @@
  "_readme": "What the PUBLIC site shows of each signature item before its Pokemon are revealed (Dooz's list, 2026-12-14). Items not listed: effects shown, Pokemon names ???. show = names visible anyway ('all' or a list). hideIcon = ? icon until one holder is revealed. hide = [text in the in-game description, what to show instead (??? if left out), the Pokemon (their whole line counts) that open it; any holder if left out]. The build warns when a text no longer matches the game's description: that item then reads Unrevealed until its first Pokemon is revealed.",
  "Chi Bracelet": {"show": ["Mienshao"], "hide": [["Dragonize, Technician & Psychic STAB+Neutrality", "???", ["Mienshao"]], ["Inner Focus+Berserk. It's used up when Inner Focus saves Infernape from a KO", "???", ["Infernape"]]]},
  "Sharp Beak": {"hide": [["Teravolt"]]},
- "Magnet": {"show": "all", "hide": [["50% Steel boost & summons Electric terrain when hit"]]},
+ "Magnet": {"show": ["Magnemite"], "hide": [["50% Steel boost & summons Electric terrain when hit"]]},
  "Heat Rock": {"show": ["Gigalith"], "hide": [["a 1/4 Fire resist, burn & secondary effect immunity, and heals 1/6 in sun", "???", ["Gigalith"]], ["Sets Sun with Forecast", "???", ["Castform"]]]},
  "Damp Rock": {"hide": [["Sets Rain with Forecast", "???", ["Castform"]]]},
  "Smooth Rock": {"hide": [["Sets Sand with Forecast", "???", ["Castform"]]]},
