@@ -1,5 +1,7 @@
 {
- "_readme": "New Evo Lines filter in the sidebar (Dooz's list, 2026-12-13; sections + order worked out from it: normal lines first in dex order, then legends and Ultra Beasts in the same categories). group = the whole dex-board group that Pokemon is in; mons = exactly these; needs = the line shows once that Pokemon is on the site. newPreEvo = had no pre-evolution in vanilla and has one now (not counting brand new species).",
+ "_readme": "New Evo Lines filter in the sidebar (Dooz's list, 2026-12-13; sections + order worked out from it: normal lines first in dex order, then legends and Ultra Beasts in the same categories). group = the whole dex-board group that Pokemon is in; mons = exactly these; needs = the line shows once that Pokemon is on the site. newPreEvo = had no pre-evolution in vanilla and has one now (form lines: one per species that works like it has one) (not counting brand new species).",
+ "_stillSingle": "single-stage Pokemon that still have no pre-evolution and no evolution (a name that is also in a newPreEvo stops counting)",
+ "stillSingle": ["Farfetch’d", "Girafarig", "Smeargle", "Delibird", "Kecleon", "Spinda", "Sableye", "Mawile", "Relicanth", "Castform", "Deoxys", "Chatot", "Spiritomb", "Regigigas", "Cresselia", "Darkrai", "Stunfisk", "Kyurem", "Furfrou", "Hawlucha", "Klefki", "Oricorio", "Comfey", "Komala", "Mimikyu"],
  "sections": [
   {
    "label": "New pre-evolutions",
@@ -68,6 +70,7 @@
     {"group": "Achroma", "newPreEvo": [ "Genesect", "Magearna" ]},
     {"needs": "Fawncer", "mons": [ "Fawncer", "Cobalion", "Terrakion", "Virizion", "Keldeo", "Keldeo-Resolute" ], "newPreEvo": [ "Cobalion", "Terrakion", "Virizion", "Keldeo" ]},
     {"needs": "Kamini", "mons": [ "Kamini", "Tornadus", "Tornadus-Therian", "Thundurus", "Thundurus-Therian", "Landorus", "Landorus-Therian" ], "newPreEvo": [ "Tornadus", "Thundurus", "Landorus" ]},
+    {"needs": "Somnia", "mons": [ "Somnia", "Cresselia", "Darkrai" ], "newPreEvo": [ "Cresselia", "Darkrai" ]},
     {"group": "Tapu Bibi", "newPreEvo": [ "Tapu Koko", "Tapu Lele", "Tapu Bulu", "Tapu Fini" ]},
     {"group": "Neurego", "newPreEvo": [ "Nihilego" ]},
     {"group": "Chrysalyx", "newPreEvo": [ "Pheromosa", "Buzzwole" ]},
@@ -78,7 +81,7 @@
    "label": "Legends: Split evolutions",
    "lines": [
     {"group": "Smoochum", "newPreEvo": [ "Meloetta-Pirouette" ]},
-    {"mons": [ "Eevee", "Jolteon", "Umbreon", "Espeon", "Raikou" ], "newPreEvo": [ "Raikou" ]},
+    {"mons": [ "Jolteon", "Umbreon", "Espeon", "Raikou" ], "newPreEvo": [ "Raikou" ]},
     {"mons": [ "Flareon", "Leafeon", "Entei" ], "newPreEvo": [ "Entei" ]},
     {"mons": [ "Vaporeon", "Glaceon", "Sylveon", "Suicune" ], "newPreEvo": [ "Suicune" ]},
     {"group": "Mew", "newPreEvo": [ "Mewtwo", "Celebi", "Jirachi", "Uxie", "Mesprit", "Azelf", "Victini", "Marshadow" ]},
@@ -102,11 +105,11 @@
    "sub": "They change form as you progress",
    "lines": [
     {"group": "Raticate"},
-    {"group": "Floette"},
-    {"group": "Rotom"},
-    {"group": "Shaymin"},
-    {"group": "Zygarde-Core"},
-    {"group": "Hoopa"}
+    {"group": "Floette", "newPreEvo": [ "Floette-Eternal" ]},
+    {"group": "Rotom", "newPreEvo": [ "Rotom" ]},
+    {"group": "Shaymin", "newPreEvo": [ "Shaymin-Sky" ]},
+    {"group": "Zygarde-Core", "newPreEvo": [ "Zygarde-Complete" ]},
+    {"group": "Hoopa", "newPreEvo": [ "Hoopa-Unbound" ]}
    ]
   },
   {

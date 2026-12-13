@@ -5,7 +5,7 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_PRE_EVO_COUNT } from "@/utils/constants";
+import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_PRE_EVO_COUNT, STILL_SINGLE_COUNT } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
 const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
@@ -1255,7 +1255,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             </div>
             <Show when={evoLines()}>
               <div class="px-1 text-[13px] leading-tight font-normal text-[#c9a6ef] [text-wrap:balance]">
-                <b class="text-[16px]">{NEW_PRE_EVO_COUNT}</b> Pokémon now have a pre-evolution that didn't before!
+                <b class="text-[16px]">{NEW_PRE_EVO_COUNT}</b> Pokémon now have functional pre-evolutions that didn't before!
+                <div>That leaves only <b class="text-[16px]">{STILL_SINGLE_COUNT}</b> single-stage Pokémon without one!</div>
               </div>
             </Show>
             <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>

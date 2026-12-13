@@ -181,7 +181,10 @@ export const DOOZIAN_ORDER = doozianJson as unknown as { newOrder?: string[]; re
 // New Evo Lines filter: sections of lines (a dex-board group, or exactly these Pokemon)
 export const NEW_EVO_SECTIONS = (newEvoJson as unknown as { sections: { label: string; sub?: string; lines: { group?: string; mons?: string[]; needs?: string; newPreEvo?: string[] }[] }[] }).sections;
 // how many Pokemon had no pre-evolution in vanilla and have one now
-export const NEW_PRE_EVO_COUNT = new Set(NEW_EVO_SECTIONS.flatMap((s) => s.lines.flatMap((l) => l.newPreEvo ?? []))).size;
+const newPreEvo = new Set(NEW_EVO_SECTIONS.flatMap((s) => s.lines.flatMap((l) => l.newPreEvo ?? [])));
+export const NEW_PRE_EVO_COUNT = newPreEvo.size;
+// single-stage Pokemon that still have no pre-evolution
+export const STILL_SINGLE_COUNT = (newEvoJson as unknown as { stillSingle: string[] }).stillSingle.filter((n) => !newPreEvo.has(n)).length;
 const SIG = (() => {
   const id = (n: string) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
   const byMon: Record<string, string[]> = {};
