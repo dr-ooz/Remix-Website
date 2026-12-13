@@ -402,7 +402,7 @@ function bgShown(species, label, set) {
 function bgMegaBox(species, label, shown, cls) {
 	if (!shown.mega) return "";
 	return "<label class='bg-zall bg-mega " + (cls || "") + "' title='Show it Mega Evolved (off: before it Mega Evolves)'><input type='checkbox' data-mega='" +
-		bgEsc(label + "|" + species) + "'" + (shown.on ? " checked" : "") + ">" + (cls ? "Mega" : "") + "</label>"; // beside the stone's name: just the box
+		bgEsc(label + "|" + species) + "'" + (shown.on ? " checked" : "") + ">" + (cls ? "Mega" : "") + "</label>"; // beside the stone's icon: just the box
 }
 $(document).on("change", "#bg-row .bg-mega input", function () {
 	var k = this.getAttribute("data-mega");
@@ -498,9 +498,8 @@ function bgCard(n, species, label, set, info) {
 	// signature Z items (Gift Bag, Clanging Scale, Light Ball): "All Z" sits under the icon, leaving the note its room
 	var sigZ = !!BG_SIG_Z[set.item], iconImg = icon ? "<img class='bg-itemicon' data-tk='bg-itemicon' src='" + icon + "' alt='' draggable='false'>" : "";
 	h += "<div class='bg-item' data-tip='" + bgEsc(itemDesc) + "'>" +
-		(sigZ ? "<div class='bg-iconcol'>" + iconImg + bgZAllBox(species, label, set) + "</div>" : iconImg) +
-		"<div class='bg-itemtext'>" + (shown.mega ? "<div class='bg-megarow'>" + bgItemName(set.item) + bgMegaBox(species, label, shown) + "</div>" : bgItemName(set.item)) +
-		(sigZ ? "" : bgZAllBox(species, label, set)) +
+		(sigZ ? "<div class='bg-iconcol'>" + iconImg + bgZAllBox(species, label, set) + "</div>" : iconImg) + bgMegaBox(species, label, shown) +
+		"<div class='bg-itemtext'>" + bgItemName(set.item) + (sigZ ? "" : bgZAllBox(species, label, set)) +
 		(sig || summary || bgEditing ? bgEd("small", "bg-itsum", "is:" + (set.item || ""), sig || summary, false) : "") + "</div></div>";
 	h += "<div class='bg-natrow'>" + bgEd("div", "bg-natname", "natn:" + label + ":" + species, set.nature || "Hardy", true)
 		.replace("<div ", "<div data-tip='" + bgEsc(bgNatureTip(set.nature)) + "' ") +
