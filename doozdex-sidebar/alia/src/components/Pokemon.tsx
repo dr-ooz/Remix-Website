@@ -26,7 +26,7 @@ export const SPRITE_SIZE: Record<string, number> = {
 };
 
 // Sprites stretched to fill the row top to bottom, with this many px left at each edge.
-const SPRITE_FILL: Record<string, number> = { wailord: 1, raticateplague: 3 };
+export const SPRITE_FILL: Record<string, number> = { wailord: 1, raticateplague: 3 };
 // Bigger sprites that may use the taller stat-bar rows' whole height: at most this many px from the row's top.
 const SPRITE_TALL: Record<string, number> = { snorlaxmega: 1, venusaurmega: 1 };
 const CONTENT_H = ROW_H - ROW_LINE;

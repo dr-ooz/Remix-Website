@@ -1,11 +1,11 @@
 import { Portal } from "solid-js/web";
-import { statBars, ROW_H_BARS, SPRITE_SIZE } from "../components/Pokemon";
+import { statBars, ROW_H_BARS, SPRITE_SIZE, SPRITE_FILL } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
+import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
 const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
@@ -24,17 +24,18 @@ const ORDERS: Option<Order>[] = [
   { label: "BST", value: "bst" },
 ];
 
+type Mark = { name: string; fresh: boolean }; // a name colored in a card's note. fresh: a brand new Pokemon, else one that had no evolution line before
 type PokemonRowItem =
   | { type: "item"; data: PokemonData; famStart?: boolean; extra?: boolean } // extra: shown under an opened evolution note
-  | { type: "header"; label: string; sub?: string; fold?: { open: boolean; mons: PokemonData[]; key?: string } }
+  | { type: "header"; label: string; sub?: string; expand?: boolean; fold?: { open: boolean; mons: PokemonData[]; key?: string } }
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number; total?: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
   | { type: "seasons" }
   | { type: "evonote"; note: number }
-  | { type: "evocard"; key: string; title: string; tags: string[]; note: string; family: PokemonData[]; mons: PokemonData[]; open: boolean; famStart?: boolean }; // mons: the ones that match the other filters
+  | { type: "evocard"; key: string; title: string; split: boolean; note: string; marks: Mark[]; family: PokemonData[]; mons: PokemonData[]; open: boolean; famStart?: boolean }; // mons: the ones that match the other filters
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
 const ITEM_HOW_H = 14; // px: the extra line under the name ("Summons Grassy Terrain when hit")
-const CARD_H = 46; // a compact evolution line: its title and tags (+ 13px per line of its note, + its rows of minisprites)
+const CARD_H = 31; // a compact evolution line: its title (+ 13px per line of its note, + its rows of minisprites)
 const CARD_SPRITE_H = 62;
 const CARD_PER_ROW = 6; // longer lines (Pikachu, Mew, Minior...) split into even rows
 const cardRows = <T,>(list: T[]): T[][] => {
@@ -96,7 +97,7 @@ const miniScale = (p: PokemonData) => {
   return Math.min(1, Math.max(0.55, Math.pow(size, 0.6)));
 };
 // one minisprite cut to its drawing, standing on the bottom of its cell
-const MiniSprite = (props: { p: PokemonData; grow?: number }) => {
+const MiniSprite = (props: { p: PokemonData }) => {
   const [top, bottom] = (props.p as any).spriteY ?? [0, 30];
   const w = (props.p as any).spriteW ?? 40, h = bottom - top;
   return (
@@ -104,7 +105,7 @@ const MiniSprite = (props: { p: PokemonData; grow?: number }) => {
       <div
         class="-scale-x-100"
         style={{
-          width: `min(100cqw, ${(miniScale(props.p) * (props.grow ?? 1) * 100 * w) / h}cqh)`,
+          width: `min(100cqw, ${(miniScale(props.p) * 100 * w) / h}cqh)`,
           "aspect-ratio": `${w} / ${h}`,
           "background-image": `url(/calcsprites/${spriteFile(props.p)}.png)`,
           "background-size": `100% ${(3000 / h).toFixed(3)}%`,
@@ -115,6 +116,56 @@ const MiniSprite = (props: { p: PokemonData; grow?: number }) => {
       />
     </div>
   );
+};
+// a compact card's minisprites: every member at its size in the main list relative to the others, the whole family
+// enlarged together until it fills the card's height or width
+const CardSprites = (props: { family: PokemonData[]; mons: PokemonData[]; width: number }) => {
+  const size = (p: PokemonData) => {
+    const id = nameToId(p.name), [top, bottom] = ((p as any).spriteY ?? [0, 30]) as [number, number], h = bottom - top;
+    const s = SPRITE_FILL[id] !== undefined ? 27 / h : SPRITE_SIZE[id] ?? 1;
+    return { top, h, s, w: (p as any).spriteW ?? 40 };
+  };
+  const rows = () => cardRows(props.family);
+  const rowW = (r: PokemonData[]) => r.reduce((a, p) => a + size(p).w * size(p).s, 0);
+  const room = () => props.width - 20;
+  const k = () => Math.min(3, (CARD_SPRITE_H - 5) / Math.max(...props.family.map((p) => size(p).h * size(p).s)),
+    ...rows().map((r) => (room() - 8 * (r.length - 1)) / rowW(r)));
+  return (
+    <For each={rows()}>
+      {(r) => (
+        <div class="flex w-full items-end justify-center" style={{ height: `${CARD_SPRITE_H}px`, gap: `${Math.min(30, (room() - rowW(r) * k()) / Math.max(1, r.length - 1))}px` }}>
+          <For each={r}>
+            {(p) => (
+              <div
+                class="flex-none -scale-x-100"
+                title={p.name}
+                style={{
+                  opacity: props.mons.some((m) => m.name === p.name) ? 1 : 0.3,
+                  width: `${size(p).w * size(p).s * k()}px`,
+                  height: `${size(p).h * size(p).s * k()}px`,
+                  "background-image": `url(/calcsprites/${spriteFile(p)}.png)`,
+                  "background-size": `100% ${(3000 / size(p).h).toFixed(3)}%`,
+                  "background-position": `0 ${size(p).h < 30 ? ((100 * size(p).top) / (30 - size(p).h)).toFixed(3) : 0}%`,
+                  "background-repeat": "no-repeat",
+                  "image-rendering": "pixelated",
+                }}
+              />
+            )}
+          </For>
+        </div>
+      )}
+    </For>
+  );
+};
+const MARK_NEW = "font-bold text-[#d7a8ff]", MARK_JOINED = "font-bold text-[#7fd0ff]";
+// a card's note with its new Pokemon and the ones that had no evolution line before in their colors
+const markNote = (note: string, marks: Mark[]) => {
+  if (!marks.length) return [{ t: note, c: "" }];
+  const names = [...new Set(marks.map((m) => m.name))].sort((a, b) => b.length - a.length);
+  return note.split(new RegExp(`\\b(${names.join("|")})\\b`)).map((t) => {
+    const m = marks.find((x) => x.name === t);
+    return { t, c: m ? (m.fresh ? MARK_NEW : MARK_JOINED) : "" };
+  });
 };
 // Battle Armor and Oblivious are the same ability in Remix (crit immunity): each search lists the other too
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
@@ -183,9 +234,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const [evoLines, setEvoLinesRaw] = createSignal(false);
   // New Evo Lines: clicking the "leaves only X" line lists those Pokemon instead of the lines
   const [singles, setSingles] = createSignal(false);
-  // New Evo Lines: one small card per line (its name, minisprites, how it works; a click opens its full rows) or every row
-  const [evoCompact, setEvoCompactRaw] = createSignal((() => { try { return localStorage.getItem("dzEvoCompact") !== "0"; } catch { return true; } })());
-  const setEvoCompact = (v: boolean) => { setEvoCompactRaw(v); try { localStorage.setItem("dzEvoCompact", v ? "1" : "0"); } catch { /* private mode */ } };
+  // New Evo Lines: one small card per line; a click opens its full rows, "expand all" opens every one
+  const [allOpen, setAllOpen] = createSignal(false);
   const [cardOpen, setCardOpen] = createSignal<Record<string, boolean>>({});
   const setEvoLines = (v: boolean) => { setEvoLinesRaw(v); setSingles(false); };
   // New Evo Lines: each section's lines as lists of Pokemon names (remix-data/new_evo_lines.json)
@@ -201,7 +251,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           // a secret Pokemon in the line: neither the title nor the note may name it
           const hidden = also.length < (l.also?.length ?? 0) || (l.names ?? []).some(isSecret) || (l.mons ?? []).some((n) => !byName.has(n)) || mons.some((n) => (byName.get(n) as any).secret);
           const told = !!l.detail && !mons.some((n) => (byName.get(n) as any).unrevealed);
-          return { mons, title: hidden ? "???" : l.title, tags: hidden ? [] : l.tags, note: hidden ? "Not revealed yet!" : l.note + (told ? ` ${l.detail}` : "") };
+          return { mons, title: hidden ? "???" : l.title, split: !hidden && !!l.split,
+            marks: [...mons, ...(l.names ?? [])].flatMap((n): Mark[] => {
+              const fresh = NEW_SPECIES.includes(n);
+              if (n === "Floette-Eternal" || !fresh && !l.newPreEvo?.includes(n) && !l.newEvo?.includes(n)) return [];
+              return [{ name: n.split("-")[0]!, fresh }, ...(n === "Dedenne" ? [{ name: "Pikaclones", fresh }] : [])];
+            }), note: hidden ? "Not revealed yet!" : l.note + (told ? ` ${l.detail}` : "") };
         };
         if (l.mons) return line(l.mons.filter((n) => byName.has(n)));
         const fam = (byName.get(l.group!) as any)?.family;
@@ -763,16 +818,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       }
     } else if (evoLines() && or === "num" && rows.every((r) => r.type === "item")) {
       const byName = new Map(rows.map((r) => [(r as any).data.name as string, (r as any).data as PokemonData]));
-      rows = evoSections().flatMap((s) => {
+      rows = evoSections().flatMap((s, si) => {
         const lines = s.lines.map((l) => ({ ...l, mons: l.mons.map((n) => byName.get(n)).filter(Boolean) as PokemonData[], names: l.mons })).filter((l) => l.mons.length);
         if (!lines.length) return [];
         const count = `${lines.length} line${lines.length === 1 ? "" : "s"}`;
-        return [{ type: "header", label: s.label, sub: s.sub ?? count } as PokemonRowItem,
+        return [{ type: "header", label: s.label, sub: s.sub ?? count, expand: si === 0 } as PokemonRowItem,
           ...lines.flatMap((l, k) => {
-            const items = l.mons.map((p, i) => ({ type: "item", data: p, famStart: !evoCompact() && k > 0 && i === 0 }) as PokemonRowItem);
-            if (!evoCompact()) return items;
-            const key = `${s.label}|${l.names[0]}`, open = !!cardOpen()[key];
-            const card = { type: "evocard", key, title: l.title, tags: l.tags, note: l.note, mons: l.mons, open, famStart: k > 0,
+            const items = l.mons.map((p) => ({ type: "item", data: p, famStart: false }) as PokemonRowItem);
+            const key = `${s.label}|${l.names[0]}`, open = cardOpen()[key] ?? allOpen();
+            const card = { type: "evocard", key, title: l.title, split: l.split, note: l.note, marks: l.marks, mons: l.mons, open, famStart: k > 0,
               family: l.names.map((n) => data[nameToId(n)] ?? byName.get(n)).filter(Boolean) } as PokemonRowItem;
             return open ? [card, ...items] : [card];
           })];
@@ -989,7 +1043,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   let descProbe: HTMLDivElement | undefined;
   const descHeights = new Map<string, number>();
   // how many lines a text takes at the list's real width, minus what stands beside it
-  const textLines = (text: string, less: number) => {
+  const textLines = (text: string, less: number, marks: Mark[] = []) => {
     const w = listW();
     if (!w || !text) return 1;
     const key = `${w}|${less}|${text}`;
@@ -1000,7 +1054,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         parentRef.appendChild(descProbe);
       }
       descProbe.style.width = `${w - less}px`;
-      descProbe.textContent = text;
+      descProbe.replaceChildren(...markNote(text, marks).map((x) => Object.assign(document.createElement("span"), { textContent: x.t, className: x.c })));
       descHeights.set(key, Math.round(descProbe.offsetHeight / 13.2));
       descProbe.textContent = "";
     }
@@ -1019,7 +1073,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // text-only section rows: just their text plus a few px above and below
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
-      if (t === "evocard") return CARD_H + Math.ceil(textLines(r.note, 24) * 13.2) + cardRows(r.family).length * CARD_SPRITE_H + (r.famStart ? FAM_GAP : 0);
+      if (t === "evocard") return CARD_H + Math.ceil(textLines(r.note, 24, r.marks) * 13.2) + cardRows(r.family).length * CARD_SPRITE_H + (r.famStart ? FAM_GAP : 0);
       return t === "itemhead" ? ITEM_HEAD_H + descExtra(r.desc) + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
@@ -1349,14 +1403,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               </div>
             </Show>
             <Show when={evoLines() && !singles() && order() === "num"}>
-              <button
-                type="button"
-                class="mx-auto mt-0.5 cursor-pointer rounded border px-1.5 text-[11px] font-normal hover:bg-white/10"
-                title={evoCompact() ? "List every Pokémon with its stats" : "One small card per evolution line"}
-                onClick={() => { setEvoCompact(!evoCompact()); setCardOpen({}); virtualizer.scrollToOffset(0); }}
-              >
-                {evoCompact() ? "Show the full list" : "Show the compact view"}
-              </button>
+                <div class="mt-0.5 text-[11px] leading-tight font-normal">
+                  <span class={MARK_NEW}>New Pokémon</span> <span class="text-white/50">·</span> <span class={MARK_JOINED}>Had no evolution line before</span>
+                </div>
             </Show>
             <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
               <div class="px-1 text-[11px] leading-tight font-normal text-amber-200/90 italic [text-wrap:balance]">
@@ -1446,28 +1495,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   onClick={() => setCardOpen((m) => ({ ...m, [d.key]: !d.open }))}
                 >
                   <div class="absolute top-1 right-2 text-[13px] text-sky-300">{d.open ? "▾" : "▸"}</div>
-                  <div class="h-[17px] flex-none text-[13px] leading-[17px] font-bold whitespace-nowrap">The {d.title} Line</div>
-                  <div class="h-[15px] flex-none text-[11px] leading-[15px] font-bold whitespace-nowrap">
-                    <For each={d.tags}>
-                      {(g, i) => <>{i() > 0 && <span class="text-white/50"> + </span>}<span class={/^Split/.test(g) ? "text-[#8fd0ff]" : "text-[#c9a6ef]"}>{g}</span></>}
-                    </For>
+                  <div class="h-[17px] flex-none text-[13px] leading-[17px] font-bold whitespace-nowrap">The {d.title} Line{d.split && <span class="text-[11px] font-normal text-white/60 italic"> (Split Evolution)</span>}</div>
+                  <div class="w-full flex-none px-[7px] text-[11px] leading-[1.2] font-normal text-balance text-white/80">
+                    <For each={markNote(d.note, d.marks)}>{(x) => <span class={x.c}>{x.t}</span>}</For>
                   </div>
-                  <div class="w-full flex-none px-[7px] text-[11px] leading-[1.2] font-normal text-balance text-white/80">{d.note}</div>
                   <div class="mt-auto flex w-full flex-none flex-col pb-[3px]">
-                    <For each={cardRows(d.family)}>
-                      {(row) => (
-                        <div class="flex w-full items-end justify-center" style={{ height: `${CARD_SPRITE_H}px` }}>
-                          <For each={row}>
-                            {(p) => (
-                              <div class="h-[58px] min-w-0 flex-[0_1_100px]" style={{ opacity: d.mons.some((m) => m.name === p.name) ? 1 : 0.3 }} title={p.name}>
-                                {/* the family's biggest member fills the row, the others keep their size next to it */}
-                                <MiniSprite p={p} grow={1 / Math.max(...d.family.map(miniScale))} />
-                              </div>
-                            )}
-                          </For>
-                        </div>
-                      )}
-                    </For>
+                    <CardSprites family={d.family} mons={d.mons} width={listW() || 340} />
                   </div>
                 </button>
               </div>
@@ -1648,7 +1681,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               <div class="flex h-full flex-col items-center justify-center border-b px-1 text-center leading-tight">
                 <div class="text-xs font-bold">{d.label}</div>
                 <Show when={d.sub}>
-                  <div class="text-xs text-white/75">{d.sub}</div>
+                  <div class="text-xs text-white/75">
+                    {d.sub}
+                    <Show when={d.expand}>
+                      {" · "}
+                      <button type="button" class="cursor-pointer font-semibold text-sky-300 hover:underline" onClick={() => { setAllOpen(!allOpen()); setCardOpen({}); }}>
+                        {allOpen() ? "▾ collapse all" : "▸ expand all"}
+                      </button>
+                    </Show>
+                  </div>
                 </Show>
               </div>}>
                 {(fold: () => { open: boolean; mons: PokemonData[]; key?: string }) => (
