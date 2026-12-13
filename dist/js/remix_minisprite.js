@@ -169,6 +169,7 @@ var REMIX_ITEM_ICON_OVERRIDES = {
 };
 function remixItemIcon(name) {
 	if (!name || typeof REMIX_ITEM_ICON_IDS === "undefined") return "";
+	if (typeof RemixView !== "undefined" && RemixView.itemIconHidden(name)) return "./img/items/bitem_secret.png"; // public view
 	var key = name.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
 	var id = REMIX_ITEM_ICON_OVERRIDES[key] || REMIX_ITEM_ICON_IDS[key];
 	return id ? "./img/items/bitem_" + id + ".png" : "";

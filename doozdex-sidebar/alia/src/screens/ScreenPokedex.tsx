@@ -754,7 +754,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const closed = Object.keys(info).filter((it) => itemMasked(it) && (!ip || it === ip))
         .sort((a, b) => (isort === "az" ? a.localeCompare(b) : (info[a]?.order ?? 1e3) - (info[b]?.order ?? 1e3)));
       if (closed.length) {
-        if (!ip) rows.push({ type: "header", label: "Unrevealed signature items", sub: "Shown once a Pokémon that uses them is revealed" });
+        if (!ip) rows.push({ type: "header", label: "Not revealed yet", sub: "The ??? parts fill in as the Pokémon are revealed" });
         for (const it of closed) rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: false, n: 0, total: itemTotal(it) });
       }
     }
@@ -1390,6 +1390,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             ) : d.type === "evonote" && EVO_NOTES[d.note]!.mons.length === 1 ? (
               <div
                 class={cn("relative flex h-full w-full cursor-pointer items-center justify-center gap-1 pr-4 pl-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}
+                style={{ "container-type": "inline-size" }}
                 onClick={() => setNoteOpen((o) => ({ ...o, [d.note]: !o[d.note] }))}
                 title="Click: show / hide its data"
               >
@@ -1406,7 +1407,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     "image-rendering": "pixelated",
                   }}
                 />
-                <div class="min-w-0 truncate text-[12.5px] leading-tight font-normal text-white">{EVO_NOTES[d.note]!.text}</div>
+                {/* shrinks just enough for the whole line to fit the sidebar's width */}
+                <div
+                  class="min-w-0 truncate leading-tight font-normal text-white"
+                  style={{ "font-size": `min(12.5px, calc((100cqw - 40px) / ${(EVO_NOTES[d.note]!.text.length * 0.52).toFixed(1)}))` }}
+                >{EVO_NOTES[d.note]!.text}</div>
               </div>
             ) : d.type === "evonote" ? (
               <div

@@ -1,4 +1,4 @@
-import { itemText } from "@/utils/reveals";
+import { itemText, itemIconHidden } from "@/utils/reveals";
 // calc_data.json, built by tools/build_sidebar_calc.js with the calc's own engine (so the sidebar matches the calc):
 //  charts[pokemon id]["ability|item"] = 18 multipliers in CHART_TYPES order ("|" = types alone; a combo is only
 //  listed when it changes something), movePower[move id] = effective power the way the AI counts it.
@@ -30,7 +30,10 @@ export const useItemInfo = () => {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!d) return;
-        for (const [name, i] of Object.entries(d as Record<string, ItemInfo>)) i.desc = itemText(name, i.desc);
+        for (const [name, i] of Object.entries(d as Record<string, ItemInfo>)) {
+          i.desc = itemText(name, i.desc);
+          if (itemIconHidden(name)) i.icon = "secret" as any; // the "?" icon
+        }
         setItemInfo(d);
       })
       .catch(() => { /* no item rows then */ });

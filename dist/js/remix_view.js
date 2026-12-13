@@ -63,8 +63,8 @@ var RemixView = (function () {
 			(pub ? "#ffcf8a" : "#c9a6ef") + ";padding:6px 9px;cursor:pointer;text-decoration:none";
 		var b = document.createElement("button");
 		b.type = "button"; b.style.cssText = css;
-		b.textContent = pub ? "Public view (what visitors see)" : "Dev view (only you)";
-		b.title = pub ? "Click to go back to the dev view" : "Click to see the site the way visitors do";
+		b.textContent = pub ? "Switch to dev view" : "Switch to public view";
+		b.title = pub ? "You are on the public view (what visitors see)" : "You are on the dev view (only you can see it)";
 		b.onclick = function () { try { localStorage.setItem(KEY, pub ? "0" : "1"); } catch (e) {} location.reload(); };
 		box.appendChild(b);
 		if (!/reveals\.html$/.test(location.pathname)) {
@@ -76,23 +76,32 @@ var RemixView = (function () {
 		document.body.appendChild(box);
 	});
 
-	// Signature items (remix_item_reveal.js): the text shows once one of its holders is revealed; the names of the holders
-	// that aren't revealed yet stay "???" in it. Other items' text is never touched.
+	// Signature items (remix_item_reveal.js, from remix-data/item_teasers.json): parts of the text stay "???" until the
+	// Pokemon they belong to are revealed, and so do the names of holders that aren't revealed yet (unless the item shows
+	// them anyway). Other items' text is never touched.
 	function items() { return typeof REMIX_ITEM_REVEAL === "object" && REMIX_ITEM_REVEAL || {}; }
 	function itemMasked(item) { var r = items()[item]; return pub && !!r && !r.holders.some(open); }
 	function itemText(item, text) {
 		var r = items()[item];
 		if (!pub || !r || !text) return text;
-		if (itemMasked(item)) return "Unrevealed";
-		var names = Object.keys(r.names).sort(function (a, b) { return b.length - a.length; });
-		if (!names.length) return text;
-		return String(text).replace(/\u2019/g, "'").replace(new RegExp("(^|[^A-Za-z])((?:Alolan |Kanto |Zen |Totem |A-)?)(" + names.map(function (n) {
+		text = String(text).replace(/\u2019/g, "'");
+		for (var i = 0; i < (r.hide || []).length; i++) {
+			var h = r.hide[i];
+			if (h[2].some(open)) continue;
+			if (text.indexOf(h[0]) === -1) return "Unrevealed"; // reworded since: the build warns about it
+			text = text.split(h[0]).join(h[1]);
+		}
+		var names = Object.keys(r.names).filter(function (n) { return (r.show || []).indexOf(n) === -1; })
+			.sort(function (a, b) { return b.length - a.length; });
+		if (names.length) text = text.replace(new RegExp("(^|[^A-Za-z])((?:Alolan |Kanto |Zen |Totem |A-)?)(" + names.map(function (n) {
 			return n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 		}).join("|") + ")(?![A-Za-z])", "g"), function (all, before, form, n) { return r.names[n].some(open) ? all : before + "???"; });
+		return text.replace(/\?\?\?\.( \?\?\?\.)+/g, "???.");
 	}
 
 	return {
 		itemTotal: function (item) { return pub && items()[item] ? items()[item].shown.length : 0; }, // 0 = don't show a total
+		itemIconHidden: function (item) { var r = items()[item]; return !!(r && r.hideIcon && itemMasked(item)); },
 		itemMasked: itemMasked, itemText: itemText,
 		local: local, pub: pub, state: state, id: id, scrub: scrub, trainerMessage: MESSAGE,
 		// is this Pokemon's data hidden right now? / is the Pokemon itself hidden?
