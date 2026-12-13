@@ -182,7 +182,7 @@ export const DOOZIAN_ORDER = doozianJson as unknown as { newOrder?: string[]; re
 export const NEW_EVO_SECTIONS = (newEvoJson as unknown as { sections: { label: string; sub?: string; lines: { title: string; split?: boolean; note: string; names?: string[]; detail?: string; also?: string[]; group?: string; mons?: string[]; needs?: string; newPreEvo?: string[]; newEvo?: string[] }[] }[] }).sections;
 // how many Pokemon gained a pre-evolution, or were single-stage in vanilla and evolve now
 const newPreEvo = new Set(NEW_EVO_SECTIONS.flatMap((s) => s.lines.flatMap((l) => [...(l.newPreEvo ?? []), ...(l.newEvo ?? [])])));
-// brand new Pokemon (purple in the cards' notes)
+// brand new Pokemon (bold in the cards' notes)
 export const NEW_SPECIES = (newEvoJson as unknown as { newSpecies: string[] }).newSpecies;
 export const NEW_EVO_COUNT = newPreEvo.size;
 // single-stage Pokemon whose Megas / forms show under them in the "leaves only X" list

@@ -24,7 +24,7 @@ const ORDERS: Option<Order>[] = [
   { label: "BST", value: "bst" },
 ];
 
-type Mark = { name: string; fresh: boolean }; // a name colored in a card's note. fresh: a brand new Pokemon, else one that had no evolution line before
+type Mark = { name: string; fresh: boolean }; // a name marked in a card's note. fresh: a brand new Pokemon, else one that had no evolution line before
 type PokemonRowItem =
   | { type: "item"; data: PokemonData; famStart?: boolean; extra?: boolean } // extra: shown under an opened evolution note
   | { type: "header"; label: string; sub?: string; expand?: boolean; fold?: { open: boolean; mons: PokemonData[]; key?: string } }
@@ -157,8 +157,8 @@ const CardSprites = (props: { family: PokemonData[]; mons: PokemonData[]; width:
     </For>
   );
 };
-const MARK_NEW = "font-bold text-[#d7a8ff]", MARK_JOINED = "font-bold text-[#7fd0ff]";
-// a card's note with its new Pokemon and the ones that had no evolution line before in their colors
+const MARK_NEW = "font-bold text-white", MARK_JOINED = "italic underline decoration-white/50 underline-offset-2 text-white";
+// a card's note with its new Pokemon and the ones that had no evolution line before marked (bold / italic + underlined)
 const markNote = (note: string, marks: Mark[]) => {
   if (!marks.length) return [{ t: note, c: "" }];
   const names = [...new Set(marks.map((m) => m.name))].sort((a, b) => b.length - a.length);
