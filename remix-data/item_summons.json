@@ -1,5 +1,5 @@
 {
- "_readme": "Signature items that summon weather or terrain: ability that does the same -> what it sets and the items (only the holders that really summon it). The sidebar lists them under that ability's Pokemon. Checked against Battle.cro 2026-12-13: these 8 items are every one whose code sets terrain or weather (Castform's rocks go through Forecast).",
+ "_readme": "Signature items that summon weather or terrain: ability that does the same -> what it sets and the items (only the holders that really summon it). The sidebar lists them under that ability's Pokemon. Checked against Battle.cro 2026-12-13: these 8 items are every one whose code sets terrain or weather (Castform's rocks go through Forecast). 'abilities' = other abilities that set it when the holder is hit (Climate Cloak only does so on the Burmy / Wormadam forms: Battle.cro gate 0x1208f0).",
  "Electric Surge": {
   "what": "Electric Terrain",
   "items": {
@@ -83,6 +83,12 @@
     ],
     "how": "Summons Grassy Terrain when hit"
    }
+  },
+  "abilities": {
+   "Climate Cloak": [
+    "Burmy-Plant",
+    "Wormadam-Plant"
+   ]
   }
  },
  "Drought": {
@@ -94,6 +100,12 @@
     ],
     "how": "Sets Sun with Forecast"
    }
+  },
+  "abilities": {
+   "Rise and Shine": [
+    "Cherrim",
+    "Cherrim-Sunshine"
+   ]
   }
  },
  "Drizzle": {
@@ -123,6 +135,12 @@
     ],
     "how": "Sets Sand with Forecast"
    }
+  },
+  "abilities": {
+   "Climate Cloak": [
+    "Burmy-Sand",
+    "Wormadam-Sand"
+   ]
   }
  },
  "Snow Warning": {
@@ -134,6 +152,12 @@
     ],
     "how": "Sets Snow with Forecast"
    }
+  },
+  "abilities": {
+   "Climate Cloak": [
+    "Burmy-Snow",
+    "Wormadam-Snow"
+   ]
   }
  }
 }

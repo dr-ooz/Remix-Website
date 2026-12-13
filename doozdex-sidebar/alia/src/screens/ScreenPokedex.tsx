@@ -7,7 +7,7 @@ import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/
 import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
-const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string }> }>;
+const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string }>; abilities?: Record<string, string[]> }>;
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
 
@@ -85,6 +85,9 @@ const miniScale = (p: PokemonData) => {
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
 // abilities that are variants of each other: searching one shows the other's card under it (click: its Pokemon below)
 const ABILITY_VARIANT: Record<string, string> = { Intimidate: "Unnerve", Unnerve: "Intimidate" };
+// the same weather, normal and unbreakable: searching one lists the other's Pokemon below everything else
+const ABILITY_COUNTERPART: Record<string, string> = { Drought: "Sweltering Sun", "Sweltering Sun": "Drought", Drizzle: "Stormy Seas", "Stormy Seas": "Drizzle" };
+const STRONGER_WEATHER = ["Sweltering Sun", "Stormy Seas"];
 const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
 // same effect under another name: searching one lists the others' Pokemon after it
 const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Power", "Pure Power"],
@@ -277,7 +280,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // (includes come from the calc's own rules: calcData grants). auto = their Pokemon are listed without a click
   const relatedAbilities = createMemo(() => {
     const picked = cardAbilities();
-    const out: { name: string; tag: "Clone" | "Variant" | "Has its effects" | "Includes"; auto: boolean }[] = [];
+    const out: { name: string; tag: "Clone" | "Variant" | "Counterpart" | "Has its effects" | "Sets it when hit" | "Includes"; auto: boolean }[] = [];
     if (picked.length !== 1) return out;
     const a = picked[0]!;
     const includes: Record<string, Set<string>> = {};
@@ -289,7 +292,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     for (const g of ABILITY_CLONES) if (g.includes(a)) g.forEach((n) => add(n, "Clone", true));
     if (ABILITY_VARIANT[a]) add(ABILITY_VARIANT[a]!, "Variant");
     for (const [ab, set] of Object.entries(includes)) if (set.has(a)) add(ab, "Has its effects", true);
+    for (const n of Object.keys(ITEM_SUMMONS[a]?.abilities ?? {})) add(n, "Sets it when hit", true);
     for (const n of includes[a] ?? []) add(n, "Includes");
+    // (left out while no Pokemon has it)
+    const twin = ABILITY_COUNTERPART[a];
+    if (twin && abilityOptions().some((o) => o.value === twin)) add(twin, "Counterpart", true);
     return out;
   });
 
@@ -325,7 +332,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const grants = calcData()?.grants ?? {};
     // Battle Armor and Oblivious do the same thing (crit immunity): searching one also lists the other's Pokemon
     const critClone = af.length === 1 ? CRIT_TWIN[af[0]!] ?? "" : "";
-    const rel = relatedAbilities().filter((r) => r.tag !== "Has its effects"); // those are in grantedMons
+    const rel = relatedAbilities().filter((r) => r.tag !== "Has its effects" && r.tag !== "Sets it when hit"); // those are in grantedMons / setterMons
     const relMons: Record<string, any[]> = {};
     // typing "crit immunity" (or similar): every way to avoid crits, grouped
     const critKw = critKeyword();
@@ -336,6 +343,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
 
     const summons = af.length === 1 ? ITEM_SUMMONS[af[0]!] : undefined;
     const summonMons: Record<string, any[]> = {};
+    const setterMons: any[] = []; // their own ability sets the same weather / terrain when they are hit
 
     const ip = itemPick();
 
@@ -405,6 +413,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         const ownsPicked = p.abilities.includes(af[0]!);
         if (summons && !ownsPicked)
           for (const [it, s] of Object.entries(summons.items)) if (s.holders.includes(p.name)) (summonMons[it] ??= []).push(p);
+        if (summons && !ownsPicked && Object.entries(summons.abilities ?? {}).some(([ab, l]) => l.includes(p.name) && p.abilities.includes(ab))) setterMons.push(p);
         let inClones = false;
         for (const r of rel) {
           if (!p.abilities.includes(r.name) || (r.tag === "Clone" && (ownsPicked || inClones))) continue;
@@ -502,6 +511,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       famStart: or === "num" && i > 0 && p.family !== standardMons[i - 1].family,
     }));
 
+    const summonVerb = summons?.what.includes("Terrain") ? "summon" : "set";
     const section = (list: any[], label: string, sub?: string) => {
       if (!list.length) return;
       result.push({ type: "header", label, sub });
@@ -531,10 +541,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     section(someMons, `Has some of these abilities (${af.join(" / ")})`);
     byItemSection(someItemMons);
     section(grantedMons, `Abilities that include the effects of ${af.join(" / ")}`);
+    if (summons) section(setterMons.sort(sortFn), `Abilities that ${summonVerb} ${summons.what} when hit`);
     // items that summon the same weather / terrain (Grassy Surge -> Grassy Seed), with how they do it
     if (summons && Object.keys(summonMons).length) {
       const info = itemInfo() ?? {};
-      result.push({ type: "header", label: `Signature items that ${summons.what.includes("Terrain") ? "summon" : "set"} ${summons.what}` });
+      result.push({ type: "header", label: `Signature items that ${summonVerb} ${summons.what}` });
       for (const [it, s] of Object.entries(summons.items)) {
         const mons = summonMons[it];
         if (!mons) continue;
@@ -607,7 +618,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const list = relMons[r.name];
       if (!list?.length || (!r.auto && !openRel()[r.name])) continue;
       list.sort(sortFn);
-      section(list, `${r.name} (${r.tag === "Clone" ? "a clone of" : r.tag === "Variant" ? "a variant of" : "part of"} ${af[0]})`);
+      section(list, `${r.name} (${r.tag === "Clone" ? "a clone of" : r.tag === "Variant" ? "a variant of" : r.tag === "Counterpart" ? (STRONGER_WEATHER.includes(r.name) ? "stronger version of" : "normal version of") : "part of"} ${af[0]})`);
     }
     let rows = result;
 
@@ -1136,7 +1147,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                           const open = r.auto || !openRel()[r.name];
                           if (!r.auto) setOpenRel((o) => ({ ...o, [r.name]: open }));
                           if (open) requestAnimationFrame(() => {
-                            const head = r.tag === "Has its effects" ? "Abilities that include" : r.name + " (";
+                            const head = r.tag === "Has its effects" ? "Abilities that include" : r.tag === "Sets it when hit" ? "Abilities that s" : r.name + " (";
                             const i = groupedAndSorted().findIndex((x) => x.type === "header" && x.label.startsWith(head));
                             if (i >= 0) virtualizer.scrollToIndex(i, { align: "start" });
                           });
