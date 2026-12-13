@@ -179,10 +179,12 @@ import doozianJson from "../../../../remix-data/doozian_forms.json";
 // main list), the Renamed section, and names that only show in the New section
 export const DOOZIAN_ORDER = doozianJson as unknown as { newOrder?: string[]; renamed?: string[]; mainExclude?: string[]; alsoMain?: string[]; notInGrid?: string[] };
 // New Evo Lines filter: sections of lines (a dex-board group, or exactly these Pokemon)
-export const NEW_EVO_SECTIONS = (newEvoJson as unknown as { sections: { label: string; sub?: string; lines: { group?: string; mons?: string[]; needs?: string; newPreEvo?: string[] }[] }[] }).sections;
-// how many Pokemon had no pre-evolution in vanilla and have one now
-const newPreEvo = new Set(NEW_EVO_SECTIONS.flatMap((s) => s.lines.flatMap((l) => l.newPreEvo ?? [])));
-export const NEW_PRE_EVO_COUNT = newPreEvo.size;
+export const NEW_EVO_SECTIONS = (newEvoJson as unknown as { sections: { label: string; sub?: string; lines: { group?: string; mons?: string[]; needs?: string; newPreEvo?: string[]; newEvo?: string[] }[] }[] }).sections;
+// how many Pokemon gained a pre-evolution, or were single-stage in vanilla and evolve now
+const newPreEvo = new Set(NEW_EVO_SECTIONS.flatMap((s) => s.lines.flatMap((l) => [...(l.newPreEvo ?? []), ...(l.newEvo ?? [])])));
+export const NEW_EVO_COUNT = newPreEvo.size;
+// single-stage Pokemon whose Megas / forms show under them in the "leaves only X" list
+export const SINGLE_FORMS = (newEvoJson as unknown as { singleForms: string[] }).singleForms;
 // single-stage Pokemon that still have no pre-evolution
 export const STILL_SINGLE = (newEvoJson as unknown as { stillSingle: string[] }).stillSingle.filter((n) => !newPreEvo.has(n));
 const SIG = (() => {

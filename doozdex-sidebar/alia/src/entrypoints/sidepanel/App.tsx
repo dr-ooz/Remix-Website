@@ -153,13 +153,13 @@ const Layout = () => {
           {(page) => (
             <button
               type="button"
-              class={cn("dz-tab flex-1 cursor-pointer rounded-md px-1 py-0.5 text-[15px] leading-[1.1] font-bold", screen() === page.value ? "dz-tab-on" : "dz-tab-off")}
+              class={cn("dz-tab min-w-0 flex-1 cursor-pointer rounded-md px-0.5 py-0.5 text-[15px] leading-[1.1] font-bold", screen() === page.value ? "dz-tab-on" : "dz-tab-off")}
               onClick={() => {
                 setScreen(page.value);
                 void storage.setItem("session:screen", page.value);
               }}
             >
-              <For each={TAB_LINES[page.value] ?? [page.label]}>{(line) => <span class={cn("block", line.length > 14 && "text-[12px] leading-[1.35] whitespace-nowrap")}>{line}</span>}</For>
+              <For each={TAB_LINES[page.value] ?? [page.label]}>{(line) => <span class={cn("block", line.length > 14 && "text-[clamp(9px,3.05vw,13px)] leading-[1.5] whitespace-nowrap")}>{line}</span>}</For>
             </button>
           )}
         </For>

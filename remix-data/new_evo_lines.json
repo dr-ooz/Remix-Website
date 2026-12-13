@@ -1,7 +1,9 @@
 {
- "_readme": "New Evo Lines filter in the sidebar (Dooz's list, 2026-12-13; sections + order worked out from it: normal lines first in dex order, then legends and Ultra Beasts in the same categories). group = the whole dex-board group that Pokemon is in; mons = exactly these; needs = the line shows once that Pokemon is on the site. newPreEvo = had no pre-evolution in vanilla and has one now (form lines: one per species that works like it has one) (not counting brand new species).",
+ "_readme": "New Evo Lines filter in the sidebar (Dooz's list, 2026-12-13; sections + order worked out from it: normal lines first in dex order, then legends and Ultra Beasts in the same categories). group = the whole dex-board group that Pokemon is in; mons = exactly these; needs = the line shows once that Pokemon is on the site. newPreEvo = had no pre-evolution in vanilla and has one now (form lines: one per species that works like it has one) (not counting brand new species). newEvo = single-stage in vanilla (no pre-evolution, no evolution) and it evolves now. Both count in the number on top.",
  "_stillSingle": "single-stage Pokemon that still have no pre-evolution and no evolution (a name that is also in a newPreEvo stops counting)",
- "stillSingle": ["Farfetch’d", "Girafarig", "Smeargle", "Delibird", "Spinda", "Kecleon", "Sableye", "Mawile", "Relicanth", "Castform", "Chatot", "Stunfisk", "Furfrou", "Hawlucha", "Klefki", "Oricorio", "Comfey", "Komala", "Mimikyu", "Spiritomb", "Deoxys", "Kyurem", "Regigigas"],
+ "stillSingle": ["Farfetch’d", "Girafarig", "Smeargle", "Delibird", "Spinda", "Kecleon", "Sableye", "Mawile", "Relicanth", "Chatot", "Stunfisk", "Furfrou", "Hawlucha", "Klefki", "Oricorio", "Comfey", "Komala", "Mimikyu", "Spiritomb", "Kyurem", "Regigigas"],
+ "_singleForms": "single-stage Pokemon whose Megas / forms are listed under them (Furfrou's fold into a dropdown)",
+ "singleForms": ["Sableye", "Mawile", "Furfrou", "Oricorio"],
  "sections": [
   {
    "label": "New pre-evolutions",
@@ -15,16 +17,17 @@
     {"group": "Pupulse", "newPreEvo": [ "Jolbeat", "Fluibeat" ]},
     {"group": "Alibite", "newPreEvo": [ "Zangoose", "Seviper" ]},
     {"group": "Lunare", "newPreEvo": [ "Absol" ]},
-    {"group": "Chimpeace", "newPreEvo": [ "Oranguru", "Passimian" ]},
     {"group": "Snagghoul", "newPreEvo": [ "Dhelmise" ]}
    ]
   },
   {
    "label": "New split evolutions",
    "lines": [
+    {"group": "Chimpeace", "newPreEvo": [ "Oranguru", "Passimian" ]},
+    {"group": "Paneeni"},
+    {"group": "Pichu", "newPreEvo": [ "Dedenne", "Togedemaru", "Emolga", "Pachirisu", "Plusle", "Minun" ]},
     {"group": "Combee"},
     {"group": "Spearow", "newPreEvo": [ "Skarmory" ]},
-    {"group": "Pichu", "newPreEvo": [ "Dedenne", "Togedemaru", "Emolga", "Pachirisu", "Plusle", "Minun" ]},
     {"group": "Diglett"},
     {"group": "Geodude"},
     {"group": "Cleffa"},
@@ -33,16 +36,15 @@
     {"group": "Mime Jr.", "newPreEvo": [ "Bouffalant", "Blacephalon" ]},
     {"group": "Tyrunt", "newPreEvo": [ "Druddigon", "Aerodactyl" ]},
     {"group": "Nidoran"},
-    {"group": "Pyukumuku", "newPreEvo": [ "Qwilfish", "Corsola" ]},
+    {"group": "Pyukumuku", "newEvo": [ "Pyukumuku" ], "newPreEvo": [ "Qwilfish", "Corsola" ]},
     {"group": "Remoraid"},
-    {"group": "Unown", "newPreEvo": [ "Stantler", "Sigilyph", "Stakataka" ]},
+    {"group": "Unown", "newEvo": [ "Unown" ], "newPreEvo": [ "Stantler", "Sigilyph", "Stakataka" ]},
     {"group": "Zigzagoon", "newPreEvo": [ "Heatmor" ]},
     {"group": "Grubbin", "newPreEvo": [ "Durant" ]},
-    {"group": "Minior", "newPreEvo": [ "Solrock", "Lunatone" ]},
+    {"group": "Minior", "newEvo": [ "Minior" ], "newPreEvo": [ "Solrock", "Lunatone" ]},
     {"group": "Shellos"},
-    {"group": "Paneeni"},
     {"group": "Cacnea", "newPreEvo": [ "Maractus" ]},
-    {"group": "Wishiwashi-Solo", "newPreEvo": [ "Basculin", "Bruxish" ]},
+    {"group": "Wishiwashi-Solo", "newEvo": [ "Wishiwashi-Solo" ], "newPreEvo": [ "Basculin", "Bruxish" ]},
     {"group": "Bounsweet", "newPreEvo": [ "Bounsour" ]}
    ]
   },
@@ -52,12 +54,12 @@
     {"group": "Venomoth"},
     {"group": "Venonat"},
     {"group": "Meowth-Lucky"},
-    {"group": "Luvdisc", "newPreEvo": [ "Alomomola" ]},
+    {"group": "Luvdisc", "newEvo": [ "Luvdisc" ], "newPreEvo": [ "Alomomola" ]},
     {"group": "Burmy-Plant"},
     {"group": "Burmy-Sand"},
     {"group": "Burmy-Snow"},
-    {"group": "Torkoal", "newPreEvo": [ "Turtonator" ]},
-    {"group": "Dunsparce", "newPreEvo": [ "Drampa" ]}
+    {"group": "Torkoal", "newEvo": [ "Torkoal" ], "newPreEvo": [ "Turtonator" ]},
+    {"group": "Dunsparce", "newEvo": [ "Dunsparce" ], "newPreEvo": [ "Drampa" ]}
    ]
   },
   {
@@ -84,11 +86,11 @@
     {"mons": [ "Jolteon", "Umbreon", "Espeon", "Raikou" ], "newPreEvo": [ "Raikou" ]},
     {"mons": [ "Flareon", "Leafeon", "Entei" ], "newPreEvo": [ "Entei" ]},
     {"mons": [ "Vaporeon", "Glaceon", "Sylveon", "Suicune" ], "newPreEvo": [ "Suicune" ]},
-    {"group": "Mew", "newPreEvo": [ "Mewtwo", "Celebi", "Jirachi", "Uxie", "Mesprit", "Azelf", "Victini", "Marshadow" ]},
+    {"group": "Mew", "newEvo": [ "Mew" ], "newPreEvo": [ "Mewtwo", "Celebi", "Jirachi", "Uxie", "Mesprit", "Azelf", "Victini", "Marshadow" ]},
     {"group": "Taillow", "newPreEvo": [ "Latios", "Latias" ]},
     {"group": "Zorua", "newPreEvo": [ "Zeraora" ]},
     {"group": "Cosmog", "newPreEvo": [ "Necrozma" ]},
-    {"group": "Ditto", "newPreEvo": [ "Xurkitree", "Celesteela", "Kartana" ]},
+    {"group": "Ditto", "newEvo": [ "Ditto" ], "newPreEvo": [ "Xurkitree", "Celesteela", "Kartana" ]},
     {"group": "Blacephalon"},
     {"group": "Stakataka"}
    ]
@@ -96,8 +98,8 @@
   {
    "label": "Legends: New evolutions",
    "lines": [
-    {"group": "Phione", "newPreEvo": [ "Manaphy" ]},
-    {"group": "Carbink", "newPreEvo": [ "Diancie" ]}
+    {"group": "Phione", "newEvo": [ "Phione" ], "newPreEvo": [ "Manaphy" ]},
+    {"group": "Carbink", "newEvo": [ "Carbink" ], "newPreEvo": [ "Diancie" ]}
    ]
   },
   {
@@ -107,6 +109,8 @@
     {"group": "Raticate"},
     {"group": "Floette", "newPreEvo": [ "Floette-Eternal" ]},
     {"group": "Rotom", "newPreEvo": [ "Rotom" ]},
+    {"group": "Castform", "newPreEvo": [ "Castform" ]},
+    {"group": "Deoxys", "newPreEvo": [ "Deoxys" ]},
     {"group": "Shaymin", "newPreEvo": [ "Shaymin-Sky" ]},
     {"group": "Zygarde-Core", "newPreEvo": [ "Zygarde-Complete" ]},
     {"group": "Hoopa", "newPreEvo": [ "Hoopa-Unbound" ]}

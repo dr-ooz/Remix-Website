@@ -5,7 +5,7 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_PRE_EVO_COUNT, STILL_SINGLE } from "@/utils/constants";
+import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
 const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
@@ -72,6 +72,11 @@ const FAM_GAP = 7; // inside the next line's first row: 1px white + 5px black + 
 // "New Pokémon Species" (New Pokemon filter): folded by default into a grid of its minisprites, this many per row
 const NEW_GRID_COLS = 9;
 const newGridH = (n: number) => Math.ceil(n / NEW_GRID_COLS) * FORM_GRID_ROW_H + 6;
+// the single-stage Pokemon a row belongs to (Sableye-Mega -> Sableye, Oricorio-Sensu -> Oricorio)
+const singleOf = (p: PokemonData) => {
+  const base = (p as any).baseSpecies as string | undefined;
+  return base && SINGLE_FORMS.includes(base) ? base : p.name;
+};
 const stripH = (species: string, n: number) =>
   FORM_GRID[species] ? Math.ceil(n / FORM_GRID[species]!) * FORM_GRID_ROW_H + 4 : FORMS_STRIP_H;
 // minisprite grids (folded forms, New Species, crit immunity groups...): each sprite drawn at a share of its cell
@@ -453,7 +458,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       if ((sigState() === 1 || ip) && /-Mega(-[XY])?$/.test(p.name) &&
           !(MEGA_STONE_ITEMS[p.name] && (!ip || MEGA_STONE_ITEMS[p.name] === ip))) continue;
       if (megaOnly() && !/-Mega(-[XY])?$/.test(p.name)) continue;
-      if (evoLines() && !(singles() ? STILL_SINGLE.includes(p.name) : evoNames().has(p.name))) continue;
+      if (evoLines() && !(singles() ? STILL_SINGLE.includes(singleOf(p)) : evoNames().has(p.name))) continue;
 
       if (critKw) {
         // a Pokemon goes in every group it belongs to
@@ -710,7 +715,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
 
     // New Evo Lines: Dooz's sections and order (another sort than # lists them all in that sort instead)
     if (evoLines() && singles()) {
-      if (or === "num") rows.sort((a, b) => STILL_SINGLE.indexOf((a as any).data?.name) - STILL_SINGLE.indexOf((b as any).data?.name));
+      if (or === "num") {
+        const mons = rows.filter((r) => r.type === "item").map((r) => (r as any).data as PokemonData)
+          .sort((a, b) => STILL_SINGLE.indexOf(singleOf(a)) - STILL_SINGLE.indexOf(singleOf(b)) || (a as any).dexOrder - (b as any).dexOrder);
+        rows = mons.map((p, i) => ({ type: "item", data: p, famStart: i > 0 && singleOf(p) !== singleOf(mons[i - 1]!) }));
+      }
     } else if (evoLines() && or === "num" && rows.every((r) => r.type === "item")) {
       const byName = new Map(rows.map((r) => [(r as any).data.name as string, (r as any).data as PokemonData]));
       rows = evoSections().flatMap((s) => {
@@ -803,6 +812,17 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         blockKey[i] = sp ? block + ":" + sp : "";
         if (sp) counts[blockKey[i]!] = (counts[blockKey[i]!] ?? 0) + 1;
       });
+      // the normal form always leads its block (a reversed # sort used to put Silvally (Fairy) on top)
+      const blocks = new Map<string, number[]>();
+      rows.forEach((_, i) => { if (blockKey[i]) blocks.set(blockKey[i]!, [...(blocks.get(blockKey[i]!) ?? []), i]); });
+      rows = [...rows];
+      for (const [k, at] of blocks) {
+        let list = at.map((i) => (rows[i] as any).data as PokemonData);
+        if (or === "num") list.sort((a, b) => (a as any).dexOrder - (b as any).dexOrder);
+        const base = list.find((p) => p.name === k.split(":")[1]);
+        if (base) list = [base, ...list.filter((p) => p !== base)];
+        at.forEach((i, n) => { rows[i] = { ...(rows[i] as any), data: list[n] }; });
+      }
       // each block's forms after the first (their minisprites show on the folded row)
       const rest: Record<string, PokemonData[]> = {}, firstSeen = new Set<string>();
       rows.forEach((r, i) => {
@@ -1267,7 +1287,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             </div>
             <Show when={evoLines()}>
               <div class="px-1 text-[13px] leading-tight font-normal text-[#c9a6ef] [text-wrap:balance]">
-                <b class="text-[16px]">{NEW_PRE_EVO_COUNT}</b> Pokémon now have functional pre-evolutions that didn't before!
+                <b class="text-[16px]">{NEW_EVO_COUNT}</b> Pokémon now have functional evolutions and pre-evolutions that didn't before!
                 <div
                   class="cursor-pointer text-white hover:text-[#c9a6ef]"
                   onClick={() => { setSingles(!singles()); virtualizer.scrollToOffset(0); }}
