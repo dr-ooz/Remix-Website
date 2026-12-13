@@ -300,6 +300,37 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return out;
   });
 
+  // how many Pokemon are listed, and how many separate evolution lines they come from (Megas count as their base)
+  const countRows = (rows: PokemonRowItem[]) => {
+    const pd = pokedex();
+    // folded forms (Minior / Furfrou) still count
+    const shown = [...new Set(rows.flatMap((r) =>
+      r.type === "item" ? ((r as any).extra ? [] : [(r as any).data as PokemonData]) : r.type === "forms" && !r.open ? r.mons
+        : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
+    // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
+    const species = new Set(shown.map((p) => (p as any).baseSpecies || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
+    if (!pd) return { mons: shown.length, species, lines: 0 };
+    const byName: Record<string, any> = {};
+    for (const p of Object.values(pd)) byName[p.name] = p;
+    const roots = new Set<string>();
+    for (const p of shown) {
+      // forms of one species are one line (all of Minior's colors), Megas count as their base
+      const bs = (p as any).baseSpecies;
+      let n = bs && byName[bs] ? bs : p.name.replace(/-(Mega|Primal)(-[XY])?$/, "");
+      if (!byName[n]) n = p.name;
+      let guard = 0;
+      while (byName[n]?.prevo && byName[byName[n].prevo] && guard++ < 6) n = byName[n].prevo;
+      const rb = byName[n]?.baseSpecies; // a species only listed as forms (Regiflow-Mud / -Water / -Lava): still one line
+      roots.add(rb && !byName[rb] ? rb : n);
+    }
+    return { mons: shown.length, species, lines: roots.size };
+  };
+  const countText = (c: { mons: number; species: number; lines: number }) =>
+    `${c.mons === c.species ? `${c.mons} Pokémon` : `${c.mons} ${c.mons === 1 ? "entry" : "entries"} · ${c.species} species`} · ${c.lines} evolution line${c.lines === 1 ? "" : "s"}`;
+  // an ability search counts each section on its own: the top only has the Pokemon with the ability itself, and every
+  // section below (items, counterparts, clones...) says its own count under its label
+  const countsBySection = () => !!cardAbilities().length && !critKeyword() && doozState() !== 1 && !itemView();
+
   const groupedAndSorted = createMemo<PokemonRowItem[]>(() => {
     const data = pokedex();
     if (!data) return [];
@@ -782,32 +813,20 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       rows = [...rows.slice(0, i + 1), { type: "evonote", note: k }, ...kids, ...rows.slice(i + 1)];
     });
 
+    if (countsBySection())
+      rows.forEach((r, i) => {
+        if (r.type !== "header" || r.fold) return;
+        const next = rows.findIndex((x, n) => n > i && x.type === "header");
+        const text = countText(countRows(rows.slice(i + 1, next < 0 ? undefined : next)));
+        r.sub = r.sub ? `${r.sub} · ${text}` : text;
+      });
     return rows;
   });
 
-  // how many Pokemon are listed, and how many separate evolution lines they come from (Megas count as their base)
   const counts = createMemo(() => {
-    const pd = pokedex();
-    // folded forms (Minior / Furfrou) still count
-    const shown = [...new Set(groupedAndSorted().flatMap((r) =>
-      r.type === "item" ? ((r as any).extra ? [] : [(r as any).data as PokemonData]) : r.type === "forms" && !r.open ? r.mons
-        : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
-    // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
-    const species = new Set(shown.map((p) => (p as any).baseSpecies || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
-    if (!pd) return { mons: shown.length, species, lines: 0 };
-    const byName: Record<string, any> = {};
-    for (const p of Object.values(pd)) byName[p.name] = p;
-    const roots = new Set<string>();
-    for (const p of shown) {
-      // forms of one species are one line (all of Minior's colors), Megas count as their base
-      const bs = (p as any).baseSpecies;
-      let n = bs && byName[bs] ? bs : p.name.replace(/-(Mega|Primal)(-[XY])?$/, "");
-      if (!byName[n]) n = p.name;
-      let guard = 0;
-      while (byName[n]?.prevo && byName[byName[n].prevo] && guard++ < 6) n = byName[n].prevo;
-      roots.add(n);
-    }
-    return { mons: shown.length, species, lines: roots.size };
+    const rows = groupedAndSorted();
+    const end = countsBySection() ? rows.findIndex((r) => r.type === "header") : -1;
+    return countRows(end < 0 ? rows : rows.slice(0, end));
   });
 
   // the last Pokemon of each evolution line (the next row starts a new line): no gray line under it
@@ -1193,7 +1212,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           <div class="flex flex-1 flex-col text-center">
             <div class="whitespace-nowrap">Click a Pokémon to see its full changes!</div>
             <div class="text-xs font-normal text-white/70">
-              {counts().mons === counts().species ? `${counts().mons} Pokémon` : `${counts().mons} ${counts().mons === 1 ? "entry" : "entries"} · ${counts().species} species`} · {counts().lines} evolution line{counts().lines === 1 ? "" : "s"}
+              {countText(counts())}
             </div>
             <Show when={doozState() === 1}>
               <label class="mx-auto mt-0.5 flex items-center gap-1 text-[11px] font-normal">
