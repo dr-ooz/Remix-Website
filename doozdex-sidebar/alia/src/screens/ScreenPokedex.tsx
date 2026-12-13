@@ -1457,7 +1457,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   onClick={() => setItemFlip((m) => ({ ...m, [d.name]: !d.open }))}
                 >
                   <span>{!d.n ? "" : d.open ? "▾" : "▸"}</span>
-                  <span class={d.total && d.n > 9 ? "text-[7.5px]" : "text-[9px]"}>{d.total ? `${d.n}/${d.total}` : d.n || ""}</span>
+                  <span class={d.total && d.n > 9 && d.n !== d.total ? "text-[7.5px]" : "text-[9px]"}>{d.total && d.n !== d.total ? `${d.n}/${d.total}` : d.n || ""}</span>
                 </button>
                 <div
                   class="h-[72px] w-[72px] flex-none bg-contain bg-center bg-no-repeat"
