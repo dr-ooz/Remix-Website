@@ -499,7 +499,8 @@ function bgCard(n, species, label, set, info) {
 	var sigZ = !!BG_SIG_Z[set.item], iconImg = icon ? "<img class='bg-itemicon' data-tk='bg-itemicon' src='" + icon + "' alt='' draggable='false'>" : "";
 	h += "<div class='bg-item' data-tip='" + bgEsc(itemDesc) + "'>" +
 		(sigZ ? "<div class='bg-iconcol'>" + iconImg + bgZAllBox(species, label, set) + "</div>" : iconImg) +
-		"<div class='bg-itemtext'>" + bgItemName(set.item) + (sigZ ? "" : bgZAllBox(species, label, set)) + bgMegaBox(species, label, shown) +
+		"<div class='bg-itemtext'>" + (shown.mega ? "<div class='bg-megarow'>" + bgItemName(set.item) + bgMegaBox(species, label, shown) + "</div>" : bgItemName(set.item)) +
+		(sigZ ? "" : bgZAllBox(species, label, set)) +
 		(sig || summary || bgEditing ? bgEd("small", "bg-itsum", "is:" + (set.item || ""), sig || summary, false) : "") + "</div></div>";
 	h += "<div class='bg-natrow'>" + bgEd("div", "bg-natname", "natn:" + label + ":" + species, set.nature || "Hardy", true)
 		.replace("<div ", "<div data-tip='" + bgEsc(bgNatureTip(set.nature)) + "' ") +
