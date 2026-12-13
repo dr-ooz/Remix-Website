@@ -20,7 +20,7 @@
    ]
   },
   {
-   "label": "Split evolutions",
+   "label": "New split evolutions",
    "lines": [
     {"group": "Combee"},
     {"group": "Spearow", "newPreEvo": [ "Skarmory" ]},
@@ -78,7 +78,7 @@
    ]
   },
   {
-   "label": "Legends: Split evolutions",
+   "label": "Legends: New split evolutions",
    "lines": [
     {"group": "Smoochum", "newPreEvo": [ "Meloetta-Pirouette" ]},
     {"mons": [ "Jolteon", "Umbreon", "Espeon", "Raikou" ], "newPreEvo": [ "Raikou" ]},

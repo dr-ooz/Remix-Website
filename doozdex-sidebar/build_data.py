@@ -75,7 +75,7 @@ FORM_LABEL = {"oricorio": "Baile", "lycanroc": "Midday", "raticate": "Rabid", "b
 
 # Calc sprite files whose names don't follow the usual pattern.
 SPRITE_ALIAS = {"nidoranf": "nidoran-f", "nidoranm": "nidoran-m", "basculinblue": "basculin-blue-striped",
-                "zygarde50": "zygarde", "mimikyubusted": "mimikyu", "mimikyubustedtotem": "mimikyu",
+                "zygarde50": "zygarde", "mimikyubusted": "mimikyu", "mimikyubustedtotem": "mimikyu", "vikavolttotem": "vikavolt-totem",  # (Somnia)
                 # seasonal mons: Summer is the default picture
                 "deerling": "deerling-summer", "sawsbuck": "sawsbuck-summer"}
 
@@ -304,7 +304,7 @@ if os.path.exists(evo_path):
     with open(evo_path, encoding="utf8") as f:
         evo_at = json.load(f)
     for p in pokedex.values():
-        if str(p.get("num")) in evo_at:
+        if str(p.get("num")) in evo_at and p["name"] != "Kamini":  # (Kamini sits in a Rockruff form slot, not its evolution)
             p["evoAt"] = evo_at[str(p["num"])]
 # Moves list "Effect" order: the order moves first appear in the Move Guide's category sections
 # (Priority Attacking Moves ... Assorted Status Moves; the by-type sections are skipped).
@@ -381,7 +381,7 @@ if os.path.exists(species_src):
     real_vanilla = {k: list(dict.fromkeys(TYPES[t] for t in v))
                     for k, v in (json.load(open(vt_path, encoding="utf8")).items() if os.path.exists(vt_path) else [])}
     # Brand-new species aren't compared (not type changes, just new Pokemon)
-    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite", "Regiflow-Water", "Regiflow-Lava", "Regiflow-Mud"}
+    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite", "Regiflow-Water", "Regiflow-Lava", "Regiflow-Mud", "Fawncer", "Somnia", "Kamini"}
     # "vanilla" types for Pokemon living in reused slots / new megas (Dooz 2026-11-30); megas not listed here (Mega
     # Barbaracle...) keep their design's types = unchanged
     VANILLA_NEW = {"Clefable": ["Fairy"], "Cryptfable": ["Fairy"], "Meowth-Lucky": ["Normal"], "Meowth-Dune": ["Dark"], "Mewlong": ["Normal"],

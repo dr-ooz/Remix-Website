@@ -10170,6 +10170,10 @@ for (const [base, forms] of REMIX_COSMETIC_FORMS) {
   SM["Gourgeist"] = Object.assign({}, SM["Gourgeist-Small"] as any, {otherFormes: undefined, baseSpecies: undefined});
   for (const n of ["Gourgeist", "Kyogre", "Rayquaza-Mega"]) Object.assign(SM[n] as any, {weightkg: 2.8, gender: undefined});
   delete (SM["Rayquaza-Mega"] as any).baseSpecies;
+  // Fawncer (Groudon slot, Deerling copy), Somnia (Totem Vikavolt slot, Munna copy), Kamini (Rockruff form 1 slot, Cottonee copy; 2026-12-13)
+  Object.assign(SM["Groudon"] as any, {weightkg: 19.5, gender: undefined});
+  Object.assign(SM["Vikavolt-Totem"] as any, {weightkg: 23.3});
+  SM["Rockruff-Own-Tempo"] = Object.assign({}, SM["Rockruff"] as any, {otherFormes: undefined, baseSpecies: undefined, weightkg: 0.6});
   // Necrozma-Dawn-Wings -> Guzzleon (2026-12-06, moved out of Kecleon's slot): Kecleon's weight, not genderless
   Object.assign(SM["Necrozma-Dawn-Wings"] as any, {weightkg: 22, gender: undefined});
 }

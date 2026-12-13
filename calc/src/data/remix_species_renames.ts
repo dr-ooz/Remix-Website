@@ -98,7 +98,10 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Greninja-Ash": "Greninja-Mega",
   "Kyogre": "Regiflow-Water",
   "Gourgeist": "Regiflow-Lava",
-  "Rayquaza-Mega": "Regiflow-Mud"
+  "Rayquaza-Mega": "Regiflow-Mud",
+  "Groudon": "Fawncer",
+  "Vikavolt-Totem": "Somnia",
+  "Rockruff-Own-Tempo": "Kamini"
  },
  "noOldNameSearch": [
   "Kangakid",
@@ -112,7 +115,10 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Guzzleon",
   "Regiflow-Water",
   "Regiflow-Lava",
-  "Regiflow-Mud"
+  "Regiflow-Mud",
+  "Fawncer",
+  "Somnia",
+  "Kamini"
  ],
  "searchNames": {
   "Guzzleon": "Kecleon"

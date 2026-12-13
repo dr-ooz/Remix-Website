@@ -205,7 +205,7 @@ Georupt-Magma, Heatran
 Phione, Manaphy
 Shaymin, Shaymin-Sky
 Azelf, Mesprit, Uxie
-Cresselia, Darkrai
+Somnia, Cresselia, Darkrai
 Victini
 Snivy, Servine, Serperior
 Tepig, Pignite, Emboar
@@ -263,8 +263,8 @@ Axew, Fraxure, Haxorus
 Deino, Zweilous, Hydreigon
 Zorua, Zoroark, Zeraora
 Achroma, Genesect, Magearna
-Cobalion, Terrakion, Virizion, Keldeo, Keldeo-Resolute
-Tornadus, Tornadus-Therian, Thundurus, Thundurus-Therian, Landorus, Landorus-Therian
+Fawncer, Cobalion, Terrakion, Virizion, Keldeo, Keldeo-Resolute
+Kamini, Tornadus, Tornadus-Therian, Thundurus, Thundurus-Therian, Landorus, Landorus-Therian
 Kyurem, Kyurem-Black, Kyurem-White
 Chespin, Quilladin, Chesnaught, Chesnaught-Mega
 Fennekin, Braixen, Delphox, Delphox-Mega

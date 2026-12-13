@@ -44,7 +44,10 @@ def main(romfs):
             rows[i] = [x for x in (rows[i] or []) if isinstance(x[1], int)] + [x for x in (rows[j] or []) if not isinstance(x[1], int)]
     # forms in a reused slot (2026-12-06): Guzzleon = Necrozma Dawn Wings slot, its TM/tutor list = Kecleon's (where it used to live)
     FORM_TM_DONOR = {(800, "Dawn Wings"): (352, ""),
-                     (382, ""): (704, ""), (711, ""): (704, ""), (384, "Mega"): (704, "")}  # Regiflow forms = Goomy copies
+                     (382, ""): (704, ""), (711, ""): (704, ""), (384, "Mega"): (704, ""),  # Regiflow forms = Goomy copies
+                     (383, ""): (585, ""), (738, "Totem"): (517, ""), (744, "Own Tempo"): (546, "")}  # Fawncer / Somnia / Kamini = Deerling / Munna / Cottonee copies
+    # level-up moves too while the game slot still holds its old owner's learnset (Totem Vikavolt, Rockruff form 1)
+    LEVEL_DONOR = {(738, "Totem"): 517, (744, "Own Tempo"): 546}
     at = {(e["num"], e.get("form", "")): i for i, e in enumerate(dex)}
     for key, donor in FORM_TM_DONOR.items():
         if key in at and donor in at:
@@ -59,7 +62,7 @@ def main(romfs):
         if form == "Mega" and any(num == m for _, m in REMIX_MEGAS):
             new = []  # Remix megas: their stats sit in a retired donor entry whose learnset isn't theirs -> the base's moves
         else:
-            new = levelup(learn, personal_index(pers, num, n)) + [x for x in (rows[i] or []) if not isinstance(x[1], int)]
+            new = levelup(learn, LEVEL_DONOR.get((num, form)) or personal_index(pers, num, n)) + [x for x in (rows[i] or []) if not isinstance(x[1], int)]
         if new != rows[i]:
             changed += 1
         rows[i] = new

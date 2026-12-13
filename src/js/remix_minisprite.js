@@ -25,7 +25,7 @@ function remixSpriteFile(name) {
 		.replace("minior-pink", "minior-red")
 		.replace("dusk-mane", "dusk")
 		.replace("dawn-wings", "dawn")
-		.replace("-totem", "")
+		.replace(/^(?!vikavolt)(.*)-totem/, "$1") // (the Totem Vikavolt slot is Somnia, own sprite)
 		.normalize("NFD").replace(/[̀-ͯ]/g, "")
 		.replace(/^aegislash-shield$/, "aegislash")
 		.replace(/^vivillon-pokeball$/, "vivillon-poke-ball")

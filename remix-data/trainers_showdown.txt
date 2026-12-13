@@ -4858,7 +4858,7 @@ Adamant Nature
 - Stone Edge
 - Parting Shot
 
-Vikavolt-Totem (M) @ Buginium Z
+Somnia (M) @ Buginium Z
 Ability: Rapid Fire
 Level: 55
 EVs: 252 Atk / 252 Spe
@@ -8681,7 +8681,7 @@ Naive Nature
 === [gen7] Firefighter Alex (#420) ===
 
 Octillery @ Sitrus Berry
-Ability: Moody
+Ability: Bloodbath
 Level: 32
 Serious Nature
 - Bullet Seed
@@ -12114,7 +12114,7 @@ Naive Nature
 === [gen7] Team Galactic Cyrus (#542) ===
 
 Weavile @ Scope Lens
-Ability: Pickpocket
+Ability: Ectoplasm
 Level: 100
 EVs: 252 Atk / 252 Spe
 Adamant Nature
@@ -12157,7 +12157,7 @@ Timid Nature
 === [gen7] Team Galactic Cyrus (#543) ===
 
 Weavile @ Scope Lens
-Ability: Pickpocket
+Ability: Ectoplasm
 Level: 100
 EVs: 252 Atk / 252 Spe
 Adamant Nature
@@ -12742,7 +12742,7 @@ Adamant Nature
 - Stone Edge
 - U-turn
 
-Vikavolt-Totem (M) @ Buginium Z
+Somnia (M) @ Buginium Z
 Ability: Rapid Fire
 Level: 100
 EVs: 252 HP / 252 Atk
@@ -13493,6 +13493,16 @@ Adamant Nature
 
 
 === [gen7] Team Magma Maxie (#580) ===
+
+Fawncer @ Primal Crystal
+Ability: Solar Rush
+Level: 100
+EVs: 252 HP / 252 SpD
+Sassy Nature
+- Molten Rift
+- Magma Storm
+- Stone Edge
+- Morning Sun
 
 Castform @ Focus Sash
 Ability: Forecast
@@ -14994,7 +15004,7 @@ Adamant Nature
 - Stone Edge
 - U-turn
 
-Vikavolt-Totem (M) @ Buginium Z
+Somnia (M) @ Buginium Z
 Ability: Rapid Fire
 Level: 100
 EVs: 252 HP / 252 Atk

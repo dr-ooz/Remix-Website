@@ -10227,6 +10227,9 @@ finally {
         finally { if (e_3) throw e_3.error; }
     }
     delete SM["Rayquaza-Mega"].baseSpecies;
+    Object.assign(SM["Groudon"], { weightkg: 19.5, gender: undefined });
+    Object.assign(SM["Vikavolt-Totem"], { weightkg: 23.3 });
+    SM["Rockruff-Own-Tempo"] = Object.assign({}, SM["Rockruff"], { otherFormes: undefined, baseSpecies: undefined, weightkg: 0.6 });
     Object.assign(SM["Necrozma-Dawn-Wings"], { weightkg: 22, gender: undefined });
 }
 delete SM["Pikachu-Cosplay"];
