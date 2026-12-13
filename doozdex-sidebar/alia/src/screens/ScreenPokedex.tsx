@@ -3,6 +3,7 @@ import { statBars, ROW_H_BARS, SPRITE_SIZE } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
+import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
@@ -284,7 +285,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     if (picked.length !== 1) return out;
     const a = picked[0]!;
     const includes: Record<string, Set<string>> = {};
-    for (const mon of Object.values(calcData()?.grants ?? {}) as Record<string, string[]>[])
+    for (const [id, mon] of Object.entries(calcData()?.grants ?? {}) as [string, Record<string, string[]>][])
+      if (!PUBLIC_VIEW || (pokedex()?.[id] && !isUnrevealed(pokedex()![id])))
       for (const [ab, list] of Object.entries(mon)) for (const g of list) (includes[ab] ??= new Set()).add(g);
     const add = (name: string, tag: (typeof out)[number]["tag"], auto = false) => {
       if (name !== a && !out.some((r) => r.name === name)) out.push({ name, tag, auto });
@@ -308,7 +310,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       r.type === "item" ? ((r as any).extra ? [] : [(r as any).data as PokemonData]) : r.type === "forms" && !r.open ? r.mons
         : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
     // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
-    const species = new Set(shown.map((p) => (p as any).baseSpecies || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
+    const species = new Set(shown.map((p) => (!(p as any).secret && (p as any).baseSpecies) || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
     if (!pd) return { mons: shown.length, species, lines: 0 };
     const byName: Record<string, any> = {};
     for (const p of Object.values(pd)) byName[p.name] = p;
@@ -389,6 +391,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
 
     for (const p of Object.values(data)) {
       const id = nameToId(p.name);
+      // an ability / move search can only answer for the revealed Pokemon ("doesn't learn it" too)
+      if (isUnrevealed(p) && (critKw || af.length || mf.some((m) => m[0]))) continue;
       if (sf && !searchHit(p) && !hitFamilies.has((p as any).family)) continue;
 
       let typesMatch = true;
@@ -414,6 +418,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       }
       if (!movesMatch) continue;
 
+      if (isUnrevealed(p) && (sigState() || ip)) continue; // which item it uses isn't revealed either
       const sig = datasetData?.signatureItems[id];
       if (sigState() === 1 && !sig) continue;
       if (sigState() === -1 && sig) continue;
@@ -479,6 +484,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
 
     const sortFn = (a: any, b: any) => {
       let i = 0;
+      // sorting by a stat: the unrevealed Pokemon always go last, whichever way it's sorted
+      if (or !== "a-z" && or !== "num" && isUnrevealed(a) !== isUnrevealed(b)) return isUnrevealed(a) ? 1 : -1;
       switch (or) {
         case "a-z":
           i = a.name.localeCompare(b.name);
@@ -743,6 +750,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         if (open)
           groups.get(it)!.forEach((p) => rows.push({ type: "item", data: p, famStart: false }));
       }
+      // public view: the items none of whose holders are revealed, by name and icon only
+      const closed = Object.keys(info).filter((it) => itemMasked(it) && (!ip || it === ip))
+        .sort((a, b) => (isort === "az" ? a.localeCompare(b) : (info[a]?.order ?? 1e3) - (info[b]?.order ?? 1e3)));
+      if (closed.length) {
+        if (!ip) rows.push({ type: "header", label: "Unrevealed signature items", sub: "Shown once a Pokémon that uses them is revealed" });
+        for (const it of closed) rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: false, n: 0 });
+      }
     }
 
     // Furfrou / Minior: the first form, a "show / hide forms" row, then the rest only while open
@@ -795,6 +809,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     }
     // evolution notes: under the last listed member of their line
     EVO_NOTES.forEach((n, k) => {
+      if (n.mons.some((m) => !data[m])) return; // it would name a secret Pokemon
       const fam = (Object.values(data).find((p) => p.name === n.after) as any)?.family;
       if (fam == null) return;
       let i = -1;
@@ -924,6 +939,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const ds = DATASET_IDS.find((i) => i.value === datasetId());
     const items = new Set<string>();
     for (const v of Object.values(ds?.signatureItems ?? {})) for (const i of v.split(" / ")) items.add(i);
+    for (const i of Object.keys(itemInfo() ?? {})) items.add(i);
     return [
       ...Object.values(pd).map((p) => ({ label: p.name, tag: "Pokémon", kind: "pokemon", value: p.name, rank: 0 })),
       ...TYPES.filter((t) => t.value).map((t) => ({ label: t.label, tag: "Type", kind: "type", value: t.value, rank: 1 })),
@@ -1214,6 +1230,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             <div class="text-xs font-normal text-white/70">
               {countText(counts())}
             </div>
+            <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || !counts().mons)}>
+              <div class="px-1 text-[11px] leading-tight font-normal text-amber-200/90 italic [text-wrap:balance]">
+                Abilities and moves only search the Pokémon revealed so far.
+              </div>
+            </Show>
             <Show when={doozState() === 1}>
               <label class="mx-auto mt-0.5 flex items-center gap-1 text-[11px] font-normal">
                 <span class="text-white/60">Show first:</span>
@@ -1317,7 +1338,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                               style={{
                                 width: `min(100cqw, ${(miniScale(p) * 100 * w) / h}cqh)`,
                                 "aspect-ratio": `${w} / ${h}`,
-                                "background-image": `url(/calcsprites/${nameToId(p.name)}.png)`,
+                                "background-image": `url(/calcsprites/${spriteFile(p)}.png)`,
                                 "background-size": `100% ${(3000 / h).toFixed(3)}%`,
                                 "background-position": `0 ${h < 30 ? ((100 * top) / (30 - h)).toFixed(3) : 0}%`,
                                 "background-repeat": "no-repeat",
@@ -1432,8 +1453,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   title={d.open ? "Hide this item's Pokémon" : "Show this item's Pokémon"}
                   onClick={() => setItemFlip((m) => ({ ...m, [d.name]: !d.open }))}
                 >
-                  <span>{d.open ? "▾" : "▸"}</span>
-                  <span class="text-[9px]">{d.n}</span>
+                  <span>{!d.n ? "" : d.open ? "▾" : "▸"}</span>
+                  <span class="text-[9px]">{d.n || ""}</span>
                 </button>
                 <div
                   class="h-[72px] w-[72px] flex-none bg-contain bg-center bg-no-repeat"
@@ -1492,7 +1513,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                                   style={{
                                     width: `min(100cqw, ${(miniScale(p) * 100 * w) / h}cqh)`,
                                     "aspect-ratio": `${w} / ${h}`,
-                                    "background-image": `url(/calcsprites/${nameToId(p.name)}.png)`,
+                                    "background-image": `url(/calcsprites/${spriteFile(p)}.png)`,
                                     "background-size": `100% ${(3000 / h).toFixed(3)}%`,
                                     "background-position": `0 ${h < 30 ? ((100 * top) / (30 - h)).toFixed(3) : 0}%`,
                                     "background-repeat": "no-repeat",

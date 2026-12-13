@@ -1,3 +1,4 @@
+import { maskPokedex } from "@/utils/reveals";
 import type { Unwatch } from "wxt/utils/storage";
 
 export const DatasetIdContext = createContext<Solid.Accessor<string | null>>();
@@ -26,7 +27,7 @@ export const DataProvider: Solid.ParentComponent = (props) => {
     if (initialDatasetId) setDatasetId(initialDatasetId);
 
     const initialPokedex = await storage.getItem<Record<string, PokemonData>>(STORAGE_KEYS.pokedex);
-    if (initialPokedex) setPokedex(initialPokedex);
+    if (initialPokedex) setPokedex(maskPokedex(initialPokedex)); // public view: unrevealed data never gets past here
 
     const initialMoves = await storage.getItem<Record<string, MoveData>>(STORAGE_KEYS.moves);
     if (initialMoves) setMoves(initialMoves);
@@ -41,7 +42,7 @@ export const DataProvider: Solid.ParentComponent = (props) => {
     );
 
     unwatchPokedex = storage.watch<Record<string, PokemonData>>(STORAGE_KEYS.pokedex, (value) =>
-      setPokedex(value),
+      setPokedex(value && maskPokedex(value)),
     );
 
     unwatchMoves = storage.watch<Record<string, MoveData>>(STORAGE_KEYS.moves, (value) =>

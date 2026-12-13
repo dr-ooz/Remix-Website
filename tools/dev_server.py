@@ -11,7 +11,8 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DIST = os.path.join(ROOT, "dist")
-SAVABLE = {"moveguide/move_guide.json"}  # add future editable pages' data files here
+# data files the dev pages can write -> the text around the saved JSON (a .js data file needs its "var x = ...;")
+SAVABLE = {"moveguide/move_guide.json": ("", ""), "js/remix_reveals.js": ("var REMIX_REVEALS = ", ";\n")}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -55,7 +56,7 @@ class Handler(SimpleHTTPRequestHandler):
                 dest = os.path.join(base, *rel.split("/"))
                 tmp = dest + ".tmp"
                 with open(tmp, "w", encoding="utf8") as f:
-                    f.write(text)
+                    f.write(text.join(SAVABLE[rel]))
                 os.replace(tmp, dest)
             out = json.dumps({"ok": True, "saved": rel, "bytes": len(text.encode("utf8"))}).encode()
             self.send_response(200)

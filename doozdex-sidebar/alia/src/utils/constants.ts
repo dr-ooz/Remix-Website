@@ -169,6 +169,9 @@ export const ABILITY_NOTES: Record<string, string> = {
 
 // Signature items from the calc's item effects: which Pokemon hold one, and the abilities it gives.
 // A Pokemon with several signature items gets one combined entry ("Metal Coat / Hard Stone").
+// public view: holders that are not revealed yet are left out. Not imported from reveals.ts: that file uses this one,
+// and this runs while both are still loading.
+const masked = (n: string): boolean => (globalThis as any).RemixView?.masked(n) ?? true;
 import sigItemsJson from "../../../../remix-data/signature_items.json";
 import doozianJson from "../../../../remix-data/doozian_forms.json";
 // Doozian filter sections (remix-data/doozian_forms.json): the New Pokemon section in order (names can repeat from the
@@ -178,7 +181,7 @@ const SIG = (() => {
   const id = (n: string) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
   const byMon: Record<string, string[]> = {};
   const data = sigItemsJson as Record<string, { holders: string[]; abilities: string[] }>;
-  for (const [item, info] of Object.entries(data)) for (const h of info.holders) (byMon[id(h)] ??= []).push(item);
+  for (const [item, info] of Object.entries(data)) for (const h of info.holders) if (!masked(h)) (byMon[id(h)] ??= []).push(item);
   const signatureItems: Record<string, string> = {};
   const magicItems: Record<string, { abilities: string[] }> = {};
   for (const [mon, items] of Object.entries(byMon)) {

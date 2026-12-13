@@ -1,5 +1,6 @@
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
+import { PUBLIC_VIEW, isUnrevealed, revealCount } from "@/utils/reveals";
 import { RARITY_TIERS, rarityTier, moveSpread } from "@/utils/rarity";
 import { useCalcData, useEffectCats } from "@/utils/calcData";
 
@@ -330,6 +331,14 @@ export function ScreenMoves() {
       <div class="flex flex-col pb-1 text-center text-xs text-white/70 italic">
         <div>Click: options · Double-click: open in MoveDex</div>
         <div>Corner: pin · Right-click: who learns it</div>
+        {/* public view: learn counts only know the revealed Pokemon */}
+        <Show when={PUBLIC_VIEW && revealCount(pokedex()).shown < revealCount(pokedex()).all}>
+          <div class="px-2 text-amber-200/90 [text-wrap:balance]">
+            {isUnrevealed(searchedPokemon())
+              ? `${searchedPokemon()!.baseSpecies ?? searchedPokemon()!.name}'s moves are unrevealed for now.`
+              : "Who learns a move and Rarity won't be fully accurate until every Pokémon's changes are revealed."}
+          </div>
+        </Show>
       </div>
 
       <div ref={listBox} class="relative flex flex-auto overflow-hidden border-t">

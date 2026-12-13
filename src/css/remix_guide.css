@@ -206,3 +206,13 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 /* Mega checkbox: just the box, right beside the stone's icon */
 .bg-item > .bg-mega { flex: none; margin: 0; padding: 6px 2px; line-height: 0; }
 .bg-item > .bg-mega input { width: 18px; height: 18px; }
+
+/* Public view: trainer teams message, and "Unrevealed" over the stats of a Pokemon that isn't revealed yet */
+#bg-row .bg-soon { font-size: 30px; font-weight: bold; padding: 70px 40px; text-align: center; text-wrap: balance; }
+#bg-row .bg-unrevealed { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 60px; font-style: italic; font-weight: bold; opacity: .7; font-size: 20px; }
+.rx-unrevealed .total, .rx-unrevealed .totalMod { visibility: hidden; }
+.rx-unrevealed .remix-unrev-label { display: block; }
+.remix-unrev-label { display: none; text-align: left; padding-left: 60px !important; font-weight: bold; font-style: italic; opacity: .75; padding: 2px 0; }
+.rx-unrevealed .max-hp { visibility: hidden; }
+.rx-unrevealed .current-hp, .rx-unrevealed .base { color: transparent !important; }
+body.rx-noresult .remix-apply { visibility: hidden; }

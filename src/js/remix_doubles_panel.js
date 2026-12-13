@@ -300,6 +300,12 @@
 			out.innerHTML = '<p class="dai-empty">Pick at least one of your Pokémon and one trainer Pokémon.</p>';
 			table.innerHTML = ""; drawArrows([]); return;
 		}
+		// public view: no numbers for unrevealed Pokemon
+		var hidden = foes.concat(ais).map(function (s) { return P[s].name; }).filter(function (n, i, l) { return typeof remixMasked === "function" && remixMasked(n) && l.indexOf(n) === i; });
+		if (hidden.length) {
+			out.innerHTML = '<p class="dai-empty">' + esc(remixUnrevealedText(hidden)) + "</p>";
+			table.innerHTML = ""; drawArrows([]); return;
+		}
 		var field;
 		try { field = createField().clone().swap(); field.gameType = "Doubles"; } catch (e) { field = new calc.Field({gameType: "Doubles"}); }
 		var M = {}, best = {}, spreadBest = {};

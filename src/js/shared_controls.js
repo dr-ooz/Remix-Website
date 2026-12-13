@@ -1193,6 +1193,7 @@ function remixSetExists(id) {
 	var open = id ? id.indexOf(" (") : -1;
 	if (open < 0) return false;
 	var species = id.substring(0, open), setName = id.substring(open + 2, id.lastIndexOf(")"));
+	if (typeof remixIsHidden === "function" && remixIsHidden(species)) return false;
 	if (setName === "Blank Set") return !!pokedex[species];
 	if (setdex[species] && setdex[species][setName]) return true;
 	// imported sets may not be loaded into setdex yet when the page starts

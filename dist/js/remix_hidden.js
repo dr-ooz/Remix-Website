@@ -7,5 +7,6 @@ var REMIX_HIDDEN_SPECIES = [
 	"Arceus-Steel", "Arceus-Water"
 ];
 function remixIsHidden(name) {
-	return REMIX_HIDDEN_SPECIES.indexOf(name) !== -1;
+	// public view: secret Pokemon stay out of every list
+	return REMIX_HIDDEN_SPECIES.indexOf(name) !== -1 || (typeof RemixView !== "undefined" && RemixView.secret(name));
 }

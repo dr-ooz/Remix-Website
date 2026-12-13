@@ -131,6 +131,7 @@ $(".result-move").change(function () {
 			if (typeof remixKOTextHidden === "function" && remixKOTextHidden()) desc = desc.split(' -- ')[0];
 			$("#mainResult").text(desc);
 			$("#damageValues").text("Possible damage amounts: (" + displayDamageHits(result.damage) + ")");
+			if (typeof remixShowUnrevealed === "function") remixShowUnrevealed(); // public view: no numbers for unrevealed Pokemon
 		}
 	}
 });

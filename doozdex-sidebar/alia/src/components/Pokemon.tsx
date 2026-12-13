@@ -1,4 +1,5 @@
 import { useAbilityDescs } from "@/utils/calcData";
+import { isUnrevealed, inProgress, spriteFile } from "@/utils/reveals";
 // Edited copy of Alia's Pokemon row (calc sidebar version). Same look and size
 // as her original, plus:
 // - the sprite sits centred in its space and slides left as the text gets
@@ -92,7 +93,13 @@ export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: 
           <div class="relative z-10 -mb-[6px] max-w-full leading-[24px] [&>div]:bg-transparent [&>div]:[text-shadow:0_0_3px_#000,0_0_2px_#000,0_0_1px_#000]">
             <Name data={props.data} />
           </div>
-          <StatBars data={props.data} />
+          {/* public view: not revealed yet = no numbers at all */}
+          <Show
+            when={!isUnrevealed(props.data)}
+            fallback={<div class="flex min-h-0 w-[184px] max-w-full flex-1 items-center justify-center text-[13px] font-bold text-white/55 italic">Unrevealed</div>}
+          >
+            <StatBars data={props.data} />
+          </Show>
         </div>
       </Show>
 
@@ -148,7 +155,7 @@ const Sprite = (props: { data: PokemonData; datasetId: string }) => {
           height: `${30 * scale()}px`,
           // centred in its space, but never closer than SPRITE_GAP to the types
           left: `calc(max(${SPRITE_GAP}px, 50% - ${width() / 2}px) - ${shift()}px)`,
-          "background-image": `url(/calcsprites/${pokemonId()}.png)`,
+          "background-image": `url(/calcsprites/${spriteFile(props.data)}.png)`,
           "background-size": "100% 100%",
           "background-repeat": "no-repeat",
           "image-rendering": "pixelated",
@@ -165,6 +172,14 @@ const Name = (props: { data: PokemonData }) => (
     </div>
     <Show when={props.data.form}>
       &nbsp;<div class="inline text-sm italic">({props.data.form})</div>
+    </Show>
+    <Show when={inProgress(props.data)}>
+      <div
+        class="ml-1 inline-block rounded-[3px] bg-amber-400 px-1 align-middle text-[9px] leading-[12px] font-bold text-black [text-shadow:none]"
+        title="In progress: what's shown can still change"
+      >
+        WIP
+      </div>
     </Show>
   </div>
 );
@@ -274,6 +289,9 @@ const Abilities = (props: { data: PokemonData; onAbility?: (a: string) => void }
   const descs = useAbilityDescs();
   return (
     <div class="flex w-24 shrink-0 flex-col justify-center gap-[3px] py-1 text-[10px] leading-[12px] font-bold">
+      <Show when={isUnrevealed(props.data)}>
+        <div class="bg-ability/15 mr-0.5 flex min-h-0 flex-1 items-center justify-center text-[11px] text-white/55 italic">Unrevealed</div>
+      </Show>
       <For each={props.data.abilities}>
         {(v) => (
           <div

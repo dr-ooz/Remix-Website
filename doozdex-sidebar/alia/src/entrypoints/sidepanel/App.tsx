@@ -1,3 +1,4 @@
+import { PUBLIC_VIEW, revealCount } from "@/utils/reveals";
 import { createSignal, onMount, For, Switch, Match, Show } from "solid-js";
 
 // tab labels, two lines each
@@ -173,6 +174,11 @@ const Layout = () => {
           <div ref={setToolsEl} class="flex min-h-0 flex-1 [&>div]:flex [&>div]:flex-1 [&>div]:gap-1 [&>div>*]:flex-1" />
         </div>
       </div>
+      <Show when={PUBLIC_VIEW && pokedex() && revealCount(pokedex()).shown < revealCount(pokedex()).all}>
+        <div class="shrink-0 pb-0.5 text-center text-[11px] leading-tight text-[#c9a6ef]" title="Stats, abilities and movepools show up as each Pokémon is revealed">
+          <b>{revealCount(pokedex()).shown}</b> of <b>{revealCount(pokedex()).all}</b> Pokémon revealed so far
+        </div>
+      </Show>
       <Show when={helpOpen()}>
         <HelpPanel onClose={() => setHelpOpen(false)} />
       </Show>

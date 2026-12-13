@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { PUBLIC_VIEW, revealCount } from "@/utils/reveals";
 import { RARITY_TIERS, rarityTier } from "@/utils/rarity";
 
 type How = number | "tm" | "tutor";
@@ -73,7 +74,10 @@ export function LearnsMove(props: { move: string; close: () => void; datasetId: 
   const monCount = () => learnsIt().reduce((t, r) => t + r.members.length, 0);
   const allMons = createMemo(() => Object.values(pokedex() ?? {}).filter((p) => !p.unusable).length);
   // [full label, short label]: by share of all Pokemon, then by count, then by evolution lines
+  const PARTIAL = () => { const c = revealCount(pokedex()); return PUBLIC_VIEW && c.shown < c.all; };
   const words = (): [string, string] | null => {
+    // not every Pokemon is revealed yet: a plain count instead of "Signature Move", which could turn out wrong
+    if (PARTIAL()) return [`${monCount()} revealed so far`, `${monCount()} so far`];
     const i = rarityTier(lineCount(), monCount(), allMons()); // the tiers: utils/rarity.ts
     return i < 0 ? null : [RARITY_TIERS[i]!.full, RARITY_TIERS[i]!.short];
   };
@@ -261,6 +265,11 @@ export function LearnsMove(props: { move: string; close: () => void; datasetId: 
           </div>
         </div>
 
+        <Show when={PARTIAL()}>
+          <div class="shrink-0 border-b px-2 py-1 text-center text-[11px] leading-tight text-amber-200/90 italic [text-wrap:balance]">
+            Only revealed Pokémon are listed. This won't be fully accurate until every Pokémon's changes are revealed.
+          </div>
+        </Show>
         <div ref={listEl} class="relative flex-auto overflow-auto">
           <For each={learnsIt()}>
             {(row) => (

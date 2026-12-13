@@ -9,9 +9,19 @@
 // Alt+drag any part to move it on every card, drag moves to reorder them. Edits are kept
 // in this browser (localStorage remixGuideEdits); "Save to file" downloads guide_edits.json -> put it in
 // remix-data/ and rebuild to make them permanent.
+// Public view: no trainer teams at all, just the message (remix_view.js)
+var BG_PUB = typeof RemixView === "undefined" || RemixView.pub;
+if (BG_PUB) {
+	// item texts follow the reveals too (remix_view.js)
+	[REMIX_ITEM_DESCS, REMIX_ITEM_SUMMARIES].forEach(function (t) { for (var it in t) t[it] = RemixView.itemText(it, t[it]); });
+	for (var bgIt in typeof REMIX_SIGNATURE_ITEMS === "undefined" ? {} : REMIX_SIGNATURE_ITEMS)
+		REMIX_SIGNATURE_ITEMS[bgIt].holders = REMIX_SIGNATURE_ITEMS[bgIt].holders.filter(function (h) { return !RemixView.masked(h); });
+	REMIX_TRAINER_INFO = {};
+	if (typeof REMIX_GUIDE_EDITS !== "undefined") REMIX_GUIDE_EDITS = {};
+}
 var remixDetailed = true; // always on: the old toggle is gone (the Boss Guide header has its own Hide button)
 var bgEditing = false, bgSelected = null;
-var BG_CAN_EDIT = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || /[?&]edit=1/.test(location.search);
+var BG_CAN_EDIT = !BG_PUB && (/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || /[?&]edit=1/.test(location.search));
 var bgShowMine = true;
 try { bgShowMine = localStorage.getItem("remixGuideMine") !== "0"; } catch (e) {}
 $(document).on("click", "#bg-row .bg-mine-toggle", function () {
@@ -513,7 +523,7 @@ function bgCard(n, species, label, set, info) {
 	h += "<div class='bg-natrow'>" + bgEd("div", "bg-natname", "natn:" + label + ":" + species, set.nature || "Hardy", true)
 		.replace("<div ", "<div data-tip='" + bgEsc(bgNatureTip(set.nature)) + "' ") +
 		bgEd("div", "bg-evs bg-wrapfit", "evs:" + label + ":" + species, bgEvText(set.evs), false) + "</div>";
-	h += "<div class='bg-statbox'>" + bgBars(p.bs, bgMonTop(p.bs)) + "</div>";
+	h += "<div class='bg-statbox'>" + (p.unrevealed ? "<div class='bg-unrevealed'>Unrevealed</div>" : bgBars(p.bs, bgMonTop(p.bs))) + "</div>";
 	h += "</div></div>";
 	h += "<div class='bg-moves' data-ord='" + bgEsc(ordKey) + "'>";
 	bgMoveOrder(ordKey).forEach(function (slot) {
@@ -653,7 +663,7 @@ function plCard(n, c, mode) {
 	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(shown.species) + bgMegaBox(c.species, c.label, shown, "pl-mega") +
 		(itemIcon ? "<img class='pl-itemcorner' src='" + itemIcon + "' alt='' draggable='false' data-tip='" +
 			bgEsc(c.set.item + ": " + (REMIX_ITEM_DESCS[c.set.item] || "")) + "'>" : "") +
-		(part.bars && p.bs ? "<div class='pl-artbars'>" + bgBars(p.bs, 200) + "</div>" : "") + "</div>";
+		(part.bars && p.bs ? "<div class='pl-artbars'>" + (p.unrevealed ? "<div class='bg-unrevealed'>Unrevealed</div>" : bgBars(p.bs, 200)) + "</div>" : "") + "</div>";
 	if (part.nature) {
 		h += "<div class='bg-natrow pl-natrow'><div class='bg-natname' data-tip='" + bgEsc(bgNatureTip(c.set.nature)) + "'>" + bgEsc(c.set.nature || "Hardy") + "</div>" +
 			"<div class='bg-evs bg-wrapfit'>" + bgEsc(bgEvText(c.set.evs)) + "</div></div>";
@@ -718,6 +728,10 @@ $(document).on("keydown", "#bg-row .pl-ed", function (e) { if (e.key === "Enter"
 function bgRenderSide(side) {
 	bgSideNow = side;
 	var box = $(side === "p2" ? "#boss-guide" : "#boss-guide-p");
+	if (side === "p2" && BG_PUB) {
+		box.find(".bg-scale").html("<div class='bg-empty-msg bg-soon'>" + bgEsc(RemixView.trainerMessage) + "</div>");
+		return;
+	}
 	var t = bgTeam(side), h;
 	if (!t.empty) bgSetTeamTop(t.cards);
 	if (t.empty && side === "p2") h = "<div class='bg-title'><span class='bg-tpick' title='Pick a trainer'><u class='bg-tt'>Choose a Trainer</u>" +
@@ -752,7 +766,7 @@ function remixRenderBossGuide() {
 	var row = $("#bg-row");
 	if (!remixDetailed) { row.hide(); return; }
 	if (!row.length) {
-		row = $("<div id='bg-row'><div class='rx-sec' data-sec='boss'><span class='rx-sec-title'>Trainer Rosters</span><span class='rx-sec-blurb'>Every trainer's full team: sets, items, abilities, natures, EVs and what each move does. Pick a trainer from the title.</span>" +
+		row = $("<div id='bg-row'><div class='rx-sec' data-sec='boss'><span class='rx-sec-title'>Trainer Rosters</span><span class='rx-sec-blurb'>" + (BG_PUB ? "Coming later: every trainer's full team." : "Every trainer's full team: sets, items, abilities, natures, EVs and what each move does. Pick a trainer from the title.") + "</span>" +
 			"<button type='button' class='rx-sec-hide'>Hide</button></div><div class='bg-toolbar-slot'></div>" +
 			"<div id='boss-guide' class='bg-panel' data-side='p2'><div class='bg-scale'></div></div>" +
 			"<div class='rx-sec bg-mine-bar'><span class='rx-sec-title'>Player Team Layout</span><span class='rx-sec-blurb'>Your own team as a shareable layout: import it from PkHex, add nicknames, notes and your own art, then save it as an image.</span><button type='button' class='rx-sec-hide bg-mine-toggle'></button></div>" +
