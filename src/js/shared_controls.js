@@ -1181,6 +1181,7 @@ $(".gen").change(function () {
 	$("select.ability").find("option").remove().end().append("<option value=\"\">(other)</option>" + abilityOptions);
 	var itemOptions = getSelectOptions(items, true);
 	$("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
+	if (typeof remixMarkLockedItems === "function") remixMarkLockedItems();
 
 	// Remix: reopen what was showing last time (remembered in this browser); otherwise Seviper vs Zangoose.
 	$("#p1 .set-selector").val(remixStartSet("p1"));

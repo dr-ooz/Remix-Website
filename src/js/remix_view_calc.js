@@ -1,9 +1,11 @@
 // Public view, calc side (remix_view.js decides which view). Runs after the calc's data and before anything reads it, so
 // every feature (damage, type charts, Doubles AI, team layouts) already gets the hidden version:
 //  - no trainer sets at all; unrevealed Pokemon have 0 base stats and no abilities, but keep their types;
-//    signature items with no revealed holder aren't in the item lists.
+//    signature items with no revealed holder can be picked, but they're gray, stay unticked and do nothing.
 var REMIX_PUB = typeof RemixView === "undefined" || RemixView.pub;
 function remixMasked(name) { return REMIX_PUB && (typeof RemixView === "undefined" || RemixView.masked(name)); }
+// Signature item none of whose Pokemon is revealed yet: it shows in the lists but can't be switched on.
+function remixItemLocked(item) { return !!item && REMIX_PUB && (typeof RemixView === "undefined" || RemixView.itemMasked(item)); }
 if (REMIX_PUB) (function () {
 	["RBY", "GSC", "ADV", "DPP", "BW", "XY", "SM", "SS", "SV"].forEach(function (k) { window["SETDEX_" + k] = {}; });
 	calc.SPECIES.forEach(function (dex) {
@@ -26,11 +28,19 @@ if (REMIX_PUB) (function () {
 	for (var it in typeof REMIX_ITEM_EFFECTS === "undefined" ? {} : REMIX_ITEM_EFFECTS) (REMIX_ITEM_EFFECTS[it] || []).forEach(function (r) {
 		if (r.species) r.species = r.species.filter(function (n) { return !remixMasked(n); }).concat("(unrevealed)");
 	});
-	// signature items can't be picked (item boxes, Doubles AI, imported sets) until one of their Pokemon is revealed, so
-	// nobody can work out what they do or who holds them by trying them
-	calc.ITEMS.forEach(function (list, g) {
-		calc.ITEMS[g] = list.filter(function (it) { return typeof RemixView !== "undefined" && !RemixView.itemMasked(it); });
+	// locked items do nothing anywhere, whatever the tick box says: the page's own item rules (auto status, number of
+	// hits, side effects) are gone, and every Pokemon is built without the item
+	for (var li in typeof REMIX_ITEM_EFFECTS === "undefined" ? {} : REMIX_ITEM_EFFECTS) if (remixItemLocked(li)) delete REMIX_ITEM_EFFECTS[li];
+	var RealPokemon = calc.Pokemon;
+	var SafePokemon = function (gen, name, options) {
+		if (options && remixItemLocked(options.item)) options = Object.assign({}, options, {item: undefined});
+		return new RealPokemon(gen, name, options);
+	};
+	SafePokemon.prototype = RealPokemon.prototype;
+	Object.keys(RealPokemon).concat(Object.getOwnPropertyNames(RealPokemon)).forEach(function (k) {
+		if (typeof RealPokemon[k] === "function") SafePokemon[k] = RealPokemon[k];
 	});
+	calc.Pokemon = SafePokemon;
 })();
 
 // The two Pokemon in the calc: the unrevealed ones' names ([] = calculate as usual)
@@ -54,3 +64,24 @@ function remixShowUnrevealed() {
 	$("#mainResult").text(remixUnrevealedText(names));
 	$("#damageValues").text("");
 }
+
+// Item box of a locked item: gray and unticked; ticking it only says why.
+function remixMarkLockedItems() {
+	if (REMIX_PUB) $("select.item option").each(function () { $(this).toggleClass("rx-locked", remixItemLocked(this.value)); });
+}
+function remixLockedPop(box) {
+	$(".rx-lockpop").remove();
+	// kept inside the item row, so it stays with it when the page moves
+	var row = box.parent().css("position", "relative");
+	var pop = $("<div class='rx-lockpop' role='status'></div>").text("This item isn't revealed yet!").appendTo(row);
+	pop.css({left: box[0].offsetLeft - 12 + "px", bottom: row[0].clientHeight - box[0].offsetTop + 9 + "px"});
+	clearTimeout(remixLockedPop.t);
+	remixLockedPop.t = setTimeout(function () { pop.remove(); }, 2600);
+}
+if (REMIX_PUB) $(document).on("click", ".remix-item-on", function (e) {
+	if (!remixItemLocked($(this).closest(".poke-info").find("select.item").val())) return;
+	e.preventDefault();
+	remixLockedPop($(this));
+}).on("change", "select.item", function (e) {
+	if (e.originalEvent && remixItemLocked(this.value)) remixLockedPop($(this).closest(".poke-info").find(".remix-item-on")); // picked by hand
+});

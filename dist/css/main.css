@@ -957,6 +957,11 @@ body.dark .rdp-btn:hover { background: #3c3249; }
 .poke-info .status { transition: background-color .25s ease; }
 .poke-info .remix-item-on { margin: 0 0 0 4px; vertical-align: middle; cursor: pointer; }
 .poke-info .item.remix-item-off { opacity: .45; text-decoration: line-through; }
+/* public view: signature item that isn't revealed yet */
+.poke-info .item.rx-locked { text-decoration: none; }
+select.item option.rx-locked { color: #999; }
+.rx-lockpop { position: absolute; z-index: 4000; padding: 7px 11px; border-radius: 8px; border: 2px solid #8a5ab8; background: #221d2a; color: #fff; font: bold 13px/1.2 sans-serif; white-space: nowrap; box-shadow: 0 3px 12px rgba(0,0,0,.45); pointer-events: none; }
+.rx-lockpop::after { content: ""; position: absolute; left: 14px; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #8a5ab8; }
 .poke-info .remix-mini-status { position: absolute; display: block; width: auto; left: 3px; top: 1px; font-size: 13px; line-height: 1; pointer-events: auto; text-shadow: 0 0 2px rgba(0,0,0,.6); }
 .poke-info .remix-mini-item { position: absolute; display: block; width: 48px; height: 48px; right: -14px; bottom: -6px; margin: 0; image-rendering: pixelated; pointer-events: auto; filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
 .poke-info .remix-mini-item.off { opacity: .35; filter: grayscale(1); }

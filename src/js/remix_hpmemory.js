@@ -19,6 +19,10 @@ function remixToggleHPMemory() {
 }
 
 // saved per set id: {cur, max, status, itemOff}
+// public view: a signature item that isn't revealed yet can't be switched on (remix_view_calc.js)
+function remixHeldLocked(pokeInfo) {
+	return typeof remixItemLocked === "function" && remixItemLocked(pokeInfo.find("select.item").first().val());
+}
 var remixSavedHP = {};
 try { remixSavedHP = JSON.parse(sessionStorage.getItem("remixSavedHP") || "{}"); } catch (e) {}
 
@@ -96,7 +100,7 @@ function remixResetTeam(side) {
 	box.find("img.trainer-pok").each(function () { delete remixSavedHP[this.getAttribute("data-id")]; });
 	delete remixSavedHP[remixSetId(info)];
 	try { sessionStorage.setItem("remixSavedHP", JSON.stringify(remixSavedHP)); } catch (e) {}
-	info.find(".remix-item-on").prop("checked", true).change();
+	info.find(".remix-item-on").prop("checked", !remixHeldLocked(info)).change();
 	info.find(".remix-ability-on").prop("checked", true).change();
 	if (info.find(".status").val() !== "Healthy") info.find(".status").val("Healthy").change();
 	var hp = info.find(".hp-group").first();
@@ -108,6 +112,9 @@ function remixResetTeam(side) {
 
 // Item / ability boxes: greyed out while their "active" tick is off.
 function remixShowItemOn(pokeInfo) {
+	var locked = remixHeldLocked(pokeInfo);
+	if (locked) pokeInfo.find(".remix-item-on").prop("checked", false);
+	pokeInfo.find(".item").first().toggleClass("rx-locked", locked);
 	pokeInfo.find(".item").first().toggleClass("remix-item-off", !pokeInfo.find(".remix-item-on").is(":checked"));
 	pokeInfo.find(".ability").first().toggleClass("remix-item-off", !pokeInfo.find(".remix-ability-on").is(":checked"));
 }
@@ -122,7 +129,7 @@ function remixSaveHP(pokeInfo) {
 	var cur = Number(box.find(".current-hp").val());
 	if (!(max > 0)) return;
 	var status = pokeInfo.find(".status").first().val() || "Healthy";
-	var itemOff = !pokeInfo.find(".remix-item-on").is(":checked");
+	var itemOff = !pokeInfo.find(".remix-item-on").is(":checked") && !remixHeldLocked(pokeInfo);
 	if (cur >= max && status === "Healthy" && !itemOff) delete remixSavedHP[id];
 	else remixSavedHP[id] = { cur: Math.min(cur, max), max: max, status: status, itemOff: itemOff };
 	try { sessionStorage.setItem("remixSavedHP", JSON.stringify(remixSavedHP)); } catch (e) {}
@@ -136,7 +143,7 @@ function remixRestoreHP(pokeInfo) {
 	// Nothing saved = full HP (the calc would otherwise carry the previous Pokemon's % over).
 	var cur = !saved ? max : saved.max === max ? saved.cur : Math.round(saved.cur / saved.max * max);
 	var itemBox = pokeInfo.find(".remix-item-on");
-	var wantItemOn = !(saved && saved.itemOff);
+	var wantItemOn = !(saved && saved.itemOff) && !remixHeldLocked(pokeInfo);
 	if (itemBox.is(":checked") !== wantItemOn) itemBox.prop("checked", wantItemOn).change();
 	// A suppressed ability (Gastro Acid, Worry Seed...) never lingers: switching Pokemon turns it back on.
 	var abilityBox = pokeInfo.find(".remix-ability-on");
@@ -184,13 +191,14 @@ function remixMarkTeamHP() {
 		}
 		// held-item badge: the item's own icon at its real size
 		var item = remixSetItem(id);
-		var off = saved && saved.itemOff;
+		var locked = typeof remixItemLocked === "function" && remixItemLocked(item);
+		var off = locked || saved && saved.itemOff;
 		var icon = typeof remixItemIcon === "function" ? remixItemIcon(item) : "";
 		var badge = slot.children(".remix-mini-item");
 		if (!item || !icon) { if (badge.length) badge.remove(); } else {
 			if (!badge.length) badge = $("<img class='remix-mini-item' alt='' />").appendTo(slot);
 			if (badge.attr("src") !== icon) badge.attr("src", icon);
-			badge.toggleClass("off", !!off).attr({ alt: item, title: item + (off ? " (knocked off / used)" : "") });
+			badge.toggleClass("off", !!off).attr({ alt: item, title: item + (locked ? " (not revealed yet)" : off ? " (knocked off / used)" : "") });
 		}
 	});
 }
@@ -223,7 +231,9 @@ $(function () {
 	$(".poke-info").on("change", ".item", function () {
 		var info = $(this).closest(".poke-info");
 		var box = info.find(".remix-item-on");
-		if (!box.is(":checked")) box.prop("checked", true).change();
+		var on = !remixHeldLocked(info);
+		if (box.is(":checked") !== on) box.prop("checked", on).change();
+		remixShowItemOn(info);
 		setTimeout(function () { remixShowItemStatusToggle(info); }, 0);
 	});
 	$(".poke-info").on("change", ".ability", function () {
