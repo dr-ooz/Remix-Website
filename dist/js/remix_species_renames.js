@@ -96,7 +96,7 @@ var REMIX_SPECIES_RENAMES = {
   "Arceus": "Melmetal",
   "Gourgeist-Large": "Alibite",
   "Greninja-Ash": "Greninja-Mega",
-  "Kyogre": "Regiflow-Bubble",
+  "Kyogre": "Regiflow-Water",
   "Gourgeist": "Regiflow-Lava",
   "Rayquaza-Mega": "Regiflow-Mud"
  },
@@ -110,7 +110,7 @@ var REMIX_SPECIES_RENAMES = {
   "Meowth-Lucky",
   "Alibite",
   "Guzzleon",
-  "Regiflow-Bubble",
+  "Regiflow-Water",
   "Regiflow-Lava",
   "Regiflow-Mud"
  ],

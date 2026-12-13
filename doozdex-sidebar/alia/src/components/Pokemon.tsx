@@ -21,11 +21,13 @@ const SPRITE_RAISE: Record<string, number> = { snagghoul: 3, delphoxmega: 4 };
 // Whatever the size, a sprite is never drawn past its row's top or bottom.
 export const SPRITE_SIZE: Record<string, number> = {
   stoutland: 1.125, turtonator: 1.08, drampa: 1.12, kartana: 0.75, poipole: 0.85, guzzleon: 1.1, dhelmise: 1.2, wishiwashisolo: 0.75, tyrantrum: 1.2, clefable: 1.035, grumpig: 1.2, vanillish: 1.1, vanilluxe: 1.1,
-  shiinotic: 1.05, altariamega: 1.05, whiscash: 1.125, gourgeistsmall: 0.9, gourgeistsuper: 1.12,
+  shiinotic: 1.05, altariamega: 1.05, whiscash: 1.125, gourgeistsmall: 0.9, gourgeistsuper: 1.12, snorlaxmega: 1.2, venusaurmega: 1.1,
 };
 
 // Sprites stretched to fill the row top to bottom, with this many px left at each edge.
 const SPRITE_FILL: Record<string, number> = { wailord: 1, raticateplague: 3 };
+// Bigger sprites that may use the taller stat-bar rows' whole height: at most this many px from the row's top.
+const SPRITE_TALL: Record<string, number> = { snorlaxmega: 1, venusaurmega: 1 };
 const CONTENT_H = ROW_H - ROW_LINE;
 
 // Stat display: a little bar graph under the name (default) or colored numbers. Kept per browser.
@@ -127,6 +129,8 @@ const Sprite = (props: { data: PokemonData; datasetId: string }) => {
     const [top, bottom] = rows();
     if (fill() !== undefined) return (CONTENT_H - 2 * fill()) / (bottom - top);
     const wanted = SPRITE_SCALE * (SPRITE_SIZE[pokemonId()] ?? 1);
+    const tall = SPRITE_TALL[pokemonId()];
+    if (tall !== undefined) return Math.min(wanted, ((statBars() ? ROW_H_BARS : ROW_H) - 1 - tall) / (30 - top));
     return Math.min(wanted, CONTENT_H / (30 - top)); // keep the top inside the row
   };
   // fill: lift the sprite so its lowest pixel sits `fill` px above the line

@@ -91,6 +91,13 @@ MANUAL = {
     "Misty Seed": ["Tapu Bibi", "Tapu Fini", "Morelull", "Shiinotic"],
     "Grassy Seed": ["Tapu Bibi", "Tapu Bulu", "Skiddo", "Gogoat"],
     "Fairy Flower": ["Floette-Eternal"],
+    "Black Sludge": ["Raticate", "Raticate-Plague"],  # Plague: turns into Plague form while holding it (Lv. 40+)
+    # each Castform form under the rock for its weather (Dooz 2026-12-12); they get the longer weather, not the
+    # other holders' abilities (the sidebar's ability search leaves Castform out)
+    "Heat Rock": ["Castform-Sunny"],
+    "Damp Rock": ["Castform-Rainy"],
+    "Smooth Rock": ["Castform-Sandy"],
+    "Icy Rock": ["Castform-Snowy"],
 }
 for item, hs in MANUAL.items():
     for h in hs:

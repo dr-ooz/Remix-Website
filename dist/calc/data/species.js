@@ -9369,7 +9369,8 @@ var SM_PATCH = {
     },
     Yveltal: {
         types: ["Dark", "Flying"],
-        bs: { hp: 126, at: 131, df: 95, sa: 171, sd: 128, sp: 99 }
+        bs: { hp: 126, at: 131, df: 95, sa: 171, sd: 128, sp: 99 },
+        abilities: { 0: "Titanic" }
     },
     Rowlet: {
         types: ["Grass", "Flying"],

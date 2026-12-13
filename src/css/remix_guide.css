@@ -201,3 +201,5 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 .pl-artswap:hover, .pl-artreset:hover { background: #3a2f55; }
 .pl-bottom-row { display: flex; gap: 10px; justify-content: center; }
 .pl-bottom .pl-saveimg { width: auto; font-size: 16px; font-weight: bold; padding: 8px 20px; border-radius: 8px; cursor: pointer; }
+/* Mega checkbox on the Player layouts without an item cell: in the art's bottom corner */
+.bg-zall.pl-mega { position: absolute; left: 4px; top: 64px; z-index: 5; margin: 0; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,0.6); }

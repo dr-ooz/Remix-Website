@@ -741,7 +741,7 @@
  ],
  [
   "Titanic",
-  "Its colossal body boosts Ice, Rock, and Steel moves and halves Ice damage. Unphased by stat drops, secondary effects, or phasing."
+  "Its colossal body boosts Ice, Rock, and Steel moves by 1.5x & halves Ice damage. Unphased by stat  drops, secondary effects, phasing, or trapping."
  ],
  [
   "Lunar Aura",
@@ -917,7 +917,7 @@
  ],
  [
   "Full Metal Body",
-  "Prevents other Pokémon's moves or Abilities from lowering the Pokémon's stats."
+  "Immune to stat drops, secondary effects, phasing and trapping."
  ],
  [
   "Energy Shield",

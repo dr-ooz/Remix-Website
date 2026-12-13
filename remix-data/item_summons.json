@@ -1,0 +1,119 @@
+{
+ "_readme": "Signature items that summon weather or terrain: ability that does the same -> what it sets and the items (only the holders that really summon it). The sidebar lists them under that ability's Pokemon.",
+ "Electric Surge": {
+  "what": "Electric Terrain",
+  "items": {
+   "Electric Seed": {
+    "holders": [
+     "Tapu Bibi",
+     "Tapu Koko",
+     "Cherrim"
+    ],
+    "how": "Summons Electric Terrain when hit"
+   },
+   "Magnet": {
+    "holders": [
+     "Magnemite",
+     "Magneton",
+     "Magnezone",
+     "Nosepass",
+     "Probopass"
+    ],
+    "how": "Summons Electric Terrain when hit"
+   }
+  }
+ },
+ "Psychic Surge": {
+  "what": "Psychic Terrain",
+  "items": {
+   "Psychic Seed": {
+    "holders": [
+     "Tapu Bibi",
+     "Tapu Lele",
+     "Exeggcute",
+     "Exeggutor"
+    ],
+    "how": "Summons Psychic Terrain when hit"
+   }
+  }
+ },
+ "Misty Surge": {
+  "what": "Misty Terrain",
+  "items": {
+   "Misty Seed": {
+    "holders": [
+     "Tapu Bibi",
+     "Tapu Fini",
+     "Morelull",
+     "Shiinotic"
+    ],
+    "how": "Summons Misty Terrain when hit"
+   }
+  }
+ },
+ "Grassy Surge": {
+  "what": "Grassy Terrain",
+  "items": {
+   "Grassy Seed": {
+    "holders": [
+     "Tapu Bibi",
+     "Tapu Bulu",
+     "Skiddo",
+     "Gogoat"
+    ],
+    "how": "Summons Grassy Terrain when hit"
+   }
+  }
+ },
+ "Drought": {
+  "what": "Sun",
+  "items": {
+   "Heat Rock": {
+    "holders": [
+     "Castform-Sunny"
+    ],
+    "how": "Sets Sun with Forecast"
+   }
+  }
+ },
+ "Drizzle": {
+  "what": "Rain",
+  "items": {
+   "Damp Rock": {
+    "holders": [
+     "Castform-Rainy"
+    ],
+    "how": "Sets Rain with Forecast"
+   }
+  }
+ },
+ "Sand Stream": {
+  "what": "Sand",
+  "items": {
+   "Soft Sand": {
+    "holders": [
+     "Sandygast",
+     "Palossand"
+    ],
+    "how": "Sets Sand when hit (Sand Spit)"
+   },
+   "Smooth Rock": {
+    "holders": [
+     "Castform-Sandy"
+    ],
+    "how": "Sets Sand with Forecast"
+   }
+  }
+ },
+ "Snow Warning": {
+  "what": "Snow",
+  "items": {
+   "Icy Rock": {
+    "holders": [
+     "Castform-Snowy"
+    ],
+    "how": "Sets Snow with Forecast"
+   }
+  }
+ }
+}

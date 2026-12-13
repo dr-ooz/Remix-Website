@@ -292,9 +292,12 @@
  "Hard Stone": {
   "holders": [
    "Onix",
-   "Regirock"
+   "Regirock",
+   "Torterra"
   ],
-  "abilities": []
+  "abilities": [
+   "Headstrong"
+  ]
  },
  "Miracle Seed": {
   "holders": [
@@ -325,6 +328,7 @@
   ],
   "abilities": [
    "Technician",
+   "Inner Focus",
    "Berserk"
   ]
  },
@@ -529,6 +533,7 @@
  },
  "Icy Rock": {
   "holders": [
+   "Castform-Snowy",
    "Croconaw",
    "Feraligatr",
    "Totodile"
@@ -539,6 +544,7 @@
  },
  "Smooth Rock": {
   "holders": [
+   "Castform-Sandy",
    "Crustle",
    "Dwebble"
   ],
@@ -549,6 +555,7 @@
  "Heat Rock": {
   "holders": [
    "Boldore",
+   "Castform-Sunny",
    "Gigalith",
    "Roggenrola"
   ],
@@ -556,6 +563,7 @@
  },
  "Damp Rock": {
   "holders": [
+   "Castform-Rainy",
    "Relicanth"
   ],
   "abilities": [
@@ -713,8 +721,7 @@
  "Wooden Log": {
   "holders": [
    "Komala",
-   "Timburr",
-   "Torterra"
+   "Timburr"
   ],
   "abilities": [
    "Headstrong",
@@ -1192,6 +1199,13 @@
    "Skiddo",
    "Tapu Bibi",
    "Tapu Bulu"
+  ],
+  "abilities": []
+ },
+ "Black Sludge": {
+  "holders": [
+   "Raticate",
+   "Raticate-Plague"
   ],
   "abilities": []
  }

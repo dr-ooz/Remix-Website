@@ -381,7 +381,7 @@ if os.path.exists(species_src):
     real_vanilla = {k: list(dict.fromkeys(TYPES[t] for t in v))
                     for k, v in (json.load(open(vt_path, encoding="utf8")).items() if os.path.exists(vt_path) else [])}
     # Brand-new species aren't compared (not type changes, just new Pokemon)
-    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite", "Regiflow-Bubble", "Regiflow-Lava", "Regiflow-Mud"}
+    NOT_COMPARED = {"Castform-Sandy", "Georupt-Steam", "Snagghoul", "Alibite", "Regiflow-Water", "Regiflow-Lava", "Regiflow-Mud"}
     # "vanilla" types for Pokemon living in reused slots / new megas (Dooz 2026-11-30); megas not listed here (Mega
     # Barbaracle...) keep their design's types = unchanged
     VANILLA_NEW = {"Clefable": ["Fairy"], "Cryptfable": ["Fairy"], "Meowth-Lucky": ["Normal"], "Meowth-Dune": ["Dark"], "Mewlong": ["Normal"],
@@ -452,7 +452,8 @@ if os.path.exists(fx_path):
                         p.setdefault("critItems", []).append({"name": item, "kind": kind})
             if not chart and not abil and not add_type:
                 continue
-            pats = list(e["species"]) + list((sig.get(item) or {}).get("holders", []))
+            # (Castform only gets the longer weather from its rock, not the other holders' abilities)
+            pats = list(e["species"]) + [h for h in (sig.get(item) or {}).get("holders", []) if not h.startswith("Castform")]
             for p in pokedex.values():
                 if holds(pats, p):
                     entry = {"name": item, "chart": chart, "abilities": abil}
@@ -490,6 +491,9 @@ if os.path.exists(icons_js):
         icon_ids[k] = int(v)
 descs_path = os.path.join(CALC, "remix-data", "item_descs.json")
 item_descs = json.load(open(descs_path, encoding="utf8")) if os.path.exists(descs_path) else {}
+for _it, _tx in json.load(open(os.path.join(CALC, "remix-data", "item_desc_extras.json"), encoding="utf8")).items():
+    if not _it.startswith("_"):  # website-only notes, after the in-game text
+        item_descs[_it] = (item_descs.get(_it, "") + " " + _tx).strip()
 sig_items = json.load(open(os.path.join(CALC, "remix-data", "signature_items.json"), encoding="utf8"))
 # featured order
 by_name = {p["name"]: p for p in pokedex.values()}
@@ -523,7 +527,7 @@ if os.path.exists(order_path):  # the board's order wins; anything new goes at t
 SEMI_SIGNATURE = FEATURED_FIRST
 # the semi-signature group ends at the last of these (Dooz 2026-11-30 / 12-05: ... Cell Battery, Shell Bell, Spoiled Milk;
 # Solar Panel is a signature item)
-semi_end = max([featured.index(i) for i in ("Cell Battery", "Shell Bell", "Spoiled Milk") if i in featured] or [-1])
+semi_end = max([featured.index(i) for i in ("Cell Battery", "Shell Bell", "Spoiled Milk", "Black Sludge") if i in featured] or [-1])
 
 item_info = {}
 for name in sig_items:

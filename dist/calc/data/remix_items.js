@@ -494,12 +494,22 @@ exports.REMIX_ITEM_EFFECTS = {
         {
             "species": [
                 "Regirock",
-                "Onix"
+                "Onix",
+                "Torterra"
             ],
             "items": [
                 "Clear Amulet",
                 "Covert Cloak"
             ]
+        },
+        {
+            "species": [
+                "Torterra"
+            ],
+            "abilities": [
+                "Headstrong"
+            ],
+            "critImmune": true
         }
     ],
     "Miracle Seed": [
@@ -570,10 +580,8 @@ exports.REMIX_ITEM_EFFECTS = {
             "species": [
                 "Infernape"
             ],
-            "items": [
-                "Focus Sash"
-            ],
             "abilities": [
+                "Inner Focus",
                 "Berserk"
             ]
         }
@@ -1265,8 +1273,7 @@ exports.REMIX_ITEM_EFFECTS = {
         {
             "species": [
                 "Komala",
-                "Timburr",
-                "Torterra"
+                "Timburr"
             ],
             "abilities": [
                 "Headstrong",
@@ -1274,14 +1281,6 @@ exports.REMIX_ITEM_EFFECTS = {
             ],
             "items": [
                 "Covert Cloak"
-            ]
-        },
-        {
-            "species": [
-                "Torterra"
-            ],
-            "items": [
-                "Shed Shell"
             ]
         }
     ],

@@ -96,7 +96,7 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Arceus": "Melmetal",
   "Gourgeist-Large": "Alibite",
   "Greninja-Ash": "Greninja-Mega",
-  "Kyogre": "Regiflow-Bubble",
+  "Kyogre": "Regiflow-Water",
   "Gourgeist": "Regiflow-Lava",
   "Rayquaza-Mega": "Regiflow-Mud"
  },
@@ -110,7 +110,7 @@ export const REMIX_SPECIES_RENAMES: {remove: string[]; rename: {[old: string]: s
   "Meowth-Lucky",
   "Alibite",
   "Guzzleon",
-  "Regiflow-Bubble",
+  "Regiflow-Water",
   "Regiflow-Lava",
   "Regiflow-Mud"
  ],

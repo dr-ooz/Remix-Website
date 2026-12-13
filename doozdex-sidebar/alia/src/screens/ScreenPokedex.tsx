@@ -5,6 +5,9 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
+import itemSummonsJson from "../../../../remix-data/item_summons.json";
+// weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
+const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string }> }>;
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
 
@@ -330,6 +333,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const critAllusionMons: any[] = [];
     const critCloneMons: any[] = [];
 
+    const summons = af.length === 1 ? ITEM_SUMMONS[af[0]!] : undefined;
+    const summonMons: Record<string, any[]> = {};
+
     const ip = itemPick();
 
     const or = order();
@@ -396,6 +402,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       }
       if (af.length > 0) {
         const ownsPicked = p.abilities.includes(af[0]!);
+        if (summons && !ownsPicked)
+          for (const [it, s] of Object.entries(summons.items)) if (s.holders.includes(p.name)) (summonMons[it] ??= []).push(p);
         let inClones = false;
         for (const r of rel) {
           if (!p.abilities.includes(r.name) || (r.tag === "Clone" && (ownsPicked || inClones))) continue;
@@ -404,7 +412,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         }
         if (inClones) continue; // listed in the clone's own section
         const sigItem = datasetData?.signatureItems[id];
-        const sigAbilities = (sigItem && datasetData?.magicItems[sigItem]?.abilities) || [];
+        const sigAbilities = (sigItem && (p as any).baseSpecies !== "Castform" && datasetData?.magicItems[sigItem]?.abilities) || []; // (Castform only gets the longer weather from its rock)
         const granted = Object.values(grants[id] ?? {}).flat();
         const own = af.filter((a) => p.abilities.includes(a));
         const viaGrant = af.filter((a) => !own.includes(a) && granted.includes(a));
@@ -522,6 +530,18 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     section(someMons, `Has some of these abilities (${af.join(" / ")})`);
     byItemSection(someItemMons);
     section(grantedMons, `Abilities that include the effects of ${af.join(" / ")}`);
+    // items that summon the same weather / terrain (Grassy Surge -> Grassy Seed), with how they do it
+    if (summons && Object.keys(summonMons).length) {
+      const info = itemInfo() ?? {};
+      result.push({ type: "header", label: `Signature items that ${summons.what.includes("Terrain") ? "summon" : "set"} ${summons.what}` });
+      for (const [it, s] of Object.entries(summons.items)) {
+        const mons = summonMons[it];
+        if (!mons) continue;
+        mons.sort(sortFn);
+        result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: true, n: mons.length, how: s.how } as any);
+        mons.forEach((p) => result.push({ type: "item", data: p }));
+      }
+    }
     byItemSection(signatureItemMons, `Gains the effects of ${af.join(" / ")} via a signature item`);
     {
       // each crit item's row above its holders (a Pokemon with 2 such items goes under the first)
@@ -1362,7 +1382,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   title={d.name}
                 />
                 <div class="min-w-0 flex-auto">
-                  <div class="text-[13px] leading-tight font-bold">{d.name}</div>
+                  <div class="text-[13px] leading-tight font-bold">
+                    {d.name}
+                    <Show when={(d as any).how}>
+                      <span class="ml-1.5 text-[11px] font-semibold text-[#ffd84a] italic">{(d as any).how}</span>
+                    </Show>
+                  </div>
                   <div class="line-clamp-4 text-[11px] leading-[1.2] text-white/80">{d.desc}</div>
                 </div>
               </div>

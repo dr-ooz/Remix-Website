@@ -197,7 +197,7 @@ var bgTeamTop = 150;
 function bgSetTeamTop(cards) {
 	bgTeamTop = 0;
 	cards.forEach(function (c) {
-		var bs = (pokedex[c.species] || {}).bs || {};
+		var bs = (pokedex[bgShown(c.species, c.label, c.set).species] || {}).bs || {};
 		BG_STATS.forEach(function (st) { if ((bs[st[0]] || 0) > bgTeamTop) bgTeamTop = bs[st[0]]; });
 	});
 	bgTeamTop = Math.min(150, bgTeamTop || 150);
@@ -369,9 +369,44 @@ $(document).on("change", "#bg-row .bg-zchk input", function () {
 	if (this.checked) bgZOn[k] = true; else delete bgZOn[k];
 	remixRenderBossGuide();
 });
-$(document).on("change", "#bg-row .bg-zall input", function () {
+$(document).on("change", "#bg-row .bg-zall input[data-zall]", function () {
 	var base = this.getAttribute("data-zall"), on = this.checked;
 	this.getAttribute("data-slots").split(",").forEach(function (i) { if (on) bgZOn[base + "|" + i] = true; else delete bgZOn[base + "|" + i]; });
+	remixRenderBossGuide();
+});
+
+// ---- Mega Evolution: a Pokemon holding its Mega Stone shows as its Mega (ability, types, stats, art, move types);
+// the "Mega" checkbox turns that off to see the normal form. On by default, this page view only. ----
+var bgMegaOff = {};  // "label|species" -> true while shown as the normal form
+var BG_SIG_MEGA = {"Treasure Chest": "Persian", "Frosty Spoon": "Alakazam", "Dragon Scale": "Dragonite", "Chipped Tooth": "Kingler"};
+function bgMegaForm(species, item) {
+	if (!item || /-Mega/.test(species)) return null;
+	var form = species + "-Mega", xy = / ([XY])$/.exec(item);
+	if (item === "Mega Stone I" || item === "Mega Stone II") {
+		// I: under 575 BST, II: 575 and up
+		var bs = (pokedex[species] || {}).bs, bst = 0;
+		BG_STATS.forEach(function (st) { bst += bs && bs[st[0]] || 0; });
+		if ((bst >= 575) !== (item === "Mega Stone II")) return null;
+	} else if (BG_SIG_MEGA[item] !== species && ((calc.MEGA_STONES || {})[item] !== species)) return null;
+	if (xy && pokedex[form + "-" + xy[1]]) return form + "-" + xy[1];
+	return pokedex[form] && !(xy && xy[1] === "X") ? form : null;
+}
+// What a card shows: {species, set, mega (its Mega form, if it has one), on}
+function bgShown(species, label, set) {
+	var mega = bgMegaForm(species, set.item), on = !!mega && !bgMegaOff[label + "|" + species];
+	if (!on) return {species: species, set: set, mega: mega, on: false};
+	var slots = typeof REMIX_MEGA_ABILITIES !== "undefined" && REMIX_MEGA_ABILITIES[mega], ab = remixBlankAbility(mega);
+	if (!ab && slots) ab = slots[1][Math.max(0, slots[0].indexOf(set.ability))];
+	return {species: mega, set: $.extend({}, set, {ability: ab || set.ability}), mega: mega, on: true};
+}
+function bgMegaBox(species, label, shown, cls) {
+	if (!shown.mega) return "";
+	return "<label class='bg-zall bg-mega " + (cls || "") + "' title='Show it Mega Evolved (off: before it Mega Evolves)'><input type='checkbox' data-mega='" +
+		bgEsc(label + "|" + species) + "'" + (shown.on ? " checked" : "") + ">Mega</label>";
+}
+$(document).on("change", "#bg-row .bg-mega input", function () {
+	var k = this.getAttribute("data-mega");
+	if (this.checked) delete bgMegaOff[k]; else bgMegaOff[k] = true;
 	remixRenderBossGuide();
 });
 
@@ -435,7 +470,10 @@ function bgMoveNote(mv, ai, doubles) {
 }
 
 function bgCard(n, species, label, set, info) {
-	var p = pokedex[species] || {}, types = p.types || [];
+	// species = the Pokemon in the set (edits are kept under it); form = what's shown (its Mega, if on)
+	var shown = bgShown(species, label, set), form = shown.species;
+	set = shown.set;
+	var p = pokedex[form] || {}, types = p.types || [];
 	var itemDesc = set.item ? (REMIX_ITEM_DESCS[set.item] || "") : "";
 	var summary = set.item ? (REMIX_ITEM_SUMMARIES[set.item] || "") : "";
 	var icon = set.item ? remixItemIcon(set.item) : "";
@@ -444,12 +482,12 @@ function bgCard(n, species, label, set, info) {
 	var monNote = (info.mons || {})[species] || "";
 	var ordKey = "ord:" + label + ":" + species;
 	var h = "<div class='bg-card'>";
-	h += "<div class='bg-head'>" + bgNameHtml(n, label, species) +
+	h += "<div class='bg-head'>" + bgNameHtml(n, label, form) +
 		"<div class='bg-types'>" + types.map(function (t) {
 			return "<span class='bg-type bg-t-" + bgEsc(t) + "'>" + bgEsc(t) + "</span>";
 		}).join("") + "</div></div>";
 	h += "<div class='bg-body'><div class='bg-artbox' data-set='" + bgEsc(species + " (" + label + ")") +
-		"' title='Click: load into the calc'>" + bgArt(species) + "</div><div class='bg-side'>";
+		"' title='Click: load into the calc'>" + bgArt(form) + "</div><div class='bg-side'>";
 	var abDesc = REMIX_ABILITY_DESCS[set.ability] || "";
 	// "(Italic / Underline = Boosted)" only when this set has a move the ability boosts
 	var boosts = (BG_BOOSTED_MOVES[set.ability] || BG_RULE_BOOSTS[set.ability]) &&
@@ -461,7 +499,7 @@ function bgCard(n, species, label, set, info) {
 	var sigZ = !!BG_SIG_Z[set.item], iconImg = icon ? "<img class='bg-itemicon' data-tk='bg-itemicon' src='" + icon + "' alt='' draggable='false'>" : "";
 	h += "<div class='bg-item' data-tip='" + bgEsc(itemDesc) + "'>" +
 		(sigZ ? "<div class='bg-iconcol'>" + iconImg + bgZAllBox(species, label, set) + "</div>" : iconImg) +
-		"<div class='bg-itemtext'>" + bgItemName(set.item) + (sigZ ? "" : bgZAllBox(species, label, set)) +
+		"<div class='bg-itemtext'>" + bgItemName(set.item) + (sigZ ? "" : bgZAllBox(species, label, set)) + bgMegaBox(species, label, shown) +
 		(sig || summary || bgEditing ? bgEd("small", "bg-itsum", "is:" + (set.item || ""), sig || summary, false) : "") + "</div></div>";
 	h += "<div class='bg-natrow'>" + bgEd("div", "bg-natname", "natn:" + label + ":" + species, set.nature || "Hardy", true)
 		.replace("<div ", "<div data-tip='" + bgEsc(bgNatureTip(set.nature)) + "' ") +
@@ -473,7 +511,7 @@ function bgCard(n, species, label, set, info) {
 		var mv = (set.moves || [])[slot];
 		var drag = bgEditing ? "<span class='bg-drag' draggable='true' title='Drag to move'>&#10303;</span>" : "";
 		if (!mv) { h += "<div class='bg-move bg-empty' data-slot='" + slot + "'>" + drag + "—</div>"; return; }
-		var md = moves[mv] || {}, type = bgMoveType(species, set, mv, md.type || "Normal");
+		var md = moves[mv] || {}, type = bgMoveType(form, set, mv, md.type || "Normal");
 		var ai = REMIX_MOVE_AI_BP[mv], bp = ai ? ai[0] : 0, boosted = ai && ai[0] !== ai[1];
 		var fp = mv === "Fling" && set.item && md.remix && md.remix.flingPower && md.remix.flingPower[set.item];
 		if (fp) { bp = fp; boosted = false; }
@@ -590,7 +628,8 @@ function plHeader(t) {
 
 // Simple / Stats / Moves cards: nickname, types, flavor line, art (+ stat bars, + move names)
 function plCard(n, c, mode) {
-	var p = pokedex[c.species] || {}, types = p.types || [], k = c.species + "|" + c.label, part = PL_PARTS[mode] || {};
+	var shown = bgShown(c.species, c.label, c.set);
+	var p = pokedex[shown.species] || {}, types = p.types || [], k = c.species + "|" + c.label, part = PL_PARTS[mode] || {};
 	// nickname: typed here, else the imported one (kept with the set), else the species
 	var nick = plGet("nick", k, c.set.nickname || c.species);
 	var h = "<div class='bg-card pl-card'>";
@@ -602,7 +641,7 @@ function plCard(n, c, mode) {
 	// stat bars sit inside the bottom of the art box, behind the art: 200 reaches a quarter of the way up
 	// held item: just its icon in the art's top corner (hover for the name and effect)
 	var itemIcon = part.item && c.set.item ? remixItemIcon(c.set.item) : "";
-	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(c.species) +
+	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(shown.species) + bgMegaBox(c.species, c.label, shown, "pl-mega") +
 		(itemIcon ? "<img class='pl-itemcorner' src='" + itemIcon + "' alt='' draggable='false' data-tip='" +
 			bgEsc(c.set.item + ": " + (REMIX_ITEM_DESCS[c.set.item] || "")) + "'>" : "") +
 		(part.bars && p.bs ? "<div class='pl-artbars'>" + bgBars(p.bs, 200) + "</div>" : "") + "</div>";
@@ -614,7 +653,7 @@ function plCard(n, c, mode) {
 		h += "<div class='bg-moves pl-moves'>" + [0, 1, 2, 3].map(function (i) {
 			var mv = (c.set.moves || [])[i];
 			if (!mv) return "<div class='bg-move bg-empty'>&mdash;</div>";
-			var type = bgMoveType(c.species, c.set, mv, (moves[mv] || {}).type || "Normal");
+			var type = bgMoveType(shown.species, shown.set, mv, (moves[mv] || {}).type || "Normal");
 			return "<div class='bg-move bg-t-" + bgEsc(type) + "' data-tip='" + bgEsc(REMIX_MOVE_DESCS[mv] || "") + "'><b class='bg-mvtop bg-fit'>" + bgEsc(mv) + "</b></div>";
 		}).join("") + "</div>";
 	}
@@ -649,7 +688,7 @@ $(document).on("click", "#bg-row .pl-saveimg", function () {
 	btn.prop("disabled", true).text("Saving...");
 	plLoadShot(function () {
 		window.html2canvas(panel, {backgroundColor: "#000", useCORS: true, scale: 2,
-			ignoreElements: function (el) { return el.classList && (el.classList.contains("pl-artswap") || el.classList.contains("pl-artreset")); }
+			ignoreElements: function (el) { return el.classList && (el.classList.contains("pl-artswap") || el.classList.contains("pl-artreset") || el.classList.contains("bg-mega")); }
 		}).then(function (cv) {
 			var a = document.createElement("a");
 			a.download = (plGet("top", "title", "Player's Team") || "team").replace(/[^\w -]+/g, "").trim() + ".png";
