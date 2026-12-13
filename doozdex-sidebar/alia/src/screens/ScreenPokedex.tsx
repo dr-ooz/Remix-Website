@@ -1403,8 +1403,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               </div>
             </Show>
             <Show when={evoLines() && !singles() && order() === "num"}>
-                <div class="mt-0.5 text-[11px] leading-tight font-normal">
-                  <span class={MARK_NEW}>New Pokémon</span> <span class="text-white/50">·</span> <span class={MARK_JOINED}>Had no evolution line before</span>
+                <div class="mt-0.5 text-[min(11px,2.8vw)] whitespace-nowrap leading-tight font-normal">
+                  <span class="whitespace-nowrap text-white/80"><span class={MARK_NEW}>Bold</span> = new Pokémon</span> <span class="text-white/50">·</span> <span class="whitespace-nowrap text-white/80"><span class={MARK_JOINED}>Italics + underline</span> = had no evo line before</span>
                 </div>
             </Show>
             <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
