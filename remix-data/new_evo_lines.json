@@ -86,18 +86,7 @@
    "lines": [
     {"mons": [ "Persian", "Persian-Mega" ]},
     {"mons": [ "Kingler", "Kingler-Mega" ]},
-    {"mons": [ "Snorlax", "Snorlax-Mega" ]},
-    {"mons": [ "Dragonite", "Dragonite-Mega" ]},
-    {"mons": [ "Froslass", "Froslass-Mega" ]},
-    {"mons": [ "Scolipede", "Scolipede-Mega" ]},
-    {"mons": [ "Eelektross", "Eelektross-Mega" ]},
-    {"mons": [ "Chesnaught", "Chesnaught-Mega" ]},
-    {"mons": [ "Delphox", "Delphox-Mega" ]},
-    {"mons": [ "Greninja", "Greninja-Mega" ]},
-    {"mons": [ "Barbaracle", "Barbaracle-Mega" ]},
-    {"mons": [ "Dragalge", "Dragalge-Mega" ]},
-    {"mons": [ "Malamar", "Malamar-Mega" ]},
-    {"mons": [ "Drampa", "Drampa-Mega" ]}
+    {"mons": [ "Snorlax", "Snorlax-Mega" ]}
    ]
   },
   {
