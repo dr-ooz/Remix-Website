@@ -1,137 +1,778 @@
 {
  "_readme": "New Evo Lines filter in the sidebar (Dooz's list, 2026-12-13; sections + order worked out from it: normal lines first in dex order, then legends and Ultra Beasts in the same categories). group = the whole dex-board group that Pokemon is in; mons = exactly these; needs = the line shows once that Pokemon is on the site. newPreEvo = had no pre-evolution in vanilla and has one now (form lines: one per species that works like it has one) (not counting brand new species). newEvo = single-stage in vanilla (no pre-evolution, no evolution) and it evolves now. Both count in the number on top.",
  "_stillSingle": "single-stage Pokemon that still have no pre-evolution and no evolution (a name that is also in a newPreEvo stops counting)",
- "stillSingle": ["Farfetch’d", "Girafarig", "Smeargle", "Delibird", "Spinda", "Kecleon", "Sableye", "Mawile", "Relicanth", "Chatot", "Stunfisk", "Furfrou", "Hawlucha", "Klefki", "Oricorio", "Comfey", "Komala", "Mimikyu", "Spiritomb", "Kyurem", "Regigigas"],
+ "stillSingle": [
+  "Farfetch’d",
+  "Girafarig",
+  "Smeargle",
+  "Delibird",
+  "Spinda",
+  "Kecleon",
+  "Sableye",
+  "Mawile",
+  "Relicanth",
+  "Chatot",
+  "Stunfisk",
+  "Furfrou",
+  "Hawlucha",
+  "Klefki",
+  "Oricorio",
+  "Comfey",
+  "Komala",
+  "Mimikyu",
+  "Spiritomb",
+  "Kyurem",
+  "Regigigas"
+ ],
  "_singleForms": "single-stage Pokemon whose Megas / forms are listed under them (Furfrou's fold into a dropdown)",
- "singleForms": ["Sableye", "Mawile", "Furfrou", "Oricorio"],
+ "singleForms": [
+  "Sableye",
+  "Mawile",
+  "Furfrou",
+  "Oricorio"
+ ],
  "sections": [
   {
-   "label": "New pre-evolutions",
+   "label": "New evolution lines",
    "lines": [
-    {"group": "Wackitt", "newPreEvo": [ "Tauros", "Cryogonal" ]},
-    {"group": "Miltick", "newPreEvo": [ "Miltank" ]},
-    {"group": "Pindle", "newPreEvo": [ "Pinsir", "Heracross" ]},
-    {"group": "Scnypper", "newPreEvo": [ "Scyther" ]},
-    {"group": "Kangakid", "newPreEvo": [ "Kangaskhan" ]},
-    {"group": "Primora", "newPreEvo": [ "Lapras", "Tropius" ]},
-    {"group": "Pupulse", "newPreEvo": [ "Jolbeat", "Fluibeat" ]},
-    {"group": "Alibite", "newPreEvo": [ "Zangoose", "Seviper" ]},
-    {"group": "Lunare", "newPreEvo": [ "Absol" ]},
-    {"group": "Snagghoul", "newPreEvo": [ "Dhelmise" ]}
+    {
+     "group": "Wackitt",
+     "newPreEvo": [
+      "Tauros",
+      "Cryogonal"
+     ],
+     "title": "Wackitt",
+     "note": "Split evolution: Wackitt can become Tauros or Cryogonal."
+    },
+    {
+     "group": "Miltick",
+     "newPreEvo": [
+      "Miltank"
+     ],
+     "title": "Miltick",
+     "note": "New pre-evolution: Miltick evolves into Miltank."
+    },
+    {
+     "group": "Pindle",
+     "newPreEvo": [
+      "Pinsir",
+      "Heracross"
+     ],
+     "title": "Pindle",
+     "note": "Split evolution: Pindle evolves into Herakuna, then Herakuna can become Pinsir or Heracross."
+    },
+    {
+     "group": "Scnypper",
+     "newPreEvo": [
+      "Scyther"
+     ],
+     "title": "Scnypper",
+     "note": "New pre-evolution: Scnypper evolves into Scyther, then Scizor."
+    },
+    {
+     "group": "Kangakid",
+     "newPreEvo": [
+      "Kangaskhan"
+     ],
+     "title": "Kangakid",
+     "note": "New pre-evolution: Kangakid evolves into Kangaskhan."
+    },
+    {
+     "group": "Primora",
+     "newPreEvo": [
+      "Lapras",
+      "Tropius"
+     ],
+     "title": "Primora",
+     "note": "Split evolution: Primora can become Aurorus, Lapras or Tropius."
+    },
+    {
+     "group": "Pupulse",
+     "newPreEvo": [
+      "Jolbeat",
+      "Fluibeat"
+     ],
+     "title": "Pupulse",
+     "note": "Split evolution: Pupulse can become Jolbeat, Fluibeat or Vitabeat."
+    },
+    {
+     "group": "Alibite",
+     "newPreEvo": [
+      "Zangoose",
+      "Seviper"
+     ],
+     "title": "Alibite",
+     "note": "Split evolution: Alibite can become Zangoose or Seviper."
+    },
+    {
+     "group": "Lunare",
+     "newPreEvo": [
+      "Absol"
+     ],
+     "title": "Lunare",
+     "note": "New pre-evolution: Lunare evolves into Absol."
+    },
+    {
+     "group": "Snagghoul",
+     "newPreEvo": [
+      "Dhelmise"
+     ],
+     "title": "Snagghoul",
+     "note": "New pre-evolution: Snagghoul evolves into Dhelmise."
+    },
+    {
+     "group": "Chimpeace",
+     "newPreEvo": [
+      "Oranguru",
+      "Passimian"
+     ],
+     "title": "Chimpeace & Chimpower",
+     "note": "Chimpeace evolves into Oranguru, Chimpower evolves into Passimian. Swap between the two to pick which one you get!"
+    },
+    {
+     "group": "Paneeni",
+     "title": "Paneeni",
+     "note": "Split evolution: Paneeni can become Simisage, Simisear or Simipour."
+    },
+    {
+     "group": "Pichu",
+     "newPreEvo": [
+      "Dedenne",
+      "Togedemaru",
+      "Emolga",
+      "Pachirisu",
+      "Plusle",
+      "Minun"
+     ],
+     "title": "Pikachu",
+     "note": "Split evolution: Pichu can become Pikachu or any of the Pikaclones. Pikachu then becomes Gorochu or Raichu."
+    },
+    {
+     "group": "Combee",
+     "title": "Combee",
+     "note": "Split evolution: Combee can become Vespiquen or Beedrill."
+    },
+    {
+     "group": "Spearow",
+     "newPreEvo": [
+      "Skarmory"
+     ],
+     "title": "Spearow",
+     "note": "Split evolution: Spearow can become Fearow or Skarmory."
+    },
+    {
+     "group": "Diglett",
+     "title": "Diglett",
+     "note": "Split evolution: Diglett can become Drugtrio or Drumtrio."
+    },
+    {
+     "group": "Geodude",
+     "title": "Geodude",
+     "note": "Split evolution: Geodude can become either form of Graveler, then that form of Golem."
+    },
+    {
+     "group": "Cleffa",
+     "title": "Cleffa",
+     "note": "Split evolution: Cleffa evolves into Clefairy, then Clefairy can become Clefable or Cryptfable."
+    },
+    {
+     "group": "Spellsprout",
+     "newPreEvo": [
+      "Carnivoid"
+     ],
+     "title": "Spellsprout",
+     "note": "Split evolution: Spellsprout evolves into Weepinspell, then Weepinspell can become Victreebrew or Carnivoid."
+    },
+    {
+     "group": "Machop",
+     "newPreEvo": [
+      "Sawk",
+      "Throh"
+     ],
+     "title": "Machop",
+     "note": "Split evolution: Machop can become Machoke (then Machamp), Sawk or Throh."
+    },
+    {
+     "group": "Mime Jr.",
+     "newPreEvo": [
+      "Bouffalant",
+      "Blacephalon"
+     ],
+     "title": "Mime Jr.",
+     "note": "Split evolution: Mime Jr. can become Mr. Mime, Bouffalant or Blacephalon.",
+     "also": [
+      "Blacephalon"
+     ]
+    },
+    {
+     "group": "Tyrunt",
+     "newPreEvo": [
+      "Druddigon",
+      "Aerodactyl"
+     ],
+     "title": "Tyrunt",
+     "note": "Split evolution: Tyrunt can become Tyrantrum, Druddigon or Aerodactyl."
+    },
+    {
+     "group": "Nidoran",
+     "title": "Nidoran",
+     "note": "The two Nidoran lines are now one split evolution: Nidoran can become Nidorino (then Nidoking) or Nidorina (then Nidoqueen)."
+    },
+    {
+     "group": "Pyukumuku",
+     "newEvo": [
+      "Pyukumuku"
+     ],
+     "newPreEvo": [
+      "Qwilfish",
+      "Corsola"
+     ],
+     "title": "Pyukumuku",
+     "note": "Split evolution: Pyukumuku can become Qwilfish, Corsola or Octillery."
+    },
+    {
+     "group": "Remoraid",
+     "title": "Remoraid",
+     "note": "Split evolution: Remoraid can become Huntail or Gorebyss."
+    },
+    {
+     "group": "Unown",
+     "newEvo": [
+      "Unown"
+     ],
+     "newPreEvo": [
+      "Stantler",
+      "Sigilyph",
+      "Stakataka"
+     ],
+     "title": "Unown",
+     "note": "Split evolution: Unown can become Stantler, Sigilyph or Stakataka.",
+     "also": [
+      "Stakataka"
+     ]
+    },
+    {
+     "group": "Zigzagoon",
+     "newPreEvo": [
+      "Heatmor"
+     ],
+     "title": "Zigzagoon",
+     "note": "Split evolution: Zigzagoon can become Linoone or Heatmor."
+    },
+    {
+     "group": "Grubbin",
+     "newPreEvo": [
+      "Durant"
+     ],
+     "title": "Grubbin",
+     "note": "Split evolution: Grubbin can become Durant or Charjabug (then Vikavolt)."
+    },
+    {
+     "group": "Minior",
+     "newEvo": [
+      "Minior"
+     ],
+     "newPreEvo": [
+      "Solrock",
+      "Lunatone"
+     ],
+     "title": "Minior",
+     "note": "Split evolution: any Minior can become Solrock or Lunatone, or just stay a Minior."
+    },
+    {
+     "group": "Shellos",
+     "title": "Shellos",
+     "note": "Split evolution: Shellos can become either form of Gastrodon."
+    },
+    {
+     "group": "Cacnea",
+     "newPreEvo": [
+      "Maractus"
+     ],
+     "title": "Cacnea",
+     "note": "Split evolution: Cacnea can become Cacturne or Maractus."
+    },
+    {
+     "group": "Wishiwashi-Solo",
+     "newEvo": [
+      "Wishiwashi-Solo"
+     ],
+     "newPreEvo": [
+      "Basculin",
+      "Bruxish"
+     ],
+     "title": "Wishiwashi",
+     "note": "Split evolution: Wishiwashi can become Basculin (Red or Blue) or Bruxish."
+    },
+    {
+     "group": "Bounsweet",
+     "newPreEvo": [
+      "Bounsour"
+     ],
+     "title": "Bounsweet & Bounsour",
+     "note": "Bounsour joins the line: both Bounsweet and Bounsour evolve into Steenee, then Tsareena."
+    },
+    {
+     "group": "Venomoth",
+     "title": "Venomoth",
+     "note": "New evolution: Metapod now evolves into Venomoth."
+    },
+    {
+     "group": "Venonat",
+     "title": "Butterfree",
+     "note": "New evolution: Venonat now evolves into Butterfree."
+    },
+    {
+     "group": "Meowth-Lucky",
+     "title": "Mewlong",
+     "note": "New evolution: Meowth (Lucky) evolves into Mewlong."
+    },
+    {
+     "group": "Luvdisc",
+     "newEvo": [
+      "Luvdisc"
+     ],
+     "newPreEvo": [
+      "Alomomola"
+     ],
+     "title": "Luvdisc",
+     "note": "New evolution: Luvdisc evolves into Alomomola."
+    },
+    {
+     "group": "Burmy-Plant",
+     "title": "Burmy (Plant)",
+     "note": "New final evolution: Wormadam (Plant) evolves into Beautifly."
+    },
+    {
+     "group": "Burmy-Sand",
+     "title": "Burmy (Sand)",
+     "note": "New final evolution: Wormadam (Sand) evolves into Mothim."
+    },
+    {
+     "group": "Burmy-Snow",
+     "title": "Burmy (Snow)",
+     "note": "New final evolution: Wormadam (Snow) evolves into Vivillon."
+    },
+    {
+     "group": "Torkoal",
+     "newEvo": [
+      "Torkoal"
+     ],
+     "newPreEvo": [
+      "Turtonator"
+     ],
+     "title": "Torkoal",
+     "note": "New evolution: Torkoal evolves into Turtonator."
+    },
+    {
+     "group": "Dunsparce",
+     "newEvo": [
+      "Dunsparce"
+     ],
+     "newPreEvo": [
+      "Drampa"
+     ],
+     "title": "Dunsparce",
+     "note": "New evolution: Dunsparce evolves into Drampa."
+    }
    ]
   },
   {
-   "label": "New split evolutions",
+   "label": "Legends",
    "lines": [
-    {"group": "Chimpeace", "newPreEvo": [ "Oranguru", "Passimian" ]},
-    {"group": "Paneeni"},
-    {"group": "Pichu", "newPreEvo": [ "Dedenne", "Togedemaru", "Emolga", "Pachirisu", "Plusle", "Minun" ]},
-    {"group": "Combee"},
-    {"group": "Spearow", "newPreEvo": [ "Skarmory" ]},
-    {"group": "Diglett"},
-    {"group": "Geodude"},
-    {"group": "Cleffa"},
-    {"group": "Spellsprout", "newPreEvo": [ "Carnivoid" ]},
-    {"group": "Machop", "newPreEvo": [ "Sawk", "Throh" ]},
-    {"group": "Mime Jr.", "newPreEvo": [ "Bouffalant", "Blacephalon" ]},
-    {"group": "Tyrunt", "newPreEvo": [ "Druddigon", "Aerodactyl" ]},
-    {"group": "Nidoran"},
-    {"group": "Pyukumuku", "newEvo": [ "Pyukumuku" ], "newPreEvo": [ "Qwilfish", "Corsola" ]},
-    {"group": "Remoraid"},
-    {"group": "Unown", "newEvo": [ "Unown" ], "newPreEvo": [ "Stantler", "Sigilyph", "Stakataka" ]},
-    {"group": "Zigzagoon", "newPreEvo": [ "Heatmor" ]},
-    {"group": "Grubbin", "newPreEvo": [ "Durant" ]},
-    {"group": "Minior", "newEvo": [ "Minior" ], "newPreEvo": [ "Solrock", "Lunatone" ]},
-    {"group": "Shellos"},
-    {"group": "Cacnea", "newPreEvo": [ "Maractus" ]},
-    {"group": "Wishiwashi-Solo", "newEvo": [ "Wishiwashi-Solo" ], "newPreEvo": [ "Basculin", "Bruxish" ]},
-    {"group": "Bounsweet", "newPreEvo": [ "Bounsour" ]}
-   ]
-  },
-  {
-   "label": "New evolutions",
-   "lines": [
-    {"group": "Venomoth"},
-    {"group": "Venonat"},
-    {"group": "Meowth-Lucky"},
-    {"group": "Luvdisc", "newEvo": [ "Luvdisc" ], "newPreEvo": [ "Alomomola" ]},
-    {"group": "Burmy-Plant"},
-    {"group": "Burmy-Sand"},
-    {"group": "Burmy-Snow"},
-    {"group": "Torkoal", "newEvo": [ "Torkoal" ], "newPreEvo": [ "Turtonator" ]},
-    {"group": "Dunsparce", "newEvo": [ "Dunsparce" ], "newPreEvo": [ "Drampa" ]}
-   ]
-  },
-  {
-   "label": "Legends: New pre-evolutions",
-   "lines": [
-    {"group": "Avicero", "newPreEvo": [ "Articuno", "Zapdos", "Moltres" ]},
-    {"mons": [ "Regiflow-Mud", "Regirock", "Regiflow-Water", "Regice", "Regiflow-Lava", "Registeel" ], "newPreEvo": [ "Regirock", "Regice", "Registeel" ]},
-    {"group": "Georupt-Magma", "newPreEvo": [ "Heatran" ]},
-    {"group": "Georupt-Steam", "newPreEvo": [ "Volcanion" ]},
-    {"group": "Achroma", "newPreEvo": [ "Genesect", "Magearna" ]},
-    {"needs": "Fawncer", "mons": [ "Fawncer", "Cobalion", "Terrakion", "Virizion", "Keldeo", "Keldeo-Resolute" ], "newPreEvo": [ "Cobalion", "Terrakion", "Virizion", "Keldeo" ]},
-    {"needs": "Kamini", "mons": [ "Kamini", "Tornadus", "Tornadus-Therian", "Thundurus", "Thundurus-Therian", "Landorus", "Landorus-Therian" ], "newPreEvo": [ "Tornadus", "Thundurus", "Landorus" ]},
-    {"needs": "Somnia", "mons": [ "Somnia", "Cresselia", "Darkrai" ], "newPreEvo": [ "Cresselia", "Darkrai" ]},
-    {"group": "Tapu Bibi", "newPreEvo": [ "Tapu Koko", "Tapu Lele", "Tapu Bulu", "Tapu Fini" ]},
-    {"group": "Neurego", "newPreEvo": [ "Nihilego" ]},
-    {"group": "Chrysalyx", "newPreEvo": [ "Pheromosa", "Buzzwole" ]},
-    {"group": "Guzzleon", "newPreEvo": [ "Guzzlord" ]}
-   ]
-  },
-  {
-   "label": "Legends: New split evolutions",
-   "lines": [
-    {"group": "Smoochum", "newPreEvo": [ "Meloetta-Pirouette" ]},
-    {"mons": [ "Jolteon", "Umbreon", "Espeon", "Raikou" ], "newPreEvo": [ "Raikou" ]},
-    {"mons": [ "Flareon", "Leafeon", "Entei" ], "newPreEvo": [ "Entei" ]},
-    {"mons": [ "Vaporeon", "Glaceon", "Sylveon", "Suicune" ], "newPreEvo": [ "Suicune" ]},
-    {"group": "Mew", "newEvo": [ "Mew" ], "newPreEvo": [ "Mewtwo", "Celebi", "Jirachi", "Uxie", "Mesprit", "Azelf", "Victini", "Marshadow" ]},
-    {"group": "Taillow", "newPreEvo": [ "Latios", "Latias" ]},
-    {"group": "Zorua", "newPreEvo": [ "Zeraora" ]},
-    {"group": "Cosmog", "newPreEvo": [ "Necrozma" ]},
-    {"group": "Ditto", "newEvo": [ "Ditto" ], "newPreEvo": [ "Xurkitree", "Celesteela", "Kartana" ]},
-    {"group": "Blacephalon"},
-    {"group": "Stakataka"}
-   ]
-  },
-  {
-   "label": "Legends: New evolutions",
-   "lines": [
-    {"group": "Phione", "newEvo": [ "Phione" ], "newPreEvo": [ "Manaphy" ]},
-    {"group": "Carbink", "newEvo": [ "Carbink" ], "newPreEvo": [ "Diancie" ]}
+    {
+     "group": "Avicero",
+     "newPreEvo": [
+      "Articuno",
+      "Zapdos",
+      "Moltres"
+     ],
+     "title": "Avicero",
+     "note": "Split evolution: Avicero can become Articuno, Zapdos or Moltres."
+    },
+    {
+     "mons": [
+      "Regiflow-Mud",
+      "Regirock",
+      "Regiflow-Water",
+      "Regice",
+      "Regiflow-Lava",
+      "Registeel"
+     ],
+     "newPreEvo": [
+      "Regirock",
+      "Regice",
+      "Registeel"
+     ],
+     "title": "Regiflow",
+     "note": "Change Regiflow's form to pick your Regi: Mud becomes Regirock, Water becomes Regice, Lava becomes Registeel."
+    },
+    {
+     "newPreEvo": [
+      "Heatran",
+      "Volcanion"
+     ],
+     "title": "Georupt",
+     "note": "Change Georupt's form to pick its evolution: Magma becomes Heatran, Steam becomes Volcanion.",
+     "mons": [
+      "Georupt-Magma",
+      "Heatran",
+      "Georupt-Steam",
+      "Volcanion"
+     ]
+    },
+    {
+     "group": "Achroma",
+     "newPreEvo": [
+      "Genesect",
+      "Magearna"
+     ],
+     "title": "Achroma",
+     "note": "Split evolution: Achroma can become Genesect or Magearna."
+    },
+    {
+     "needs": "Fawncer",
+     "mons": [
+      "Fawncer",
+      "Cobalion",
+      "Terrakion",
+      "Virizion",
+      "Keldeo",
+      "Keldeo-Resolute"
+     ],
+     "newPreEvo": [
+      "Cobalion",
+      "Terrakion",
+      "Virizion",
+      "Keldeo"
+     ],
+     "title": "Fawncer",
+     "note": "Split evolution: Fawncer can become Cobalion, Terrakion, Virizion or Keldeo."
+    },
+    {
+     "needs": "Kamini",
+     "mons": [
+      "Kamini",
+      "Tornadus",
+      "Tornadus-Therian",
+      "Thundurus",
+      "Thundurus-Therian",
+      "Landorus",
+      "Landorus-Therian"
+     ],
+     "newPreEvo": [
+      "Tornadus",
+      "Thundurus",
+      "Landorus"
+     ],
+     "title": "Kamini",
+     "note": "Split evolution: Kamini can become Tornadus, Thundurus or Landorus."
+    },
+    {
+     "needs": "Somnia",
+     "mons": [
+      "Somnia",
+      "Cresselia",
+      "Darkrai"
+     ],
+     "newPreEvo": [
+      "Cresselia",
+      "Darkrai"
+     ],
+     "title": "Somnia",
+     "note": "Split evolution: Somnia can become Cresselia or Darkrai."
+    },
+    {
+     "group": "Tapu Bibi",
+     "newPreEvo": [
+      "Tapu Koko",
+      "Tapu Lele",
+      "Tapu Bulu",
+      "Tapu Fini"
+     ],
+     "title": "Tapu Bibi",
+     "note": "Split evolution: Tapu Bibi can become any of the four Tapus."
+    },
+    {
+     "group": "Neurego",
+     "newPreEvo": [
+      "Nihilego"
+     ],
+     "title": "Neurego",
+     "note": "New pre-evolution: Neurego evolves into Nihilego."
+    },
+    {
+     "group": "Chrysalyx",
+     "newPreEvo": [
+      "Pheromosa",
+      "Buzzwole"
+     ],
+     "title": "Chrysalyx",
+     "note": "Split evolution: Chrysalyx can become Pheromosa or Buzzwole."
+    },
+    {
+     "group": "Guzzleon",
+     "newPreEvo": [
+      "Guzzlord"
+     ],
+     "title": "Guzzleon",
+     "note": "New pre-evolution: Guzzleon evolves into Guzzlord."
+    },
+    {
+     "group": "Smoochum",
+     "newPreEvo": [
+      "Meloetta-Pirouette"
+     ],
+     "title": "Smoochum",
+     "note": "Split evolution: Smoochum can become Jynx or Meloetta."
+    },
+    {
+     "mons": [
+      "Jolteon",
+      "Umbreon",
+      "Espeon",
+      "Raikou"
+     ],
+     "newPreEvo": [
+      "Raikou"
+     ],
+     "title": "Raikou",
+     "note": "Jolteon, Umbreon and Espeon can each evolve into Raikou."
+    },
+    {
+     "mons": [
+      "Flareon",
+      "Leafeon",
+      "Entei"
+     ],
+     "newPreEvo": [
+      "Entei"
+     ],
+     "title": "Entei",
+     "note": "Flareon and Leafeon can each evolve into Entei."
+    },
+    {
+     "mons": [
+      "Vaporeon",
+      "Glaceon",
+      "Sylveon",
+      "Suicune"
+     ],
+     "newPreEvo": [
+      "Suicune"
+     ],
+     "title": "Suicune",
+     "note": "Vaporeon, Glaceon and Sylveon can each evolve into Suicune."
+    },
+    {
+     "group": "Mew",
+     "newEvo": [
+      "Mew"
+     ],
+     "newPreEvo": [
+      "Mewtwo",
+      "Celebi",
+      "Jirachi",
+      "Uxie",
+      "Mesprit",
+      "Azelf",
+      "Victini",
+      "Marshadow"
+     ],
+     "title": "Mew",
+     "note": "Split evolution: Mew's unstable DNA lets it become Mewtwo or one of many other Mythical and Legendary Pokémon!",
+     "also": [
+      "Celebi",
+      "Jirachi",
+      "Uxie",
+      "Mesprit",
+      "Azelf",
+      "Victini",
+      "Marshadow"
+     ]
+    },
+    {
+     "group": "Taillow",
+     "newPreEvo": [
+      "Latios",
+      "Latias"
+     ],
+     "title": "Taillow",
+     "note": "Split evolution: Taillow evolves into Swellow, then Swellow can become Latios or Latias."
+    },
+    {
+     "group": "Zorua",
+     "newPreEvo": [
+      "Zeraora"
+     ],
+     "title": "Zorua",
+     "note": "Split evolution: Zorua can become Zoroark or Zeraora."
+    },
+    {
+     "group": "Cosmog",
+     "newPreEvo": [
+      "Necrozma"
+     ],
+     "title": "Cosmog",
+     "note": "Split evolution: Cosmoem can now become Necrozma too, next to Solgaleo and Lunala."
+    },
+    {
+     "group": "Ditto",
+     "newEvo": [
+      "Ditto"
+     ],
+     "newPreEvo": [
+      "Xurkitree",
+      "Celesteela",
+      "Kartana"
+     ],
+     "title": "Ditto",
+     "note": "Split evolution: Ditto can become Xurkitree, Celesteela or Kartana."
+    },
+    {
+     "group": "Phione",
+     "newEvo": [
+      "Phione"
+     ],
+     "newPreEvo": [
+      "Manaphy"
+     ],
+     "title": "Phione",
+     "note": "New evolution: Phione evolves into Manaphy."
+    },
+    {
+     "group": "Carbink",
+     "newEvo": [
+      "Carbink"
+     ],
+     "newPreEvo": [
+      "Diancie"
+     ],
+     "title": "Carbink",
+     "note": "New evolution: Carbink evolves into Diancie."
+    }
    ]
   },
   {
    "label": "Forms that work like evolutions",
    "sub": "They change form as you progress",
    "lines": [
-    {"group": "Raticate"},
-    {"group": "Floette", "newPreEvo": [ "Floette-Eternal" ]},
-    {"group": "Rotom", "newPreEvo": [ "Rotom" ]},
-    {"group": "Castform", "newPreEvo": [ "Castform" ]},
-    {"group": "Deoxys", "newPreEvo": [ "Deoxys" ]},
-    {"group": "Shaymin", "newPreEvo": [ "Shaymin-Sky" ]},
-    {"group": "Zygarde-Core", "newPreEvo": [ "Zygarde-Complete" ]},
-    {"group": "Hoopa", "newPreEvo": [ "Hoopa-Unbound" ]}
+    {
+     "group": "Raticate",
+     "title": "Raticate",
+     "note": "Raticate changes into its Plague form.",
+     "detail": "It needs to be Lv. 40 and hold Black Sludge."
+    },
+    {
+     "group": "Floette",
+     "newPreEvo": [
+      "Floette-Eternal"
+     ],
+     "title": "Floette",
+     "note": "Floette can awaken into Eternal Floette instead of evolving into Florges.",
+     "detail": "It unlocks at Lv. 40."
+    },
+    {
+     "group": "Rotom",
+     "newPreEvo": [
+      "Rotom"
+     ],
+     "title": "Rotom",
+     "note": "Rotom grows into its appliance forms."
+    },
+    {
+     "group": "Castform",
+     "newPreEvo": [
+      "Castform"
+     ],
+     "title": "Castform",
+     "note": "Castform changes form with the weather."
+    },
+    {
+     "group": "Deoxys",
+     "newPreEvo": [
+      "Deoxys"
+     ],
+     "title": "Deoxys",
+     "note": "Deoxys changes between its Attack, Defense and Speed forms."
+    },
+    {
+     "group": "Shaymin",
+     "newPreEvo": [
+      "Shaymin-Sky"
+     ],
+     "title": "Shaymin",
+     "note": "Shaymin awakens into its Sky form.",
+     "detail": "It unlocks at Lv. 40."
+    },
+    {
+     "group": "Zygarde-Core",
+     "newPreEvo": [
+      "Zygarde-Complete"
+     ],
+     "title": "Zygarde",
+     "note": "Zygarde builds itself up from Core to 10%, 50% and Complete."
+    },
+    {
+     "group": "Hoopa",
+     "newPreEvo": [
+      "Hoopa-Unbound"
+     ],
+     "title": "Hoopa",
+     "note": "Hoopa changes into Hoopa Unbound."
+    }
    ]
   },
   {
    "label": "New Mega Evolutions",
    "lines": [
-    {"mons": [ "Persian", "Persian-Mega" ]},
-    {"mons": [ "Kingler", "Kingler-Mega" ]},
-    {"mons": [ "Snorlax", "Snorlax-Mega" ]}
+    {
+     "mons": [
+      "Persian",
+      "Persian-Mega"
+     ],
+     "title": "Persian",
+     "note": "Persian can now Mega Evolve."
+    },
+    {
+     "mons": [
+      "Kingler",
+      "Kingler-Mega"
+     ],
+     "title": "Kingler",
+     "note": "Kingler can now Mega Evolve."
+    },
+    {
+     "mons": [
+      "Snorlax",
+      "Snorlax-Mega"
+     ],
+     "title": "Snorlax",
+     "note": "Snorlax can now Mega Evolve."
+    }
    ]
   },
   {
    "label": "Lines that lost a member",
    "sub": "Silcoon/Beautifly, Pidgeotto and Klang",
    "lines": [
-    {"group": "Wurmple"},
-    {"group": "Pidgey"},
-    {"group": "Klink"}
+    {
+     "group": "Wurmple",
+     "title": "Dustox",
+     "note": "Silcoon and Beautifly left the line, so Wurmple always becomes Cascoon, then Dustox."
+    },
+    {
+     "group": "Pidgey",
+     "title": "Pidgeot",
+     "note": "Pidgeotto left the line: Pidgey evolves straight into Pidgeot."
+    },
+    {
+     "group": "Klink",
+     "title": "Klinklang",
+     "note": "Klang left the line: Klink evolves straight into Klinklang."
+    }
    ]
   }
- ]
+ ],
+ "_lines": "group = dex-board group, mons = exact names, needs = shows once that Pokemon is on the site; title ('The X Line') + note = the compact card; detail = added to the note once the whole family is revealed; also = other families' Pokemon drawn in the card (and listed under it)"
 }

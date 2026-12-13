@@ -30,9 +30,11 @@ type PokemonRowItem =
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number; total?: number }
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
   | { type: "seasons" }
-  | { type: "evonote"; note: number };
+  | { type: "evonote"; note: number }
+  | { type: "evocard"; key: string; title: string; note: string; family: PokemonData[]; mons: PokemonData[]; open: boolean; famStart?: boolean }; // mons: the ones that match the other filters
 const ITEM_HEAD_H = 80; // an item's row: its icon (72px) + its name and up to 4 lines of its in-game description
 const ITEM_HOW_H = 14; // px: the extra line under the name ("Summons Grassy Terrain when hit")
+const CARD_H = 62; // a compact evolution line: its title + minisprites (+ 13px per line of its note)
 const FORMS_H = 26; // the "show / hide forms" row under Furfrou / Minior (open: just the label)
 const FORMS_STRIP_H = 40; // folded: the hidden forms' minisprites side by side under the label
 // Seasonal Spirit box under Sawsbuck (looks like a folded forms row, but doesn't open): the seasons the rows don't show
@@ -86,6 +88,27 @@ const miniScale = (p: PokemonData) => {
   const [top, bottom] = (p as any).spriteY ?? [0, 30];
   const size = (bottom - top) * (SPRITE_SIZE[nameToId(p.name)] ?? 1) / 30;
   return Math.min(1, Math.max(0.55, Math.pow(size, 0.6)));
+};
+// one minisprite cut to its drawing, standing on the bottom of its cell
+const MiniSprite = (props: { p: PokemonData }) => {
+  const [top, bottom] = (props.p as any).spriteY ?? [0, 30];
+  const w = (props.p as any).spriteW ?? 40, h = bottom - top;
+  return (
+    <div class="flex h-full w-full items-end justify-center [container-type:size]">
+      <div
+        class="-scale-x-100"
+        style={{
+          width: `min(100cqw, ${(miniScale(props.p) * 100 * w) / h}cqh)`,
+          "aspect-ratio": `${w} / ${h}`,
+          "background-image": `url(/calcsprites/${spriteFile(props.p)}.png)`,
+          "background-size": `100% ${(3000 / h).toFixed(3)}%`,
+          "background-position": `0 ${h < 30 ? ((100 * top) / (30 - h)).toFixed(3) : 0}%`,
+          "background-repeat": "no-repeat",
+          "image-rendering": "pixelated",
+        }}
+      />
+    </div>
+  );
 };
 // Battle Armor and Oblivious are the same ability in Remix (crit immunity): each search lists the other too
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
@@ -154,6 +177,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const [evoLines, setEvoLinesRaw] = createSignal(false);
   // New Evo Lines: clicking the "leaves only X" line lists those Pokemon instead of the lines
   const [singles, setSingles] = createSignal(false);
+  // New Evo Lines: one small card per line (its name, minisprites, how it works; a click opens its full rows) or every row
+  const [evoCompact, setEvoCompactRaw] = createSignal((() => { try { return localStorage.getItem("dzEvoCompact") !== "0"; } catch { return true; } })());
+  const setEvoCompact = (v: boolean) => { setEvoCompactRaw(v); try { localStorage.setItem("dzEvoCompact", v ? "1" : "0"); } catch { /* private mode */ } };
+  const [cardOpen, setCardOpen] = createSignal<Record<string, boolean>>({});
   const setEvoLines = (v: boolean) => { setEvoLinesRaw(v); setSingles(false); };
   // New Evo Lines: each section's lines as lists of Pokemon names (remix-data/new_evo_lines.json)
   const evoSections = createMemo(() => {
@@ -162,13 +189,21 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return NEW_EVO_SECTIONS.map((s) => ({
       ...s,
       lines: s.lines.filter((l) => !l.needs || byName.has(l.needs)).map((l) => {
-        if (l.mons) return l.mons.filter((n) => byName.has(n));
+        const also = (l.also ?? []).filter((n) => byName.has(n));
+        const line = (names: string[]) => {
+          const mons = [...names, ...also];
+          // a secret Pokemon in the line: neither the title nor the note may name it
+          const hidden = also.length < (l.also?.length ?? 0) || (l.mons ?? []).some((n) => !byName.has(n)) || mons.some((n) => (byName.get(n) as any).secret);
+          const told = !!l.detail && !mons.some((n) => (byName.get(n) as any).unrevealed);
+          return { mons, title: hidden ? "???" : l.title, note: hidden ? "Not revealed yet!" : l.note + (told ? ` ${l.detail}` : "") };
+        };
+        if (l.mons) return line(l.mons.filter((n) => byName.has(n)));
         const fam = (byName.get(l.group!) as any)?.family;
-        return fam == null ? [] : all.filter((p) => (p as any).family === fam).sort((a, b) => (a as any).dexOrder - (b as any).dexOrder).map((p) => p.name);
-      }).filter((l) => l.length),
+        return line(fam == null ? [] : all.filter((p) => (p as any).family === fam).sort((a, b) => (a as any).dexOrder - (b as any).dexOrder).map((p) => p.name));
+      }).filter((l) => l.mons.length),
     }));
   });
-  const evoNames = createMemo(() => new Set(evoSections().flatMap((s) => s.lines.flat())));
+  const evoNames = createMemo(() => new Set(evoSections().flatMap((s) => s.lines.flatMap((l) => l.mons))));
   const [hideBase, setHideBase] = createSignal(false);
   const itemInfo = useItemInfo();
   const abilityDescs = useAbilityDescs();
@@ -334,7 +369,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     // folded forms (Minior / Furfrou) still count
     const shown = [...new Set(rows.flatMap((r) =>
       r.type === "item" ? ((r as any).extra ? [] : [(r as any).data as PokemonData]) : r.type === "forms" && !r.open ? r.mons
-        : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
+        : r.type === "evocard" ? r.mons : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
     // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
     const species = new Set(shown.map((p) => (!(p as any).secret && (p as any).baseSpecies) || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
     if (!pd) return { mons: shown.length, species, lines: 0 };
@@ -723,11 +758,18 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     } else if (evoLines() && or === "num" && rows.every((r) => r.type === "item")) {
       const byName = new Map(rows.map((r) => [(r as any).data.name as string, (r as any).data as PokemonData]));
       rows = evoSections().flatMap((s) => {
-        const lines = s.lines.map((l) => l.map((n) => byName.get(n)).filter(Boolean) as PokemonData[]).filter((l) => l.length);
+        const lines = s.lines.map((l) => ({ ...l, mons: l.mons.map((n) => byName.get(n)).filter(Boolean) as PokemonData[], names: l.mons })).filter((l) => l.mons.length);
         if (!lines.length) return [];
         const count = `${lines.length} line${lines.length === 1 ? "" : "s"}`;
         return [{ type: "header", label: s.label, sub: s.sub ?? count } as PokemonRowItem,
-          ...lines.flatMap((l, k) => l.map((p, i) => ({ type: "item", data: p, famStart: k > 0 && i === 0 }) as PokemonRowItem))];
+          ...lines.flatMap((l, k) => {
+            const items = l.mons.map((p, i) => ({ type: "item", data: p, famStart: !evoCompact() && k > 0 && i === 0 }) as PokemonRowItem);
+            if (!evoCompact()) return items;
+            const key = `${s.label}|${l.names[0]}`, open = !!cardOpen()[key];
+            const card = { type: "evocard", key, title: l.title, note: l.note, mons: l.mons, open, famStart: k > 0,
+              family: l.names.map((n) => data[nameToId(n)] ?? byName.get(n)).filter(Boolean) } as PokemonRowItem;
+            return open ? [card, ...items] : [card];
+          })];
       });
     }
 
@@ -860,8 +902,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const i = Math.max(at("Sawsbuck"), at("Deerling"));
       if (i >= 0) rows = [...rows.slice(0, i + 1), { type: "seasons" }, ...rows.slice(i + 1)];
     }
-    // evolution notes: under the last listed member of their line
-    EVO_NOTES.forEach((n, k) => {
+    // evolution notes: under the last listed member of their line (New Evo Lines says it on each line's card and lists them in the line itself)
+    if (!(evoLines() && !singles() && or === "num")) EVO_NOTES.forEach((n, k) => {
       if (n.mons.some((m) => !data[m])) return; // it would name a secret Pokemon
       const fam = (Object.values(data).find((p) => p.name === n.after) as any)?.family;
       if (fam == null) return;
@@ -901,7 +943,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // each evolution line is a white box: sides on every row of the line (Pokemon + "show forms" rows), a white top
   // where a line starts right under a section label, a white bottom where one ends before a label / the end
   // (a signature item's row + the Pokemon that hold it make one box too)
-  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms" || r?.type === "seasons" || r?.type === "evonote" || r?.type === "itemhead";
+  const inLine = (r?: PokemonRowItem) => r?.type === "item" || r?.type === "forms" || r?.type === "seasons" || r?.type === "evonote" || r?.type === "itemhead" || r?.type === "evocard";
   // rows that start a new box right under another one: the black gap + white lines go at their top
   const gapStarts = createMemo(() => {
     const rows = groupedAndSorted(), out = new Set<PokemonRowItem>();
@@ -940,23 +982,25 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   });
   let descProbe: HTMLDivElement | undefined;
   const descHeights = new Map<string, number>();
-  const descExtra = (text: string) => {
+  // how many lines a text takes at the list's real width, minus what stands beside it
+  const textLines = (text: string, less: number) => {
     const w = listW();
-    if (!w || !text) return 0;
-    const key = w + "|" + text;
+    if (!w || !text) return 1;
+    const key = `${w}|${less}|${text}`;
     if (!descHeights.has(key)) {
       if (!descProbe) {
         descProbe = document.createElement("div");
         descProbe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;font-size:11px;line-height:1.2";
         parentRef.appendChild(descProbe);
       }
-      descProbe.style.width = `${w - 116}px`; // the arrow, the icon and the gaps
+      descProbe.style.width = `${w - less}px`;
       descProbe.textContent = text;
-      descHeights.set(key, Math.ceil(Math.max(0, Math.round(descProbe.offsetHeight / 13.2) - 4) * 13.2));
+      descHeights.set(key, Math.round(descProbe.offsetHeight / 13.2));
       descProbe.textContent = "";
     }
     return descHeights.get(key)!;
   };
+  const descExtra = (text: string) => Math.ceil(Math.max(0, textLines(text, 116) - 4) * 13.2); // 116: the arrow, the icon and the gaps
 
   const virtualizer = createVirtualizer({
     get count() {
@@ -969,6 +1013,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // text-only section rows: just their text plus a few px above and below
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
+      if (t === "evocard") return CARD_H + Math.ceil(textLines(r.note, 24) * 13.2) + (r.famStart ? FAM_GAP : 0);
       return t === "itemhead" ? ITEM_HEAD_H + descExtra(r.desc) + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
@@ -1297,6 +1342,16 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 </div>
               </div>
             </Show>
+            <Show when={evoLines() && !singles() && order() === "num"}>
+              <button
+                type="button"
+                class="mx-auto mt-0.5 cursor-pointer rounded border px-1.5 text-[11px] font-normal hover:bg-white/10"
+                title={evoCompact() ? "List every Pokémon with its stats" : "One small card per evolution line"}
+                onClick={() => { setEvoCompact(!evoCompact()); setCardOpen({}); virtualizer.scrollToOffset(0); }}
+              >
+                {evoCompact() ? "Show the full list" : "Show the compact view"}
+              </button>
+            </Show>
             <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
               <div class="px-1 text-[11px] leading-tight font-normal text-amber-200/90 italic [text-wrap:balance]">
                 Abilities and moves only search the Pokémon revealed so far.
@@ -1371,6 +1426,32 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 <Pokemon data={d.data} datasetId={props.datasetId} sheetId={sheetId()!} noLine={lineEnds().has(d) || lineBox().bottom.has(d)}
                   onAbility={(a) => { setAbilityFilter((l) => put(l, a, (x) => !x, (x) => x === a)); parentRef?.scrollTo({ top: 0 }); }} />
                 <LineSides d={d} gap={(d as any).famStart} />
+              </div>
+            ) : d.type === "evocard" ? (
+              <div class="relative h-full" style={{ "padding-top": d.famStart ? `${FAM_GAP}px` : undefined }}>
+                <Show when={d.famStart}>
+                  <div class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0" style={{ height: `${FAM_GAP}px`, "z-index": 45 }} />
+                </Show>
+                <LineSides d={d} gap={d.famStart} />
+                <button
+                  type="button"
+                  class={cn("dz-evocard relative flex h-full w-full cursor-pointer flex-col items-center px-1 pt-1 text-center hover:bg-white/5", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}
+                  title={d.open ? "Fold this line away" : "Show this line in full"}
+                  onClick={() => setCardOpen((m) => ({ ...m, [d.key]: !d.open }))}
+                >
+                  <div class="absolute top-1 right-2 text-[13px] text-sky-300">{d.open ? "▾" : "▸"}</div>
+                  <div class="h-[17px] flex-none text-[13px] leading-[17px] font-bold whitespace-nowrap">The {d.title} Line</div>
+                  <div class="my-[2px] flex h-[34px] w-full flex-none items-end justify-center">
+                    <For each={d.family}>
+                      {(p) => (
+                        <div class="h-[32px] min-w-0 flex-[0_1_42px]" style={{ opacity: d.mons.some((m) => m.name === p.name) ? 1 : 0.3 }} title={p.name}>
+                          <MiniSprite p={p} />
+                        </div>
+                      )}
+                    </For>
+                  </div>
+                  <div class="w-full flex-none px-[7px] text-[11px] leading-[1.2] font-normal text-balance text-white/80">{d.note}</div>
+                </button>
               </div>
             ) : d.type === "forms" ? (
               <button
@@ -1571,30 +1652,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     <Show when={!fold().open}>
                       <div class="mt-1 flex w-full flex-wrap content-start justify-center">
                         <For each={fold().mons}>
-                          {(p) => {
-                            const [top, bottom] = (p as any).spriteY ?? [0, 30];
-                            const w = (p as any).spriteW ?? 40, h = bottom - top;
-                            return (
-                              <div
-                                class="flex min-w-0 flex-none items-end justify-center [container-type:size]"
-                                style={{ width: `${100 / NEW_GRID_COLS}%`, height: `${FORM_GRID_ROW_H}px` }}
-                                title={p.name}
-                              >
-                                <div
-                                  class="-scale-x-100"
-                                  style={{
-                                    width: `min(100cqw, ${(miniScale(p) * 100 * w) / h}cqh)`,
-                                    "aspect-ratio": `${w} / ${h}`,
-                                    "background-image": `url(/calcsprites/${spriteFile(p)}.png)`,
-                                    "background-size": `100% ${(3000 / h).toFixed(3)}%`,
-                                    "background-position": `0 ${h < 30 ? ((100 * top) / (30 - h)).toFixed(3) : 0}%`,
-                                    "background-repeat": "no-repeat",
-                                    "image-rendering": "pixelated",
-                                  }}
-                                />
-                              </div>
-                            );
-                          }}
+                          {(p) => (
+                            <div class="min-w-0 flex-none" style={{ width: `${100 / NEW_GRID_COLS}%`, height: `${FORM_GRID_ROW_H}px` }} title={p.name}>
+                              <MiniSprite p={p} />
+                            </div>
+                          )}
                         </For>
                       </div>
                     </Show>
