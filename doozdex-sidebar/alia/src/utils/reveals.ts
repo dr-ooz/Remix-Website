@@ -6,6 +6,7 @@ const V = (globalThis as any).RemixView as
   | undefined;
 export const PUBLIC_VIEW = V ? V.pub : true;
 export const masked = (n: string) => (V ? V.masked(n) : true);
+export const isSecret = (n: string) => !!V?.secret(n);
 export const inProgress = (p: PokemonData) => V?.state(p.name) === "progress";
 export const isUnrevealed = (p: any): boolean => !!p?.unrevealed;
 
