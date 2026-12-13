@@ -832,6 +832,34 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return out;
   });
 
+  // an item's row fits 4 lines of description; a longer one makes its row taller (measured at the list's real width)
+  const [listW, setListW] = createSignal(0);
+  onMount(() => {
+    setListW(parentRef.clientWidth);
+    const ro = new ResizeObserver(() => setListW(parentRef.clientWidth));
+    ro.observe(parentRef);
+    onCleanup(() => ro.disconnect());
+  });
+  let descProbe: HTMLDivElement | undefined;
+  const descHeights = new Map<string, number>();
+  const descExtra = (text: string) => {
+    const w = listW();
+    if (!w || !text) return 0;
+    const key = w + "|" + text;
+    if (!descHeights.has(key)) {
+      if (!descProbe) {
+        descProbe = document.createElement("div");
+        descProbe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;font-size:11px;line-height:1.2";
+        parentRef.appendChild(descProbe);
+      }
+      descProbe.style.width = `${w - 116}px`; // the arrow, the icon and the gaps
+      descProbe.textContent = text;
+      descHeights.set(key, Math.ceil(Math.max(0, Math.round(descProbe.offsetHeight / 13.2) - 4) * 13.2));
+      descProbe.textContent = "";
+    }
+    return descHeights.get(key)!;
+  };
+
   const virtualizer = createVirtualizer({
     get count() {
       return groupedAndSorted()?.length ?? 0;
@@ -843,12 +871,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // text-only section rows: just their text plus a few px above and below
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
-      return t === "itemhead" ? ITEM_HEAD_H + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "itemhead" ? ITEM_HEAD_H + descExtra(r.desc) + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
   // row height changes with the stat display: re-measure the list when it's switched
-  createEffect(on([statBars, groupedAndSorted], () => virtualizer.measure(), { defer: true }));
+  createEffect(on([statBars, groupedAndSorted, listW], () => virtualizer.measure(), { defer: true }));
 
   const autoCompleteList = createMemo(() => Object.keys({ ...pokedex() }).toSorted());
 
@@ -1389,7 +1417,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <Show when={(d as any).how}>
                     <div class="truncate text-[11px] leading-[1.2] italic">{(d as any).how}</div>
                   </Show>
-                  <div class="line-clamp-4 text-[11px] leading-[1.2] text-white/80">{d.desc}</div>
+                  <div class="dz-itemdesc text-[11px] leading-[1.2] text-white/80" style={{ "text-wrap": descExtra(d.desc) ? "balance" : undefined }}>{d.desc}</div>
                 </div>
               </div>
               </div>
