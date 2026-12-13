@@ -469,6 +469,15 @@ function bgMoveNote(mv, ai, doubles) {
 	return {note: eff.join(" | "), star: star};
 }
 
+// Would "Name (75 BP)" have to shrink below 80% to fit a move cell's one line? (25px name, 20px BP, 264px wide cell)
+function bgTooWide(name, bpTxt) {
+	var c = bgTooWide.ctx || (bgTooWide.ctx = document.createElement("canvas").getContext("2d"));
+	var fam = getComputedStyle(document.getElementById("boss-guide") || document.body).fontFamily;
+	c.font = "bold 25px " + fam;
+	var w = c.measureText(name).width;
+	c.font = "italic bold 20px " + fam;
+	return (w + c.measureText(" " + bpTxt).width) * 0.8 > 264;
+}
 function bgCard(n, species, label, set, info) {
 	// species = the Pokemon in the set (edits are kept under it); form = what's shown (its Mega, if on)
 	var shown = bgShown(species, label, set), form = shown.species;
@@ -520,9 +529,9 @@ function bgCard(n, species, label, set, info) {
 		var shown = mv, tip = REMIX_MOVE_DESCS[mv] || "";  // just the in-game text (the AI power is already on the move)
 		if (zOn) { shown = zm.name; bp = zm.bp; boosted = false; star = false; note = zm.note; tip = zm.name + (zm.note ? ": " + zm.note : ""); }
 		var zBox = "";
-		// a long name (14+ letters) keeps its full size: its BP moves to the start of the note ("(105 BP) | 35 BP, Hits 3x")
+		// a name too wide for one line with its BP keeps its full size: its BP moves to the start of the note ("(105 BP) | 35 BP, Hits 3x")
 		var bpTxt = bp ? "(" + (star ? "*" : "") + bp + " BP)" : "", bpDown = "";
-		if (!zOn && !bgEditing && bpTxt && (bgEdit("mv:" + mv + ":name").t || mv).length >= 14) {
+		if (!zOn && !bgEditing && bpTxt && bgTooWide(bgEdit("mv:" + mv + ":name").t || mv, bpTxt)) {
 			bpDown = " data-bp='" + bgEsc(bpTxt) + "'" + (boosted ? " data-bpboost='1'" : ""); bp = 0;
 		}
 		h += "<div class='bg-move bg-t-" + bgEsc(type) + (zOn ? " bg-zon" : "") + "' data-slot='" + slot + "' data-tip='" + bgEsc(tip) + "'>" + drag + zBox +
