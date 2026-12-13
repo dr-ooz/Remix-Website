@@ -173,10 +173,15 @@ export const ABILITY_NOTES: Record<string, string> = {
 // and this runs while both are still loading.
 const listed = (item: string, n: string): boolean => (globalThis as any).RemixView?.itemLists(item, n) ?? false;
 import sigItemsJson from "../../../../remix-data/signature_items.json";
+import newEvoJson from "../../../../remix-data/new_evo_lines.json";
 import doozianJson from "../../../../remix-data/doozian_forms.json";
 // Doozian filter sections (remix-data/doozian_forms.json): the New Pokemon section in order (names can repeat from the
 // main list), the Renamed section, and names that only show in the New section
 export const DOOZIAN_ORDER = doozianJson as unknown as { newOrder?: string[]; renamed?: string[]; mainExclude?: string[]; alsoMain?: string[]; notInGrid?: string[] };
+// New Evo Lines filter: sections of lines (a dex-board group, or exactly these Pokemon)
+export const NEW_EVO_SECTIONS = (newEvoJson as unknown as { sections: { label: string; sub?: string; lines: { group?: string; mons?: string[]; needs?: string; newPreEvo?: string[] }[] }[] }).sections;
+// how many Pokemon had no pre-evolution in vanilla and have one now
+export const NEW_PRE_EVO_COUNT = new Set(NEW_EVO_SECTIONS.flatMap((s) => s.lines.flatMap((l) => l.newPreEvo ?? []))).size;
 const SIG = (() => {
   const id = (n: string) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
   const byMon: Record<string, string[]> = {};

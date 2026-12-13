@@ -5,7 +5,7 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
+import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_PRE_EVO_COUNT } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
 const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
@@ -143,7 +143,20 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const [megaOnly, setMegaOnly] = createSignal(false);
   // New Evo Lines: whole families (dex-order lines) that hold a new Pokemon (Dooz's "new" list)
   const [evoLines, setEvoLines] = createSignal(false);
-  const newLineFams = createMemo(() => new Set(Object.values(pokedex() ?? {}).filter((p: any) => p.doozianNew).map((p: any) => p.family)));
+  // New Evo Lines: each section's lines as lists of Pokemon names (remix-data/new_evo_lines.json)
+  const evoSections = createMemo(() => {
+    const all = Object.values(pokedex() ?? {});
+    const byName = new Map(all.map((p) => [p.name, p]));
+    return NEW_EVO_SECTIONS.map((s) => ({
+      ...s,
+      lines: s.lines.filter((l) => !l.needs || byName.has(l.needs)).map((l) => {
+        if (l.mons) return l.mons.filter((n) => byName.has(n));
+        const fam = (byName.get(l.group!) as any)?.family;
+        return fam == null ? [] : all.filter((p) => (p as any).family === fam).sort((a, b) => (a as any).dexOrder - (b as any).dexOrder).map((p) => p.name);
+      }).filter((l) => l.length),
+    }));
+  });
+  const evoNames = createMemo(() => new Set(evoSections().flatMap((s) => s.lines.flat())));
   const [hideBase, setHideBase] = createSignal(false);
   const itemInfo = useItemInfo();
   const abilityDescs = useAbilityDescs();
@@ -432,7 +445,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       if ((sigState() === 1 || ip) && /-Mega(-[XY])?$/.test(p.name) &&
           !(MEGA_STONE_ITEMS[p.name] && (!ip || MEGA_STONE_ITEMS[p.name] === ip))) continue;
       if (megaOnly() && !/-Mega(-[XY])?$/.test(p.name)) continue;
-      if (evoLines() && !newLineFams().has((p as any).family)) continue;
+      if (evoLines() && !evoNames().has(p.name)) continue;
 
       if (critKw) {
         // a Pokemon goes in every group it belongs to
@@ -685,6 +698,18 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // the chosen section first, the other after it
       const first = dzFirst();
       rows = [first, ...["new", "main"].filter((k) => k !== first)].flatMap((k) => sections[k] ?? []);
+    }
+
+    // New Evo Lines: Dooz's sections and order (another sort than # lists them all in that sort instead)
+    if (evoLines() && or === "num" && rows.every((r) => r.type === "item")) {
+      const byName = new Map(rows.map((r) => [(r as any).data.name as string, (r as any).data as PokemonData]));
+      rows = evoSections().flatMap((s) => {
+        const lines = s.lines.map((l) => l.map((n) => byName.get(n)).filter(Boolean) as PokemonData[]).filter((l) => l.length);
+        if (!lines.length) return [];
+        const count = `${lines.length} line${lines.length === 1 ? "" : "s"}`;
+        return [{ type: "header", label: s.label, sub: s.sub ?? count } as PokemonRowItem,
+          ...lines.flatMap((l, k) => l.map((p, i) => ({ type: "item", data: p, famStart: k > 0 && i === 0 }) as PokemonRowItem))];
+      });
     }
 
     // Mega: each Mega under its base form (once per base: Charizard over both Megas), unless base forms are hidden
@@ -1226,8 +1251,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           <div class="flex flex-1 flex-col text-center">
             <div class="whitespace-nowrap">Click a Pokémon to see its full changes!</div>
             <div class="text-xs font-normal text-white/70">
-              {countText(counts())}
+              {evoLines() && order() === "num" ? countText(counts()).replace(/ · \d+ evolution lines?$/, "") : countText(counts())}
             </div>
+            <Show when={evoLines()}>
+              <div class="px-1 text-[13px] leading-tight font-normal text-[#c9a6ef] [text-wrap:balance]">
+                <b class="text-[16px]">{NEW_PRE_EVO_COUNT}</b> Pokémon now have a pre-evolution that didn't before!
+              </div>
+            </Show>
             <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
               <div class="px-1 text-[11px] leading-tight font-normal text-amber-200/90 italic [text-wrap:balance]">
                 Abilities and moves only search the Pokémon revealed so far.

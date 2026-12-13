@@ -1,0 +1,113 @@
+{
+ "_readme": "New Evo Lines filter in the sidebar (Dooz's list and order, 2026-12-13). group = the whole dex-board group that Pokemon is in; mons = exactly these; needs = the line shows once that Pokemon is on the site. newPreEvo = had no pre-evolution in vanilla and has one now (not counting brand new species).",
+ "sections": [
+  {
+   "label": "New evolution lines",
+   "lines": [
+    {"group": "Venomoth"},
+    {"group": "Venonat"},
+    {"group": "Combee"},
+    {"group": "Spearow", "newPreEvo": [ "Skarmory" ]},
+    {"group": "Pichu", "newPreEvo": [ "Dedenne", "Togedemaru", "Emolga", "Pachirisu", "Plusle", "Minun" ]},
+    {"group": "Diglett"},
+    {"group": "Wackitt", "newPreEvo": [ "Tauros", "Cryogonal" ]},
+    {"group": "Miltick", "newPreEvo": [ "Miltank" ]},
+    {"group": "Geodude"},
+    {"group": "Georupt-Magma", "newPreEvo": [ "Heatran" ]},
+    {"group": "Georupt-Steam", "newPreEvo": [ "Volcanion" ]},
+    {"group": "Cleffa"},
+    {"group": "Pindle", "newPreEvo": [ "Pinsir", "Heracross" ]},
+    {"group": "Scnypper", "newPreEvo": [ "Scyther" ]},
+    {"group": "Kangakid", "newPreEvo": [ "Kangaskhan" ]},
+    {"group": "Spellsprout", "newPreEvo": [ "Carnivoid" ]},
+    {"group": "Machop", "newPreEvo": [ "Sawk", "Throh" ]},
+    {"group": "Smoochum", "newPreEvo": [ "Meloetta-Pirouette" ]},
+    {"group": "Mime Jr.", "newPreEvo": [ "Bouffalant", "Blacephalon" ]},
+    {"group": "Unown", "newPreEvo": [ "Stantler", "Sigilyph", "Stakataka" ]},
+    {"group": "Primora", "newPreEvo": [ "Lapras", "Tropius" ]},
+    {"group": "Tyrunt", "newPreEvo": [ "Druddigon", "Aerodactyl" ]},
+    {"group": "Nidoran"},
+    {"group": "Meowth-Lucky"},
+    {"mons": [ "Eevee", "Jolteon", "Umbreon", "Espeon", "Raikou" ], "newPreEvo": [ "Raikou" ]},
+    {"mons": [ "Flareon", "Leafeon", "Entei" ], "newPreEvo": [ "Entei" ]},
+    {"mons": [ "Vaporeon", "Glaceon", "Sylveon", "Suicune" ], "newPreEvo": [ "Suicune" ]},
+    {"group": "Avicero", "newPreEvo": [ "Articuno", "Zapdos", "Moltres" ]},
+    {"group": "Mew", "newPreEvo": [ "Mewtwo", "Celebi", "Jirachi", "Uxie", "Mesprit", "Azelf", "Victini", "Marshadow" ]},
+    {"group": "Pyukumuku", "newPreEvo": [ "Qwilfish", "Corsola" ]},
+    {"group": "Remoraid"},
+    {"group": "Zigzagoon", "newPreEvo": [ "Heatmor" ]},
+    {"group": "Grubbin", "newPreEvo": [ "Durant" ]},
+    {"group": "Pupulse", "newPreEvo": [ "Jolbeat", "Fluibeat" ]},
+    {"group": "Alibite", "newPreEvo": [ "Zangoose", "Seviper" ]},
+    {"group": "Luvdisc", "newPreEvo": [ "Alomomola" ]},
+    {"group": "Minior", "newPreEvo": [ "Solrock", "Lunatone" ]},
+    {"group": "Lunare", "newPreEvo": [ "Absol" ]},
+    {"group": "Taillow", "newPreEvo": [ "Latios", "Latias" ]},
+    {"mons": [ "Regiflow-Mud", "Regirock", "Regiflow-Water", "Regice", "Regiflow-Lava", "Registeel" ], "newPreEvo": [ "Regirock", "Regice", "Registeel" ]},
+    {"group": "Shellos"},
+    {"group": "Burmy-Plant"},
+    {"group": "Burmy-Sand"},
+    {"group": "Burmy-Snow"},
+    {"group": "Phione", "newPreEvo": [ "Manaphy" ]},
+    {"group": "Paneeni"},
+    {"group": "Cacnea", "newPreEvo": [ "Maractus" ]},
+    {"group": "Zorua", "newPreEvo": [ "Zeraora" ]},
+    {"group": "Achroma", "newPreEvo": [ "Genesect", "Magearna" ]},
+    {"needs": "Fawncer", "mons": [ "Fawncer", "Cobalion", "Terrakion", "Virizion", "Keldeo", "Keldeo-Resolute" ], "newPreEvo": [ "Cobalion", "Terrakion", "Virizion", "Keldeo" ]},
+    {"needs": "Kamini", "mons": [ "Kamini", "Tornadus", "Tornadus-Therian", "Thundurus", "Thundurus-Therian", "Landorus", "Landorus-Therian" ], "newPreEvo": [ "Tornadus", "Thundurus", "Landorus" ]},
+    {"group": "Carbink", "newPreEvo": [ "Diancie" ]},
+    {"group": "Wishiwashi-Solo", "newPreEvo": [ "Basculin", "Bruxish" ]},
+    {"group": "Bounsweet", "newPreEvo": [ "Bounsour" ]},
+    {"group": "Chimpeace", "newPreEvo": [ "Oranguru", "Passimian" ]},
+    {"group": "Snagghoul", "newPreEvo": [ "Dhelmise" ]},
+    {"group": "Torkoal", "newPreEvo": [ "Turtonator" ]},
+    {"group": "Dunsparce", "newPreEvo": [ "Drampa" ]},
+    {"group": "Tapu Bibi", "newPreEvo": [ "Tapu Koko", "Tapu Lele", "Tapu Bulu", "Tapu Fini" ]},
+    {"group": "Ditto", "newPreEvo": [ "Xurkitree", "Celesteela", "Kartana" ]},
+    {"group": "Neurego", "newPreEvo": [ "Nihilego" ]},
+    {"group": "Chrysalyx", "newPreEvo": [ "Pheromosa", "Buzzwole" ]},
+    {"group": "Blacephalon"},
+    {"group": "Stakataka"},
+    {"group": "Guzzleon", "newPreEvo": [ "Guzzlord" ]},
+    {"group": "Cosmog", "newPreEvo": [ "Necrozma" ]}
+   ]
+  },
+  {
+   "label": "Forms that work like evolutions",
+   "sub": "They change form as you progress",
+   "lines": [
+    {"group": "Zygarde-Core"},
+    {"group": "Shaymin"},
+    {"group": "Hoopa"}
+   ]
+  },
+  {
+   "label": "New Mega Evolutions",
+   "lines": [
+    {"mons": [ "Persian", "Persian-Mega" ]},
+    {"mons": [ "Kingler", "Kingler-Mega" ]},
+    {"mons": [ "Snorlax", "Snorlax-Mega" ]},
+    {"mons": [ "Dragonite", "Dragonite-Mega" ]},
+    {"mons": [ "Froslass", "Froslass-Mega" ]},
+    {"mons": [ "Scolipede", "Scolipede-Mega" ]},
+    {"mons": [ "Eelektross", "Eelektross-Mega" ]},
+    {"mons": [ "Chesnaught", "Chesnaught-Mega" ]},
+    {"mons": [ "Delphox", "Delphox-Mega" ]},
+    {"mons": [ "Greninja", "Greninja-Mega" ]},
+    {"mons": [ "Barbaracle", "Barbaracle-Mega" ]},
+    {"mons": [ "Dragalge", "Dragalge-Mega" ]},
+    {"mons": [ "Malamar", "Malamar-Mega" ]},
+    {"mons": [ "Drampa", "Drampa-Mega" ]}
+   ]
+  },
+  {
+   "label": "Lines that lost a member",
+   "sub": "Beautifly, Pidgeotto and Klang",
+   "lines": [
+    {"group": "Wurmple"},
+    {"group": "Pidgey"},
+    {"group": "Klink"}
+   ]
+  }
+ ]
+}
