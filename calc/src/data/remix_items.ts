@@ -21,6 +21,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
  "Petrified Wood": [
   {
    "species": [
+    "Bonsly",
     "Sudowoodo"
    ],
    "ate": "Rock",

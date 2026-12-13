@@ -23,6 +23,7 @@ exports.REMIX_ITEM_EFFECTS = {
     "Petrified Wood": [
         {
             "species": [
+                "Bonsly",
                 "Sudowoodo"
             ],
             "ate": "Rock",
