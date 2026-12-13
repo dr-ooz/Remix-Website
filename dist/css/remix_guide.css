@@ -206,4 +206,5 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 /* Mega checkbox: on the Mega Stone's own line, so a stone that's also a signature item keeps the line below for its effect */
 .bg-megarow { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; min-width: 0; }
 .bg-megarow .bg-itname { flex: 0 1 auto; min-width: 0; }
-.bg-megarow .bg-mega { flex: none; margin: 0; }
+.bg-megarow .bg-mega { flex: none; margin: 0; padding: 4px 2px; line-height: 0; }
+.bg-megarow .bg-mega input { width: 16px; height: 16px; }

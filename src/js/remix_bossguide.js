@@ -402,7 +402,7 @@ function bgShown(species, label, set) {
 function bgMegaBox(species, label, shown, cls) {
 	if (!shown.mega) return "";
 	return "<label class='bg-zall bg-mega " + (cls || "") + "' title='Show it Mega Evolved (off: before it Mega Evolves)'><input type='checkbox' data-mega='" +
-		bgEsc(label + "|" + species) + "'" + (shown.on ? " checked" : "") + ">Mega</label>";
+		bgEsc(label + "|" + species) + "'" + (shown.on ? " checked" : "") + ">" + (cls ? "Mega" : "") + "</label>"; // beside the stone's name: just the box
 }
 $(document).on("change", "#bg-row .bg-mega input", function () {
 	var k = this.getAttribute("data-mega");
