@@ -1262,7 +1262,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               <div class="px-1 text-[13px] leading-tight font-normal text-[#c9a6ef] [text-wrap:balance]">
                 <b class="text-[16px]">{NEW_PRE_EVO_COUNT}</b> Pokémon now have functional pre-evolutions that didn't before!
                 <div
-                  class="cursor-pointer hover:text-white"
+                  class="cursor-pointer text-white hover:text-[#c9a6ef]"
                   onClick={() => { setSingles(!singles()); virtualizer.scrollToOffset(0); }}
                 >
                   That leaves only <b class="text-[16px]">{STILL_SINGLE.length}</b> single-stage Pokémon without one!{" "}

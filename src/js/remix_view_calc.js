@@ -1,6 +1,7 @@
 // Public view, calc side (remix_view.js decides which view). Runs after the calc's data and before anything reads it, so
 // every feature (damage, type charts, Doubles AI, team layouts) already gets the hidden version:
-//  - no trainer sets at all; unrevealed Pokemon have 0 base stats and no abilities, but keep their types.
+//  - no trainer sets at all; unrevealed Pokemon have 0 base stats and no abilities, but keep their types;
+//    signature items with no revealed holder aren't in the item lists.
 var REMIX_PUB = typeof RemixView === "undefined" || RemixView.pub;
 function remixMasked(name) { return REMIX_PUB && (typeof RemixView === "undefined" || RemixView.masked(name)); }
 if (REMIX_PUB) (function () {
@@ -24,6 +25,11 @@ if (REMIX_PUB) (function () {
 	// what a signature item does for an unrevealed Pokemon doesn't show through the calc either
 	for (var it in typeof REMIX_ITEM_EFFECTS === "undefined" ? {} : REMIX_ITEM_EFFECTS) (REMIX_ITEM_EFFECTS[it] || []).forEach(function (r) {
 		if (r.species) r.species = r.species.filter(function (n) { return !remixMasked(n); }).concat("(unrevealed)");
+	});
+	// signature items can't be picked (item boxes, Doubles AI, imported sets) until one of their Pokemon is revealed, so
+	// nobody can work out what they do or who holds them by trying them
+	calc.ITEMS.forEach(function (list, g) {
+		calc.ITEMS[g] = list.filter(function (it) { return typeof RemixView !== "undefined" && !RemixView.itemMasked(it); });
 	});
 })();
 
