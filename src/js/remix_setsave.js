@@ -87,7 +87,7 @@ $(function () {
 	setTimeout(function () {
 		var p1 = $("#p1"), sel = p1.find(".select2-container.set-selector").first();
 		if (!sel.length || $("#remix-saveset").length) return;
-		var btn = $("<button type='button' id='remix-saveset' class='btn remix-saveset' title='Save this Pokemon to your box'>Save Set</button>");
+		var btn = $("<button type='button' id='remix-saveset' class='btn remix-saveset' title='Save this Pokémon to your box'>Save Set</button>");
 		sel.after(btn);
 		btn.on("click", function () {
 			var ref = remixSaveSetRef(p1);

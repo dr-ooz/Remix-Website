@@ -609,7 +609,7 @@
 					"<b>Back to the Table of Contents</b> pills sit at the end of the category sections.",
 					"<b>Header icons:</b> the left icon shows what the category is about; the icons on the right show which move categories are in it (physical, special, status).",
 					"<b>Reading a move row:</b> a crossed-out name / number is the vanilla value and the arrow points to the Remix one (e.g. 60 > 45); * marks something special explained in the description; Z-Move power, the target and contact are on the right.",
-					"<b>DoozDex Sidebar</b> (the pink tab top-left): search any Pokemon or move without leaving the page. Right-click a move there to see every Pokemon that learns it, grouped by family.",
+					"<b>DoozDex Sidebar</b> (the pink tab top-left): search any Pokémon or move without leaving the page. Right-click a move there to see every Pokémon that learns it, grouped by family.",
 					"<b>The top bar</b> slides away while you scroll down and comes back as soon as you scroll up.",
 					"<b>Ctrl+F</b> works too: press <b>Open everything</b> first so your browser can find moves inside closed sections."
 				];

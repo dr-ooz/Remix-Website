@@ -439,7 +439,7 @@ export const DATASET_IDS: DatasetData[] = [
 ];
 
 export const SCREENS: Option[] = [
-  { value: "pokedex", label: "Pokemon" },
+  { value: "pokedex", label: "Pokémon" },
   { value: "moves", label: "Moves & Type Chart" },
 ];
 

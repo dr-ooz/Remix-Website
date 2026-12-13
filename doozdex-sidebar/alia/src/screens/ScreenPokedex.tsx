@@ -44,7 +44,7 @@ const SEASONS_TEXT_H = 34, SEASONS_STRIP_H = 60;
 // (after: the line, by any member; mons: the minisprites shown)
 const NOTE_ONE_H = 40; // a note with one Pokemon: one line, its minisprite (smaller) then the text
 const EVO_NOTES = [
-  { after: "Mew", text: "Mew's unstable DNA allows you to choose to evolve into various Pokemon!",
+  { after: "Mew", text: "Mew's unstable DNA allows you to choose to evolve into various Pokémon!",
     mons: ["celebi", "jirachi", "uxie", "mesprit", "azelf", "victini", "marshadow"] },
   { after: "Mime Jr.", text: "Mime Jr. can also choose to evolve into Blacephalon!", mons: ["blacephalon"] },
   { after: "Unown", text: "Unown can also choose to evolve into Stakataka!", mons: ["stakataka"] },
@@ -961,7 +961,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // everything the search box can suggest, Pokemon first (like the Showdown dex)
   const FILTERS = [
     { label: "Signature Item", tag: "Filter", kind: "filter", value: "sig" },
-    { label: "New Pokemon", tag: "Filter", kind: "filter", value: "doozian" },
+    { label: "New Pokémon", tag: "Filter", kind: "filter", value: "doozian" },
     { label: "New Evo Lines", tag: "Filter", kind: "filter", value: "evolines" },
     { label: "Type Changed", tag: "Filter", kind: "filter", value: "typeChanged" },
     { label: "Mega", tag: "Filter", kind: "filter", value: "mega" },
@@ -1027,7 +1027,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             suggest={suggestions()}
             onPick={pickSuggestion}
             max={10}
-            title="Pokémon, types, abilities, moves, items, or a filter (New Pokemon, Signature Item, Type Changed, New Evo Lines)"
+            title="Pokémon, types, abilities, moves, items, or a filter (New Pokémon, Signature Item, Type Changed, New Evo Lines)"
           />
         </div>
 
@@ -1057,7 +1057,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         <Show when={filtersOpen()}>
         <div class="grid grid-cols-2 gap-1">
           <For each={[
-            { on: "New Pokemon", off: "Not New / Doozian", third: "Unchanged", v: doozState, set: setDoozState },
+            { on: "New Pokémon", off: "Not New / Doozian", third: "Unchanged", v: doozState, set: setDoozState },
             { on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
             { on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
             { on: "New Evo Lines", toggle: true, v: () => (evoLines() ? 1 : 0), set: (v: number) => setEvoLines(!!v) },
@@ -1065,7 +1065,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             {(f) => (
               <Button
                 class={cn("flex-1 py-1 text-[13px] leading-tight", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
-                title={(f as any).toggle ? "Whole evolution lines that gained a new Pokemon (click again: off)" : (f as any).third ? "Click: new Pokemon + Doozian forms · again: the rest · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
+                title={(f as any).toggle ? "Whole evolution lines that gained a new Pokémon (click again: off)" : (f as any).third ? "Click: new Pokémon + Doozian forms · again: the rest · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
                 onclick={() => (f as any).set((f as any).toggle ? (f.v() ? 0 : 1) : (f as any).third ? (f.v() === 0 ? 1 : f.v() === 1 ? -1 : f.v() === -1 ? 2 : 0) : cycle(f.v()))}
               >
                 {f.v() === 2 ? (f as any).third : f.v() === -1 ? (f as any).off : f.on}

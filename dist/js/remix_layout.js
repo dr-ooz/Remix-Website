@@ -59,7 +59,7 @@ $(function () {
 		var row = $('<div class="import-export-row"></div>');
 		// [Import Sets From PkHex] [Export Selected] [Export All Sets]. No enemy export: trainer sets are preset.
 		importBtn.addClass("import-btn").html("Import Sets<br>From PkHex");
-		exportL.addClass("export-btn").html("Export<br>Selected").attr("title", "Export the Pokemon shown on the Player side");
+		exportL.addClass("export-btn").html("Export<br>Selected").attr("title", "Export the Pokémon shown on the Player side");
 		var exportAll = $('<button id="exportAll" class="export-all-btn">Export<br>All Sets</button>')
 			.attr("title", "Export every saved set (your whole team / box)")
 			.on("click", function () { remixExportAllSets(); });

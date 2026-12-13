@@ -148,7 +148,7 @@ export const ScreenTypeChart = () => {
       <div class="flex flex-col gap-1 p-1">
         <Select
           options={[
-            { label: "(Pokemon)", value: "" },
+            { label: "(Pokémon)", value: "" },
             ...(pokemonNames().map((a) => ({ label: a, value: a })) ?? []),
           ]}
           value={pokemon()}

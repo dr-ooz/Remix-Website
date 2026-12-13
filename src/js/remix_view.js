@@ -9,7 +9,7 @@ var RemixView = (function () {
 	try { preview = localStorage.getItem(KEY) === "1"; } catch (e) {}
 	var pub = !local || preview;
 	var data = typeof REMIX_REVEALS === "object" && REMIX_REVEALS || {};
-	var MESSAGE = "Pokemon Trainer Teams will be completed and revealed after Pokemon Changes are finished.";
+	var MESSAGE = "Pokémon Trainer Teams will be completed and revealed after Pokémon Changes are finished.";
 
 	function id(n) { return String(n || "").normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 	// names only the calc uses -> the dex entry whose state they follow

@@ -2,7 +2,7 @@ import { PUBLIC_VIEW, revealCount } from "@/utils/reveals";
 import { createSignal, onMount, For, Switch, Match, Show } from "solid-js";
 
 // tab labels, two lines each
-const TAB_LINES: Record<string, string[]> = { pokedex: ["Pokemon", "& Abilities"], moves: ["Moves &", "Type Chart"] };
+const TAB_LINES: Record<string, string[]> = { pokedex: ["Pokémon,", "Abilities & Items"], moves: ["Moves &", "Type Chart"] };
 
 // "How to use": what the sidebar does + the credit to Alia
 const HelpPanel = (props: { onClose: () => void }) => {
@@ -13,12 +13,12 @@ const HelpPanel = (props: { onClose: () => void }) => {
         <b class="text-sm text-[#c9a6ef]">How to use the DoozDex sidebar</b>
         <button class="cursor-pointer px-1 text-[#a59cb3]" onClick={() => props.onClose()}>✕</button>
       </div>
-      <H t="Pokemon & Abilities tab" />
+      <H t="Pokémon, Abilities & Items tab" />
       <ul class="ml-4 list-disc">
         <li><b>Search anything</b>: a Pokémon, type, ability, move, item or filter. Picking a type / ability / move from the suggestions adds it as a filter.</li>
         <li><b>Click a Pokémon</b> to see its full changes, learnset and type chart.</li>
         <li><b>Type</b> (up to 2, pick one twice for a pure type), <b>Abilities</b> (up to 3) and <b>Moves</b> (as many as you like): picks show as chips, ✕ removes one, click a move chip to switch between "learns it" and "doesn't learn it".</li>
-        <li><b>New Pokemon</b>: click once for Dooz's new Pokémon and Doozian forms (you can choose which section comes first), again for the ones that aren't, again for unchanged designs, again to turn it off.</li>
+        <li><b>New Pokémon</b>: click once for Dooz's new Pokémon and Doozian forms (you can choose which section comes first), again for the ones that aren't, again for unchanged designs, again to turn it off.</li>
         <li><b>Signature Item</b> and <b>Type Changed</b>: click for only those, again for only the ones without, again to turn off.</li>
         <li><b>New Evo Lines</b>: whole evolution lines that gained a new Pokémon.</li>
         <li><b>Sort</b> by dex order, A-Z or a stat (click again to reverse). Forms like Minior, Rotom or Castform fold into one row: click it to open them.</li>
@@ -159,7 +159,7 @@ const Layout = () => {
                 void storage.setItem("session:screen", page.value);
               }}
             >
-              <For each={TAB_LINES[page.value] ?? [page.label]}>{(line) => <span class="block">{line}</span>}</For>
+              <For each={TAB_LINES[page.value] ?? [page.label]}>{(line) => <span class={cn("block", line.length > 14 && "text-[12px] leading-[1.35] whitespace-nowrap")}>{line}</span>}</For>
             </button>
           )}
         </For>

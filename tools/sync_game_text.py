@@ -40,6 +40,7 @@ def main():
     if not os.path.isdir(ROMFS):
         print("game text sync: Remix Files not found, skipped")
         return
+    subprocess.run([sys.executable, "tools/fix_pokemon_accent.py"], cwd=ROOT)  # Pokemon -> Pokémon in the site's text
     fp = fingerprint()
     old = open(STAMP).read().strip() if os.path.exists(STAMP) else ""
     if fp == old and "--force" not in sys.argv:
@@ -53,6 +54,7 @@ def main():
     run([py, "tools/refresh_move_extras.py", ROMFS])  # trapping, contact, priority, hits... from the move data
     run([py, "tools/build_move_blurbs.py", ROMFS])
     run([py, "tools/build_signature_items.py"])
+    run([py, "tools/fix_pokemon_accent.py"])
     run([node, "tools/build_remix_items.js"])
     run([node, "tools/build_remix_species.js"])
     run([node, "tools/build_remix_moves.js"])

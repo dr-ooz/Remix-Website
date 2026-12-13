@@ -64,7 +64,7 @@ function remixFlagChangedTypes(scope) {
 		pokeObj.find("select.type1, select.type2").each(function (i) {
 			var changed = !!real && ($(this).val() || "") !== real[i];
 			$(this).toggleClass("type-changed", changed)
-				.attr("title", changed ? "Changed from this Pokemon's normal type (" + (real[i] || "none") + ")" : "");
+				.attr("title", changed ? "Changed from this Pokémon's normal type (" + (real[i] || "none") + ")" : "");
 		});
 	});
 }
