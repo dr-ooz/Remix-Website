@@ -71,6 +71,7 @@
  "Jaw Fossil": {"show": "all", "hide": [["Mold Breaker and Battle Armor"]]},
  "Old Amber": {"show": "all", "hide": [["the effects of Galvanize, Rock Head and Battle Armor"]]},
  "Frozen Crown": {"show": ["Tyrantrum", "Slaking"], "hide": [["Mold Breaker & crit immunity", "???", ["Tyrantrum", "Slaking"]], ["Permafrost+Ice STAB", "???", ["Empoleon"]], ["Skull Bash in 1 turn"]]},
+ "Charcoal": {"show": "all", "hide": [["it burns itself, gains Flare Boost, (boosts Atk+Sp. Atk now) and gains Turboblaze", "it gains ???"]]},
  "Putrid Skull": {"show": "all", "hideIcon": true, "hide": [["Toxic Debris, Battle Armor and Rough Skin"]]},
  "Shell Bell": {"show": "all", "hide": [["Shell Armor, Rock/Ground STAB & immunity to status/stat drops in sand"]]},
  "Banana Bunch": {"show": "all", "hide": [["consumes below 1/3 HP, healing 1/3 HP & gaining +1 offenses. Cures status infinitely. Natural Gift -> Banana Burst. (Hits 3x, 120+30+30 = 180 BP)", "gains ???."]]},
