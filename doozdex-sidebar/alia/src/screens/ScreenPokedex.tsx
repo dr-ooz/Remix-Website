@@ -94,6 +94,10 @@ const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armo
 const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Power", "Pure Power"],
   ["Mold Breaker", "Turboblaze", "Teravolt"], ["Clear Body", "Full Metal Body"], ["Multiscale", "Energy Shield"],
   ["Plus", "Minus"]];
+// an ability and its clones: an item / ability that gives one of them counts for all of them
+const sameAbility = (a: string) => ABILITY_CLONES.find((g) => g.includes(a)) ?? [a];
+// old names people still search for (Energy Shield is in Shadow Shield's slot in game)
+const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield" };
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
 const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
   "Dragonite-Mega": "Dragon Scale", "Kingler-Mega": "Chipped Tooth" };
@@ -258,6 +262,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     if (sf.length < 2 || !pd || previewType() || critKeyword()) return "";
     if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
     const ids = abilityOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.value)] as const);
+    for (const [old, now] of Object.entries(ABILITY_OLD_NAMES)) if (ids.some(([v]) => v === now)) ids.push([now, nameToId(old)]);
     return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
   });
   // then a move (when no type / Pokemon / ability matches): lists the Pokemon that learn it, with the move's card on top
@@ -309,7 +314,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     };
     for (const g of ABILITY_CLONES) if (g.includes(a)) g.forEach((n) => add(n, "Clone", true));
     if (ABILITY_VARIANT[a]) add(ABILITY_VARIANT[a]!, "Variant");
-    for (const [ab, set] of Object.entries(includes)) if (set.has(a)) add(ab, "Has its effects", true);
+    for (const [ab, set] of Object.entries(includes)) if (sameAbility(a).some((x) => set.has(x))) add(ab, "Has its effects", true);
     for (const n of Object.keys(ITEM_SUMMONS[a]?.abilities ?? {})) add(n, "Sets it when hit", true);
     for (const n of includes[a] ?? []) add(n, "Includes");
     // (left out while no Pokemon has it)
@@ -477,8 +482,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         const sigAbilities = (sigItem && (p as any).baseSpecies !== "Castform" && datasetData?.magicItems[sigItem]?.abilities) || []; // (Castform only gets the longer weather from its rock)
         const granted = Object.values(grants[id] ?? {}).flat();
         const own = af.filter((a) => p.abilities.includes(a));
-        const viaGrant = af.filter((a) => !own.includes(a) && granted.includes(a));
-        const viaItem = af.filter((a) => !own.includes(a) && !viaGrant.includes(a) && sigAbilities.includes(a));
+        const viaGrant = af.filter((a) => !own.includes(a) && sameAbility(a).some((x) => granted.includes(x)));
+        const viaItem = af.filter((a) => !own.includes(a) && !viaGrant.includes(a) && sameAbility(a).some((x) => sigAbilities.includes(x)));
         const covered = own.length + viaGrant.length + viaItem.length;
 
         if (own.length === af.length) standardMons.push(p);
@@ -579,7 +584,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const byItem = new Map<string, any[]>();
       for (const p of list) {
         const items = (datasetData?.signatureItems[nameToId(p.name)] ?? "").split(" / ").filter(Boolean);
-        const missing = af.filter((a) => !p.abilities.includes(a));
+        const missing = af.filter((a) => !p.abilities.includes(a)).flatMap(sameAbility);
         const it = items.find((i) => (ITEM_ABILITIES[i] ?? []).some((a) => missing.includes(a))) ?? items[0] ?? "";
         if (!byItem.has(it)) byItem.set(it, []);
         byItem.get(it)!.push(p);
@@ -972,6 +977,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       ...Object.values(pd).map((p) => ({ label: p.name, tag: "Pokémon", kind: "pokemon", value: p.name, rank: 0 })),
       ...TYPES.filter((t) => t.value).map((t) => ({ label: t.label, tag: "Type", kind: "type", value: t.value, rank: 1 })),
       ...abilityOptions().filter((o) => o.value).map((o) => ({ label: o.label, tag: "Ability", kind: "ability", value: o.value, rank: 2 })),
+      ...Object.entries(ABILITY_OLD_NAMES).filter(([, now]) => abilityOptions().some((o) => o.value === now))
+        .map(([old, now]) => ({ label: old, tag: "Ability", kind: "ability", value: now, rank: 2 })),
       ...moveOptions().filter((o) => o.value).map((o) => ({ label: o.label, tag: "Move", kind: "move", value: o.value, rank: 3 })),
       ...[...items].map((i) => ({ label: i, tag: "Item", kind: "item", value: i, rank: 4 })),
       ...FILTERS.map((f) => ({ ...f, rank: 5 })),
