@@ -7,7 +7,7 @@ import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/
 import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
-const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string }>; abilities?: Record<string, string[]> }>;
+const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
 
@@ -581,7 +581,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         const mons = summonMons[it];
         if (!mons) continue;
         mons.sort(sortFn);
-        result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: (info[it]?.desc ?? "").replace(` ${s.how}.`, ""), open: true, n: mons.length, how: s.how } as any);
+        result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: s.desc ?? (info[it]?.desc ?? "").replace(` ${s.how}.`, ""), open: true, n: mons.length, how: s.how } as any);
         mons.forEach((p) => result.push({ type: "item", data: p }));
       }
     }

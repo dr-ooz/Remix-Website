@@ -1,5 +1,5 @@
 {
- "_readme": "Signature items that summon weather or terrain: ability that does the same -> what it sets and the items (only the holders that really summon it). The sidebar lists them under that ability's Pokemon. Checked against Battle.cro 2026-12-13: these 8 items are every one whose code sets terrain or weather (Castform's rocks go through Forecast). 'abilities' = other abilities that set it when the holder is hit (Climate Cloak only does so on the Burmy / Wormadam forms: Battle.cro gate 0x1208f0).",
+ "_readme": "Signature items that summon weather or terrain: ability that does the same -> what it sets and the items (only the holders that really summon it). The sidebar lists them under that ability's Pokemon. Checked against Battle.cro 2026-12-13: these 8 items are every one whose code sets terrain or weather (Castform's rocks go through Forecast). 'abilities' = other abilities that set it when the holder is hit (Climate Cloak only does so on the Burmy / Wormadam forms: Battle.cro gate 0x1208f0). 'desc' = shorter text for this view, for items whose description is mostly about holders that aren't listed here.",
  "Electric Surge": {
   "what": "Electric Terrain",
   "items": {
@@ -98,7 +98,8 @@
     "holders": [
      "Castform-Sunny"
     ],
-    "how": "Sets Sun with Forecast"
+    "how": "Sets Sun with Forecast",
+    "desc": "Extends the duration of sun by 3 turns."
    }
   },
   "abilities": {
@@ -115,7 +116,8 @@
     "holders": [
      "Castform-Rainy"
     ],
-    "how": "Sets Rain with Forecast"
+    "how": "Sets Rain with Forecast",
+    "desc": "Extends the duration of rain by 3 turns."
    }
   }
  },
@@ -133,7 +135,8 @@
     "holders": [
      "Castform-Sandy"
     ],
-    "how": "Sets Sand with Forecast"
+    "how": "Sets Sand with Forecast",
+    "desc": "Extends the duration of sand by 3 turns."
    }
   },
   "abilities": {
@@ -150,7 +153,8 @@
     "holders": [
      "Castform-Snowy"
     ],
-    "how": "Sets Snow with Forecast"
+    "how": "Sets Snow with Forecast",
+    "desc": "Extends the duration of snow by 3 turns."
    }
   },
   "abilities": {
