@@ -95,12 +95,14 @@ var RemixView = (function () {
 			.sort(function (a, b) { return b.length - a.length; });
 		if (names.length) text = text.replace(new RegExp("(^|[^A-Za-z])((?:Alolan |Kanto |Zen |Totem |A-)?)(" + names.map(function (n) {
 			return n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-		}).join("|") + ")(?![A-Za-z])", "g"), function (all, before, form, n) { return r.names[n].some(open) ? all : before + "???"; });
+		}).join("|") + ")(?![A-Za-z])", "g"), function (all, before, form, n) { return r.names[n].some(open) ? all : before + "\u2063???"; }); // (invisible mark: a hidden name, the sidebar shows it bold)
 		return text.replace(/\?\?\?\.( \?\?\?\.)+/g, "???.");
 	}
 
 	return {
 		itemTotal: function (item) { return pub && items()[item] ? items()[item].shown.length : 0; }, // 0 = don't show a total
+		// is this Pokemon listed under the item: revealed, or one the item shows anyway (never a secret one)
+		itemLists: function (item, name) { var r = items()[item]; return !pub || open(name) || !!(r && r.listed && r.listed.indexOf(name) !== -1 && state(name) !== "secret"); },
 		itemIconHidden: function (item) { var r = items()[item]; return !!(r && r.hideIcon && itemMasked(item)); },
 		itemMasked: itemMasked, itemText: itemText,
 		local: local, pub: pub, state: state, id: id, scrub: scrub, trainerMessage: MESSAGE,

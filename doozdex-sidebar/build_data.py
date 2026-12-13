@@ -585,11 +585,16 @@ for item, info in sig_items.items():
                 l.append(p["name"])
     # "shown" = the holders the sidebar lists under the item (a Mega needs its Mega Stone: some of these items are one)
     shown = [p["name"] for p in holders if not p.get("unusable") and (not re.search(r"-Mega(-[XY])?$", p["name"]) or p["name"] in mega_stones)]
+    # Furfrou's trims and Minior's forms count as one Pokemon
+    fold = lambda n: re.sub(r"^(Furfrou|Minior)-.*", r"\1", n)
+    shown = [n for i, n in enumerate(shown) if fold(n) not in [fold(x) for x in shown[:i]]]
     r = item_reveal[item] = {"holders": info["holders"], "shown": shown, "names": names}
     # what the public view shows before its Pokemon are revealed (remix-data/item_teasers.json)
     t = teasers.get(item, {})
     if t.get("show"):
         r["show"] = list(names) if t["show"] == "all" else t["show"]
+        # the holders listed under the item before they are revealed (as "Unrevealed" rows)
+        r["listed"] = info["holders"] if t["show"] == "all" else [h for h in info["holders"] if any(h in names.get(n, []) for n in t["show"])]
     if t.get("hideIcon"):
         r["hideIcon"] = True
     for find, *rest in t.get("hide", []):

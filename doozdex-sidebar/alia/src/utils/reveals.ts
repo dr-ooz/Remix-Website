@@ -36,6 +36,8 @@ export const maskPokedex = (pd: Record<string, PokemonData>): Record<string, Pok
 export const itemMasked = (item: string) => (V ? V.itemMasked(item) : true);
 export const itemText = (item: string, text: string) => (V ? V.itemText(item, text) : "Unrevealed");
 export const itemIconHidden = (item: string) => !!V?.itemIconHidden(item);
+// splits an item's text so hidden Pokemon names ("???" after the invisible mark) can be bold, unlike hidden effects
+export const hiddenNameParts = (text: string) => text.split(/(\u2063\?\?\?)/).map((t) => (t[0] === "\u2063" ? { name: true, t: "???" } : { name: false, t }));
 // how many Pokemon hold it once everything is revealed ("2/4"); 0 in the dev view
 export const itemTotal = (item: string) => V?.itemTotal(item) ?? 0;
 // "143 of 900 Pokemon revealed"

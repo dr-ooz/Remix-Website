@@ -87,7 +87,7 @@
  "Heart Scale": {"hide": [["Refraction & Soul Heart"]]},
  "Prism Scale": {"show": "all", "hide": [["Prism Armor, Refraction and ignores secondary effects of moves"]]},
  "Dragon Scale": {"show": "all", "hide": [["a 50% Dragon damage boost, take less from super-effective moves & ignore secondary effects", "???"]]},
- "Geothermal Rock": {"show": "all", "hide": [["Swaps Georupt forms", "Georupt gains ???", ["Georupt"]], ["Fire/Water no rain/sun drop + Turboblaze", "???", ["Clauncher", "Remoraid"]], ["Swift Swim Huntail, Solar Rush Gorebyss, Remoraid: both", "Huntail & Gorebyss: ???", ["Huntail", "Gorebyss"]], [" Clauncher: 1.5x rain dmg.", "", ["Clauncher"]]]},
+ "Geothermal Rock": {"show": "all", "hide": [["Fire/Water no rain/sun drop + Turboblaze", "???", ["Clauncher", "Remoraid"]], ["Swift Swim Huntail, Solar Rush Gorebyss, Remoraid: both", "Huntail & Gorebyss: ???", ["Huntail", "Gorebyss"]], [" Clauncher: 1.5x rain dmg.", "", ["Clauncher"]]]},
  "Sun Stone": {"show": "all", "hide": [["Solar Power & Refraction"]]},
  "Moon Stone": {"show": "all", "hide": [["Magic Bounce & Refraction"]]},
  "Comet Shard": {"show": "all", "hide": [["Life Orb, Refraction, Good Fortune and instant use of 2 turn moves"], ["Latios loses Fortune. Latias loses Life Orb", "Latios & Latias gain ???", ["Latios", "Latias"]]]},

@@ -3,7 +3,7 @@ import { statBars, ROW_H_BARS, SPRITE_SIZE } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
-import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal } from "@/utils/reveals";
+import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, DOOZIAN_ORDER } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
@@ -418,7 +418,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       }
       if (!movesMatch) continue;
 
-      if (isUnrevealed(p) && (sigState() || ip)) continue; // which item it uses isn't revealed either
+      if (isUnrevealed(p) && sigState() === -1) continue; // "no signature item" isn't known for it yet
       const sig = datasetData?.signatureItems[id];
       if (sigState() === 1 && !sig) continue;
       if (sigState() === -1 && sig) continue;
@@ -716,6 +716,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           if (!groups.get(it)!.includes(p)) groups.get(it)!.push(p);
         }
       });
+      // public view: items none of whose Pokemon can be listed yet still show, with no rows under them
+      if (PUBLIC_VIEW && !sf && !tf.some(Boolean) && !doozState() && !tcState() && !megaOnly() && !evoLines())
+        for (const it of Object.keys(info)) if (!groups.has(it) && itemMasked(it) && (!ip || it === ip)) groups.set(it, []);
       const firstAt = (it: string) => mons.indexOf(groups.get(it)![0]!);
       // how many separate evolution lines hold it (Megas count as their base)
       const lineOf = (n: string) => {
@@ -729,8 +732,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const lines = (it: string) => new Set(groups.get(it)!.map((p) => lineOf(p.name))).size;
       const featured = (a: string, b: string) => (info[a]?.order ?? 1e3) - (info[b]?.order ?? 1e3) || firstAt(a) - firstAt(b);
       const isort = itemSort();
+      const none = (it: string) => (groups.get(it)!.length ? 0 : 1);
       const items = [...groups.keys()].sort((a, b) =>
-        isort === "az" ? a.localeCompare(b)
+        (isort === "most" || isort === "fewest") && none(a) !== none(b) ? none(a) - none(b)
+        : isort === "az" ? a.localeCompare(b)
         : isort === "most" ? lines(b) - lines(a) || groups.get(b)!.length - groups.get(a)!.length || featured(a, b)
         : isort === "fewest" ? lines(a) - lines(b) || groups.get(a)!.length - groups.get(b)!.length || featured(a, b)
         : featured(a, b));
@@ -746,16 +751,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           lastGroup = g;
         }
         const open = itemFlip()[it] ?? !itemsOnly();
-        rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open, n: groups.get(it)!.length, total: itemTotal(it) });
+        rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open, n: new Set(groups.get(it)!.map((p) => FOLD_SPECIES.find((f) => p.name.startsWith(f + "-")) ?? p.name)).size, total: itemTotal(it) });
         if (open)
           groups.get(it)!.forEach((p) => rows.push({ type: "item", data: p, famStart: false }));
-      }
-      // public view: the items none of whose holders are revealed, by name and icon only
-      const closed = Object.keys(info).filter((it) => itemMasked(it) && (!ip || it === ip))
-        .sort((a, b) => (isort === "az" ? a.localeCompare(b) : (info[a]?.order ?? 1e3) - (info[b]?.order ?? 1e3)));
-      if (closed.length) {
-        if (!ip) rows.push({ type: "header", label: "Not revealed yet", sub: "The ??? parts fill in as the Pokémon are revealed" });
-        for (const it of closed) rows.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: false, n: 0, total: itemTotal(it) });
       }
     }
 
@@ -1230,7 +1228,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             <div class="text-xs font-normal text-white/70">
               {countText(counts())}
             </div>
-            <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || !counts().mons)}>
+            <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
               <div class="px-1 text-[11px] leading-tight font-normal text-amber-200/90 italic [text-wrap:balance]">
                 Abilities and moves only search the Pokémon revealed so far.
               </div>
@@ -1459,7 +1457,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   onClick={() => setItemFlip((m) => ({ ...m, [d.name]: !d.open }))}
                 >
                   <span>{!d.n ? "" : d.open ? "▾" : "▸"}</span>
-                  <span class="text-[9px]">{d.total ? `${d.n}/${d.total}` : d.n || ""}</span>
+                  <span class={d.total && d.n > 9 ? "text-[7.5px]" : "text-[9px]"}>{d.total ? `${d.n}/${d.total}` : d.n || ""}</span>
                 </button>
                 <div
                   class="h-[72px] w-[72px] flex-none bg-contain bg-center bg-no-repeat"
@@ -1473,7 +1471,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <Show when={(d as any).how}>
                     <div class="truncate text-[11px] leading-[1.2] italic">{(d as any).how}</div>
                   </Show>
-                  <div class="dz-itemdesc text-[11px] leading-[1.2] text-white/80" style={{ "text-wrap": descExtra(d.desc) ? "balance" : undefined }}>{d.desc}</div>
+                  <div class="dz-itemdesc text-[11px] leading-[1.2] text-white/80" style={{ "text-wrap": descExtra(d.desc) ? "balance" : undefined }}><For each={hiddenNameParts(d.desc)}>{(x) => (x.name ? <b class="font-extrabold text-white">{x.t}</b> : x.t)}</For></div>
                 </div>
               </div>
               </div>
