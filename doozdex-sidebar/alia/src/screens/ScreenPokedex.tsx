@@ -85,9 +85,9 @@ const miniScale = (p: PokemonData) => {
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
 // abilities that are variants of each other: searching one shows the other's card under it (click: its Pokemon below)
 const ABILITY_VARIANT: Record<string, string> = { Intimidate: "Unnerve", Unnerve: "Intimidate" };
-// the same weather, normal and unbreakable: searching one lists the other's Pokemon below everything else
+// the same weather, used differently (Dooz: neither is the stronger one): Sweltering Sun / Stormy Seas last while their user
+// stays in and give an immunity; Drought / Drizzle stay up for the team. Searching one lists the other's Pokemon at the bottom
 const ABILITY_COUNTERPART: Record<string, string> = { Drought: "Sweltering Sun", "Sweltering Sun": "Drought", Drizzle: "Stormy Seas", "Stormy Seas": "Drizzle" };
-const STRONGER_WEATHER = ["Sweltering Sun", "Stormy Seas"];
 const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
 // same effect under another name: searching one lists the others' Pokemon after it
 const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Power", "Pure Power"],
@@ -618,7 +618,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const list = relMons[r.name];
       if (!list?.length || (!r.auto && !openRel()[r.name])) continue;
       list.sort(sortFn);
-      section(list, `${r.name} (${r.tag === "Clone" ? "a clone of" : r.tag === "Variant" ? "a variant of" : r.tag === "Counterpart" ? (STRONGER_WEATHER.includes(r.name) ? "stronger version of" : "normal version of") : "part of"} ${af[0]})`);
+      section(list, `${r.name} (${r.tag === "Clone" ? "a clone of" : r.tag === "Variant" ? "a variant of" : r.tag === "Counterpart" ? "counterpart of" : "part of"} ${af[0]})`);
     }
     let rows = result;
 
