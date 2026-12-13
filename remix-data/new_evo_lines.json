@@ -1,7 +1,7 @@
 {
  "_readme": "New Evo Lines filter in the sidebar (Dooz's list, 2026-12-13; sections + order worked out from it: normal lines first in dex order, then legends and Ultra Beasts in the same categories). group = the whole dex-board group that Pokemon is in; mons = exactly these; needs = the line shows once that Pokemon is on the site. newPreEvo = had no pre-evolution in vanilla and has one now (form lines: one per species that works like it has one) (not counting brand new species).",
  "_stillSingle": "single-stage Pokemon that still have no pre-evolution and no evolution (a name that is also in a newPreEvo stops counting)",
- "stillSingle": ["Farfetch’d", "Girafarig", "Smeargle", "Delibird", "Kecleon", "Spinda", "Sableye", "Mawile", "Relicanth", "Castform", "Deoxys", "Chatot", "Spiritomb", "Regigigas", "Cresselia", "Darkrai", "Stunfisk", "Kyurem", "Furfrou", "Hawlucha", "Klefki", "Oricorio", "Comfey", "Komala", "Mimikyu"],
+ "stillSingle": ["Farfetch’d", "Girafarig", "Smeargle", "Delibird", "Spinda", "Kecleon", "Sableye", "Mawile", "Relicanth", "Castform", "Chatot", "Stunfisk", "Furfrou", "Hawlucha", "Klefki", "Oricorio", "Comfey", "Komala", "Mimikyu", "Spiritomb", "Deoxys", "Kyurem", "Regigigas"],
  "sections": [
   {
    "label": "New pre-evolutions",

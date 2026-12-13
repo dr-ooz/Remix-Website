@@ -184,7 +184,7 @@ export const NEW_EVO_SECTIONS = (newEvoJson as unknown as { sections: { label: s
 const newPreEvo = new Set(NEW_EVO_SECTIONS.flatMap((s) => s.lines.flatMap((l) => l.newPreEvo ?? [])));
 export const NEW_PRE_EVO_COUNT = newPreEvo.size;
 // single-stage Pokemon that still have no pre-evolution
-export const STILL_SINGLE_COUNT = (newEvoJson as unknown as { stillSingle: string[] }).stillSingle.filter((n) => !newPreEvo.has(n)).length;
+export const STILL_SINGLE = (newEvoJson as unknown as { stillSingle: string[] }).stillSingle.filter((n) => !newPreEvo.has(n));
 const SIG = (() => {
   const id = (n: string) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
   const byMon: Record<string, string[]> = {};

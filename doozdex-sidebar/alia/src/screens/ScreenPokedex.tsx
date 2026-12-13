@@ -5,7 +5,7 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_PRE_EVO_COUNT, STILL_SINGLE_COUNT } from "@/utils/constants";
+import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_PRE_EVO_COUNT, STILL_SINGLE } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
 const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
@@ -142,7 +142,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // Mega: only Mega Evolutions, each under its base form (the base forms can be hidden)
   const [megaOnly, setMegaOnly] = createSignal(false);
   // New Evo Lines: whole families (dex-order lines) that hold a new Pokemon (Dooz's "new" list)
-  const [evoLines, setEvoLines] = createSignal(false);
+  const [evoLines, setEvoLinesRaw] = createSignal(false);
+  // New Evo Lines: clicking the "leaves only X" line lists those Pokemon instead of the lines
+  const [singles, setSingles] = createSignal(false);
+  const setEvoLines = (v: boolean) => { setEvoLinesRaw(v); setSingles(false); };
   // New Evo Lines: each section's lines as lists of Pokemon names (remix-data/new_evo_lines.json)
   const evoSections = createMemo(() => {
     const all = Object.values(pokedex() ?? {});
@@ -445,7 +448,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       if ((sigState() === 1 || ip) && /-Mega(-[XY])?$/.test(p.name) &&
           !(MEGA_STONE_ITEMS[p.name] && (!ip || MEGA_STONE_ITEMS[p.name] === ip))) continue;
       if (megaOnly() && !/-Mega(-[XY])?$/.test(p.name)) continue;
-      if (evoLines() && !evoNames().has(p.name)) continue;
+      if (evoLines() && !(singles() ? STILL_SINGLE.includes(p.name) : evoNames().has(p.name))) continue;
 
       if (critKw) {
         // a Pokemon goes in every group it belongs to
@@ -701,7 +704,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     }
 
     // New Evo Lines: Dooz's sections and order (another sort than # lists them all in that sort instead)
-    if (evoLines() && or === "num" && rows.every((r) => r.type === "item")) {
+    if (evoLines() && singles()) {
+      if (or === "num") rows.sort((a, b) => STILL_SINGLE.indexOf((a as any).data?.name) - STILL_SINGLE.indexOf((b as any).data?.name));
+    } else if (evoLines() && or === "num" && rows.every((r) => r.type === "item")) {
       const byName = new Map(rows.map((r) => [(r as any).data.name as string, (r as any).data as PokemonData]));
       rows = evoSections().flatMap((s) => {
         const lines = s.lines.map((l) => l.map((n) => byName.get(n)).filter(Boolean) as PokemonData[]).filter((l) => l.length);
@@ -1256,7 +1261,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             <Show when={evoLines()}>
               <div class="px-1 text-[13px] leading-tight font-normal text-[#c9a6ef] [text-wrap:balance]">
                 <b class="text-[16px]">{NEW_PRE_EVO_COUNT}</b> Pokémon now have functional pre-evolutions that didn't before!
-                <div>That leaves only <b class="text-[16px]">{STILL_SINGLE_COUNT}</b> single-stage Pokémon without one!</div>
+                <div
+                  class="cursor-pointer hover:text-white"
+                  onClick={() => { setSingles(!singles()); virtualizer.scrollToOffset(0); }}
+                >
+                  That leaves only <b class="text-[16px]">{STILL_SINGLE.length}</b> single-stage Pokémon without one!{" "}
+                  <i class="text-[11px] whitespace-nowrap text-white/70 underline">{singles() ? "(click to go back)" : "(click to view them)"}</i>
+                </div>
               </div>
             </Show>
             <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
