@@ -38,7 +38,7 @@ table.mg.pd td.pd-hname { white-space: nowrap; padding-top: 0; }
 table.mg.pd td.pd-h .pd-sprite { vertical-align: middle; margin: -18px 8px -10px 0; }
 table.mg.pd td.pd-t { padding: 0; }
 table.mg.pd td.pd-mid { text-align: center; }
-table.mg.pd td.pd-note { font-size: 15pt; text-align: center; padding-top: calc(4px + .13em); }
+table.mg.pd td.pd-note { font-size: 15pt; text-align: center; padding: .13em 8px 0; line-height: 1.2; }
 table.mg.pd td.pd-m { vertical-align: top; padding: 5px 10px; font-size: 16pt; }
 table.mg.pd td.pd-ab-c { text-align: center; cursor: pointer; padding: 0 8px; border-width: 0 1px 2px 0; }
 /* type boxes: as big as the longest name (Fighting) allows, a few pixels from every edge, whatever size the cell is made */
@@ -97,7 +97,7 @@ table.mg.pd td.pd-hs { padding: 0; white-space: nowrap; font-size: 10.5pt; font-
 .pd-itemhead { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left; font-size: 15pt; font-weight: bold; line-height: 1.1; }
 .pd-itemhead small { display: block; font-size: 11pt; color: #c9a6ef; }
 .pd-item { width: 60px; height: 60px; image-rendering: pixelated; }
-.pd-itemdesc { font-size: 12pt; line-height: 1.2; }
+.pd-itemdesc { font-size: .86em; line-height: 1.2; }
 
 /* a Pokémon jumped to from a link: a short glow */
 @keyframes pd-flash { 0%, 45% { box-shadow: inset 0 0 0 3px #ffd34d, 0 0 14px #ffd34d; } 100% { box-shadow: inset 0 0 0 3px transparent, 0 0 0 transparent; } }

@@ -13,7 +13,8 @@
 	var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 	var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); };
 	var id = RemixView.id;
-	var T = REMIX_TYPE_COLORS;
+	// this page only: Fire and Psychic lean toward the Scrambled Scarlet sheet's colors (F6B26B, D5A6BD), so Fire can't be mistaken for Fighting
+	var T = Object.assign({}, REMIX_TYPE_COLORS, {Fire: "#fb9638", Psychic: "#e391ca"});
 	var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
 	var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
 
@@ -50,19 +51,24 @@
 	function famMoves(who, how) {
 		var by = {}, out = [], kind = function (m) { return how === "level" ? typeof m[1] === "number" : m[1] === how; };
 		who = who.filter(function (n) { return ((mon(n) || {}).learntMoves || []).some(kind); });
-		who.forEach(function (n) {
-			((mon(n) || {}).learntMoves || []).forEach(function (m) {
-				if (!kind(m)) return;
-				var k = m[0] + ":" + m[1]; if (!by[k]) out.push(by[k] = {m: m, has: []});
-				if (by[k].has.indexOf(n) < 0) by[k].has.push(n);
+		// the last evolution's list, at its levels; a move only a pre-evolution gets joins in at that one's level. Stars = who never gets it
+		var knows = {}; who.forEach(function (n) { mon(n).learntMoves.forEach(function (m) { if (kind(m)) { var l = knows[m[0]] = knows[m[0]] || []; if (l.indexOf(n) < 0) l.push(n); } }); });
+		who.slice().reverse().forEach(function (n) {
+			mon(n).learntMoves.forEach(function (m) {
+				var l = knows[m[0]], k = m[0] + ":" + m[1]; if (!kind(m) || l[l.length - 1] !== n || by[k]) return;
+				out.push(by[k] = {m: m, has: l});
 			});
 		});
 		if (how === "level") out.sort(function (a, b) { return a.m[1] - b.m[1]; });
 		// the stars: the most common "can't learn it" gets one star, the next one two...
 		var count = {}; out.forEach(function (o) { o.no = who.filter(function (n) { return o.has.indexOf(n) < 0; }).join("/"); if (o.no) count[o.no] = (count[o.no] || 0) + 1; });
 		var sets = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
-		out.forEach(function (o) { o.star = !o.no ? "" : "***".slice(0, sets.indexOf(o.no) + 1); });
-		return {list: out, key: sets.map(function (x, i) { return ("***".slice(0, i + 1)) + "No " + esc(x); })};
+		var MARK = ["*", "**", "***", "†", "††", "†††"];
+		out.forEach(function (o) { o.star = !o.no ? "" : MARK[sets.indexOf(o.no)] || "†††"; });
+		return {list: out, key: sets.map(function (x, i) { // "No Chimchar/Monferno" is shorter as "Only Infernape"
+			var no = x.split("/"), has = who.filter(function (n) { return no.indexOf(n) < 0; });
+			return (MARK[i] || "†††") + (has.length < no.length ? "Only " + esc(has.join("/")) : "No " + esc(x));
+		})};
 	}
 	function moveList(who, how, cols) {
 		var f = famMoves(who, how), p = mon(who[who.length - 1]); if (!f.list.length) return "<span class='pd-none'>None</span>";
@@ -198,21 +204,23 @@
 		var f = {id: names.map(id).join("-"), title: names.join(" - "), mons: names, cols: [], rows: []}, y = 0;
 		for (var i = 0; i < WIDE; i++) f.cols.push(SQ);
 		var put = function (at, x, cs, rs, cls, auto, html) { f.rows[at].c.push([cls, cs, rs, html || "", auto ? {auto: auto} : {}, x]); };
-		var who = names.join("|"), H = names.length > 1 ? 20 : 26, seen = {}, itemOf = {};
+		var who = names.join("|"), seen = {}, itemOf = {}, tall = 0;
 		names.slice().reverse().forEach(function (n) { itemOf[n] = sigItems([n]).filter(function (it) { return !seen[it] && (seen[it] = 1); }).length; });
-		for (var r = 0; r < H * names.length; r++) f.rows.push({k: "row", h: SQ, c: []});
-		names.forEach(function (n) {
-			var two = mon(n).types.length > 1, v = van(mon(n), n), left = H - 16;
+		// a pre-evolution is as short as its stats; the last one has room for tips, and more for a signature item
+		var high = names.map(function (n, i) { var h = names.length < 2 ? 26 : itemOf[n] ? 24 : i < names.length - 1 ? 16 : 20; tall += h; return h; });
+		for (var r = 0; r < tall; r++) f.rows.push({k: "row", h: SQ, c: []});
+		names.forEach(function (n, at) {
+			var two = mon(n).types.length > 1, ab = mon(n).abilities, abs = [0, 1, 2].filter(function (i) { return ab[i] && ab.indexOf(ab[i]) === i; }), v = van(mon(n), n), H = high[at], left = H - 16;
 			f.rows[y].h = f.rows[y + 1].h = 25; // room around the names
 			put(y, 0, 18, 2, "pd-h pd-hname", "name:" + n); if (v) put(y, 18, 8, 2, "pd-h pd-hs", "", "(Difference From<br><i>Vanilla</i> Stats)");
 			put(y, v ? 26 : 18, v ? 11 : 19, 2, "pd-h", "statname:" + n); put(y, 37, 11, 2, "pd-h", "", "Abilities");
 			put(y + 2, 0, two ? 9 : 18, 2, "pd-t", "type1:" + n); if (two) put(y + 2, 9, 9, 2, "pd-t", "type2:" + n);
 			put(y + 4, 0, 18, H - 4, "pd-b pd-mid", "art:" + n);
 			put(y + 2, 18, 8, 12, "pd-b pd-flush pd-stn", "statnames:" + n); put(y + 2, 26, 11, 12, "pd-b pd-flush", "stats:" + n);
-			[1, 2, 3].forEach(function (i) { put(y + 4 * i - 2, 37, 11, 4, "pd-ab-c", "ability" + i + ":" + n); });
+			abs.forEach(function (i, k) { var h = 12 / abs.length; put(y + 2 + h * k, 37, 11, h, "pd-ab-c", "ability" + (i + 1) + ":" + n); }); // two abilities share the room of three
 			put(y + 14, 18, 8, 2, "pd-b pd-mid pd-tl", "total:" + n); put(y + 14, 26, 4, 2, "pd-b pd-mid pd-tl", "bst:" + n); put(y + 14, 30, 18, 2, "pd-b pd-note pd-tl", ""); // evolution...
 			if (itemOf[n]) { put(y + 16, 18, 11, 4, "pd-b pd-mid", "item:" + n); put(y + 16, 29, 19, 4, "pd-b pd-note", "itemdesc:" + n); if (left > 4) put(y + 20, 18, 30, left - 4, "pd-b pd-note", ""); }
-			else put(y + 16, 18, 30, left, "pd-b pd-note", "");
+			else if (left) put(y + 16, 18, 30, left, "pd-b pd-note", "");
 			y += H;
 		});
 		[["Level-Up Moves", "level", 48, 12], ["TM Moves", "tm", 60, 20], ["Tutor Moves", "tutor", 80, 10]].forEach(function (m) {
@@ -263,7 +271,7 @@
 		}
 		el.className = "pd-fam" + (open[f.id] ? " pd-open" : "") + (editing && cur === f.id ? " pd-cur" : "");
 		el.innerHTML = html;
-		fit();
+		fit(); snug(f, el);
 		if (editor && editor.on && cur === f.id) editor.mark();
 	}
 	function allLabel() { var b = $(".pd-all"); if (b) b.textContent = doc.families.every(function (f) { return open[f.id]; }) ? "Close all" : "Open all"; }
@@ -284,6 +292,21 @@
 		var w = $("#pd-list").clientWidth - 6; // less the window's own border
 		$$("table.pd").forEach(function (t) { t.style.zoom = Math.max(0.3, Math.min(1, w / +t.getAttribute("data-w"))); });
 	}
+	// texts shrink a little to stay inside their cell (rows keep their height, so stats and moves stay lined up), and moves until the longest
+	// name fits. A size you picked yourself is never touched.
+	function snug(f, el) {
+		var t = $("table.pd", el), z = t && +t.style.zoom || 1; if (!t || !t.offsetWidth) return;
+		$$(".pd-list", t).forEach(function (l) {
+			var r = 1; $$("div", l).forEach(function (d) { r = Math.max(r, d.scrollWidth / d.clientWidth); });
+			if (r > 1) l.style.fontSize = Math.max(11, parseFloat(getComputedStyle(l).fontSize) / r * .985) + "px";
+		});
+		$$("td.pd-note", t).forEach(function (td) {
+			var c = (f.rows[td.parentNode.getAttribute("data-i")] || {c: []}).c[td.getAttribute("data-j")]; if (!c || !c[3] || ((c[4] || {}).st || {}).fs) return;
+			var h = parseFloat(td.style.getPropertyValue("--h")), g = document.createRange(), pt = 15; g.selectNodeContents(td);
+			while (pt > 9 && g.getBoundingClientRect().height / z > h - 9) td.style.fontSize = (pt -= .5) + "pt";
+		});
+	}
+	if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (doc) doc.families.forEach(function (f) { if (open[f.id] && box(f) && !(editor && editor.on)) snug(f, box(f)); }); });
 	function famById(i) { return doc.families.filter(function (f) { return f.id === i; })[0]; }
 	function curFam() { return famById(cur) || doc.families[0]; }
 
