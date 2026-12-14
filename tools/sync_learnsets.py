@@ -48,6 +48,12 @@ def main(romfs):
                      (383, ""): (585, ""), (738, "Totem"): (517, ""), (744, "Own Tempo"): (546, "")}  # Fawncer / Somnia / Kamini = Deerling / Munna / Cottonee copies
     # level-up moves too while the game slot still holds its old owner's learnset (Totem Vikavolt, Rockruff form 1)
     LEVEL_DONOR = {(738, "Totem"): 517, (744, "Own Tempo"): 546}
+    # ...until their own learnset was sent from the Pokémon Changes page (tools/send_to_game.py)
+    own = os.path.join(DATA, "own_learnsets.json")
+    own = json.load(open(own, encoding="utf-8")) if os.path.exists(own) else []
+    for key, name in (((738, "Totem"), "Somnia"), ((744, "Own Tempo"), "Kamini"), ((383, ""), "Fawncer")):
+        if name in own:
+            LEVEL_DONOR.pop(key, None); FORM_TM_DONOR.pop(key, None)
     at = {(e["num"], e.get("form", "")): i for i, e in enumerate(dex)}
     for key, donor in FORM_TM_DONOR.items():
         if key in at and donor in at:

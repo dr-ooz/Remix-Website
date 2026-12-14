@@ -35,6 +35,7 @@ def main():
         return
     run("npm", "run", "compile")                        # calc data + calc + dist
     run("npm", "--prefix", "doozdex-sidebar", "run", "build")
+    run(py, os.path.join(HERE, "refresh_evolutions.py"), romfs)  # the Pokémon Changes page's evolution lines
     run("node", "build", "view")                        # copy the fresh sidebar into dist
     print("done - check the site, then commit")
 

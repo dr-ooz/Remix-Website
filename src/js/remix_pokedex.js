@@ -8,7 +8,7 @@
 (function () {
 	var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), PUB = RemixView.pub;
 	var FILE = "pokedex/pokemon_changes.json", K_DRAFT = "remixPokedexDraft";
-	var doc = null, dex = {}, moves = {}, vanilla = {}, abNotes = {}, editing = false, dirty = false, cur = "", editor = null, open = {};
+	var doc = null, dex = {}, moves = {}, vanilla = {}, abNotes = {}, abMoves = {}, evos = {}, editing = false, dirty = false, cur = "", editor = null, open = {};
 	var $ = function (s, r) { return (r || document).querySelector(s); };
 	var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 	var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); };
@@ -18,8 +18,211 @@
 	var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
 	var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
 
+	// ---- your edits to the game's own data ----
+	// Type over a stat, type, ability, move or evolution and it's kept as an edit of that Pokémon, apart from the text of the page:
+	// doc.edits[id] = {name, stats: [n or null, x6], types, abilities, add: [[move, how]], rem: [[move, how]], evo: [{to, how, arg, level}]}
+	// (how = a level, "tm" or "tutor"). Everything on the page counts them in; "Send to game" writes them into the game files.
+	function raw(name) { return dex[id(name)]; }
+	function mon(name) {
+		var p = raw(name), e = p && doc && doc.edits && doc.edits[id(name)]; if (!e) return p;
+		var q = Object.assign({}, p);
+		if (e.stats) q.baseStats = p.baseStats.map(function (x, i) { return e.stats[i] == null ? x : e.stats[i]; });
+		if (e.types) q.types = e.types;
+		if (e.abilities) q.abilities = e.abilities;
+		if (e.add || e.rem) { var gone = (e.rem || []).map(String); q.learntMoves = (p.learntMoves || []).filter(function (m) { return gone.indexOf(String(m)) < 0; }).concat(e.add || []); }
+		return q;
+	}
+	function ed(n) { var all = doc.edits = doc.edits || {}, i = id(n); return all[i] = all[i] || {name: raw(n).name}; }
+	function evosOf(n) { var e = doc.edits && doc.edits[id(n)]; return (e && e.evo) || evos[id(n)] || []; }
+	function has(list, x) { x = String(x); return (list || []).some(function (y) { return String(y) === x; }); }
+	function less(list, x) { x = String(x); return (list || []).filter(function (y) { return String(y) !== x; }); }
+	function give(n, mv, how) { var e = ed(n), x = [mv, how]; if (has(e.rem, x)) e.rem = less(e.rem, x); else if (!has(raw(n).learntMoves, x) && !has(e.add, x)) e.add = (e.add || []).concat([x]); }
+	function take(n, mv, how) { var e = ed(n), x = [mv, how]; if (has(e.add, x)) e.add = less(e.add, x); else if (has(raw(n).learntMoves, x) && !has(e.rem, x)) e.rem = (e.rem || []).concat([x]); }
+	// edits that change nothing (any more) go away: typed back, or already in the game
+	function tidyEdits() {
+		var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+		Object.keys(doc.edits || {}).forEach(function (i) {
+			var e = doc.edits[i], p = dex[i]; if (!p) return;
+			if (e.stats) { e.stats = e.stats.map(function (x, k) { return x === p.baseStats[k] ? null : x; }); if (e.stats.every(function (x) { return x == null; })) delete e.stats; }
+			if (e.types && same(e.types, p.types)) delete e.types;
+			if (e.abilities && same(e.abilities, p.abilities)) delete e.abilities;
+			if (e.add) e.add = e.add.filter(function (x) { return !has(p.learntMoves, x); });
+			if (e.rem) e.rem = e.rem.filter(function (x) { return has(p.learntMoves, x); });
+			if (e.add && !e.add.length) delete e.add; if (e.rem && !e.rem.length) delete e.rem;
+			if (e.evo && same(e.evo, evos[i] || [])) delete e.evo;
+			if (Object.keys(e).length < 2) delete doc.edits[i];
+		});
+		if (doc.edits && !Object.keys(doc.edits).length) delete doc.edits;
+	}
+	function editCount() { return Object.keys(doc.edits || {}).length; }
+
+	function tpl(html) { var t = document.createElement("template"); t.innerHTML = html; return t.content; }
+	function linesOf(html) {
+		var out = [""], brk = function () { if (out[out.length - 1]) out.push(""); };
+		(function walk(n) {
+			Array.prototype.forEach.call(n.childNodes, function (x) {
+				if (x.nodeType === 3) { out[out.length - 1] += x.data; return; }
+				if (x.nodeType !== 1) return;
+				if (x.tagName === "BR") { brk(); return; }
+				var b = /^(DIV|P|LI)$/.test(x.tagName) || /\bpd-abn?\b/.test(x.className);
+				if (b) brk(); walk(x); if (b) brk();
+			});
+		})(tpl(html));
+		return out.map(function (s) { return s.replace(/[\s ]+/g, " ").trim(); }).filter(Boolean);
+	}
+	function typeNames(text) { return text.split(/[\s\/,&+]+/).map(function (w) { return Object.keys(T).filter(function (t) { return t.toLowerCase() === w.toLowerCase(); })[0]; }).filter(Boolean); }
+	function abilityName(s) { return Object.keys(REMIX_ABILITY_DESCS).filter(function (a) { return id(a) === id(s); })[0]; }
+	function canLearn(n) { return !/^(Mega|Primal)/.test(raw(n).form || ""); } // Megas use their base form's moves
+
+	// reading what was typed over a live block. true = understood (the block stays live), false = it's your own text from now on
+	var READ = {
+		stats: function (f, c, n, html) {
+			var v = $$(".pd-sb > span", tpl(html)).map(function (x) { return x.textContent.trim(); }), sb = v.length;
+			if (v.length !== 6) v = tpl(html).textContent.match(/\d+/g) || [];
+			if (v.length !== 6 && !sb) return false;
+			if (v.length !== 6 || v.some(function (x) { return !/^\d{1,3}$/.test(x) || +x < 1 || +x > 255; })) toast("A stat has to be a number from 1 to 255, so that one went back.");
+			else ed(n).stats = v.map(Number);
+			return true;
+		},
+		type1: function (f, c, n, html, k) {
+			var t = typeNames(tpl(html).textContent), p = mon(n), now = p.types.slice();
+			if (!tpl(html).textContent.trim()) return false;
+			if (!t.length) { toast("“" + tpl(html).textContent.trim() + "” isn't a type, so it went back."); return true; }
+			if (k === "types" || t.length > 1) now = t.slice(0, 2); else now[k === "type2" ? 1 : 0] = t[0];
+			if (now[1] === now[0]) now.length = 1;
+			if (now.length > 1 && k === "type1" && !f.rows.some(function (r) { return r.c.some(function (x) { return x[4] && x[4].auto === "type2:" + n; }); })) c[4].auto = "types:" + n;
+			ed(n).types = now; return true;
+		},
+		ability: function (f, c, n, html, k) {
+			var i = +k.slice(-1) - 1, p = mon(n), was = p.abilities[i], L = linesOf(html); if (!L.length) return false;
+			var nm = abilityName(L[0].replace(/\(.*/, ""));
+			if (nm && nm !== was) {
+				if (p.abilities.indexOf(nm) >= 0) { toast(n + " already has " + nm + "."); return true; }
+				var l = p.abilities.slice(); l[Math.min(i, l.length)] = nm; ed(n).abilities = l; return true;
+			}
+			if (!nm || nm !== was) return false;
+			// the same ability with another note: it's this family's note for it
+			var t = tpl(html), plain = !t.querySelector("[style], b:not(.pd-mk), i, u:not(.pd-mk), font"); $$(".pd-mk", t).forEach(function (x) { x.replaceWith(x.textContent); });
+			var h = document.createElement("div"); h.appendChild(t);
+			if (plain) { L[0] = L[0].replace(/^[^(]*/, ""); h.innerHTML = "<span class='pd-ab'>" + esc(nm) + "</span>" + L.filter(Boolean).map(function (x) { return "<span class='pd-abn'>" + esc(x) + "</span>"; }).join(""); }
+			var before = noteText(abilityHtml(nm, f)); f.ab = f.ab || {}; f.ab[nm] = h.innerHTML;
+			if (noteText(h.innerHTML) !== before) askAll(f, nm);
+			return true;
+		},
+		level: function (f, c, who, html, how) {
+			who = who.split("|"); var old = famMoves(who, how), level = how === "level", now = [], bad = [], starred = {};
+			old.list.forEach(function (o) { if (o.star) starred[o.star] = o.has; });
+			linesOf(html).forEach(function (t) {
+				if (/^[*†]+\s*(No|Only)\b/i.test(t)) return; // the key under the list
+				var m = /^(?:(\d{1,3}|ev)(?:\.\s*|\s+))?\+?\s*(.+?)\s*([*†]*)\s*(?:\(([^)]*)\))?\s*([*†]*)$/i.exec(t), v = m && moves[id(m[2])];
+				if (!v) { bad.push("“" + t + "” isn't a move"); return; }
+				if (level && (!m[1] || +m[1] > 100)) { bad.push(v.name + " needs a level, like “15. " + v.name + "”"); return; }
+				var set = starred[m[3] || m[5]] || who;
+				if (m[4]) { // "(Infernape)" or "(No Chimchar)"
+					var named = who.filter(function (n) { return m[4].split(/[\/,&]/).some(function (x) { return id(x.replace(/^\s*(no|only|not)\b/i, "")) === id(n); }); });
+					if (named.length) set = /^\s*(no|not)\b/i.test(m[4]) ? who.filter(function (n) { return named.indexOf(n) < 0; }) : named;
+				}
+				now.push({mv: id(m[2]), at: level ? (/ev/i.test(m[1]) ? 0 : +m[1]) : how, has: set});
+			});
+			if (!now.length) return false;
+			var key = function (o) { return o.mv + ":" + o.at; }, was = old.list.map(function (o) { return {mv: o.m[0], at: o.m[1], has: o.has}; });
+			var inNow = {}, inWas = {}; now.forEach(function (o) { inNow[key(o)] = o; }); was.forEach(function (o) { inWas[key(o)] = o; });
+			var gone = was.filter(function (o) { return !inNow[key(o)]; }), fresh = now.filter(function (o) { return !inWas[key(o)]; });
+			var mine = function (n, mv) { return (mon(n).learntMoves || []).filter(function (m) { return m[0] === mv && (level ? typeof m[1] === "number" : m[1] === how); }).map(function (m) { return m[1]; }); };
+			var drop = function (n, mv) { mine(n, mv).forEach(function (a) { take(n, mv, a); }); };
+			var all = who.filter(canLearn);
+			fresh.forEach(function (o) {
+				var k = -1; gone.forEach(function (g, i) { if (k < 0 && g.mv === o.mv) k = i; });
+				var from = k < 0 ? null : gone.splice(k, 1)[0].at; // the same move at another level
+				all.forEach(function (n) {
+					var own = mine(n, o.mv);
+					if (o.has.indexOf(n) < 0) { if (from != null) drop(n, o.mv); return; }
+					if (from != null && own.indexOf(from) >= 0) { take(n, o.mv, from); give(n, o.mv, o.at); }
+					else if (from == null || !own.length) { if (!(o.at === 0 && who.length > 1 && n === who[0])) give(n, o.mv, o.at); } // "Ev." only makes sense for what evolved
+				});
+			});
+			gone.forEach(function (o) {
+				var other = now.some(function (x) { return x.mv === o.mv; });
+				all.forEach(function (n) { if (other) { if (mine(n, o.mv).indexOf(o.at) >= 0) take(n, o.mv, o.at); } else drop(n, o.mv); });
+			});
+			now.forEach(function (o) { // stars changed
+				var w = inWas[key(o)]; if (!w) return;
+				all.forEach(function (n) { var a = w.has.indexOf(n) >= 0, b = o.has.indexOf(n) >= 0; if (b && !a && !mine(n, o.mv).length) give(n, o.mv, o.at); else if (a && !b) drop(n, o.mv); });
+			});
+			if (bad.length) toast(bad.slice(0, 3).join(". ") + (bad.length > 3 ? "..." : ". The rest is in."));
+			return true;
+		},
+		evo: function (f, c, n) { delete c[4].auto; c[4].evo = n; return true; } // your own words; readEvos() gets the evolution out of them
+	};
+	READ.type2 = READ.types = READ.type1; READ.ability1 = READ.ability2 = READ.ability3 = READ.ability; READ.tm = READ.tutor = READ.level;
+
+	// ---- evolutions: "Can evolve into Monferno at level 14." ----
+	function an(x) { return (/^[AEIOU]/.test(x) ? "an " : "a ") + x; }
+	function evoText(o) {
+		var lv = o.level ? "at level " + o.level : "", t = {level: lv, rain: lv + " in the rain", day: lv + " during the day", night: lv + " at night", male: lv + " if it's male", female: lv + " if it's female",
+			item: "with " + an(o.arg || "?"), trade: "by trading", tradeitem: "by trading while it holds " + an(o.arg || "?"), friend: "with high friendship", friendday: "with high friendship during the day",
+			friendnight: "with high friendship at night", move: (o.level > 1 ? lv + " " : "") + "when it knows " + o.arg}[o.how];
+		return "Can evolve into " + o.to + (t == null ? " in a special way" : " " + t) + ".";
+	}
+	function longest(list, text) { var t = " " + text.toLowerCase() + " ", best = ""; list.forEach(function (x) { var i = t.indexOf(x.toLowerCase()); if (x.length > best.length && i > 0 && !/[a-z0-9]/.test(t[i - 1]) && !/[a-z0-9]/.test(t[i + x.length] || " ")) best = x; }); return best; }
+	function readEvo(text, n, f) {
+		if (!/\bevolves?\b/i.test(text)) return null;
+		var now = evosOf(n), m = /\binto\s+(?:either\s+)?(.+?)(?=\s+(?:at|from|with|when|by|if|after|in|while|during|only|once)\b|[.,!?]|$)/i.exec(text), to = m && raw(m[1].trim());
+		to = to ? to.name : (now.filter(function (o) { return f.mons.indexOf(o.to) >= 0; })[0] || {}).to || f.mons[f.mons.indexOf(n) + 1] || (now[0] || {}).to; if (!to) return null;
+		var l = /\b(?:level|lvl?\.?)\s*(\d{1,3})\b/i.exec(text), k = /\b(?:knows|knowing|taught|learns|learning)\b(.*)/i.exec(text), o = {to: to, how: "", arg: "", level: l ? Math.min(100, +l[1]) : 0};
+		var mv = k && longest(Object.keys(moves).map(function (x) { return moves[x].name; }), k[1]), it = mv ? "" : longest(Object.keys(REMIX_ITEM_DESCS).filter(function (x) { return x.length > 4; }), text.replace(/.*?\bevolves?\b/i, "").replace(to, ""));
+		if (mv) { o.how = "move"; o.arg = mv; o.level = o.level || 1; }
+		else if (/\btrad(e|ing)\b/i.test(text)) { o.how = it ? "tradeitem" : "trade"; o.arg = it; }
+		else if (it) { o.how = "item"; o.arg = it; }
+		else if (/\b(friendship|happiness|affection)\b/i.test(text)) o.how = "friend" + (/\bnight\b/i.test(text) ? "night" : /\bday\b/i.test(text) ? "day" : "");
+		else if (o.level) o.how = /\brain/i.test(text) ? "rain" : /\bnight\b/i.test(text) ? "night" : /\bday\b/i.test(text) ? "day" : /\bfemale\b/i.test(text) ? "female" : /\bmale\b/i.test(text) ? "male" : "level";
+		return o.how ? o : null;
+	}
+	function readEvos(f) {
+		RemixSheetEditor.places(f).forEach(function (q) { // an evolution typed in any square: it belongs to the Pokémon whose name is above it
+			var c = q.c, e = c[4]; if (!c[3] || (e && (e.auto || e.evo)) || !/^\W*(still |now |can |optionally |only )*evolves?\b/i.test(tpl(c[3]).textContent)) return;
+			var who = ""; RemixSheetEditor.places(f).forEach(function (z) { var a = z.c[4] && z.c[4].auto; if (a && /^name:/.test(a) && z.y <= q.y) who = a.slice(5); });
+			if (who) (c[4] = c[4] || {}).evo = who;
+		});
+		eachCell(f, function (c) {
+			var n = c[4] && c[4].evo; if (!n || !raw(n)) return;
+			var base = (evos[id(n)] || []).map(function (o) { return Object.assign({}, o); }), any = false;
+			linesOf(c[3]).join("\n").split(/(?:[.!?]\s+|\n)/).forEach(function (s) {
+				var o = readEvo(s, n, f); if (!o) return; any = true;
+				var i = base.findIndex(function (x) { return x.to === o.to; }); if (i < 0 && base.length === 1) i = 0; // its only evolution becomes another one (a reused slot)
+				if (i < 0) base.push(o); else base[i] = o;
+			});
+			if (any) ed(n).evo = base; else if (doc.edits && doc.edits[id(n)]) delete doc.edits[id(n)].evo;
+		});
+	}
+
+	// ---- "(Underlined)" in an ability's note marks the moves it affects, in this family only ----
+	var MARKS = [["b", "bold(?:ed)?"], ["u", "underlined?"], ["i", "italic(?:s|ized)?"]];
+	function abilityHtml(a, f) {
+		var own = (f && f.ab && f.ab[a]) || (doc.abilities && doc.abilities[a]);
+		var h = own || "<span class='pd-ab'>" + esc(a) + "</span>" + (abNotes[a] ? "<span class='pd-abn'>(" + esc(abNotes[a]) + ")</span>" : "");
+		return h;
+	}
+	function noteText(h) { return linesOf(h).join(" ").replace(/\([^)]*\b(bold(ed)?|underlined?|italic(s|ized)?)\b[^)]*\)/gi, "").replace(/\s+/g, " ").trim(); }
+	function marksOf(a, f) { var t = linesOf(abilityHtml(a, f)).join(" "); return MARKS.filter(function (m) { return new RegExp("\\b" + m[1] + "\\b", "i").test(t); }).map(function (m) { return m[0]; }); }
+	function affects(a, mv, v) {
+		if (abMoves[a]) return abMoves[a].indexOf(v.name) >= 0;
+		if (!(v.power > 0)) return false;
+		if (a === "Technician") return v.power > 1 && v.power <= 60;
+		if (a === "Reckless") return /recoil/i.test(v.desc || "");
+		var m = new RegExp("\\b(?:boosts?|powers? up)\\b[^.]*?\\b(" + TYPE_OR + ")(?:-type)?\\b", "i").exec(REMIX_ABILITY_DESCS[a] || "");
+		return !!m && m[1].toLowerCase() === v.type.toLowerCase();
+	}
+	var famMarks = {}; // move -> classes, for the family being drawn
+	function findMarks(f) {
+		famMarks = {}; var seen = {};
+		f.mons.forEach(function (n) { ((mon(n) || {}).abilities || []).forEach(function (a) {
+			if (seen[a]) return; seen[a] = 1; var k = marksOf(a, f); if (!k.length) return;
+			Object.keys(moves).forEach(function (mv) { if (affects(a, mv, moves[mv])) k.forEach(function (x) { var c = " pd-m-" + x; if ((famMarks[mv] || "").indexOf(c) < 0) famMarks[mv] = (famMarks[mv] || "") + c; }); });
+		}); });
+	}
+
 	// ---- live blocks ----
-	function mon(name) { return dex[id(name)]; }
 	function sprite(name, scale) {
 		var p = mon(name); if (!p) return "";
 		return "<span class='pd-sprite' style=\"width:" + (p.spriteW || 40) * scale + "px;height:" + 30 * scale + "px;background-image:url('./doozdex-sidebar/calcsprites/" + id(name) + ".png')\"></span>";
@@ -46,15 +249,15 @@
 	function moveType(v, p) { return p && p.types && MATCHES.test(v.desc || "") ? p.types[0] : v.type; }
 	function moveHtml(m, p) {
 		var v = moves[m[0]]; if (!v) return esc(m[0]);
-		return "<a class='pd-mv' data-mv=\"" + esc(m[0]) + "\" data-ty='" + moveType(v, p) + "' style='color:" + T[moveType(v, p)] + "'>" + esc(v.name) + "</a>";
+		return "<a class='pd-mv" + (famMarks[m[0]] || "") + "' data-mv=\"" + esc(m[0]) + "\" data-ty='" + moveType(v, p) + "' style='color:" + T[moveType(v, p)] + "'>" + esc(v.name) + "</a>";
 	}
 	function famMoves(who, how) {
 		var by = {}, out = [], kind = function (m) { return how === "level" ? typeof m[1] === "number" : m[1] === how; };
 		who = who.filter(function (n) { return ((mon(n) || {}).learntMoves || []).some(kind); });
 		// the last evolution's list, at its levels; a move only a pre-evolution gets joins in at that one's level. Stars = who never gets it
-		var knows = {}; who.forEach(function (n) { mon(n).learntMoves.forEach(function (m) { if (kind(m)) { var l = knows[m[0]] = knows[m[0]] || []; if (l.indexOf(n) < 0) l.push(n); } }); });
+		var knows = {}; who.forEach(function (n) { (mon(n).learntMoves || []).forEach(function (m) { if (kind(m)) { var l = knows[m[0]] = knows[m[0]] || []; if (l.indexOf(n) < 0) l.push(n); } }); });
 		who.slice().reverse().forEach(function (n) {
-			mon(n).learntMoves.forEach(function (m) {
+			(mon(n).learntMoves || []).forEach(function (m) {
 				var l = knows[m[0]], k = m[0] + ":" + m[1]; if (!kind(m) || l[l.length - 1] !== n || by[k]) return;
 				out.push(by[k] = {m: m, has: l});
 			});
@@ -77,10 +280,10 @@
 		}).join("") + f.key.map(function (k) { return "<div class='pd-key'>" + k + "</div>"; }).join("") + "</div>";
 	}
 	function lv(n) { return n === 0 ? "Ev." : (n < 10 ? "0" : "") + n + "."; }
-	function abil(p, i) {
+	function abil(p, i, f) {
 		var a = p.abilities[i]; if (!a || p.abilities.indexOf(a) < i) return "";
-		if (doc.abilities && doc.abilities[a]) return doc.abilities[a]; // your own text for it
-		return "<span class='pd-ab'>" + esc(a) + "</span>" + (abNotes[a] ? "<span class='pd-abn'>(" + esc(abNotes[a]) + ")</span>" : "");
+		return abilityHtml(a, f).replace(new RegExp("\\b(" + MARKS.map(function (m) { return m[1]; }).join("|") + ")\\b", "gi"), function (w) { // "Underlined" is underlined
+			var t = MARKS.filter(function (m) { return w.toLowerCase().indexOf(m[1].slice(0, 4)) === 0; })[0][0]; return "<" + t + " class='pd-mk'>" + w + "</" + t + ">"; });
 	}
 	// the sheet's own graph: "HP (+30)" beside a flat bar with the number written in it
 	var STATS = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
@@ -111,9 +314,10 @@
 		stats: ["Stat graph", statBars],
 		total: ["Total + change", total],
 		bst: ["Total number", function (p) { return "<span class='pd-bst'>" + sum(p.baseStats) + "</span>"; }],
-		ability1: ["First ability", function (p) { return abil(p, 0); }],
-		ability2: ["Second ability", function (p) { return abil(p, 1); }],
-		ability3: ["Third ability", function (p) { return abil(p, 2); }],
+		ability1: ["First ability", function (p, n, who, f) { return abil(p, 0, f); }],
+		ability2: ["Second ability", function (p, n, who, f) { return abil(p, 1, f); }],
+		ability3: ["Third ability", function (p, n, who, f) { return abil(p, 2, f); }],
+		evo: ["Evolution", function (p, n) { return "<span class='pd-evo'>" + evosOf(n).map(evoText).map(esc).join("<br>") + "</span>"; }],
 		level: ["Level-up moves", function (p, n, who) { return moveList(who, "level", 1); }],
 		tm: ["TM moves", function (p, n, who) { return moveList(who, "tm", 2); }],
 		tutor: ["Tutor moves", function (p, n, who) { return moveList(who, "tutor", 1); }],
@@ -123,35 +327,35 @@
 	// a live block's html, the way the browser writes it back (so opening a cell without typing changes nothing)
 	var drawn = new WeakMap(), norm = document.createElement("template");
 	function cutAuto(a) { var i = a.indexOf(":"); return [a.slice(0, i), a.slice(i + 1)]; }
-	function blockHtml(auto) {
+	function blockHtml(auto, f) {
 		var k = cutAuto(auto), who = k[1].split("|"), n = who[who.length - 1], p = mon(n), b = BLOCKS[k[0]];
-		norm.innerHTML = b && p ? b[1](p, n, who) : "<span class='pd-none'>" + esc(auto) + "?</span>";
+		norm.innerHTML = b && p ? b[1](p, n, who, f) : "<span class='pd-none'>" + esc(auto) + "?</span>";
 		return norm.innerHTML;
 	}
 	function eachCell(f, fn) { f.rows.forEach(function (r) { r.c.forEach(function (c) { fn(c); }); }); }
-	function fillLive(f) { eachCell(f, function (c) { var a = c[4] && c[4].auto; if (a) { c[3] = blockHtml(a); drawn.set(c[4], c[3]); } }); }
+	function fillLive(f) { findMarks(f); eachCell(f, function (c) { var a = c[4] && c[4].auto; if (a) { c[3] = blockHtml(a, f); drawn.set(c[4], c[3]); } }); }
 	function unlink(c) {
 		var e = c[4], m = /^ability(\d):(.+)$/.exec(e.auto || ""), p = m && mon(m[2]);
 		if (p) { var t = p.types[m[1] === "2" ? 1 : 0] || p.types[0]; e.st = Object.assign({bg: T[t], color: remixTypeText(T[t], t)}, e.st); }
 		delete e.auto;
 	}
 	// an ability's text changed on one Pokémon: use it for that ability on every Pokémon?
-	function askAll(f, c, auto) {
-		var m = /^ability(\d):(.+)$/.exec(auto), p = m && mon(m[2]), a = p && p.abilities[m[1] - 1], html = c[3], el = $("#pd-ask");
-		if (el) el.remove();
-		if (!a) return;
+	function askAll(f, a) {
+		var html = f.ab[a], el = $("#pd-ask"); if (el) el.remove();
 		el = document.createElement("div"); el.id = "pd-ask";
 		el.innerHTML = "<span>Use this for " + esc(a) + " on every Pokémon?</span><button type='button' class='mg-btn'>Every Pokémon</button><button type='button' class='mg-btn'>Only here</button>";
 		document.body.appendChild(el);
 		$$("button", el).forEach(function (b, i) { b.onclick = function () {
-			el.remove(); if (i || c[3] !== html) return;
-			doc.abilities = doc.abilities || {}; doc.abilities[a] = html;
-			c[4] = Object.assign(c[4] || {}, {auto: auto}); if (c[4].st) { delete c[4].st.bg; delete c[4].st.color; }
-			fillLive(f); changed(); doc.families.forEach(function (x) { if (open[x.id]) drawFam(x); }); toast(a + " now reads like this everywhere");
+			el.remove(); if (i || !f.ab || f.ab[a] !== html) return;
+			var t = tpl(html); // what gets underlined depends on the family, so that line stays here
+			$$(".pd-abn", t).forEach(function (x) { if (!noteText(x.textContent)) x.remove(); });
+			var h = document.createElement("div"); h.appendChild(t); doc.abilities = doc.abilities || {}; doc.abilities[a] = h.innerHTML;
+			if (h.innerHTML === html) delete f.ab[a];
+			changed(); doc.families.forEach(function (x) { if (open[x.id]) drawFam(x); }); toast(a + " now reads like this everywhere");
 		}; });
 	}
 	// typed over a live block: it's your own text from now on
-	function dropLive(f) { eachCell(f, function (c) { var e = c[4]; if (e && e.auto && drawn.has(e) && drawn.get(e) !== c[3]) { var was = e.auto; unlink(c); askAll(f, c, was); } }); }
+	function dropLive(f) { eachCell(f, function (c) { var e = c[4]; if (!(e && e.auto && drawn.has(e) && drawn.get(e) !== c[3])) return; var k = cutAuto(e.auto), read = READ[k[0]]; if (!read || !read(f, c, k[1], c[3], k[0])) unlink(c); else if (e.auto) { c[3] = blockHtml(e.auto, f); drawn.set(e, c[3]); } }); readEvos(f); tidyEdits(); }
 
 	// ---- your own typing: moves get their type's color (and the hover box) by themselves ----
 	// In a moves cell every move name counts ("15 Surf", "Growl/Play Nice", "+Iron Head*"); anywhere else only when the cell is nothing but moves.
@@ -210,15 +414,15 @@
 		var high = names.map(function (n, i) { var h = names.length < 2 ? 26 : itemOf[n] ? 24 : i < names.length - 1 ? 16 : 20; tall += h; return h; });
 		for (var r = 0; r < tall; r++) f.rows.push({k: "row", h: SQ, c: []});
 		names.forEach(function (n, at) {
-			var two = mon(n).types.length > 1, ab = mon(n).abilities, abs = [0, 1, 2].filter(function (i) { return ab[i] && ab.indexOf(ab[i]) === i; }), v = van(mon(n), n), H = high[at], left = H - 16;
+			var two = mon(n).types.length > 1, ab = mon(n).abilities, abs = [0, 1, 2].filter(function (i) { return ab[i] && ab.indexOf(ab[i]) === i; }), H = high[at], left = H - 16;
 			f.rows[y].h = f.rows[y + 1].h = 25; // room around the names
-			put(y, 0, 18, 2, "pd-h pd-hname", "name:" + n); if (v) put(y, 18, 8, 2, "pd-h pd-hs", "", "(Difference From<br><i>Vanilla</i> Stats)");
-			put(y, v ? 26 : 18, v ? 11 : 19, 2, "pd-h", "statname:" + n); put(y, 37, 11, 2, "pd-h", "", "Abilities");
+			put(y, 0, 18, 2, "pd-h pd-hname", "name:" + n);
+			put(y, 18, 19, 2, "pd-h", "statname:" + n); put(y, 37, 11, 2, "pd-h", "", "Abilities");
 			put(y + 2, 0, two ? 9 : 18, 2, "pd-t", "type1:" + n); if (two) put(y + 2, 9, 9, 2, "pd-t", "type2:" + n);
 			put(y + 4, 0, 18, H - 4, "pd-b pd-mid", "art:" + n);
 			put(y + 2, 18, 8, 12, "pd-b pd-flush pd-stn", "statnames:" + n); put(y + 2, 26, 11, 12, "pd-b pd-flush", "stats:" + n);
 			abs.forEach(function (i, k) { var h = 12 / abs.length; put(y + 2 + h * k, 37, 11, h, "pd-ab-c", "ability" + (i + 1) + ":" + n); }); // two abilities share the room of three
-			put(y + 14, 18, 8, 2, "pd-b pd-mid pd-tl", "total:" + n); put(y + 14, 26, 4, 2, "pd-b pd-mid pd-tl", "bst:" + n); put(y + 14, 30, 18, 2, "pd-b pd-note pd-tl", ""); // evolution...
+			put(y + 14, 18, 8, 2, "pd-b pd-mid pd-tl", "total:" + n); put(y + 14, 26, 4, 2, "pd-b pd-mid pd-tl", "bst:" + n); put(y + 14, 30, 18, 2, "pd-b pd-note pd-tl", evosOf(n).length ? "evo:" + n : "");
 			if (itemOf[n]) { put(y + 16, 18, 11, 4, "pd-b pd-mid", "item:" + n); put(y + 16, 29, 19, 4, "pd-b pd-note", "itemdesc:" + n); if (left > 4) put(y + 20, 18, 30, left - 4, "pd-b pd-note", ""); }
 			else if (left) put(y + 16, 18, 30, left, "pd-b pd-note", "");
 			y += H;
@@ -266,7 +470,7 @@
 		var lk = lockState(f), main = lk === "secret" ? "Normal" : famTypes(f)[0], html = headHtml(f);
 		if (open[f.id]) {
 			if (!lk) fillLive(f);
-			html += "<div class='pd-body' style='border-color:" + T[main] + ";--t1:" + T[main] + "'>" +
+			html += "<div class='pd-body' style='border-color:" + T[main] + "'>" +
 				(lk ? "<div class='pd-locked'>Not revealed yet!</div>" : "<style>" + RemixSheetEditor.css(f, "#fam-" + f.id) + "</style>" + tableHtml(f)) + "</div>";
 		}
 		el.className = "pd-fam" + (open[f.id] ? " pd-open" : "") + (editing && cur === f.id ? " pd-cur" : "");
@@ -297,7 +501,7 @@
 	function snug(f, el) {
 		var t = $("table.pd", el), z = t && +t.style.zoom || 1; if (!t || !t.offsetWidth) return;
 		$$(".pd-list", t).forEach(function (l) {
-			var r = 1; $$("div", l).forEach(function (d) { r = Math.max(r, d.scrollWidth / d.clientWidth); });
+			var r = 1; $$("div", l).forEach(function (d) { var g = document.createRange(); g.selectNodeContents(d); r = Math.max(r, d.scrollWidth / d.clientWidth, (g.getBoundingClientRect().width + .5) / d.getBoundingClientRect().width); });
 			if (r > 1) l.style.fontSize = Math.max(11, parseFloat(getComputedStyle(l).fontSize) / r * .985) + "px";
 		});
 		$$("td.pd-note", t).forEach(function (td) {
@@ -327,7 +531,7 @@
 	// ---- editing (localhost only) ----
 	// the saved form: live blocks keep only which block they are
 	function bare() { var d = copy(doc); d.families.forEach(function (f) { eachCell(f, function (c) { if (c[4] && c[4].auto) c[3] = ""; if (c[4] && !Object.keys(c[4]).length) c.length = 4; }); }); return d; }
-	var undo = [], redo = [], draftT = 0;
+	var undo = [], redo = [], draftT = 0, base = "", get;
 	function keepDraft() { try { localStorage.setItem(K_DRAFT, JSON.stringify(bare())); } catch (e) {} }
 	function changed() {
 		var f = famById(cur); if (f) { dropLive(f); prettyFam(f); RemixSheetEditor.tidy(f); }
@@ -354,7 +558,94 @@
 	function tools() {
 		var el = $(".mg-edit-tools"); if (!LOCAL || PUB) { el.innerHTML = ""; return; }
 		el.innerHTML = "<span class='mg-mode'><button type='button' class='mg-btn mg-mode-b" + (editing ? "" : " on") + "' data-act='preview'>👁 Preview</button><button type='button' class='mg-btn mg-mode-b" + (editing ? " on" : "") + "' data-act='edit'>✏️ Edit</button></span>" +
-			(dirty ? "<button type='button' class='mg-btn mg-save' data-act='save'>💾 Save •</button><button type='button' class='mg-btn' data-act='discard'>Discard edits</button>" : "");
+				(editing || editCount() ? "<button type='button' class='mg-btn' data-act='send' title='Write your stat, type, ability, move and evolution edits into the game files'>🎮 Send to game" + (editCount() ? " (" + editCount() + ")" : "") + "</button>" : "") +
+				(editing ? "<button type='button' class='mg-btn' data-act='get' title='Read everything from the game files into the site'>⬇ Get from game</button>" : "") +
+				(dirty ? "<button type='button' class='mg-btn mg-save' data-act='save'>💾 Save •</button><button type='button' class='mg-btn' data-act='discard'>Discard edits</button>" : "");
+	}
+	// windows saved by an older version of this page (a tab left open, an old draft) get the newer layout; everything typed stays
+	var VERSION = 2;
+	function upgrade() {
+		if (doc.v >= VERSION) return false;
+		doc.families.forEach(function (f) {
+			if (!f.rows) return;
+			f.rows.forEach(function (r) {
+				var nm = r.c.filter(function (c) { return c[4] && /^statnames:/.test(c[4].auto); })[0];
+				if (r.c.some(function (c) { return c[0] === "pd-h pd-hs"; })) { // "(Difference From Vanilla Stats)"
+					var gone = r.c.filter(function (c) { return c[0] === "pd-h pd-hs"; })[0]; r.c = r.c.filter(function (c) { return c !== gone; });
+					r.c.forEach(function (c) { if (c[4] && /^statname:/.test(c[4].auto)) c[1] += gone[1]; });
+				}
+				r.c.forEach(function (c) {
+					if (c[4] && c[4].auto) return;
+					if (nm && /pd-sb/.test(c[3])) { var n = cutAuto(nm[4].auto)[1]; READ.stats(f, c, n, c[3]); c[3] = ""; c[4] = Object.assign(c[4] || {}, {auto: "stats:" + n}); }
+					else f.mons.forEach(function (n) { if (c[3] && evosOf(n).length && c[3] === evosOf(n).map(evoText).join("<br>")) { c[3] = ""; c[4] = Object.assign(c[4] || {}, {auto: "evo:" + n}); } });
+				});
+			});
+			f.mons.forEach(function (n) { // two abilities share the room of three
+				var at = RemixSheetEditor.places(f).filter(function (q) { return q.c[4] && /^ability\d:/.test(q.c[4].auto) && cutAuto(q.c[4].auto)[1] === n; });
+				if (!mon(n) || mon(n).abilities.length !== 2 || at.length !== 3 || at.some(function (q) { return q.c[2] !== 4 || Object.keys(q.c[4]).length > 1; })) return;
+				f.rows.forEach(function (r) { r.c = r.c.filter(function (c) { return c !== at[1].c && c !== at[2].c; }); });
+				at[0].c[2] = at[1].c[2] = 6;
+				var y = at[0].y + 6, i = RemixSheetEditor.places(f).filter(function (q) { return q.y === y && q.x < at[0].x; }).length;
+				f.rows[y].c.splice(i, 0, at[1].c);
+			});
+			readEvos(f);
+		});
+		doc.v = VERSION; return true;
+	}
+
+	// ---- the game files (localhost only; tools/send_to_game.py does the work) ----
+	function game(act, more) { return fetch("/__game", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({act: act}, more))}).then(function (r) { return r.json(); }); }
+	function saveDoc() {
+		if (editor && editor.on) editor.cells(); // finishes the cell being typed in
+		var text = JSON.stringify(bare()); backup("save");
+		return get("./" + FILE).then(function (now) { // another tab (or Claude) saved since this one was opened?
+			if (JSON.stringify(now) !== base && !confirm("These windows were saved from somewhere else after you opened this tab. Saving now replaces that newer save with what you see here.\n\nSave anyway? (Cancel keeps your edits in this tab.)")) return Promise.reject("cancel");
+			return post("/__save", text);
+		}).then(function () { base = text; dirty = false; clearTimeout(draftT); localStorage.removeItem(K_DRAFT); tools(); });
+	}
+	function panel(html) {
+		var el = $("#pd-game"); if (el) el.remove(); if (!html) return null;
+		el = document.createElement("div"); el.id = "pd-game"; el.innerHTML = "<div class='pd-gbox'>" + html + "</div>"; document.body.appendChild(el);
+		el.addEventListener("click", function (e) { if (e.target.closest("[data-g=close]")) panel(""); });
+		return el;
+	}
+	var GBTN = function (g, label, cls) { return "<button type='button' class='mg-btn " + (cls || "") + "' data-g='" + g + "'>" + label + "</button>"; };
+	function offline(e) { if (e === "cancel") return; panel("<h2>The local server is too old or not running</h2><p>Open the site with “Open DoozDex Editor.bat” and try again. Your edits are safe.</p><div class='pd-gbar'>" + GBTN("close", "Close") + "</div>"); }
+	function sendPanel() {
+		(dirty ? saveDoc() : Promise.resolve()).then(function () { return game("preview"); }).then(function (r) {
+			if (r.error) { panel("<h2>Can't send yet</h2><p>" + esc(r.error) + "</p><div class='pd-gbar'>" + GBTN("close", "Close") + "</div>"); return; }
+			var el = panel("<h2>Send to the game</h2>" + (r.mons.length ? "<p>This is what changes in the game files. Untick anything you want to leave for later.</p>" : "<p>Nothing to send: the game already has everything on this page.</p>") +
+				(r.stop ? "<p class='pd-gstop'>" + esc(r.stop) + "</p>" : "") +
+				"<div class='pd-glist'>" + r.mons.map(function (m) {
+					return "<div class='pd-gmon'><label><input type='checkbox' data-mon='" + m.id + "'" + (m.lines.length ? " checked" : " disabled") + "> <b>" + esc(m.name) + "</b></label>" + GBTN("drop:" + m.id, "Undo these") +
+						"<ul>" + m.lines.map(function (l) { return "<li>" + typeWords(l) + "</li>"; }).join("") + m.skipped.map(function (l) { return "<li class='pd-gskip'>" + esc(l) + "</li>"; }).join("") + "</ul></div>";
+				}).join("") + "</div><div class='pd-gbar'>" + (r.mons.some(function (m) { return m.lines.length; }) && !r.stop ? GBTN("send", "🎮 Send to the game", "pd-gmain") : r.stop ? GBTN("again", "Check again") : "") + GBTN("close", "Close") + "</div>");
+			el.addEventListener("click", function (e) {
+				var b = e.target.closest("[data-g]"), g = b && b.getAttribute("data-g"); if (!g) return;
+				if (g === "again") sendPanel();
+				else if (g.indexOf("drop:") === 0) { delete (doc.edits || {})[g.slice(5)]; eachMonEvo(g.slice(5)); changed(); render(); sendPanel(); }
+				else if (g === "send") { var only = $$("[data-mon]:checked", el).map(function (x) { return x.getAttribute("data-mon"); }); if (only.length) run("send", {only: only}); }
+			});
+		}).catch(offline);
+	}
+	// undoing a Pokémon's edits: an evolution you worded yourself goes back to the live text
+	function eachMonEvo(i) { doc.families.forEach(function (f) { eachCell(f, function (c) { if (c[4] && c[4].evo && id(c[4].evo) === i) { c[4].auto = "evo:" + c[4].evo; delete c[4].evo; c[3] = ""; } }); }); }
+	function getPanel() {
+		var el = panel("<h2>Get everything from the game</h2><p>Reads stats, types, abilities, learnsets, moves, trainers and icons from the game files into the site. It takes a few minutes and changes nothing in the game.</p><p>Edits you haven't sent yet stay on this page.</p><div class='pd-gbar'>" + GBTN("get", "⬇ Get from the game", "pd-gmain") + GBTN("close", "Close") + "</div>");
+		el.addEventListener("click", function (e) { if (e.target.closest("[data-g=get]")) (dirty ? saveDoc() : Promise.resolve()).then(function () { run("get"); }).catch(offline); });
+	}
+	function run(act, more) {
+		game(act, more).then(function (r) {
+			if (r.error) { panel("<h2>Nothing was changed</h2><p>" + esc(r.error) + "</p><div class='pd-gbar'>" + GBTN("close", "Close") + "</div>"); return; }
+			panel("<h2>" + (act === "send" ? "Sending to the game" : "Getting from the game") + "...</h2><p class='pd-gstep'>Starting</p>");
+			(function poll() {
+				setTimeout(function () { game("job").then(function (j) {
+					var s = $("#pd-game .pd-gstep"); if (s) s.textContent = j.step || "";
+					if (!j.done) return poll();
+					panel("<h2>" + (j.ok ? "Done" : "Something went wrong") + "</h2><p>" + esc(j.message) + "</p><div class='pd-gbar'>" + GBTN("reload", j.ok ? "Show it" : "Reload the page", "pd-gmain") + "</div>").addEventListener("click", function (e) { if (e.target.closest("[data-g=reload]")) location.reload(); });
+				}, poll); }, 1200);
+			})();
+		}).catch(offline);
 	}
 	function startEditor() {
 		if (!editor) editor = RemixSheetEditor.create({
@@ -440,11 +731,11 @@
 		}
 		else if (act === "add") addFam(b.closest(".pd-addbox"));
 		else if (act === "save") {
-			if (editor && editor.on) editor.cells(); // finishes the cell being typed in
-			var text = JSON.stringify(bare()); backup("save");
-			post("/__save", text).then(function () { dirty = false; clearTimeout(draftT); localStorage.removeItem(K_DRAFT); tools(); toast("Saved to the website folder"); },
-				function () { toast("Couldn't save: the local server isn't running. Your edits are still kept in this browser."); });
+			saveDoc().then(function () { toast("Saved to the website folder" + (editCount() ? ". The game files get it when you press Send to game." : "")); },
+				function (e) { toast(e === "cancel" ? "Not saved. Your edits are still in this tab." : "Couldn't save: the local server isn't running. Your edits are still kept in this browser."); });
 		}
+		else if (act === "send") sendPanel();
+		else if (act === "get") getPanel();
 		else if (act === "discard") {
 			if (sure("Click again to discard")) backup("discard").then(function () { clearTimeout(draftT); dirty = false; localStorage.removeItem(K_DRAFT); location.reload(); });
 		}
@@ -455,7 +746,8 @@
 			toggled(f); return;
 		}
 		var mv = !editing && e.target.closest(".pd-mv"); if (mv) { hideTip(); window.remixSidebarMove(moves[mv.getAttribute("data-mv")].name); return; }
-		var ab = abilityAt(e.target); if (ab) { hideTip(); window.remixSidebarMove(ab, "dzOpenAbility"); }
+		var ab = abilityAt(e.target); if (ab) { hideTip(); window.remixSidebarMove(ab, "dzOpenAbility"); return; }
+		var ln = learnsetAt(e.target); if (ln) { hideTip(); window.remixSidebarMove(ln); } // the sidebar's move search shows a Pokémon's learnset
 	});
 	// right-click or double-click a move: its spot in the Move Guide
 	var toGuide = function (e) {
@@ -469,6 +761,13 @@
 		var td = !editing && el.closest && el.closest("td.pd-ab-c"); if (!td) return "";
 		var t = (td.innerText || "").split("\n")[0].replace(/\(.*/, "").trim();
 		return REMIX_ABILITY_DESCS[t] ? t : "";
+	}
+	// a moves column (or its title) = the last evolution's learnset; a Pokémon's name or picture = its own
+	function learnsetAt(el) {
+		var td = !editing && el.closest && el.closest("table.pd td"), f = td && famById(td.closest(".pd-fam").id.slice(4)); if (!f) return "";
+		var c = f.rows[td.parentNode.getAttribute("data-i")].c[td.getAttribute("data-j")], a = cutAuto((c[4] && c[4].auto) || ":"), who = a[1].split("|");
+		if (/^(level|tm|tutor|name|art|mini)$/.test(a[0])) return who[who.length - 1];
+		return /\bpd-h\b/.test(c[0]) && /\bmoves\b/i.test(td.textContent) ? f.mons[f.mons.length - 1] : "";
 	}
 	var tip = null;
 	function hideTip() { if (tip) tip.style.display = "none"; }
@@ -496,13 +795,15 @@
 	new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (doc && w !== lastW) { lastW = w; fit(); if (editor && editor.on) editor.mark(); } }).observe($("#pd-list"));
 
 	document.body.classList.add("mg-sitebg");
-	var get = function (u) { return fetch(u, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); };
-	Promise.all([get("./" + FILE), get("./doozdex-sidebar/data.json"), get("./pokedex/vanilla_stats.json"), get("./pokedex/ability_notes.json")]).then(function (a) {
-		abNotes = a[3]; dex = a[1].pokedex; moves = a[1].moves;
+	get = function (u) { return fetch(u, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); };
+	Promise.all([get("./" + FILE), get("./doozdex-sidebar/data.json"), get("./pokedex/vanilla_stats.json"), get("./pokedex/ability_notes.json"), get("./pokedex/ability_moves.json"), get("./pokedex/evolutions.json")]).then(function (a) {
+		abNotes = a[3]; abMoves = a[4]; evos = a[5]; dex = a[1].pokedex; moves = a[1].moves;
 		Object.keys(a[2]).forEach(function (n) { vanilla[id(n)] = a[2][n]; });
-		doc = a[0];
+		doc = a[0]; base = JSON.stringify(doc);
 		var draft = null; try { draft = LOCAL && !PUB && JSON.parse(localStorage.getItem(K_DRAFT)); } catch (e) {}
 		if (draft && draft.families && JSON.stringify(draft) !== JSON.stringify(doc)) { doc = draft; dirty = true; }
+		if (upgrade() && LOCAL && !PUB) dirty = true;
+		tidyEdits();
 		// a family listed with only its Pokémon gets the basic layout
 		doc.families = doc.families.map(function (f) { return f.rows ? f : Object.assign(template(f.mons), f.title ? {title: f.title} : {}); });
 		if (doc.families.length === 1) open[doc.families[0].id] = 1;

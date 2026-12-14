@@ -101,6 +101,7 @@ for m in moves_raw:
 # Pokemon. Raw name = the game's species + form; the calc renames some of them.
 raw_names = [d["species"] + ("-" + d["form"].replace(" ", "-") if d.get("form") else "") for d in dex]
 pokedex = {}
+site_rows = {}  # sidebar id -> its row in pokedex.json (tools/send_to_game.py finds a Pokemon's game data with it)
 os.makedirs(SPRITES_OUT, exist_ok=True)
 sprites_done = 0
 
@@ -180,7 +181,11 @@ for i, d in enumerate(dex):
     p["learntMoves"] = [[move_id_by_num[mv + 1], how] for mv, how in ((learnsets[i] if i < len(learnsets) else None) or [])
                         if mv + 1 in move_id_by_num]
     pokedex[pid] = p
+    site_rows[pid] = i
     save_sprite(pid, p, SPRITE_ALIAS.get(to_id(raw), sprite_file(raw)))
+
+with open(os.path.join(DATA, "site_rows.json"), "w", encoding="utf8") as f:
+    json.dump(site_rows, f, separators=(",", ":"))
 
 # Not written into the game slots yet: use the calc's stand-ins.
 EXTRA = [
@@ -234,6 +239,11 @@ for p in pokedex.values():
 # Learnsets Dooz hasn't written yet (the game still has the replaced Pokemon's): borrow a family member's for now.
 # Take a line out once that Pokemon has its own learnset in the game.
 BORROWED_LEARNSETS = {"Snagghoul": "Dhelmise"}
+_own = os.path.join(DATA, "own_learnsets.json")  # sent from the Pokemon Changes page: these have their own by now
+if os.path.exists(_own):
+    with open(_own, encoding="utf8") as f:
+        for _n in json.load(f):
+            BORROWED_LEARNSETS.pop(_n, None)
 for p in pokedex.values():
     src = next((q for q in pokedex.values() if q["name"] == BORROWED_LEARNSETS.get(p["name"])), None)
     if src:
