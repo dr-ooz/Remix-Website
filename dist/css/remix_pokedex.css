@@ -34,7 +34,7 @@ table.mg.pd td.pd-b, table.mg.pd td.pd-h { border-width: 0 1px 1px 0; }
 table.mg.pd td.pd-h { background: #1b1722; text-align: center; font-weight: bold; font-size: 19pt; line-height: 1; padding: .13em 6px 0; }
 table.mg.pd tr:first-child td.pd-h { box-shadow: none; }
 table.mg.pd td.pd-hname { white-space: nowrap; padding-top: 0; }
-.pd-name { font-size: 24pt; font-weight: normal; }
+.pd-name { font-size: var(--pt, 30pt); font-weight: normal; }
 table.mg.pd td.pd-h .pd-sprite { vertical-align: middle; margin: -18px 8px -10px 0; }
 table.mg.pd td.pd-t { padding: 0; border-width: 0 1px 1px 0; }
 table.mg.pd td.pd-t:not(td.pd-t + td.pd-t) { border-left-width: 1px; }
@@ -50,7 +50,7 @@ table.mg.pd td.pd-ab-c { text-align: center; cursor: pointer; padding: 0 8px; bo
 .pd-types { display: flex; }
 /* the art fills its cell */
 .pd-art { width: 100%; height: calc(var(--h) - 12px); object-fit: contain; display: block; margin: 0 auto; }
-.pd-ab { display: block; font-size: min(25pt, var(--w) / 7.4); line-height: 1.15; }
+.pd-ab { display: block; font-size: var(--pt, 30pt); line-height: 1.15; white-space: nowrap; }
 .pd-abn { display: block; font-size: 13pt; line-height: 1.2; }
 /* stats: the sheet's compact rows, dotted lines between the names, solid ones around the total */
 table.mg.pd td.pd-flush { padding: 0; }

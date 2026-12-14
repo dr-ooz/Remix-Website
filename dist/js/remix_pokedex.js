@@ -509,6 +509,13 @@
 			var h = parseFloat(td.style.getPropertyValue("--h")), g = document.createRange(), pt = 15; g.selectNodeContents(td);
 			while (pt > 9 && g.getBoundingClientRect().height / z > h - 9) td.style.fontSize = (pt -= .5) + "pt";
 		});
+		// names and abilities are 30pt; a long one gets smaller until it fits its cell
+		$$("td.pd-hname, td.pd-ab-c", t).forEach(function (td) {
+			var c = (f.rows[td.parentNode.getAttribute("data-i")] || {c: []}).c[td.getAttribute("data-j")]; td.style.removeProperty("--pt"); if (!c || ((c[4] || {}).st || {}).fs) return;
+			var h = parseFloat(td.style.getPropertyValue("--h")), w = parseFloat(td.style.getPropertyValue("--w")), g = document.createRange(), pt = 30; g.selectNodeContents(td);
+			var big = function () { var b = g.getBoundingClientRect(); return b.height / z > h - 2 || b.width / z > w - 8; };
+			while (pt > 14 && big()) td.style.setProperty("--pt", (pt -= .5) + "pt");
+		});
 	}
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (doc) doc.families.forEach(function (f) { if (open[f.id] && box(f) && !(editor && editor.on)) snug(f, box(f)); }); });
 	function famById(i) { return doc.families.filter(function (f) { return f.id === i; })[0]; }
