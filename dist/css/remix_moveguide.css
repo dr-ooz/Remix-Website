@@ -472,3 +472,9 @@ table.mg td.mg-toctitle { position: relative; }
 .ci.ci-cat, .mg-hpill-2 .ci.ci-cat { width: 1.2em; }
 /* h3: a sub-header pill that isn't a dropdown (2 Hit / 3+ Hit Moves under Fixed-Hit Moves) */
 #mg-guide tr.mg-h3 td, #mg-guide tr.mg-h3 td * { text-decoration: none !important; }
+/* toolbar icons drawn like Google Sheets' */
+#rse-bar .rse-b svg { display: inline-block; vertical-align: middle; pointer-events: none; }
+#rse-bar .rse-color svg { width: 17px; height: 17px; }
+#rse-bar .rse-split { display: inline-flex; border-radius: 4px; }
+#rse-bar .rse-split:hover { background: #eef0f3; }
+#rse-bar .rse-split .rse-dd { min-width: 14px; padding: 0 3px; }

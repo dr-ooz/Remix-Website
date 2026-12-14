@@ -48,10 +48,11 @@
 		return "<a class='pd-mv' data-mv=\"" + esc(m[0]) + "\" data-ty='" + moveType(v, p) + "' style='color:" + T[moveType(v, p)] + "'>" + esc(v.name) + "</a>";
 	}
 	function famMoves(who, how) {
-		var by = {}, out = [];
+		var by = {}, out = [], kind = function (m) { return how === "level" ? typeof m[1] === "number" : m[1] === how; };
+		who = who.filter(function (n) { return ((mon(n) || {}).learntMoves || []).some(kind); });
 		who.forEach(function (n) {
 			((mon(n) || {}).learntMoves || []).forEach(function (m) {
-				if (how === "level" ? typeof m[1] !== "number" : m[1] !== how) return;
+				if (!kind(m)) return;
 				var k = m[0] + ":" + m[1]; if (!by[k]) out.push(by[k] = {m: m, has: []});
 				if (by[k].has.indexOf(n) < 0) by[k].has.push(n);
 			});
@@ -59,9 +60,9 @@
 		if (how === "level") out.sort(function (a, b) { return a.m[1] - b.m[1]; });
 		// the stars: the most common "can't learn it" gets one star, the next one two...
 		var count = {}; out.forEach(function (o) { o.no = who.filter(function (n) { return o.has.indexOf(n) < 0; }).join("/"); if (o.no) count[o.no] = (count[o.no] || 0) + 1; });
-		var sets = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; }), all = sets.length === 1 && count[sets[0]] === out.length;
-		out.forEach(function (o) { o.star = all || !o.no ? "" : "***".slice(0, sets.indexOf(o.no) + 1); });
-		return {list: out, key: sets.map(function (x, i) { return (all ? "" : "***".slice(0, i + 1)) + "No " + esc(x); })};
+		var sets = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
+		out.forEach(function (o) { o.star = !o.no ? "" : "***".slice(0, sets.indexOf(o.no) + 1); });
+		return {list: out, key: sets.map(function (x, i) { return ("***".slice(0, i + 1)) + "No " + esc(x); })};
 	}
 	function moveList(who, how, cols) {
 		var f = famMoves(who, how), p = mon(who[who.length - 1]); if (!f.list.length) return "<span class='pd-none'>None</span>";
@@ -70,7 +71,6 @@
 		}).join("") + f.key.map(function (k) { return "<div class='pd-key'>" + k + "</div>"; }).join("") + "</div>";
 	}
 	function lv(n) { return n === 0 ? "Ev." : (n < 10 ? "0" : "") + n + "."; }
-	function lines(who, how, cols) { var f = famMoves(who, how); return Math.ceil((f.list.length + f.key.length) / cols); }
 	function abil(p, i) {
 		var a = p.abilities[i]; if (!a || p.abilities.indexOf(a) < i) return "";
 		if (doc.abilities && doc.abilities[a]) return doc.abilities[a]; // your own text for it
@@ -95,8 +95,8 @@
 	function itemIcon(it) { var n = REMIX_ITEM_ICON_IDS[id(it)]; return n ? "<img class='pd-item' src='./img/items/bitem_" + n + ".png' alt=''>" : ""; }
 	var BLOCKS = {
 		name: ["Name", function (p, n) { return "<span class='pd-name'>" + esc(n) + "</span>"; }],
-		mini: ["Minisprite", function (p, n) { return sprite(n, 1.3); }],
-		statname: ["Minisprite + New Stats", function (p, n) { return sprite(n, 1.3) + "New Stats"; }],
+		mini: ["Minisprite", function (p, n) { return sprite(n, 2.1); }],
+		statname: ["Minisprite + New Stats", function (p, n) { return sprite(n, 2.1) + "New Stats"; }],
 		art: ["Artwork", function (p, n) { return art(n); }],
 		type1: ["First type", function (p) { return typeBox(p.types[0]); }],
 		type2: ["Second type", function (p) { return p.types[1] ? typeBox(p.types[1]) : ""; }],
@@ -109,8 +109,8 @@
 		ability2: ["Second ability", function (p) { return abil(p, 1); }],
 		ability3: ["Third ability", function (p) { return abil(p, 2); }],
 		level: ["Level-up moves", function (p, n, who) { return moveList(who, "level", 1); }],
-		tm: ["TM moves", function (p, n, who) { return moveList(who, "tm", 3); }],
-		tutor: ["Tutor moves", function (p, n, who) { return moveList(who, "tutor", 3); }],
+		tm: ["TM moves", function (p, n, who) { return moveList(who, "tm", 2); }],
+		tutor: ["Tutor moves", function (p, n, who) { return moveList(who, "tutor", 1); }],
 		item: ["Signature item", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemhead'>" + itemIcon(it) + "<span><small>Signature Item</small>" + esc(it) + "</span></div>"; }).join(""); }],
 		itemdesc: ["Signature item's effect", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemdesc'>" + typeWords(RemixView.itemText(it, REMIX_ITEM_DESCS[it] || "")) + "</div>"; }).join(""); }]
 	};
@@ -186,7 +186,7 @@
 		var tb = $("table.pd tbody", box(f));
 		f.rows.forEach(function (r, i) { r.c.forEach(function (c, j) {
 			var h = pretty(f, c); if (h === c[3]) return;
-			c[3] = h; var td = tb && $("tr[data-i='" + i + "'] > td[data-j='" + j + "']", tb); if (td && !td.isContentEditable) td.innerHTML = h;
+			c[3] = h; var td = tb && $("tr[data-i='" + i + "'] > td[data-j='" + j + "']", tb); if (td && !td.isContentEditable) ($(".pd-one", td) || td).innerHTML = h;
 		}); });
 	}
 
@@ -202,22 +202,22 @@
 		names.slice().reverse().forEach(function (n) { itemOf[n] = sigItems([n]).filter(function (it) { return !seen[it] && (seen[it] = 1); }).length; });
 		for (var r = 0; r < H * names.length; r++) f.rows.push({k: "row", h: SQ, c: []});
 		names.forEach(function (n) {
-			var two = mon(n).types.length > 1, v = van(mon(n), n), left = H - 13;
-			put(y, 0, 18, 2, "pd-h pd-hname", "name:" + n); if (v) put(y, 18, 7, 2, "pd-h pd-hs", "", "(Difference From<br><i>Vanilla</i> Stats)");
-			put(y, v ? 25 : 18, v ? 11 : 18, 2, "pd-h", "statname:" + n); put(y, 36, 11, 2, "pd-h", "", "Abilities");
+			var two = mon(n).types.length > 1, v = van(mon(n), n), left = H - 16;
+			f.rows[y].h = f.rows[y + 1].h = 25; // room around the names
+			put(y, 0, 18, 2, "pd-h pd-hname", "name:" + n); if (v) put(y, 18, 8, 2, "pd-h pd-hs", "", "(Difference From<br><i>Vanilla</i> Stats)");
+			put(y, v ? 26 : 18, v ? 11 : 19, 2, "pd-h", "statname:" + n); put(y, 37, 11, 2, "pd-h", "", "Abilities");
 			put(y + 2, 0, two ? 9 : 18, 2, "pd-t", "type1:" + n); if (two) put(y + 2, 9, 9, 2, "pd-t", "type2:" + n);
 			put(y + 4, 0, 18, H - 4, "pd-b pd-mid", "art:" + n);
-			put(y + 2, 18, 7, 9, "pd-b pd-flush pd-stn", "statnames:" + n); put(y + 2, 25, 11, 9, "pd-b pd-flush", "stats:" + n);
-			[1, 2, 3].forEach(function (i) { put(y + 3 * i - 1, 36, 11, 3, "pd-ab-c", "ability" + i + ":" + n); });
-			put(y + 11, 18, 7, 2, "pd-b pd-mid pd-tl", "total:" + n); put(y + 11, 25, 4, 2, "pd-b pd-mid pd-tl", "bst:" + n); put(y + 11, 29, 18, 2, "pd-b pd-note pd-tl", ""); // evolution...
-			if (itemOf[n]) { put(y + 13, 18, 11, 4, "pd-b pd-mid", "item:" + n); put(y + 13, 29, 18, 4, "pd-b pd-note", "itemdesc:" + n); put(y + 17, 18, 29, left - 4, "pd-b pd-note", ""); }
-			else put(y + 13, 18, 29, left, "pd-b pd-note", "");
+			put(y + 2, 18, 8, 12, "pd-b pd-flush pd-stn", "statnames:" + n); put(y + 2, 26, 11, 12, "pd-b pd-flush", "stats:" + n);
+			[1, 2, 3].forEach(function (i) { put(y + 4 * i - 2, 37, 11, 4, "pd-ab-c", "ability" + i + ":" + n); });
+			put(y + 14, 18, 8, 2, "pd-b pd-mid pd-tl", "total:" + n); put(y + 14, 26, 4, 2, "pd-b pd-mid pd-tl", "bst:" + n); put(y + 14, 30, 18, 2, "pd-b pd-note pd-tl", ""); // evolution...
+			if (itemOf[n]) { put(y + 16, 18, 11, 4, "pd-b pd-mid", "item:" + n); put(y + 16, 29, 19, 4, "pd-b pd-note", "itemdesc:" + n); if (left > 4) put(y + 20, 18, 30, left - 4, "pd-b pd-note", ""); }
+			else put(y + 16, 18, 30, left, "pd-b pd-note", "");
 			y += H;
 		});
-		var tm = lines(names, "tm", 3) + 1, tu = lines(names, "tutor", 3) + 1, cut = Math.max(5, Math.min(y - 9, Math.round((y - 4) * tm / (tm + tu))));
-		put(0, 47, 13, 2, "pd-h", "", "Level-Up Moves"); put(2, 47, 13, y - 2, "pd-b pd-m", "level:" + who);
-		put(0, 60, 30, 2, "pd-h", "", "TM Moves"); put(2, 60, 30, cut, "pd-b pd-m", "tm:" + who);
-		put(2 + cut, 60, 30, 2, "pd-h", "", "Tutor Moves"); put(4 + cut, 60, 30, y - 4 - cut, "pd-b pd-m", "tutor:" + who);
+		[["Level-Up Moves", "level", 48, 12], ["TM Moves", "tm", 60, 20], ["Tutor Moves", "tutor", 80, 10]].forEach(function (m) {
+			put(0, m[2], m[3], 2, "pd-h", "", m[0]); put(2, m[2], m[3], y - 2, "pd-b pd-m", m[1] + ":" + who);
+		});
 		f.rows.forEach(function (r) { r.c.sort(function (a, b) { return a[5] - b[5]; }); r.c.forEach(function (c) { c.length = 5; }); });
 		RemixSheetEditor.tidy(f);
 		return f;
@@ -248,7 +248,7 @@
 			(ed ? "<thead><tr><th class='rse-corner'></th>" + f.cols.map(function (w, x) { return "<th data-col='" + x + "'>" + L(x) + "<span class='rse-colgrip' data-col='" + x + "' title='Drag to resize the column'></span></th>"; }).join("") + "</tr></thead>" : "") + "<tbody>" +
 			f.rows.map(function (r, i) {
 				return "<tr data-i='" + i + "' style='height:" + r.h + "px'>" + (ed ? "<th class='rse-rn'>" + (i + 1) + "<span class='rse-rowgrip' title='Drag to resize the row'></span></th>" : "") + r.c.map(function (c, j) {
-					return "<td class='" + c[0] + "'" + cellStyle(c, f, i, at.get(c)) + " data-j='" + j + "'" + (c[1] > 1 ? " colspan='" + c[1] + "'" : "") + (c[2] > 1 ? " rowspan='" + c[2] + "'" : "") + ">" + c[3] + "</td>";
+					return "<td class='" + c[0] + "'" + cellStyle(c, f, i, at.get(c)) + " data-j='" + j + "'" + (c[1] > 1 ? " colspan='" + c[1] + "'" : "") + (c[2] > 1 ? " rowspan='" + c[2] + "'" : "") + ">" + (c[3] && (c[1] || 1) === 1 && (c[2] || 1) === 1 ? "<div class='mg-in pd-one'>" + c[3] + "</div>" : c[3]) + "</td>";
 				}).join("") + "</tr>";
 			}).join("") + "</tbody></table>";
 	}
