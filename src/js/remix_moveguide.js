@@ -247,7 +247,7 @@
 		if (!innerCache) {
 			innerCache = {};
 			var sec = sections();
-			data.rows.forEach(function (r, x) { var s0 = sec[x]; if (HEADS[r.k]) ["h0", "h1"].forEach(function (k) { if (s0[k] >= 0 && s0[k] !== x) innerCache[s0[k]] = 1; }); });
+			data.rows.forEach(function (r, x) { var s0 = sec[x]; if (HEADS[r.k]) ["h0", "h1"].concat(r.in ? "hp" : []).forEach(function (k) { if (s0[k] >= 0 && s0[k] !== x) innerCache[s0[k]] = 1; }); });
 		}
 		return !!innerCache[i];
 	}
@@ -346,14 +346,15 @@
 	}
 
 	// sections: each row belongs to the h0 / h1 / h2 above it. A category h1 ends the "by type" h0.
+	// An h2 marked "in" sits inside the last unmarked h2 (hp): Stat Debuffing Attacking Moves > Attacks That Drop Speed.
 	function sections() {
-		var h0 = -1, h1 = -1, h2 = -1, out = [], z = null;
+		var h0 = -1, h1 = -1, hp = -1, h2 = -1, out = [], z = null;
 		data.rows.forEach(function (r, i) {
-			if (zone(r) !== z || r.endSection) { z = zone(r); h0 = h1 = h2 = -1; } // endSection: this row is outside the dropdown above it
-			if (r.k === "h0") { h0 = i; h1 = -1; h2 = -1; }
-			else if (r.k === "h1") { if (r.cat) h0 = -1; h1 = i; h2 = -1; }
-			else if (r.k === "h2") h2 = i;
-			out.push({h0: h0, h1: h1, h2: h2});
+			if (zone(r) !== z || r.endSection) { z = zone(r); h0 = h1 = hp = h2 = -1; } // endSection: this row is outside the dropdown above it
+			if (r.k === "h0") { h0 = i; h1 = hp = h2 = -1; }
+			else if (r.k === "h1") { if (r.cat) h0 = -1; h1 = i; hp = h2 = -1; }
+			else if (r.k === "h2") { h2 = i; if (!r.in) hp = i; }
+			out.push({h0: h0, h1: h1, hp: hp, h2: h2});
 		});
 		return out;
 	}
@@ -362,16 +363,17 @@
 		var sec = sections(), q = (($(".mg-search") || {}).value || "").trim().toLowerCase(), match = {};
 		if (q) data.rows.forEach(function (r, i) {
 			if (isMoveRow(r) && plain(r.c[0][3]).toLowerCase().indexOf(q) !== -1) {
-				match[i] = 1; ["h0", "h1", "h2"].forEach(function (k) { if (sec[i][k] >= 0) match[sec[i][k]] = 1; });
+				match[i] = 1; ["h0", "h1", "hp", "h2"].forEach(function (k) { if (sec[i][k] >= 0) match[sec[i][k]] = 1; });
 			}
 		});
 		$$(".mg-page tr[data-i]").forEach(function (tr) {
 			var i = +tr.getAttribute("data-i"), r = data.rows[i], s = sec[i], show;
 			if (q && zone(r) === "body") show = match[i] || (isColumnHead(r) && match[s.h2 >= 0 ? s.h2 : s.h1]);
 			else if (q) show = true;
-			else show = ["h0", "h1", "h2"].every(function (k) {
+			else show = ["h0", "h1", "hp", "h2"].every(function (k) {
 				var h = s[k];
 				if (h < 0 || h === i) return true;
+				if (k === "hp" && HEADS[r.k] && !r.in) return true;
 				if (k === "h2" && HEADS[r.k] && r.k !== "row") return true; // a header isn't inside the h2 before it
 				if (k === "h1" && r.k === "h0") return true;
 				return isOpen(h);
@@ -399,7 +401,7 @@
 	}
 	function goTo(i) {
 		var sec = sections()[i];
-		[sec.h0, sec.h1, sec.h2, i].forEach(function (h) { if (h >= 0) open[headKey(data.rows[h])] = 1; });
+		[sec.h0, sec.h1, sec.hp, sec.h2, i].forEach(function (h) { if (h >= 0) open[headKey(data.rows[h])] = 1; });
 		save(K_OPEN, open);
 		applyCollapse();
 		var tr = $(".mg-page tr[data-i='" + i + "']");
@@ -476,7 +478,7 @@
 		var sec = sections(), out = [i], k = data.rows[i].k;
 		for (var x = i + 1; x < data.rows.length; x++) {
 			var s = sec[x], r = data.rows[x];
-			if (!(s[k] === i || (k === "h0" && s.h0 === i) || (k === "h1" && s.h1 === i))) break;
+			if (!(s[k] === i || (k === "h0" && s.h0 === i) || (k === "h1" && s.h1 === i) || (k === "h2" && s.hp === i))) break;
 			if (HEADS[r.k]) out.push(x);
 		}
 		return out;
@@ -584,6 +586,8 @@
 			}
 			th.weatherJoin = 1; changed = true;
 		}
+		// headings that hold the ones listed after them (here instead of only in the file, so an older save or draft gets it too)
+		data.rows.forEach(function (r) { if (r.k === "h2" && r.c[0] && /^(Attacks That Drop (Offensive Stats|Defensive Stats|Speed)|(Offensive|Defensive|Misc\.) Boosting Moves)$/.test(plain(r.c[0][3]).trim())) r.in = 1; });
 		// Weather & Terrain Setting becomes a sub-section of Weather & Terrain Interactions (user 2026-11-22)
 		if (!th.weatherSub) {
 			data.rows.forEach(function (r) { if (r.k === "h1" && r.cat === "Weather & Terrain Setting") { r.k = "h2"; delete r.cat; delete r.joinPrev; } });
