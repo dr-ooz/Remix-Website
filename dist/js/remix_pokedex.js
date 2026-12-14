@@ -35,6 +35,11 @@
 		im.setAttribute("data-fb", fb.slice(1).join("|")); im.src = fb[0];
 	}, true);
 	function typeBox(t) { return "<span class='pd-type' style='background:linear-gradient(" + remixTypeTop(T[t]) + "," + T[t] + ");color:" + remixTypeText(T[t], t) + "'><img src='./doozdex-sidebar/icons/" + t + ".svg?v=2' alt=''><b>" + t + "</b></span>"; }
+	// a type mentioned in a text takes that type's color ("50% Grass boost", "Steel-type"); names like Fire Fang or Water Absorb don't
+	var TYPE_OR = Object.keys(T).join("|"), TYPE_WORD = new RegExp("\\b(" + TYPE_OR + ")(?=$|[^A-Za-z\\s]|\\s+(?:$|[^A-Z\\s]|[Tt]ype|(?:" + TYPE_OR + ")\\b))|\\b(" + TYPE_OR.toLowerCase() + ")(?=[- ]types?\\b)", "g");
+	function typeWords(text) {
+		return esc(text).replace(TYPE_WORD, function (w) { return "<span class='pd-ty' style='color:" + T[w[0].toUpperCase() + w.slice(1)] + "'>" + w + "</span>"; });
+	}
 	// "Matches user type" moves (Rapid Spin, Hyper Drill...) show as the Pokémon's own first type
 	var MATCHES = /match(?:es)? (?:the )?(?:user(?:'s)?(?: primary)? type|type of the user)/i;
 	function moveType(v, p) { return p && p.types && MATCHES.test(v.desc || "") ? p.types[0] : v.type; }
@@ -107,7 +112,7 @@
 		tm: ["TM moves", function (p, n, who) { return moveList(who, "tm", 3); }],
 		tutor: ["Tutor moves", function (p, n, who) { return moveList(who, "tutor", 3); }],
 		item: ["Signature item", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemhead'>" + itemIcon(it) + "<span><small>Signature Item</small>" + esc(it) + "</span></div>"; }).join(""); }],
-		itemdesc: ["Signature item's effect", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemdesc'>" + esc(RemixView.itemText(it, REMIX_ITEM_DESCS[it] || "")) + "</div>"; }).join(""); }]
+		itemdesc: ["Signature item's effect", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemdesc'>" + typeWords(RemixView.itemText(it, REMIX_ITEM_DESCS[it] || "")) + "</div>"; }).join(""); }]
 	};
 	// a live block's html, the way the browser writes it back (so opening a cell without typing changes nothing)
 	var drawn = new WeakMap(), norm = document.createElement("template");
@@ -155,7 +160,7 @@
 		if ((c[4] && c[4].auto) || /pd-(h|t|ab-c)\b/.test(c[0]) || !c[3]) return c[3];
 		var t = document.createElement("template"), p = mon(f.mons[f.mons.length - 1]); t.innerHTML = c[3];
 		var root = t.content, unwrap = function (e) { while (e.firstChild) e.parentNode.insertBefore(e.firstChild, e); e.remove(); };
-		$$("a.pd-mv, b.pd-lv", root).forEach(unwrap);
+		$$("a.pd-mv, b.pd-lv, span.pd-ty", root).forEach(unwrap);
 		$$("font[color], [style*='color']", root).forEach(function (e) { // a type color the browser carried along from the move next to it
 			ink.style.color = e.getAttribute("color") || e.style.color; if (!typeRgb[ink.style.color]) return;
 			e.removeAttribute("color"); e.style.color = ""; if (!e.getAttribute("style")) e.removeAttribute("style"); if (!e.attributes.length && /^(FONT|SPAN)$/.test(e.tagName)) unwrap(e);
@@ -165,14 +170,14 @@
 		while ((n = w.nextNode())) {
 			if (!n.data.trim()) continue;
 			var h = readMove(n.data, p), hit = !!h;
-			if (!h) { hit = true; h = n.data.split(/([\/,&])/).map(function (x, i) { if (i % 2 || !x.trim()) return esc(x); var r = readMove(x, p); if (!r) hit = false; return r || esc(x); }).join(""); }
+			if (!h) { hit = true; h = n.data.split(/([\/,&])/).map(function (x, i) { if (i % 2 || !x.trim()) return esc(x); var r = readMove(x, p); if (!r) hit = false; return r || typeWords(x); }).join(""); }
 			if (!hit) plain = true;
 			todo.push([n, h]);
 		}
-		if (plain && !/\bpd-m\b/.test(c[0])) return (t.innerHTML);
+		if (plain && !/\bpd-m\b/.test(c[0])) todo.forEach(function (x) { x[1] = typeWords(x[0].data); }); // sentences: only the types
 		todo.forEach(function (x) {
 			var own = x[0].parentNode.closest && x[0].parentNode.closest("font[color], [style*='color']"), b = document.createElement("template"); b.innerHTML = x[1];
-			if (own) $$("a.pd-mv", b.content).forEach(function (a) { a.removeAttribute("style"); }); // a color you picked yourself stays
+			if (own) $$("a.pd-mv, span.pd-ty", b.content).forEach(function (a) { a.removeAttribute("style"); }); // a color you picked yourself stays
 			x[0].replaceWith(b.content);
 		});
 		return t.innerHTML;
@@ -451,12 +456,12 @@
 		var box1 = function (k, val) { return "<span><small>" + k + "</small><b>" + val + "</b></span>"; };
 		if (ab) {
 			a = e.target.closest("td"); var cs = getComputedStyle(a); tip.style.borderColor = cs.backgroundColor;
-			tip.innerHTML = "<div class='pd-tip-h' style='background:" + cs.backgroundColor + ";color:" + cs.color + "'><b>" + esc(ab) + "</b><i>Ability</i></div><div class='pd-tip-d'>" + esc(REMIX_ABILITY_DESCS[ab]) + "</div><div class='pd-tip-f'>Click: sidebar</div>";
+			tip.innerHTML = "<div class='pd-tip-h' style='background:" + cs.backgroundColor + ";color:" + cs.color + "'><b>" + esc(ab) + "</b><i>Ability</i></div><div class='pd-tip-d'>" + typeWords(REMIX_ABILITY_DESCS[ab]) + "</div><div class='pd-tip-f'>Click: sidebar</div>";
 		} else {
 		tip.style.borderColor = T[t];
 		tip.innerHTML = "<div class='pd-tip-h' style='background:" + T[t] + ";color:" + remixTypeText(T[t], t) + "'><img src='./doozdex-sidebar/icons/" + t + ".svg?v=2' alt=''><b>" + esc(v.name) + "</b><i>" + t + " · " + v.category + "</i></div>" +
 			"<div class='pd-tip-s'>" + box1("Power", v.power > 1 ? v.power : "—") + box1("Accuracy", v.acc > 1 && v.acc <= 100 ? v.acc + "%" : "—") + box1("PP", v.pp) + "</div>" +
-			"<div class='pd-tip-d'>" + esc(v.desc || "") + "</div><div class='pd-tip-f'>Click: sidebar · Right-click: Move Guide</div>";
+			"<div class='pd-tip-d'>" + typeWords(v.desc || "") + "</div><div class='pd-tip-f'>Click: sidebar · Right-click: Move Guide</div>";
 		}
 		tip.style.display = "block";
 		var r = a.getBoundingClientRect(), W = tip.offsetWidth, H = tip.offsetHeight;

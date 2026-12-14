@@ -231,6 +231,14 @@ for p in pokedex.values():
         if src:
             p["learntMoves"] = list(src["learntMoves"])
 
+# Learnsets Dooz hasn't written yet (the game still has the replaced Pokemon's): borrow a family member's for now.
+# Take a line out once that Pokemon has its own learnset in the game.
+BORROWED_LEARNSETS = {"Snagghoul": "Dhelmise"}
+for p in pokedex.values():
+    src = next((q for q in pokedex.values() if q["name"] == BORROWED_LEARNSETS.get(p["name"])), None)
+    if src:
+        p["learntMoves"] = [list(m) for m in src["learntMoves"]]
+
 # Form-change move swaps (remix-data/form_moves.json, from code.bin via tools/refresh_form_moves.py): changing
 # form turns a row's move into the new form's move, so every form "learns" its own column of a row at the
 # earliest way any form of the species gets a move from that row (learn Scald as Wash at Lv1 -> Heat Wave as Heat).
