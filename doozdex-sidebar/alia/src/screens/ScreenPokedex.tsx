@@ -251,7 +251,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           // a secret Pokemon in the line: neither the title nor the note may name it
           const hidden = also.length < (l.also?.length ?? 0) || (l.names ?? []).some(isSecret) || (l.mons ?? []).some((n) => !byName.has(n)) || mons.some((n) => (byName.get(n) as any).secret);
           const told = !!l.detail && !mons.some((n) => (byName.get(n) as any).unrevealed);
-          return { mons, title: hidden ? "???" : l.title, split: !hidden && !!l.split,
+          return { mons, title: hidden ? "The ??? Family" : l.fullTitle ?? `The ${l.title} Family`, split: !hidden && !!l.split,
             marks: [...mons, ...(l.names ?? [])].flatMap((n): Mark[] => {
               const fresh = NEW_SPECIES.includes(n);
               if (n === "Floette-Eternal" || !fresh && !l.newPreEvo?.includes(n) && !l.newEvo?.includes(n)) return [];
@@ -821,7 +821,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       rows = evoSections().flatMap((s, si) => {
         const lines = s.lines.map((l) => ({ ...l, mons: l.mons.map((n) => byName.get(n)).filter(Boolean) as PokemonData[], names: l.mons })).filter((l) => l.mons.length);
         if (!lines.length) return [];
-        const count = `${lines.length} line${lines.length === 1 ? "" : "s"}`;
+        const count = `${lines.length} famil${lines.length === 1 ? "y" : "ies"}`;
         return [{ type: "header", label: s.label, sub: s.sub ?? count, expand: si === 0 } as PokemonRowItem,
           ...lines.flatMap((l, k) => {
             const items = l.mons.map((p) => ({ type: "item", data: p, famStart: false }) as PokemonRowItem);
@@ -1045,7 +1045,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // how many lines a text takes at the list's real width, minus what stands beside it
   const textLines = (text: string, less: number, marks: Mark[] = []) => {
     const w = listW();
-    if (!w || !text) return 1;
+    if (!text) return 0;
+    if (!w) return 1;
     const key = `${w}|${less}|${text}`;
     if (!descHeights.has(key)) {
       if (!descProbe) {
@@ -1087,7 +1088,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const FILTERS = [
     { label: "Signature Item", tag: "Filter", kind: "filter", value: "sig" },
     { label: "New Pokémon", tag: "Filter", kind: "filter", value: "doozian" },
-    { label: "New Evo Lines", tag: "Filter", kind: "filter", value: "evolines" },
+    { label: "New Evo Families", tag: "Filter", kind: "filter", value: "evolines" },
     { label: "Type Changed", tag: "Filter", kind: "filter", value: "typeChanged" },
     { label: "Mega", tag: "Filter", kind: "filter", value: "mega" },
   ];
@@ -1152,7 +1153,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             suggest={suggestions()}
             onPick={pickSuggestion}
             max={10}
-            title="Pokémon, types, abilities, moves, items, or a filter (New Pokémon, Signature Item, Type Changed, New Evo Lines)"
+            title="Pokémon, types, abilities, moves, items, or a filter (New Pokémon, Signature Item, Type Changed, New Evo Families)"
           />
         </div>
 
@@ -1185,7 +1186,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             { on: "New Pokémon", off: "Not New / Doozian", third: "Unchanged", v: doozState, set: setDoozState },
             { on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
             { on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
-            { on: "New Evo Lines", toggle: true, v: () => (evoLines() ? 1 : 0), set: (v: number) => setEvoLines(!!v) },
+            { on: "New Evo Families", toggle: true, v: () => (evoLines() ? 1 : 0), set: (v: number) => setEvoLines(!!v) },
           ]}>
             {(f) => (
               <Button
@@ -1404,7 +1405,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             </Show>
             <Show when={evoLines() && !singles() && order() === "num"}>
                 <div class="mt-0.5 text-[min(11px,2.8vw)] whitespace-nowrap leading-tight font-normal">
-                  <span class="whitespace-nowrap text-white/80"><span class={MARK_NEW}>Bold</span> = new Pokémon</span> <span class="text-white/50">·</span> <span class="whitespace-nowrap text-white/80"><span class={MARK_JOINED}>Italics + underline</span> = had no evo line before</span>
+                  <span class="whitespace-nowrap text-white/80"><span class={MARK_NEW}>Bold</span> = new Pokémon</span> <span class="text-white/50">·</span> <span class="whitespace-nowrap text-white/80"><span class={MARK_JOINED}>Italics + underline</span> = had no family before</span>
                 </div>
             </Show>
             <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
@@ -1495,7 +1496,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   onClick={() => setCardOpen((m) => ({ ...m, [d.key]: !d.open }))}
                 >
                   <div class="absolute top-1 right-2 text-[13px] text-sky-300">{d.open ? "▾" : "▸"}</div>
-                  <div class="h-[17px] flex-none text-[13px] leading-[17px] font-bold whitespace-nowrap">The {d.title} Line{d.split && <span class="text-[11px] font-normal text-white/60 italic"> (Split Evolution)</span>}</div>
+                  <div class="h-[17px] flex-none leading-[17px] font-bold whitespace-nowrap"
+                    style={{ "font-size": `min(13px, ${((listW() || 340) - 40) / (d.title.length * 0.66 + (d.split ? 8.5 : 0))}px)` }}>{d.title}{d.split && <span class="text-[0.85em] font-normal text-white/60 italic"> (Split Evolution)</span>}</div>
                   <div class="w-full flex-none px-[7px] text-[11px] leading-[1.2] font-normal text-balance text-white/80">
                     <For each={markNote(d.note, d.marks)}>{(x) => <span class={x.c}>{x.t}</span>}</For>
                   </div>

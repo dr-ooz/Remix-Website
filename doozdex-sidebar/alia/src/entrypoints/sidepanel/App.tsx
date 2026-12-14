@@ -20,7 +20,7 @@ const HelpPanel = (props: { onClose: () => void }) => {
         <li><b>Type</b> (up to 2, pick one twice for a pure type), <b>Abilities</b> (up to 3) and <b>Moves</b> (as many as you like): picks show as chips, ✕ removes one, click a move chip to switch between "learns it" and "doesn't learn it".</li>
         <li><b>New Pokémon</b>: click once for Dooz's new Pokémon and Doozian forms (you can choose which section comes first), again for the ones that aren't, again for unchanged designs, again to turn it off.</li>
         <li><b>Signature Item</b> and <b>Type Changed</b>: click for only those, again for only the ones without, again to turn off.</li>
-        <li><b>New Evo Lines</b>: whole evolution lines that gained a new Pokémon.</li>
+        <li><b>New Evo Families</b>: whole evolution families that gained a new Pokémon.</li>
         <li><b>Sort</b> by dex order, A-Z or a stat (click again to reverse). Forms like Minior, Rotom or Castform fold into one row: click it to open them.</li>
         <li><b>Clear Filters</b> resets everything; <b>Hide Filters</b> folds the filter area away.</li>
       </ul>

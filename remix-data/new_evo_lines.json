@@ -33,7 +33,7 @@
  ],
  "sections": [
   {
-   "label": "New evolution lines",
+   "label": "New evolution families",
    "lines": [
     {
      "group": "Wackitt",
@@ -59,7 +59,7 @@
       "Bounsour"
      ],
      "title": "Bounsweet & Bounsour",
-     "note": "Bounsour joins the line: both Bounsweet and Bounsour can evolve into Steenee, then Tsareena."
+     "note": "Bounsour joins the family: both Bounsweet and Bounsour can evolve into Steenee, then Tsareena."
     },
     {
      "group": "Pindle",
@@ -425,7 +425,8 @@
      ],
      "title": "Avicero",
      "note": "Avicero can become Articuno, Zapdos or Moltres.",
-     "split": true
+     "split": true,
+     "fullTitle": "The Legendary Birds"
     },
     {
      "mons": [
@@ -443,7 +444,8 @@
      ],
      "title": "Regiflow",
      "note": "Change Regiflow's form to pick your Regi: Mud can become Regirock, Water can become Regice, Lava can become Registeel.",
-     "split": true
+     "split": true,
+     "fullTitle": "The Regis"
     },
     {
      "newPreEvo": [
@@ -508,7 +510,8 @@
      ],
      "title": "Kamini",
      "note": "Kamini can become Tornadus, Thundurus or Landorus.",
-     "split": true
+     "split": true,
+     "fullTitle": "The Forces of Nature / Kami Trio"
     },
     {
      "needs": "Somnia",
@@ -523,7 +526,8 @@
      ],
      "title": "Somnia",
      "note": "Somnia can become Cresselia or Darkrai.",
-     "split": true
+     "split": true,
+     "fullTitle": "The Lunar Duo"
     },
     {
      "group": "Tapu Bibi",
@@ -535,7 +539,8 @@
      ],
      "title": "Tapu Bibi",
      "note": "Tapu Bibi can become Tapu Koko, Tapu Lele, Tapu Bulu or Tapu Fini.",
-     "split": true
+     "split": true,
+     "fullTitle": "The Island Guardians"
     },
     {
      "group": "Neurego",
@@ -771,7 +776,8 @@
       "Persian-Mega"
      ],
      "title": "Persian",
-     "note": "Persian can now Mega Evolve."
+     "note": "",
+     "fullTitle": "Persian can now Mega Evolve!"
     },
     {
      "mons": [
@@ -779,7 +785,8 @@
       "Kingler-Mega"
      ],
      "title": "Kingler",
-     "note": "Kingler can now Mega Evolve."
+     "note": "",
+     "fullTitle": "Kingler can now Mega Evolve!"
     },
     {
      "mons": [
@@ -787,18 +794,19 @@
       "Snorlax-Mega"
      ],
      "title": "Snorlax",
-     "note": "Snorlax can now Mega Evolve."
+     "note": "",
+     "fullTitle": "Snorlax can now Mega Evolve!"
     }
    ]
   },
   {
-   "label": "Lines that lost a member",
+   "label": "Families that lost a member",
    "sub": "Silcoon/Beautifly, Pidgeotto and Klang",
    "lines": [
     {
      "group": "Wurmple",
      "title": "Dustox",
-     "note": "Silcoon became Chrysalyx and Beautifly left the line, so Wurmple can evolve into Cascoon, then Dustox.",
+     "note": "Silcoon became Chrysalyx and Beautifly left the family, so Wurmple evolves into Cascoon, then Dustox.",
      "names": [
       "Chrysalyx"
      ]
@@ -806,7 +814,7 @@
     {
      "group": "Pidgey",
      "title": "Pidgeot",
-     "note": "Pidgeotto became Avicero, so Pidgey can evolve straight into Pidgeot.",
+     "note": "Pidgeotto became Avicero, so Pidgey evolves straight into Pidgeot.",
      "names": [
       "Avicero"
      ]
@@ -814,7 +822,7 @@
     {
      "group": "Klink",
      "title": "Klinklang",
-     "note": "Klang became Achroma, so Klink can evolve straight into Klinklang.",
+     "note": "Klang became Achroma, so Klink evolves straight into Klinklang.",
      "names": [
       "Achroma"
      ]
@@ -822,7 +830,7 @@
    ]
   }
  ],
- "_lines": "group = dex-board group, mons = exact names, needs = shows once that Pokemon is on the site; title ('The X Line') + note = the compact card; detail = added to the note once the whole family is revealed; also = other families' Pokemon drawn in the card (and listed under it); split = (Split Evolution) beside the title; names = Pokemon the note names that are not in the line (a secret one hides the note)",
+ "_lines": "group = dex-board group, mons = exact names, needs = shows once that Pokemon is on the site; title ('The X Family'; fullTitle = the whole title as is) + note = the compact card; detail = added to the note once the whole family is revealed; also = other families' Pokemon drawn in the card (and listed under it); split = (Split Evolution) beside the title; names = Pokemon the note names that are not in the line (a secret one hides the note)",
  "newSpecies": [
   "Bounsour",
   "Lunare",
