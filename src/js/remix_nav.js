@@ -3,7 +3,7 @@
 // blurb: a short line under the tab (empty for now; fill them in later).
 var REMIX_NAV = [
 	{label: "Art Gallery", tip: "Coming soon: showcase art and videos for every Doozian form", blurb: ""},
-	{label: "PokéDex", tip: "Coming soon: every Pokémon change", blurb: ""},
+	{label: "PokéDex", href: "./pokedex.html", live: /^(localhost|127\.0\.0\.1)$/.test(location.hostname), tip: "Every Pokémon change", soon: "Coming soon: every Pokémon change", blurb: ""},
 	{label: "MoveDex", href: "./moveguide.html", live: true, tip: "Every move change, by type and by category", blurb: ""},
 	{label: "AbilityDex", tip: "Coming soon", blurb: ""},
 	{label: "ItemDex", tip: "Coming soon", blurb: ""},
@@ -20,7 +20,7 @@ var REMIX_NAV = [
 	var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;"); };
 	nav.innerHTML = "<div class='rx-nav'><a class='rx-nav-logo rx-nav-left' href='./' title='Remix DoozDex'><img src='./img/DoozDexLogo.png' alt='DoozDex'></a>" +
 		"<div class='rx-nav-tabs'>" + REMIX_NAV.map(function (t) {
-			var tab = !t.live ? "<span class='rx-tab rx-tab-soon' title='" + esc(t.tip) + "'>" + esc(t.label) + "<small>soon</small></span>" :
+			var tab = !t.live ? "<span class='rx-tab rx-tab-soon' title='" + esc(t.soon || t.tip) + "'>" + esc(t.label) + "<small>soon</small></span>" :
 				"<a class='rx-tab" + (!t.ext && cur(t.href) ? " rx-tab-cur" : "") + "' href='" + esc(t.href) + "' title='" + esc(t.tip) + "'" +
 				(t.ext ? " target='_blank' rel='noopener'" : "") + ">" + esc(t.label) + "</a>";
 			return "<div class='rx-tabcol'>" + tab + "<div class='rx-tab-blurb'>" + esc(t.blurb || "") + "</div></div>";

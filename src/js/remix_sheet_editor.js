@@ -16,6 +16,8 @@ var RemixSheetEditor = (function () {
 	var K_SAVED = "remixSheetSwatches";
 	var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+	function colName(x) { return (x > 25 ? LETTERS[Math.floor(x / 26) - 1] : "") + LETTERS[x % 26]; } // A ... Z, AA, AB ...
+
 	// ---- saved colors (shared by every sheet page in this browser) ----
 	function savedColors() { try { return JSON.parse(localStorage.getItem(K_SAVED)) || []; } catch (e) { return []; } }
 	function setSaved(list) { try { localStorage.setItem(K_SAVED, JSON.stringify(list)); } catch (e) {} refreshSwatches(); }
@@ -49,13 +51,14 @@ var RemixSheetEditor = (function () {
 	}, true);
 
 	// cell formatting -> css (wins over the sheet's own classes and the page's colors)
-	function cellCss(data) {
+	// scope: only inside this element (a page with several sheets)
+	function cellCss(data, scope) {
 		var css = "";
 		data.rows.forEach(function (r, i) {
 			r.c.forEach(function (c, j) {
 				var st = c[4] && c[4].st;
 				if (!st) return;
-				var td = "tr[data-i='" + i + "'] > td[data-j='" + j + "']", all = td + "," + td + " *", a = "", t = "";
+				var td = (scope ? scope + " " : "") + "tr[data-i='" + i + "'] > td[data-j='" + j + "']", all = td + "," + td + " *", a = "", t = "";
 				if (st.bg) a += "background-color:" + st.bg + " !important;";
 				if (st.al) a += "text-align:" + st.al + " !important;";
 				if (st.va) a += "vertical-align:" + st.va + " !important;";
@@ -74,6 +77,78 @@ var RemixSheetEditor = (function () {
 			});
 		});
 		return css;
+	}
+
+	// ---- whole-sheet edits that respect merged cells (pages that pass grid: true) ----
+	// every cell with its place on the sheet; holes are filled and overlaps cut, so a sheet can never fall apart
+	function toGrid(d) {
+		var taken = {}, cells = [], W = d.cols.length, H = d.rows.length;
+		d.rows.forEach(function (r, y) {
+			var x = 0;
+			r.c.forEach(function (c) {
+				while (taken[y + ":" + x]) x++;
+				if (x >= W) return;
+				var cs = Math.max(1, Math.min(c[1] || 1, W - x)), rs = Math.max(1, Math.min(c[2] || 1, H - y));
+				for (var b = 1; b < cs; b++) if (taken[y + ":" + (x + b)]) { cs = b; break; }
+				for (var a = 0; a < rs; a++) for (b = 0; b < cs; b++) taken[(y + a) + ":" + (x + b)] = 1;
+				cells.push({y: y, x: x, cs: cs, rs: rs, c: c}); x += cs;
+			});
+		});
+		return cells;
+	}
+	function fromGrid(d, cells, blank) {
+		var taken = {}, W = d.cols.length;
+		cells.forEach(function (q) { for (var a = 0; a < q.rs; a++) for (var b = 0; b < q.cs; b++) taken[(q.y + a) + ":" + (q.x + b)] = 1; });
+		d.rows.forEach(function (r, y) { for (var x = 0; x < W; x++) if (!taken[y + ":" + x]) cells.push({y: y, x: x, cs: 1, rs: 1, c: blank ? blank(y, x) : ["pd-c", 1, 1, ""]}); r.c = []; });
+		cells.sort(function (a, b) { return a.y - b.y || a.x - b.x; }).forEach(function (q) { q.c[1] = q.cs; q.c[2] = q.rs; if (d.rows[q.y]) d.rows[q.y].c.push(q.c); });
+	}
+	function tidy(d) { fromGrid(d, toGrid(d)); }
+	// add (n > 0) or take away (n < 0) rows / columns at a spot. axis "y" | "x"
+	function slice(d, axis, at, n, size) {
+		var cells = toGrid(d), span = axis === "y" ? "rs" : "cs", cut = -n;
+		if (n > 0) {
+			cells.forEach(function (q) { if (q[axis] >= at) q[axis] += n; else if (q[axis] + q[span] > at) q[span] += n; });
+			for (var k = 0; k < n; k++) { if (axis === "y") d.rows.splice(at, 0, {k: "row", h: size, c: []}); else d.cols.splice(at, 0, size); }
+		} else {
+			cells = cells.filter(function (q) {
+				var a = q[axis], b = a + q[span], lost = Math.max(0, Math.min(b, at + cut) - Math.max(a, at));
+				q[span] -= lost;
+				if (a >= at + cut) q[axis] -= cut; else if (a > at) q[axis] = at;
+				return q[span] > 0;
+			});
+			(axis === "y" ? d.rows : d.cols).splice(at, cut);
+		}
+		fromGrid(d, cells);
+	}
+
+	// drag the edge between blocks: everything that meets that line (beside what's picked) follows it, so nothing overlaps and
+	// nothing else moves. Empty single squares are just room to grow into. Returns where the line ended up.
+	function moveEdge(d, axis, line, to, from, upto) {
+		var P = axis, N = axis === "x" ? "cs" : "rs", Q = axis === "x" ? "y" : "x", M = axis === "x" ? "rs" : "cs", cells = toGrid(d);
+		var free = function (q) { return q.cs === 1 && q.rs === 1 && !q.c[3] && !(q.c[4] && (q.c[4].auto || q.c[4].st)); };
+		var end = function (q) { return q[P] + q[N]; }, lanes = {}, before = [], after = [], grew = true;
+		for (var i = from; i <= upto; i++) lanes[i] = 1;
+		var inLanes = function (q) { for (var k = q[Q]; k < q[Q] + q[M]; k++) if (lanes[k]) return true; return false; };
+		while (grew) {
+			grew = false;
+			cells.forEach(function (q) {
+				if (free(q) || before.indexOf(q) >= 0 || after.indexOf(q) >= 0 || !(end(q) === line || q[P] === line) || !inLanes(q)) return;
+				(q[P] === line ? after : before).push(q); grew = true;
+				for (var k = q[Q]; k < q[Q] + q[M]; k++) lanes[k] = 1;
+			});
+		}
+		cells.forEach(function (q) {
+			if (free(q) || !inLanes(q)) return;
+			if (to > line && end(q) > line && q[P] < to) to = Math.min(to, after.indexOf(q) >= 0 ? end(q) - 1 : q[P]);
+			if (to < line && q[P] < line && end(q) > to) to = Math.max(to, before.indexOf(q) >= 0 ? q[P] + 1 : end(q));
+		});
+		if (to === line) return line;
+		var lo = Math.min(line, to), hi = Math.max(line, to);
+		cells = cells.filter(function (q) { return !(free(q) && inLanes(q) && q[P] >= lo && q[P] < hi); });
+		before.forEach(function (q) { q[N] = to - q[P]; });
+		after.forEach(function (q) { var e = end(q); q[P] = to; q[N] = e - to; });
+		fromGrid(d, cells);
+		return to;
 	}
 
 	function create(o) {
@@ -142,7 +217,7 @@ var RemixSheetEditor = (function () {
 		function draw() {
 			var box = document.getElementById("rse-selbox"), act = document.getElementById("rse-active");
 			if (!box) {
-				box = document.createElement("div"); box.id = "rse-selbox"; document.body.appendChild(box);
+				box = document.createElement("div"); box.id = "rse-selbox"; if (o.grid) box.innerHTML = ["l", "r", "t", "b"].map(function (k) { return "<i class='rse-edge rse-edge-" + k + "' data-edge='" + k + "' title='Drag to make this block bigger or smaller'></i>"; }).join(""); document.body.appendChild(box);
 				act = document.createElement("div"); act.id = "rse-active"; document.body.appendChild(act);
 			}
 			var cells = selCells();
@@ -295,11 +370,11 @@ var RemixSheetEditor = (function () {
 			selCells().filter(function (c) { return c.cs > 1 || c.rs > 1; }).sort(function (a, b) { return b.i - a.i || b.j - a.j; }).forEach(function (c) {
 				var cell = cellAt(c.i, c.j), cls = cell[0];
 				cell[1] = 1; cell[2] = 1;
-				for (var b = 1; b < c.cs; b++) data().rows[c.i].c.splice(c.j + b, 0, [cls, 1, 1, ""]);
+				for (var b = 1; b < c.cs; b++) data().rows[c.i].c.splice(c.j + b, 0, [o.grid ? "pd-c" : cls, 1, 1, ""]);
 				for (var a = 1; a < c.rs; a++) {
 					var tr = g.rows[c.y + a]; if (!tr) break;
 					var ri = +tr.getAttribute("data-i"), at = g.cells.filter(function (q) { return q.i === ri && q.x < c.x; }).length;
-					for (b = 0; b < c.cs; b++) data().rows[ri].c.splice(at + b, 0, [cls, 1, 1, ""]);
+					for (b = 0; b < c.cs; b++) data().rows[ri].c.splice(at + b, 0, [o.grid ? "pd-c" : cls, 1, 1, ""]);
 				}
 			});
 			active = null; o.changed(); o.rerender();
@@ -309,6 +384,7 @@ var RemixSheetEditor = (function () {
 		function rowOp(op, kind) {
 			if (editTd) endEdit(true);
 			var rows = selRows(); if (!rows.length) return;
+			if (o.grid) return gridRows(op);
 			var R = data().rows;
 			var added = null; // [first new row, how many]: selected afterwards, ready to type or paste in
 			if (op === "del") rows.slice().reverse().forEach(function (i) { R.splice(i, 1); });
@@ -331,6 +407,37 @@ var RemixSheetEditor = (function () {
 			var from = op === "del" ? rows[0] - 1 : rows[0];
 			redraw(from, from + (op === "above" ? 1 : 0));
 			if (added) selectRows(added[0], added[1]);
+		}
+		function gridRows(op) {
+			var d = data(), a = sel.y0, b = sel.y1, id = sel.id, many = selCells().length > 1 ? b - a + 1 : 1; // like Sheets: 5 rows picked = 5 new rows
+			if (op === "del") { if (b - a + 1 >= d.rows.length) return note("A window needs at least one row."); slice(d, "y", a, a - b - 1); }
+			else if (op === "above") slice(d, "y", a, many, d.rows[a].h);
+			else if (op === "below") slice(d, "y", b + 1, many, d.rows[b].h);
+			else if (op === "dup") {
+				var src = d.rows[b].c.map(copyOf), at = toGrid(d).filter(function (q) { return q.y === b; });
+				var past = toGrid(d).filter(function (q) { return q.y + q.rs > b + 1; }); // cells that run on below simply get one row taller
+				slice(d, "y", b + 1, 1, d.rows[b].h);
+				var now = toGrid(d).filter(function (q) { return q.y === b + 1; });
+				at.forEach(function (q, n) {
+					if (past.some(function (p) { return p.c === q.c; })) return;
+					now.filter(function (t) { return t.x >= q.x && t.x < q.x + q.cs; }).forEach(function (t, m) { t.c[0] = src[n][0]; t.c[3] = m ? "" : src[n][3]; if (src[n][4]) t.c[4] = copyOf(src[n][4]); });
+				});
+			} else return;
+			afterSlice(id, op === "above" ? a : op === "del" ? Math.min(a, d.rows.length - 1) : b + 1, sel.x0);
+		}
+		function gridCols(op) {
+			if (editTd) endEdit(true);
+			if (!sel) return note("Click a cell first.");
+			var d = data(), a = sel.x0, b = sel.x1, id = sel.id, many = selCells().length > 1 ? b - a + 1 : 1;
+			if (op === "del") { if (b - a + 1 >= d.cols.length) return note("A window needs at least one column."); slice(d, "x", a, a - b - 1); }
+			else if (d.cols.length + many > 200) return note("200 columns is the most a window can have.");
+			else slice(d, "x", op === "left" ? a : b + 1, many, d.cols[a]);
+			afterSlice(id, sel.y0, op === "right" ? b + 1 : Math.min(a, d.cols.length - 1));
+		}
+		function afterSlice(id, y, x) {
+			sel = null; active = null; o.changed(); o.rerender();
+			var tb = tbodyById(id); if (!tb) return;
+			active = cellAtXY(grid(tb), y, x); if (active) setSel(tb, active.y, active.x, active.y + active.rs - 1, active.x + active.cs - 1);
 		}
 		// a full re-draw (rows came or went) without the page jumping: row "was", now numbered "is", stays where it was on screen
 		function redraw(was, is) {
@@ -369,7 +476,8 @@ var RemixSheetEditor = (function () {
 			cells.forEach(function (c) { (text[c.y - sel.y0] = text[c.y - sel.y0] || [])[c.x - sel.x0] = c.td.innerText.replace(/\s+/g, " ").trim(); });
 			clip.text = text.map(function (r) { return (r || []).join("\t"); }).join("\n");
 			// whole rows copied: they paste as whole rows, wherever in the target row you are
-			if (sel.x0 === 0 && sel.x1 >= data().cols.length - 1) clip.rows = selRows().map(function (i) { return copyOf(data().rows[i]); });
+			if (o.grid) { clip.h = sel.y1 - sel.y0 + 1; clip.w = sel.x1 - sel.x0 + 1; }
+			else if (sel.x0 === 0 && sel.x1 >= data().cols.length - 1) clip.rows = selRows().map(function (i) { return copyOf(data().rows[i]); });
 			toClipboard(clip.text);
 			note(clip.rows ? (clip.rows.length > 1 ? clip.rows.length + " rows" : "Row") + " copied. Ctrl+V pastes over the row you pick; right-click or ＋ Row pastes as a new row." : "Copied");
 			if (cut) { cells.forEach(function (c) { cellAt(c.i, c.j)[3] = ""; }); o.changed(); o.rerender(rowsOf(cells)); }
@@ -404,6 +512,21 @@ var RemixSheetEditor = (function () {
 			if (o.fresh) add.forEach(o.fresh);
 			redraw(rows[0], rows[0] + (where === "above" ? add.length : 0)); selectRows(at, add.length);
 		}
+		// o.grid: a copied group goes down as it was, merges and all (the sheet grows if it runs past the bottom)
+		function pasteGroup() {
+			var d = data(), Y = sel.y0, X = sel.x0, id = sel.id, w = clip.w, h = clip.h;
+			if (X + w > d.cols.length) return note("Not enough room to the right: this group is " + w + " squares wide.");
+			while (d.rows.length < Y + h) d.rows.push({k: "row", h: d.rows[d.rows.length - 1].h, c: []});
+			var cells = toGrid(d), hit = function (q) { return q.y < Y + h && q.y + q.rs > Y && q.x < X + w && q.x + q.cs > X; };
+			// blocks in the way: ones holding something have to be moved or unmerged first unless the group covers them whole
+			var cut = cells.filter(function (q) { return hit(q) && (q.y < Y || q.x < X || q.y + q.rs > Y + h || q.x + q.cs > X + w); });
+			if (cut.some(function (q) { return q.c[3]; })) { tidy(d); return note("A block is in the way: unmerge it or move its edge first."); }
+			cells = cells.filter(function (q) { return !hit(q); });
+			clip.forEach(function (p) { cells.push({y: Y + p.dy, x: X + p.dx, cs: p.cell[1] || 1, rs: p.cell[2] || 1, c: copyOf(p.cell)}); });
+			fromGrid(d, cells);
+			sel = null; active = null; o.changed({pasted: true}); o.rerender();
+			var tb = tbodyById(id); active = cellAtXY(grid(tb), Y, X); setSel(tb, Y, X, Y + h - 1, X + w - 1);
+		}
 		function paste(text) {
 			if (!sel) return note("Click the cell or row to paste into first.");
 			var tb = tbodyById(sel.id), g = grid(tb), touched = [];
@@ -419,6 +542,9 @@ var RemixSheetEditor = (function () {
 				});
 				o.changed({pasted: true}); o.rerender(over); return;
 			}
+			// one block onto another block: only what it holds (that block keeps its size)
+			var one = selCells(), into = clip && clip.length === 1 && one.length === 1 && one[0].rs * one[0].cs > 1;
+			if (o.grid && clip && !into && (clip.w > 1 || clip.h > 1) && isMine(text)) return pasteGroup();
 			if (isMine(text)) {
 				clip.forEach(function (p) {
 					var t = cellAtXY(g, sel.y0 + p.dy, sel.x0 + p.dx); if (!t) return;
@@ -473,7 +599,9 @@ var RemixSheetEditor = (function () {
 					btn("prow", "Paste copied row above", "Put the copied row(s) in as new rows above", "above") + btn("prow", "Paste copied row below", "Put the copied row(s) in as new rows below", "below")) +
 				(o.rowColors ? pop("rt", "🎨 Row colors", "Give the whole row a type's colors", "<div class='rse-poprow'>" + btn("rowtype", "Match the row's own type", "Uses the type written in the row", "") + "</div><div class='rse-rts'>" + typeChips() + "</div>", true) : "") +
 				btn("del", "🗑 Row", "Delete the selected row(s) (Undo brings them back)") +
-				"<select data-in='kind' title='Row type: how this row behaves on the page'>" + (o.kinds || []).map(function (k) { return "<option value='" + k[0] + "'>" + k[1] + "</option>"; }).join("") + "</select>" +
+				(o.grid ? pop("cols", "＋ Column", "Insert columns", btn("col", "Insert column left", "", "left") + btn("col", "Insert column right", "", "right")) + btn("col", "🗑 Column", "Delete the selected column(s) (Undo brings them back)", "del") : "") +
+				(o.tools ? o.tools(btn, pop) : "") +
+				"<select data-in='kind'" + (o.kinds ? "" : " style='display:none'") + " title='Row type: how this row behaves on the page'>" + (o.kinds || []).map(function (k) { return "<option value='" + k[0] + "'>" + k[1] + "</option>"; }).join("") + "</select>" +
 				pop("sz", "↔ Size", "Row height / column width", "<div class='rse-poprow'>Row height <input type='number' data-in='h' min='8'> px</div><div class='rse-poprow'>Column width <input type='number' data-in='w' min='8'> px</div>" +
 					(o.extraSize ? o.extraSize() : "")) +
 				"<span class='rse-info'></span>";
@@ -507,6 +635,8 @@ var RemixSheetEditor = (function () {
 				else if (a === "paint") { var cs = selCells(); if (cs.length) { var src = cellAt(cs[0].i, cs[0].j); painter = {cls: src[0], st: JSON.parse(JSON.stringify((src[4] || {}).st || {}))}; document.body.classList.add("rse-painting"); } }
 				else if (a === "bd") borders(v, bar.querySelector("[data-bdcolor]").value, bar.querySelector("[data-bdstyle]").value);
 				else if (a === "color-reset") { setCells(function (st) { delete st.color; }); closePops(); }
+				else if (a === "col") gridCols(v);
+				else if (o.onTool && o.onTool(a, v)) return;
 				else if (a === "bg-reset") { setCells(function (st) { delete st.bg; }); closePops(); }
 			});
 			bar.addEventListener("change", function (e) {
@@ -534,7 +664,7 @@ var RemixSheetEditor = (function () {
 			var c = active && cells.indexOf(active) >= 0 ? active : cells[0], r = data().rows[c.i], st = (cellAt(c.i, c.j)[4] || {}).st || {};
 			var cs = getComputedStyle(c.td.querySelector(".mg-in span, :scope > span:not(.mg-caret)") || c.td);
 			var rows = selRows(); // the same row numbers as the numbers down the left
-			info.textContent = LETTERS[sel.x0] + (rows[0] + 1) + (cells.length > 1 ? ":" + LETTERS[sel.x1] + (rows[rows.length - 1] + 1) : "") + " · " + (KIND_NAMES[r.k] || r.k);
+			info.textContent = colName(sel.x0) + (rows[0] + 1) + (cells.length > 1 ? ":" + colName(sel.x1) + (rows[rows.length - 1] + 1) : "") + (o.kinds ? " · " + (KIND_NAMES[r.k] || r.k) : "") + (o.info ? o.info(cellAt(c.i, c.j)) : "");
 			bar.querySelector("[data-in=ff]").value = st.ff || cs.fontFamily.split(",")[0].replace(/['"]/g, "").trim() || "Comfortaa";
 			bar.querySelector("[data-in=fs]").value = st.fs || Math.round(parseFloat(cs.fontSize) * 0.75);
 			bar.querySelector("[data-in=kind]").value = r.k;
@@ -557,9 +687,9 @@ var RemixSheetEditor = (function () {
 			menu.innerHTML = item("copy", "Copy <small>Ctrl+C</small>") + item("cut", "Cut <small>Ctrl+X</small>") + item("paste", "Paste <small>Ctrl+V</small>") +
 				(clip && clip.rows ? item("prow", "Paste as new row above", "above") + item("prow", "Paste as new row below", "below") : "") + "<hr>" +
 				item("above", "Insert row above") + item("below", "Insert row below") + item("dup", "Duplicate row") + item("del", "Delete row(s)") + "<hr>" +
+				(o.grid ? item("col", "Insert column left", "left") + item("col", "Insert column right", "right") + item("col", "Delete column(s)", "del") + "<hr>" : "") +
 				(o.rowColors ? item("rowtype", "Row colors: match its type") + "<div class='rse-rts'>" + typeChips() + "</div><hr>" : "") +
-				item("merge", "Merge cells") + item("unmerge", "Unmerge cells") + item("clear", "Clear formatting") + item("empty", "Clear contents <small>Del</small>") + "<hr>" +
-				"<div class='rse-mh'>Row type</div>" + (o.kinds || []).map(function (k) { return item("kind", k[1], k[0]); }).join("") +
+				item("merge", "Merge cells") + item("unmerge", "Unmerge cells") + item("clear", "Clear formatting") + item("empty", "Clear contents <small>Del</small>") + (o.kinds ? "<hr><div class='rse-mh'>Row type</div>" : "") + (o.kinds || []).map(function (k) { return item("kind", k[1], k[0]); }).join("") +
 				"<hr>" + item("height", "Set row height…") + item("width", "Set column width…");
 			document.body.appendChild(menu);
 			// left of the pointer: a browser's own right-click menu opens to the right, so it can't cover this one
@@ -581,6 +711,7 @@ var RemixSheetEditor = (function () {
 				else if (a === "clear") setCells(function (st, c) { delete ext(cellAt(c.i, c.j)).st; });
 				else if (a === "empty") clearContents();
 				else if (a === "kind") rowOp("kind", v);
+				else if (a === "col") gridCols(v);
 				else if (a === "height") sizePrompt("h");
 				else if (a === "width") sizePrompt("w");
 				else rowOp(a);
@@ -619,6 +750,7 @@ var RemixSheetEditor = (function () {
 			if (e.target.closest && e.target.closest("#rse-size, #mg-colorpanel, .mg-bar")) return;
 			if (menu && !menu.contains(e.target)) closeMenu();
 			closePops();
+			var eg = e.target.closest(".rse-edge"); if (eg && sel) { e.preventDefault(); dragEdge(e, eg.getAttribute("data-edge")); return; }
 			var cg = e.target.closest(".rse-colgrip"), rg = e.target.closest(".rse-rowgrip");
 			if (cg || rg) { e.preventDefault(); startResize(e, cg, rg); return; }
 			var ch = e.target.closest(o.scope + " th[data-col]"), rh = e.target.closest(o.scope + " th.rse-rn");
@@ -672,6 +804,35 @@ var RemixSheetEditor = (function () {
 			e.preventDefault();
 			openMenu(e.clientX, e.clientY);
 		});
+
+		// ---- dragging a block's edge (o.grid) ----
+		function dragEdge(e, k) {
+			if (editTd) endEdit(true);
+			var tb = tbodyById(sel.id), tab = tb.parentNode, axis = k === "l" || k === "r" ? "x" : "y", S = Object.assign({}, sel), g = grid(tb);
+			var at = k === "l" ? S.x0 : k === "r" ? S.x1 + 1 : k === "t" ? S.y0 : S.y1 + 1, to = at, marks = [], b = tab.getBoundingClientRect();
+			if (axis === "x") { var ths = tab.querySelectorAll("thead th[data-col]"); ths.forEach(function (th) { marks.push(th.getBoundingClientRect().left); }); marks.push(ths[ths.length - 1].getBoundingClientRect().right); }
+			else { g.rows.forEach(function (tr) { marks.push(tr.getBoundingClientRect().top); }); marks.push(g.rows[g.rows.length - 1].getBoundingClientRect().bottom); }
+			var base = axis === "x" ? scrollX : scrollY; marks = marks.map(function (m) { return m + base; });
+			var guide = document.createElement("div"); guide.id = "rse-edgeline"; document.body.appendChild(guide);
+			var show = function () {
+				guide.style.cssText = axis === "x" ? "left:" + (marks[to] - 1) + "px;top:" + (b.top + scrollY) + "px;width:3px;height:" + b.height + "px" : "left:" + (b.left + scrollX) + "px;top:" + (marks[to] - 1) + "px;height:3px;width:" + b.width + "px";
+			};
+			var mv = function (ev) {
+				var p = axis === "x" ? ev.pageX : ev.pageY, best = 0;
+				marks.forEach(function (m, n) { if (Math.abs(m - p) < Math.abs(marks[best] - p)) best = n; });
+				to = best; show();
+			};
+			var up = function () {
+				document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); guide.remove();
+				if (to === at) return;
+				var got = moveEdge(data(), axis, at, to, axis === "x" ? S.y0 : S.x0, axis === "x" ? S.y1 : S.x1);
+				if (got === at) return note("No room there: another block is in the way.");
+				S[k === "l" ? "x0" : k === "r" ? "x1" : k === "t" ? "y0" : "y1"] = got - (k === "r" || k === "b" ? 1 : 0);
+				active = null; o.changed(); o.rerender();
+				var tb2 = tbodyById(S.id); active = cellAtXY(grid(tb2), S.y0, S.x0); setSel(tb2, S.y0, S.x0, S.y1, S.x1);
+			};
+			show(); document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up);
+		}
 
 		// ---- moving rows by dragging their row number ----
 		function armRowDrag(e, rh) {
@@ -798,9 +959,13 @@ var RemixSheetEditor = (function () {
 			if (sel && active) { var tb = tbodyById(sel.id); var g = tb && grid(tb); active = (g && cellAtXY(g, active.y, active.x)) || null; }
 			draw();
 		};
+		// for the page's own toolbar buttons: the picked cells' data, and writing to them
+		api.cells = function () { if (editTd) endEdit(true); return selCells().map(function (c) { return cellAt(c.i, c.j); }); };
+		api.wrote = function () { o.changed(); o.rerender(); };
+		api.note = note;
 		api.css = function () { return cellCss(data()); };
 		api.editing = function () { return !!editTd; };
 		return api;
 	}
-	return {create: create, swatchHtml: swatchHtml, css: cellCss, LETTERS: LETTERS};
+	return {create: create, swatchHtml: swatchHtml, css: cellCss, tidy: tidy, places: toGrid, LETTERS: LETTERS, colName: colName};
 })();

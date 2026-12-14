@@ -60,11 +60,25 @@ export const setStatBars = (on: boolean) => {
   try { localStorage.setItem(BARS_KEY, on ? "on" : "off"); } catch {}
 };
 
+// Pokémon that have a window on the Pokémon Changes page (pokedex.html): clicking them opens it
+const [windowed, setWindowed] = createSignal<Set<string>>(new Set());
+fetch("../pokedex/pokemon_changes.json", { cache: "no-cache" })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((d) => d && setWindowed(new Set((d.families as { mons: string[] }[]).flatMap((f) => f.mons.map(nameToId)))))
+  .catch(() => {});
+const openWindow = (name: string) => {
+  let top: any = window;
+  try { top = window.top ?? window; void top.location.href; } catch { top = window; }
+  if (typeof top.remixDexJump === "function" && top.remixDexJump(name)) return;
+  top.location.href = new URL("pokedex.html#mon=" + encodeURIComponent(name), top.location.href).href;
+};
+
 export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: string; noLine?: boolean; onAbility?: (a: string) => void }) => {
+  const hasWindow = () => windowed().has(nameToId(props.data.name)) && !isUnrevealed(props.data);
   return (
     <div
-      class={cn("relative flex h-full border-b border-transparent", props.data.range && "cursor-pointer")}
-      onclick={() => props.data.range && openRange(props.data.range, props.sheetId)}
+      class={cn("relative flex h-full border-b border-transparent", (hasWindow() || props.data.range) && "cursor-pointer")}
+      onclick={() => hasWindow() ? openWindow(props.data.name) : props.data.range && openRange(props.data.range, props.sheetId)}
     >
       {/* the line under each Pokemon, drawn on top so it runs the full width (over the type column too) */}
       {/* (not under the last Pokemon of an evolution line: the gap's white line is its edge there) */}

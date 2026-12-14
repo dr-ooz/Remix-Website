@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- phones (touch-only, small screen) get the mobile version (remix_doozdex_sidebar.js); its viewport has to be set before layout -->
+    <script>(function(){try{if(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=820&&localStorage.getItem("remixForceDesktop")!=="1")document.write('<meta name="viewport" content="width=device-width, initial-scale=1">')}catch(e){}})();</script>
+    <link rel="icon" href="./img/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="256x256" href="./img/favicon.png">
+    <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Remix DoozDex: Pokémon Changes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?" />
+    <link type="text/css" rel="stylesheet" href="./css/remix_moveguide.css?" />
+    <link type="text/css" rel="stylesheet" href="./css/remix_pokedex.css?" />
+</head>
+
+<body>
+<script>
+(function () {
+    var light = false;
+    try { light = localStorage.getItem('remixTheme') === 'light'; } catch (e) {}
+    if (!light) document.body.classList.add('dark');
+})();
+</script>
+<script src="./js/remix_reveals.js?"></script>
+<script src="./js/remix_item_reveal.js?"></script>
+<script src="./js/remix_view.js?"></script>
+<nav id="rx-nav"></nav>
+<script src="./js/remix_nav.js?"></script>
+
+<div class="mg-page pd-page">
+    <!-- dev tools (localhost only); visitors just see the windows -->
+    <div class="mg-bar mg-devbar"><span class="mg-edit-tools"></span></div>
+    <div id="pd-top"></div>
+    <div id="pd-list"><div class="mg-loading">Loading…</div></div>
+    <div id="pd-add"></div>
+</div>
+
+<script src="./js/remix_type_colors.js?"></script>
+<script src="./js/remix_sheet_editor.js?"></script>
+<script src="./js/remix_stat_colors.js?"></script>
+<script src="./js/remix_art.js?"></script>
+<script src="./js/remix_item_icons.js?"></script>
+<script src="./js/remix_signature_items.js?"></script>
+<script src="./js/remix_guide_data.js?"></script>
+<script src="./js/remix_pokedex.js?"></script>
+<script src="./js/remix_doozdex_sidebar.js?"></script>
+</body>
+</html>

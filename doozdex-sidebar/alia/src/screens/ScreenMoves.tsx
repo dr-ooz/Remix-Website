@@ -2,6 +2,7 @@ import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import { PUBLIC_VIEW, isUnrevealed, revealCount } from "@/utils/reveals";
 import { RARITY_TIERS, rarityTier, moveSpread } from "@/utils/rarity";
+import { wantedMove, setWantedMove } from "@/utils/wantedMove";
 import { useCalcData, useEffectCats } from "@/utils/calcData";
 
 export type Order = "eff" | "a-z" | "num" | "pow" | "rare";
@@ -88,6 +89,13 @@ export function ScreenMoves() {
   const [hideStatus, setHideStatus] = createSignal(true);
   const [typeFilter, setTypeFilter] = createSignal("");
   const [categoryFilter, setCategoryFilter] = createSignal("");
+
+  // a move opened from the page around the sidebar: search it, with nothing else filtering
+  createEffect(() => {
+    const w = wantedMove();
+    if (!w) return;
+    setWantedMove(""); setTypeFilter(""); setCategoryFilter(""); setEffectPick(""); setCatsOpen(false); setSearchFilter(w);
+  });
 
   // the search box's suggestions: types, then effects (MoveDex categories + Physical / Special / Status), then Pokemon
   // (picking a type / category sets that filter, an effect lists its moves, a Pokemon shows its learnset)
@@ -193,6 +201,7 @@ export function ScreenMoves() {
       if (ma) return -1;
       if (mb) return 1;
       // typed text: type matches, then effect keywords, then names
+      if (!pk) { const q = nameToId(searchFilter()), ea = nameToId(a.name) === q, eb = nameToId(b.name) === q; if (ea !== eb) return ea ? -1 : 1; } // the move typed in full
       if (!pk) { const ra = searchRank(a), rb = searchRank(b); if (ra !== rb) return ra - rb; }
 
       switch (or) {

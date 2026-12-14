@@ -134,6 +134,16 @@
 		updateButton(open);
 	};
 
+	// open the sidebar on a move (the Pokémon Changes page: clicking a move or an ability)
+	window.remixSidebarMove = function (name, how) {
+		window.remixToggleDoozdex(true);
+		var tries = 0;
+		(function go() {
+			var w = frame && frame.contentWindow;
+			if (w && w.dzOpenMove) w[how || "dzOpenMove"](name); else if (tries++ < 80) setTimeout(go, 100); // still loading
+		})();
+	};
+
 	function init() {
 		build();
 		setWidth(Number(load(KEY_WIDTH)) || DEFAULT_W);

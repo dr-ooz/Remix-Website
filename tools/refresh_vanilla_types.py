@@ -1,4 +1,5 @@
-"""Vanilla Ultra Sun types for every Pokemon / form in remix-data/pokedex.json -> remix-data/vanilla_types.json.
+"""Vanilla Ultra Sun types for every Pokemon / form in remix-data/pokedex.json -> remix-data/vanilla_types.json,
+and their vanilla base stats -> src/pokedex/vanilla_stats.json (the Pokémon Changes page shows the difference).
 
     python tools/refresh_vanilla_types.py "<Vanilla USun romfs folder>"
 
@@ -15,13 +16,14 @@ from sync_personal import FORM_MAP, personal_index  # noqa: E402
 
 DEX = os.path.join(HERE, "..", "remix-data", "pokedex.json")
 OUT = os.path.join(HERE, "..", "remix-data", "vanilla_types.json")
+STATS = os.path.join(HERE, "..", "src", "pokedex", "vanilla_stats.json")
 DEFAULT = r"D:/3ds Hacking Stuff/PackEnglishV9/PackEnglishV9/Vanilla USun/romfs"
 
 
 def main(romfs):
     f = garc_files(os.path.join(romfs, "a", "0", "1", "7"))
     dex = json.load(open(DEX, encoding="utf-8"))
-    seen, out = {}, {}
+    seen, out, stats = {}, {}, {}
     for e in dex:
         num, form = e["num"], e.get("form", "")
         k = seen.get(num, 0)
@@ -33,7 +35,9 @@ def main(romfs):
         d = f[idx]
         raw = e["species"] + ("-" + form.replace(" ", "-") if form else "")
         out[raw] = [d[6]] if d[6] == d[7] else [d[6], d[7]]  # type ids (same order as the game / pokedex.json)
+        stats[raw] = [d[0], d[1], d[2], d[4], d[5], d[3]]  # the game keeps Speed before the special stats
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    json.dump(stats, open(STATS, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("vanilla types:", len(out), "entries ->", os.path.normpath(OUT))
 
 

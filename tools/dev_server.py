@@ -12,7 +12,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DIST = os.path.join(ROOT, "dist")
 # data files the dev pages can write -> the text around the saved JSON (a .js data file needs its "var x = ...;")
-SAVABLE = {"moveguide/move_guide.json": ("", ""), "js/remix_reveals.js": ("var REMIX_REVEALS = ", ";\n")}
+SAVABLE = {"moveguide/move_guide.json": ("", ""), "pokedex/pokemon_changes.json": ("", ""), "js/remix_reveals.js": ("var REMIX_REVEALS = ", ";\n")}
 
 
 class Handler(SimpleHTTPRequestHandler):

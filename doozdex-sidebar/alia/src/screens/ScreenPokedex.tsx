@@ -1,3 +1,4 @@
+import { wantedAbility, setWantedAbility } from "@/utils/wantedMove";
 import { Portal } from "solid-js/web";
 import { statBars, ROW_H_BARS, SPRITE_SIZE, SPRITE_FILL } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
@@ -1122,6 +1123,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   };
   createEffect(on([typesFilter, abilityFilter, movesFilter], resetBoxes));
   createEffect(on(() => cardAbilities().join("|"), () => setOpenRel({}), { defer: true }));
+  // an ability opened from the page around the sidebar: its card and who has it, with nothing else filtering
+  createEffect(() => {
+    const w = wantedAbility();
+    if (!w) return;
+    setWantedAbility(""); setSearchText(""); setTypesFilter(["", ""]); setMovesFilter([]); setAbilityFilter([w, "", ""]);
+  });
   const pickSuggestion = (s: any) => {
     if (s.kind === "pokemon" || s.kind === "search") { setSearchText(s.value); return; }
     setSearchText("");

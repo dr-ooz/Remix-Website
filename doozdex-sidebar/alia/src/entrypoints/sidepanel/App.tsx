@@ -1,3 +1,4 @@
+import { setWantedMove, setWantedAbility } from "@/utils/wantedMove";
 import { PUBLIC_VIEW, revealCount } from "@/utils/reveals";
 import { createSignal, onMount, For, Switch, Match, Show } from "solid-js";
 
@@ -132,6 +133,10 @@ const Layout = () => {
   };
 
   createEffect(() => initialised() && pokedex() === null && updateData());
+
+  // the page around the sidebar can open a move here (src/js/remix_doozdex_sidebar.js remixSidebarMove)
+  (window as any).dzOpenMove = (name: string) => { setScreen("moves"); setWantedMove(name); };
+  (window as any).dzOpenAbility = (name: string) => { setScreen("pokedex"); setWantedAbility(name); };
 
   createEffect(() => {
     if (opt()) {
