@@ -1144,6 +1144,7 @@ function calculateBPModsSMSSSV(gen, attacker, defender, move, field, desc, baseP
             (attacker.hasAbility("Sand Force") && field.hasWeather("Sand")) ||
             (attacker.hasAbility("Seasonal Spirit") && move.hasType({ Summer: "Grass", Autumn: "Fighting", Winter: "Ice" }[attacker.name.split("-")[1]] || "Fairy")))) ||
         (attacker.hasAbility("Mega Launcher") && move.flags.pulse) ||
+        (gen.num === 7 && attacker.hasAbility("Iron Fist") && move.flags.punch) ||
         (attacker.hasAbility("Strong Jaw") && move.flags.bite) ||
         (attacker.hasAbility("Steely Spirit") && move.hasType("Steel")) ||
         (attacker.hasAbility("Sharpness") && move.flags.slicing)) {
@@ -1213,7 +1214,7 @@ function calculateBPModsSMSSSV(gen, attacker, defender, move, field, desc, baseP
         bpMods.push(4915);
     }
     if ((attacker.hasAbility("Reckless") && (move.recoil || move.hasCrashDamage)) ||
-        (attacker.hasAbility("Iron Fist") && move.flags.punch) ||
+        (gen.num !== 7 && attacker.hasAbility("Iron Fist") && move.flags.punch) ||
         (gen.num !== 7 && attacker.hasAbility("Amplifier") && move.flags.sound)) {
         bpMods.push(4915);
         desc.attackerAbility = attacker.ability;

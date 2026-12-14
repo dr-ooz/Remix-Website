@@ -1466,6 +1466,7 @@ export function calculateBPModsSMSSSV(
       (attacker.hasAbility("Seasonal Spirit") && move.hasType(
         ({Summer: "Grass", Autumn: "Fighting", Winter: "Ice"} as any)[attacker.name.split("-")[1]] || "Fairy")))) ||
     (attacker.hasAbility("Mega Launcher") && move.flags.pulse) ||
+    (gen.num === 7 && attacker.hasAbility("Iron Fist") && move.flags.punch) || // Remix: 1.5x (Battle.cro 0xd8a5c)
     (attacker.hasAbility("Strong Jaw") && move.flags.bite) ||
     (attacker.hasAbility("Steely Spirit") && move.hasType("Steel")) ||
     (attacker.hasAbility("Sharpness") && move.flags.slicing)
@@ -1549,7 +1550,7 @@ export function calculateBPModsSMSSSV(
 
   if (
     (attacker.hasAbility("Reckless") && (move.recoil || move.hasCrashDamage)) ||
-    (attacker.hasAbility("Iron Fist") && move.flags.punch) ||
+    (gen.num !== 7 && attacker.hasAbility("Iron Fist") && move.flags.punch) ||
     (gen.num !== 7 && attacker.hasAbility("Amplifier") && move.flags.sound)
   ) {
     bpMods.push(4915);

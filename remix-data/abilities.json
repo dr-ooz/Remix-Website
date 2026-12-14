@@ -69,7 +69,7 @@
  ],
  [
   "Flash Fire",
-  "Powers up the Pokémon's Fire-type moves if it's hit by one."
+  "Powers up the Pokémon's Fire-type moves by 50% if it's hit by one."
  ],
  [
   "Shield Dust",
@@ -129,7 +129,7 @@
  ],
  [
   "Swift Swim",
-  "Boosts the Pokémon's Speed stat in rain."
+  "Doubles the Pokémon's Speed stat in rain."
  ],
  [
   "Solar Rush",
@@ -225,11 +225,11 @@
  ],
  [
   "Plus",
-  "Boosts the Sp. Atk stat of the Pokémon if an ally with the Plus or Minus Ability is also in battle."
+  "Boosts the Sp. Atk stat of the Pokémon by 50% if an ally with the Plus or Minus Ability is also in battle."
  ],
  [
   "Minus",
-  "Boosts the Sp. Atk stat of the Pokémon if an ally with the Plus or Minus Ability is also in battle."
+  "Boosts the Sp. Atk stat of the Pokémon by 50% if an ally with the Plus or Minus Ability is also in battle."
  ],
  [
   "Forecast",
@@ -257,15 +257,15 @@
  ],
  [
   "Overgrow",
-  "Powers up Grass-type moves when the Pokémon's HP is low."
+  "Powers up Grass-type moves by 50% when the Pokémon's HP is at 1/3 or less."
  ],
  [
   "Blaze",
-  "Powers up Fire-type moves when the Pokémon's HP is low."
+  "Powers up Fire-type moves by 50% when the Pokémon's HP is at 1/3 or less."
  ],
  [
   "Torrent",
-  "Powers up Water-type moves when the Pokémon's HP is low."
+  "Powers up Water-type moves by 50% when the Pokémon's HP is at 1/3 or less."
  ],
  [
   "Neurotoxin",
@@ -333,7 +333,7 @@
  ],
  [
   "Unburden",
-  "Boosts the Speed stat if the Pokémon's held item is  used or lost."
+  "Doubles the Speed stat if the Pokémon's held item is used or lost."
  ],
  [
   "Permafrost",
@@ -361,7 +361,7 @@
  ],
  [
   "Adaptability",
-  "Powers up moves of the same type as the Pokémon."
+  "Moves of the same type as the Pokémon deal 2x damage instead of 1.5x."
  ],
  [
   "Skill Link",
@@ -401,7 +401,7 @@
  ],
  [
   "Technician",
-  "Powers up the Pokémon's weaker moves."
+  "Powers up moves with 60 power or less by 50%."
  ],
  [
   "Purification",
@@ -437,11 +437,11 @@
  ],
  [
   "Tinted Lens",
-  "The Pokémon can use “not very effective” moves to deal regular damage."
+  "Doubles the damage of the Pokémon's “not very effective” moves."
  ],
  [
   "Filter",
-  "Reduces the power of supereffective attacks taken."
+  "Reduces the power of supereffective attacks taken by 25%."
  ],
  [
   "Slow Start",
@@ -497,7 +497,7 @@
  ],
  [
   "Sheer Force",
-  "Removes additional effects to increase the power of moves when attacking."
+  "Removes additional effects to increase the power of moves by 30% when attacking."
  ],
  [
   "Contrary",
@@ -525,7 +525,7 @@
  ],
  [
   "Friend Guard",
-  "Reduces damage done to allies."
+  "Reduces damage done to allies by 25%."
  ],
  [
   "Weak Armor",
@@ -541,7 +541,7 @@
  ],
  [
   "Multiscale",
-  "Reduces the amount of damage the Pokémon takes when its HP is full."
+  "Halves the damage the Pokémon takes when its HP is full."
  ],
  [
   "Toxic Boost",
@@ -581,7 +581,7 @@
  ],
  [
   "Sand Rush",
-  "Boosts the Pokémon's Speed stat in a sandstorm."
+  "Doubles the Pokémon's Speed stat in a sandstorm."
  ],
  [
   "Inner Focus",
@@ -589,7 +589,7 @@
  ],
  [
   "Analytic",
-  "Boosts move power when the Pokémon moves last."
+  "Boosts move power by 30% when the Pokémon moves last."
  ],
  [
   "Illusion",
@@ -689,7 +689,7 @@
  ],
  [
   "Strong Jaw",
-  "The Pokémon's strong jaw boosts the power of its biting moves."
+  "The Pokémon's strong jaw boosts the power of its biting moves by 50%."
  ],
  [
   "Refrigerate",
@@ -721,11 +721,11 @@
  ],
  [
   "Tough Claws",
-  "Powers up moves that make direct contact."
+  "Powers up moves that make direct contact by 30%."
  ],
  [
   "Pixilate",
-  "Normal-type moves become Fairy-type moves. The power of those moves is boosted a little."
+  "Normal-type moves become Fairy-type moves. The power of those moves is boosted by 20%."
  ],
  [
   "Gooey",
@@ -733,7 +733,7 @@
  ],
  [
   "Aerilate",
-  "Normal-type moves become Flying-type moves. The power of those moves is boosted a little."
+  "Normal-type moves become Flying-type moves. The power of those moves is boosted by 20%."
  ],
  [
   "Parental Bond",
@@ -805,7 +805,7 @@
  ],
  [
   "Slush Rush",
-  "Boosts the Pokémon's Speed stat in a hailstorm."
+  "Doubles the Pokémon's Speed stat in a hailstorm."
  ],
  [
   "Infected",
@@ -821,7 +821,7 @@
  ],
  [
   "Galvanize",
-  "Normal-type moves become Electric-type moves. The power of those moves is boosted a little."
+  "Normal-type moves become Electric-type moves. The power of those moves is boosted by 20%."
  ],
  [
   "Volt Rush",
@@ -865,7 +865,7 @@
  ],
  [
   "Battery",
-  "Powers up ally Pokémon's special moves."
+  "Powers up ally Pokémon's special moves by 30%."
  ],
  [
   "Fluffy",
