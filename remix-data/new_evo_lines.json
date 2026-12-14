@@ -13,7 +13,6 @@
   "Relicanth",
   "Chatot",
   "Stunfisk",
-  "Furfrou",
   "Hawlucha",
   "Klefki",
   "Oricorio",
@@ -28,7 +27,6 @@
  "singleForms": [
   "Sableye",
   "Mawile",
-  "Furfrou",
   "Oricorio"
  ],
  "sections": [
@@ -723,7 +721,15 @@
       "Rotom"
      ],
      "title": "Rotom",
-     "note": "Rotom can swap appliances later in the game."
+     "note": "Rotom can swap appliances, but not until after the early game."
+    },
+    {
+     "group": "Furfrou",
+     "newPreEvo": [
+      "Furfrou"
+     ],
+     "title": "Furfrou",
+     "note": "Furfrou can swap between its forms, but not until after the early game."
     },
     {
      "group": "Castform",
