@@ -3,7 +3,7 @@
 // blurb: a short line under the tab (empty for now; fill them in later).
 var REMIX_NAV = [
 	{label: "Art Gallery", tip: "Coming soon: showcase art and videos for every Doozian form", blurb: ""},
-	{label: "PokéDex", href: "./pokedex.html", live: /^(localhost|127\.0\.0\.1)$/.test(location.hostname), tip: "Every Pokémon change", soon: "Coming soon: every Pokémon change", blurb: ""},
+	{label: "PokéDex", href: "./pokedex.html", live: true, tip: "Every Pokémon change", blurb: ""},
 	{label: "MoveDex", href: "./moveguide.html", live: true, tip: "Every move change, by type and by category", blurb: ""},
 	{label: "AbilityDex", tip: "Coming soon", blurb: ""},
 	{label: "ItemDex", tip: "Coming soon", blurb: ""},
