@@ -23,6 +23,24 @@
 			});
 		});
 	}
-	$(function () { update(); setInterval(update, 300); });
+	// A changed stat (boost, item, ability...) shows in place of its total, in green / red, instead of in its own column
+	// after the boost box: that column is gone, so the bars get its room.
+	function mergeTotals() {
+		$(".poke-info").each(function () {
+			STATS.forEach(function (s) {
+				var tr = $(this).find("tr." + s).first(), total = tr.find(".total").first(), mod = tr.find(".totalMod").first();
+				if (!total.length || !mod.length) return;
+				var cell = total.parent();
+				if (mod.parent()[0] !== cell[0]) { var old = mod.parent(); cell.addClass("rx-totcell").append(mod); if (old.is("td") && !old.children().length) old.remove(); }
+				var shown = mod.css("visibility") !== "hidden" && mod.text() !== "";
+				total.css("visibility", shown ? "hidden" : "");
+			}, this);
+		});
+	}
+	$(function () {
+		var orig = window.remixShowEffectiveStats;
+		if (typeof orig === "function") window.remixShowEffectiveStats = function () { var r = orig.apply(this, arguments); mergeTotals(); return r; };
+		update(); mergeTotals(); setInterval(function () { update(); mergeTotals(); }, 300);
+	});
 	$(document).on("change keyup input", ".base", update);
 })();
