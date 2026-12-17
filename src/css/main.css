@@ -1326,3 +1326,9 @@ body.rx-nav-pinned .rx-nav-logo img { height: 34px; }
    room before them so "252" isn't cut off (sizing the arrows themselves made them disappear) */
 .poke-info input[type="number"] { color-scheme: dark; padding-right: 1px; }
 .poke-info input[type="number"]::-webkit-inner-spin-button { margin-left: 2px; cursor: pointer; opacity: 1; } /* always shown, not just on hover */
+
+/* base stats as bars, like RemixHex (js/remix_statbars.js): short names, the Base box is the bar with its number on it */
+.poke-info tr.rx-statrow th label { width: 2.4em; }
+.poke-info input.rx-barinput { width: 70px; box-sizing: border-box; padding: 0 0 0 5px; border-radius: 5px; background-color: #2b2533; background-repeat: no-repeat;
+	color: #fff; font-weight: bold; text-align: left; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+.poke-info tr.rx-statrow input.ivs { width: 26px; box-sizing: border-box; padding: 0 2px; text-align: center; }

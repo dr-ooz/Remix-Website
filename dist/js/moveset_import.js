@@ -205,6 +205,9 @@ function getStats(currentPoke, rows, offset) {
 			currentPoke.teraType = currentTeraType[1].trim();
 		}
 
+		var currentBall = rows[x] ? rows[x].trim().split(":") : "";
+		if (currentBall[0] == "Ball" && currentBall[1]) currentPoke.ball = currentBall[1].trim(); // Remix: RemixHex writes the Poke Ball
+
 		currentNature = rows[x] ? rows[x].trim().split(" ") : "";
 		if (currentNature[1] == "Nature") {
 			currentPoke.nature = currentNature[0];

@@ -47,6 +47,7 @@ function addToDex(poke) {
 	dexObject.nature = poke.nature;
 	dexObject.item = poke.item;
 	dexObject.isCustomSet = poke.isCustomSet;
+	if (poke.ball) dexObject.ball = poke.ball; // Remix: the Poke Ball it's in (player team layout corner)
 	// Remix: every import goes under "My Box", so keep the nickname ("Father (Scizor) @ Item" -> "Father")
 	// with the set. The parser puts it in nameProp; without one, nameProp is the import box's name.
 	var importName = ($(".import-name-text").first().val() || "").trim() || "Custom Set";

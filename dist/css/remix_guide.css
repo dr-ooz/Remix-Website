@@ -216,3 +216,7 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 .rx-unrevealed .max-hp { visibility: hidden; }
 .rx-unrevealed .current-hp, .rx-unrevealed .base { color: transparent !important; }
 body.rx-noresult .remix-apply { visibility: hidden; }
+
+/* the Poke Ball in the player art's top right corner (plBallHtml) */
+.pl-ball { position: absolute; top: 4px; right: 4px; z-index: 4; width: 56px; height: 56px; image-rendering: pixelated; pointer-events: auto; }
+.pl-bar .pl-balls { margin-left: 10px; }

@@ -127,6 +127,12 @@ var BG_ART_SLUG = {
 // Kept only in this browser (localStorage remixPlayerArt: species -> small data URL).
 var bgSideNow = "p2", bgPlayerArt = {};
 try { bgPlayerArt = JSON.parse(localStorage.getItem("remixPlayerArt") || "{}") || {}; } catch (e) {}
+// the Poke Ball your Pokemon is in (imported from RemixHex), in the art's top right corner; the Balls button hides them
+function plBallHtml(set) {
+	if (bgSideNow !== "p1" || plData.balls === false || !set || !set.ball) return "";
+	var icon = remixItemIcon(set.ball); if (!icon) return "";
+	return "<img class='pl-ball' src='" + icon + "' alt='' draggable='false' title='" + bgEsc(set.ball) + "'>";
+}
 function bgArtSwapBtns(species) {
 	if (bgSideNow !== "p1") return "";
 	return "<button type='button' class='pl-artswap' data-sp='" + bgEsc(species) + "' title='Change this art (pick any image on your computer; only you see it)'>&#8644;</button>" +
@@ -506,7 +512,7 @@ function bgCard(n, species, label, set, info) {
 			return "<span class='bg-type bg-t-" + bgEsc(t) + "'>" + bgEsc(t) + "</span>";
 		}).join("") + "</div></div>";
 	h += "<div class='bg-body'><div class='bg-artbox' data-set='" + bgEsc(species + " (" + label + ")") +
-		"' title='Click: load into the calc'>" + bgArt(form) + "</div><div class='bg-side'>";
+		"' title='Click: load into the calc'>" + bgArt(form) + plBallHtml(set) + "</div><div class='bg-side'>";
 	var abDesc = REMIX_ABILITY_DESCS[set.ability] || "";
 	// "(Italic / Underline = Boosted)" only when this set has a move the ability boosts
 	var boosts = (BG_BOOSTED_MOVES[set.ability] || BG_RULE_BOOSTS[set.ability]) &&
@@ -637,7 +643,7 @@ function plEd(tag, cls, group, key, text, placeholder) {
 function plBarHtml() {
 	return "<div class='pl-bar'><span class='pl-bar-label'>Layout:</span>" + PL_MODES.map(function (m) {
 		return "<button type='button' class='pl-mode" + (plMode() === m[0] ? " on" : "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
-	}).join("") + "</div>";
+	}).join("") + "<button type='button' class='pl-mode pl-balls" + (plData.balls === false ? "" : " on") + "' title='Show the Poke Ball each Pokemon is in (from RemixHex) in the art&#39;s corner'>Poké Balls</button></div>";
 }
 function plHeader(t) {
 	return "<div class='bg-title pl-title'>" + plEd("span", "pl-tt", "top", "title", plGet("top", "title", "Player's Team"), "Player's Team") +
@@ -660,7 +666,7 @@ function plCard(n, c, mode) {
 	// stat bars sit inside the bottom of the art box, behind the art: 200 reaches a quarter of the way up
 	// held item: just its icon in the art's top corner (hover for the name and effect)
 	var itemIcon = part.item && c.set.item ? remixItemIcon(c.set.item) : "";
-	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(shown.species) + bgMegaBox(c.species, c.label, shown, "pl-mega") +
+	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(shown.species) + plBallHtml(c.set) + bgMegaBox(c.species, c.label, shown, "pl-mega") +
 		(itemIcon ? "<img class='pl-itemcorner' src='" + itemIcon + "' alt='' draggable='false' data-tip='" +
 			bgEsc(c.set.item + ": " + (REMIX_ITEM_DESCS[c.set.item] || "")) + "'>" : "") +
 		(part.bars && p.bs ? "<div class='pl-artbars'>" + (p.unrevealed ? "<div class='bg-unrevealed'>Unrevealed</div>" : bgBars(p.bs, 200)) + "</div>" : "") + "</div>";
@@ -689,7 +695,11 @@ function plRenderHtml(t) {
 	return h + "</div>";
 }
 
-$(document).on("click", "#bg-row .pl-mode", function () {
+$(document).on("click", "#bg-row .pl-balls", function () {
+	plData.balls = plData.balls === false; plSave(); bgRenderSide("p1"); bgScaleAll();
+	$("#bg-row .pl-bar-slot").html(plBarHtml());
+});
+$(document).on("click", "#bg-row .pl-mode:not(.pl-balls)", function () {
 	plData.mode = this.getAttribute("data-mode"); plSave(); bgRenderSide("p1"); bgScaleAll();
 	$("#bg-row .pl-bar-slot").html(plBarHtml());
 });

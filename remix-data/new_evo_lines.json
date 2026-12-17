@@ -386,7 +386,7 @@
       "Blacephalon"
      ],
      "title": "Mime Jr.",
-     "note": "Mime Jr. can become Mr. Mime, Bouffalant or Blacephalon.",
+     "note": "Mime Jr. can become Mr. Mime, Bouffalant or Blacephalon. Blacephalon is available later than the other evolutions.",
      "also": [
       "Blacephalon"
      ],
@@ -403,7 +403,7 @@
       "Stakataka"
      ],
      "title": "Unown",
-     "note": "Unown can become Stantler, Sigilyph or Stakataka.",
+     "note": "Unown can become Stantler, Sigilyph or Stakataka. Stakataka is available later than the other evolutions.",
      "also": [
       "Stakataka"
      ],
@@ -415,6 +415,34 @@
    "label": "Legends",
    "lines": [
     {
+     "group": "Mew",
+     "newEvo": [
+      "Mew"
+     ],
+     "newPreEvo": [
+      "Mewtwo",
+      "Celebi",
+      "Jirachi",
+      "Uxie",
+      "Mesprit",
+      "Azelf",
+      "Victini",
+      "Marshadow"
+     ],
+     "title": "Mew",
+     "note": "Mew's unstable DNA lets it become Mewtwo, Celebi, Jirachi, Uxie, Mesprit, Azelf, Victini or Marshadow!",
+     "also": [
+      "Celebi",
+      "Jirachi",
+      "Uxie",
+      "Mesprit",
+      "Azelf",
+      "Victini",
+      "Marshadow"
+     ],
+     "split": true
+    },
+    {
      "group": "Avicero",
      "newPreEvo": [
       "Articuno",
@@ -425,146 +453,6 @@
      "note": "Avicero can become Articuno, Zapdos or Moltres.",
      "split": true,
      "fullTitle": "The Legendary Birds"
-    },
-    {
-     "mons": [
-      "Regiflow-Mud",
-      "Regirock",
-      "Regiflow-Water",
-      "Regice",
-      "Regiflow-Lava",
-      "Registeel"
-     ],
-     "newPreEvo": [
-      "Regirock",
-      "Regice",
-      "Registeel"
-     ],
-     "title": "Regiflow",
-     "note": "Change Regiflow's form to pick your Regi: Mud can become Regirock, Water can become Regice, Lava can become Registeel.",
-     "split": true,
-     "fullTitle": "The Regis"
-    },
-    {
-     "newPreEvo": [
-      "Heatran",
-      "Volcanion"
-     ],
-     "title": "Georupt",
-     "note": "Change Georupt's form to pick its evolution: Magma can become Heatran, Steam can become Volcanion.",
-     "mons": [
-      "Georupt-Magma",
-      "Heatran",
-      "Georupt-Steam",
-      "Volcanion"
-     ],
-     "split": true
-    },
-    {
-     "group": "Achroma",
-     "newPreEvo": [
-      "Genesect",
-      "Magearna"
-     ],
-     "title": "Achroma",
-     "note": "Achroma can become Genesect or Magearna.",
-     "split": true
-    },
-    {
-     "needs": "Fawncer",
-     "mons": [
-      "Fawncer",
-      "Cobalion",
-      "Terrakion",
-      "Virizion",
-      "Keldeo",
-      "Keldeo-Resolute"
-     ],
-     "newPreEvo": [
-      "Cobalion",
-      "Terrakion",
-      "Virizion",
-      "Keldeo"
-     ],
-     "title": "Fawncer",
-     "note": "Fawncer can become Cobalion, Terrakion, Virizion or Keldeo.",
-     "split": true
-    },
-    {
-     "needs": "Kamini",
-     "mons": [
-      "Kamini",
-      "Tornadus",
-      "Tornadus-Therian",
-      "Thundurus",
-      "Thundurus-Therian",
-      "Landorus",
-      "Landorus-Therian"
-     ],
-     "newPreEvo": [
-      "Tornadus",
-      "Thundurus",
-      "Landorus"
-     ],
-     "title": "Kamini",
-     "note": "Kamini can become Tornadus, Thundurus or Landorus.",
-     "split": true,
-     "fullTitle": "The Forces of Nature / Kami Trio"
-    },
-    {
-     "needs": "Somnia",
-     "mons": [
-      "Somnia",
-      "Cresselia",
-      "Darkrai"
-     ],
-     "newPreEvo": [
-      "Cresselia",
-      "Darkrai"
-     ],
-     "title": "Somnia",
-     "note": "Somnia can become Cresselia or Darkrai.",
-     "split": true,
-     "fullTitle": "The Lunar Duo"
-    },
-    {
-     "group": "Tapu Bibi",
-     "newPreEvo": [
-      "Tapu Koko",
-      "Tapu Lele",
-      "Tapu Bulu",
-      "Tapu Fini"
-     ],
-     "title": "Tapu Bibi",
-     "note": "Tapu Bibi can become Tapu Koko, Tapu Lele, Tapu Bulu or Tapu Fini.",
-     "split": true,
-     "fullTitle": "The Island Guardians"
-    },
-    {
-     "group": "Neurego",
-     "newPreEvo": [
-      "Nihilego"
-     ],
-     "title": "Neurego",
-     "note": "Neurego can evolve into Nihilego."
-    },
-    {
-     "group": "Chrysalyx",
-     "newPreEvo": [
-      "Pheromosa",
-      "Buzzwole"
-     ],
-     "title": "Chrysalyx",
-     "note": "Chrysalyx can become Pheromosa or Buzzwole.",
-     "split": true
-    },
-    {
-     "group": "Guzzleon",
-     "newPreEvo": [
-      "Guzzlord"
-     ],
-     "title": "Guzzleon",
-     "note": "Guzzleon can evolve into Guzzlord."
     },
     {
      "mons": [
@@ -605,32 +493,23 @@
      "note": "Vaporeon, Glaceon and Sylveon can each evolve into Suicune."
     },
     {
-     "group": "Mew",
-     "newEvo": [
-      "Mew"
+     "mons": [
+      "Regiflow-Mud",
+      "Regirock",
+      "Regiflow-Water",
+      "Regice",
+      "Regiflow-Lava",
+      "Registeel"
      ],
      "newPreEvo": [
-      "Mewtwo",
-      "Celebi",
-      "Jirachi",
-      "Uxie",
-      "Mesprit",
-      "Azelf",
-      "Victini",
-      "Marshadow"
+      "Regirock",
+      "Regice",
+      "Registeel"
      ],
-     "title": "Mew",
-     "note": "Mew's unstable DNA lets it become Mewtwo, Celebi, Jirachi, Uxie, Mesprit, Azelf, Victini or Marshadow!",
-     "also": [
-      "Celebi",
-      "Jirachi",
-      "Uxie",
-      "Mesprit",
-      "Azelf",
-      "Victini",
-      "Marshadow"
-     ],
-     "split": true
+     "title": "Regiflow",
+     "note": "Change Regiflow's form to pick your Regi: Mud can become Regirock, Water can become Regice, Lava can become Registeel.",
+     "split": true,
+     "fullTitle": "The Regis"
     },
     {
      "group": "Taillow",
@@ -640,7 +519,93 @@
      ],
      "title": "Taillow",
      "note": "Taillow can evolve into Swellow, then Swellow can become Latios or Latias.",
+     "split": true,
+     "fullTitle": "The Eon Duo"
+    },
+    {
+     "newPreEvo": [
+      "Heatran",
+      "Volcanion"
+     ],
+     "title": "Georupt",
+     "note": "Change Georupt's form to pick its evolution: Magma can become Heatran, Steam can become Volcanion.",
+     "mons": [
+      "Georupt-Magma",
+      "Heatran",
+      "Georupt-Steam",
+      "Volcanion"
+     ],
      "split": true
+    },
+    {
+     "group": "Phione",
+     "newEvo": [
+      "Phione"
+     ],
+     "newPreEvo": [
+      "Manaphy"
+     ],
+     "title": "Phione",
+     "note": "Phione can evolve into Manaphy.",
+     "fullTitle": "The Sea Guardians"
+    },
+    {
+     "needs": "Somnia",
+     "mons": [
+      "Somnia",
+      "Cresselia",
+      "Darkrai"
+     ],
+     "newPreEvo": [
+      "Cresselia",
+      "Darkrai"
+     ],
+     "title": "Somnia",
+     "note": "Somnia can become Cresselia or Darkrai.",
+     "split": true,
+     "fullTitle": "The Lunar Duo"
+    },
+    {
+     "needs": "Fawncer",
+     "mons": [
+      "Fawncer",
+      "Cobalion",
+      "Terrakion",
+      "Virizion",
+      "Keldeo",
+      "Keldeo-Resolute"
+     ],
+     "newPreEvo": [
+      "Cobalion",
+      "Terrakion",
+      "Virizion",
+      "Keldeo"
+     ],
+     "title": "Fawncer",
+     "note": "Fawncer can become Cobalion, Terrakion, Virizion or Keldeo.",
+     "split": true,
+     "fullTitle": "The Swords of Justice"
+    },
+    {
+     "needs": "Kamini",
+     "mons": [
+      "Kamini",
+      "Tornadus",
+      "Tornadus-Therian",
+      "Thundurus",
+      "Thundurus-Therian",
+      "Landorus",
+      "Landorus-Therian"
+     ],
+     "newPreEvo": [
+      "Tornadus",
+      "Thundurus",
+      "Landorus"
+     ],
+     "title": "Kamini",
+     "note": "Kamini can become Tornadus, Thundurus or Landorus.",
+     "split": true,
+     "fullTitle": "The Forces of Nature / Kami Trio"
     },
     {
      "group": "Zorua",
@@ -652,13 +617,38 @@
      "split": true
     },
     {
-     "group": "Cosmog",
+     "group": "Achroma",
      "newPreEvo": [
-      "Necrozma"
+      "Genesect",
+      "Magearna"
      ],
-     "title": "Cosmog",
-     "note": "Cosmoem can now become Necrozma too, next to Solgaleo and Lunala.",
+     "title": "Achroma",
+     "note": "Achroma can become Genesect or Magearna.",
      "split": true
+    },
+    {
+     "group": "Carbink",
+     "newEvo": [
+      "Carbink"
+     ],
+     "newPreEvo": [
+      "Diancie"
+     ],
+     "title": "Carbink",
+     "note": "Carbink can evolve into Diancie."
+    },
+    {
+     "group": "Tapu Bibi",
+     "newPreEvo": [
+      "Tapu Koko",
+      "Tapu Lele",
+      "Tapu Bulu",
+      "Tapu Fini"
+     ],
+     "title": "Tapu Bibi",
+     "note": "Tapu Bibi can become Tapu Koko, Tapu Lele, Tapu Bulu or Tapu Fini.",
+     "split": true,
+     "fullTitle": "The Island Guardians"
     },
     {
      "group": "Ditto",
@@ -675,26 +665,39 @@
      "split": true
     },
     {
-     "group": "Phione",
-     "newEvo": [
-      "Phione"
-     ],
+     "group": "Neurego",
      "newPreEvo": [
-      "Manaphy"
+      "Nihilego"
      ],
-     "title": "Phione",
-     "note": "Phione can evolve into Manaphy."
+     "title": "Neurego",
+     "note": "Neurego can evolve into Nihilego."
     },
     {
-     "group": "Carbink",
-     "newEvo": [
-      "Carbink"
-     ],
+     "group": "Chrysalyx",
      "newPreEvo": [
-      "Diancie"
+      "Pheromosa",
+      "Buzzwole"
      ],
-     "title": "Carbink",
-     "note": "Carbink can evolve into Diancie."
+     "title": "Chrysalyx",
+     "note": "Chrysalyx can become Pheromosa or Buzzwole.",
+     "split": true
+    },
+    {
+     "group": "Guzzleon",
+     "newPreEvo": [
+      "Guzzlord"
+     ],
+     "title": "Guzzleon",
+     "note": "Guzzleon can evolve into Guzzlord."
+    },
+    {
+     "group": "Cosmog",
+     "newPreEvo": [
+      "Necrozma"
+     ],
+     "title": "Cosmog",
+     "note": "Cosmoem can now become Necrozma too, next to Solgaleo and Lunala.",
+     "split": true
     }
    ]
   },
@@ -705,7 +708,8 @@
     {
      "group": "Raticate",
      "title": "Raticate",
-     "note": "Raticate can swap between its Rabid and Plague forms later in the game."
+     "note": "Raticate can swap between its Rabid and Plague forms later in the game.",
+     "fullTitle": "Raticate's Forms"
     },
     {
      "group": "Floette",
@@ -713,7 +717,8 @@
       "Floette-Eternal"
      ],
      "title": "Floette",
-     "note": "Floette can become Eternal Floette later in the game. This change is permanent!"
+     "note": "Floette can become Eternal Floette later in the game. This change is permanent!",
+     "fullTitle": "Floette's Forms"
     },
     {
      "group": "Rotom",
@@ -721,7 +726,8 @@
       "Rotom"
      ],
      "title": "Rotom",
-     "note": "Rotom can swap appliances later in the game."
+     "note": "Rotom can swap appliances later in the game.",
+     "fullTitle": "Rotom's Forms"
     },
     {
      "group": "Furfrou",
@@ -729,7 +735,8 @@
       "Furfrou"
      ],
      "title": "Furfrou",
-     "note": "Furfrou can swap between its forms, but not until after the early game."
+     "note": "Furfrou can swap between its forms, but not until after the early game.",
+     "fullTitle": "Furfrou's Forms"
     },
     {
      "group": "Castform",
@@ -737,7 +744,8 @@
       "Castform"
      ],
      "title": "Castform",
-     "note": "Castform can summon weather and change forms more easily later in the game."
+     "note": "Castform can summon weather and change forms more easily later in the game.",
+     "fullTitle": "Castform's Forms"
     },
     {
      "group": "Deoxys",
@@ -745,7 +753,8 @@
       "Deoxys"
      ],
      "title": "Deoxys",
-     "note": "Deoxys can cycle between its forms later in the game."
+     "note": "Deoxys can cycle between its forms later in the game.",
+     "fullTitle": "Deoxys's Forms"
     },
     {
      "group": "Shaymin",
@@ -753,7 +762,8 @@
       "Shaymin-Sky"
      ],
      "title": "Shaymin",
-     "note": "Shaymin can swap between its Land and Sky forms later in the game."
+     "note": "Shaymin can swap between its Land and Sky forms later in the game.",
+     "fullTitle": "Shaymin's Forms"
     },
     {
      "group": "Zygarde-Core",
@@ -761,7 +771,8 @@
       "Zygarde-Complete"
      ],
      "title": "Zygarde",
-     "note": "Zygarde can swap between its forms later in the game."
+     "note": "Zygarde can swap between its forms later in the game.",
+     "fullTitle": "Zygarde's Forms"
     },
     {
      "group": "Hoopa",
@@ -769,7 +780,8 @@
       "Hoopa-Unbound"
      ],
      "title": "Hoopa",
-     "note": "Hoopa can swap between its Confined and Unbound forms later in the game."
+     "note": "Hoopa can swap between its Confined and Unbound forms later in the game.",
+     "fullTitle": "Hoopa's Forms"
     }
    ]
   },
@@ -820,7 +832,7 @@
     {
      "group": "Pidgey",
      "title": "Pidgeot",
-     "note": "Pidgeotto became Avicero, so Pidgey evolves straight into Pidgeot.",
+     "note": "Pidgeotto became Avicero, so Pidgey evolves straight into Pidgeot. It is now a two-stage bird family like Dodrio, Fearow, Pelipper, Mandibuzz and Braviary.",
      "names": [
       "Avicero"
      ]
