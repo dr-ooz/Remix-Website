@@ -1277,6 +1277,41 @@ body.dark .remix-apply.heals { border-color: #4fb56b; color: #c9f3d4; }
 #bg-row .bg-mine-bar.rx-sec .rx-sec-hide { width: auto; font-size: 12px; padding: 3px 16px; }
 
 .rx-sec .rx-sec-blurb { order: 3; font-size: 12px; font-style: italic; opacity: 0.85; margin-left: 4px; }
+/* Trainer AI Guide (js/remix_ai_guide.js) */
+#ag-row { clear: both; width: 100%; padding-top: 10px; }
+#ag-row .rx-sec { margin: 0 0 8px; }
+#ai-guide { max-width: 1300px; margin: 0 auto 14px; font-size: 14px; line-height: 1.45; text-align: left; }
+.ag-intro { margin: 6px 4px 10px; text-align: center; font-size: 15px; text-wrap: balance; }
+.ag-title { font-weight: bold; font-size: 17px; margin-bottom: 4px; }
+.ag-short, .ag-card { box-sizing: border-box; padding: 10px 14px; border-radius: 8px; background: #221d2a; border: 1px solid #4a4256; }
+.ag-short { max-width: 900px; margin: 0 auto; border-color: #8a5ab8; }
+.ag-short ol { margin: 4px 0 6px; padding-left: 24px; }
+.ag-short li { margin: 3px 0; }
+.ag-short p { margin: 0; opacity: 0.85; }
+.ag-tools { text-align: right; margin: 10px 0 6px; }
+.ag-tools .btn { width: auto; padding: 3px 14px; }
+.ag-cols { columns: 2 420px; column-gap: 10px; }
+.ag-card { break-inside: avoid; margin-bottom: 10px; }
+.ag-item + .ag-item { border-top: 1px solid #3a3246; }
+.ag-item summary { display: flex; align-items: baseline; gap: 8px; padding: 6px 4px; cursor: pointer; list-style: none; border-radius: 4px; }
+.ag-item summary::-webkit-details-marker { display: none; }
+.ag-item summary::before { content: "\25B8"; flex: none; width: 10px; color: #c9a6ef; }
+.ag-item[open] summary::before { content: "\25BE"; }
+.ag-item[open] summary { font-weight: bold; }
+.ag-item summary:hover { background: #2e2837; }
+.ag-test { margin-left: auto; flex: none; font-weight: normal; font-size: 11px; color: #ffc83d; opacity: 0.8; }
+.ag-body { padding: 0 4px 10px 22px; }
+.ag-part { display: grid; grid-template-columns: 66px 1fr; gap: 8px; margin-top: 5px; }
+.ag-lab { font-weight: bold; }
+.ag-v { color: #a79fb3; } .ag-r { color: #c9a6ef; } .ag-e { color: #8fd0a0; }
+.ag-list { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: #17141c; font-size: 13px; }
+body:not(.dark) .ag-short, body:not(.dark) .ag-card { background: #fff; border-color: #cfc4dc; }
+body:not(.dark) .ag-short { border-color: #8a5ab8; }
+body:not(.dark) .ag-item + .ag-item { border-color: #e2daea; }
+body:not(.dark) .ag-item summary:hover, body:not(.dark) .ag-list { background: #f4eff8; }
+body:not(.dark) .ag-v { color: #6f6780; } body:not(.dark) .ag-r, body:not(.dark) .ag-item summary::before { color: #7a3fb0; } body:not(.dark) .ag-e { color: #24743c; }
+body:not(.dark) .ag-test { color: #8a5a00; }
+
 /* Top bar (src/js/remix_nav.js): DoozDex logo | section tabs | Ultra Remix logo */
 #rx-nav { background: #1d1924; border-bottom: 2px solid #3a3246; }
 .rx-nav { display: flex; align-items: center; gap: 10px; max-width: 1400px; margin: 0 auto; padding: 6px 12px; }
