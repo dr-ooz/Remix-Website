@@ -147,10 +147,10 @@
   }
  },
  "Sharp Beak": {
-  "desc": "Grants a 20% boost to Flying moves. If held by Spearow or Fearow, this also grants them Teravolt & +1 crit rate in addition to the boost.",
+  "desc": "Grants a 20% boost to Flying moves. If held by Spearow or Fearow, this ALSO grants them Teravolt, +1 crit rate and Stakeout in addition.",
   "mons": {
-   "Spearow": "Grants a 20% boost to Flying moves. If held by Spearow, this also grants it Teravolt, +1 crit rate & Stakeout in addition to the boost.",
-   "Fearow": "Grants a 20% boost to Flying moves. If held by Fearow, this also grants it Teravolt, +1 crit rate & Stakeout in addition to the boost.",
+   "Spearow": "Grants a 20% boost to Flying moves. If held by Spearow, this ALSO grants it Teravolt, +1 crit rate and Stakeout in addition.",
+   "Fearow": "Grants a 20% boost to Flying moves. If held by Fearow, this ALSO grants it Teravolt, +1 crit rate and Stakeout in addition.",
    "*": "Grants a 20% boost to Flying moves."
   }
  },
