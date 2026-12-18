@@ -31,6 +31,13 @@
 			label();
 		});
 		row.find("details").on("toggle", label);
+		// the calc's "Trainer AI Guide" box (remix_compact.js): its line jumps down here instead of opening "Coming soon"
+		$(document).on("click", ".rf-ai-more summary", function (e) {
+			e.preventDefault();
+			var hide = row.find(".rx-sec.rx-sec-closed .rx-sec-hide");
+			if (hide.length) hide.trigger("click"); // the guide was hidden: show it first
+			row[0].scrollIntoView({behavior: "smooth", block: "start"});
+		});
 		if (typeof rxSecApply === "function") rxSecApply();
 	});
 })();
