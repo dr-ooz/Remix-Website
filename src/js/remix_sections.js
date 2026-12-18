@@ -7,14 +7,13 @@ try { RX_SEC_HIDDEN = JSON.parse(localStorage.getItem("remixHiddenSections") || 
 function rxSecParts(sec) {
 	if (sec === "calc") {
 		var head = $(".wrapper > .rx-sec[data-sec='calc']");
-		return head.nextAll().not("#bg-row, #ag-row, script, style").add(".credits"); // the credits are the calc's
+		return head.nextAll().not("#bg-row, script, style").add(".credits"); // the credits are the calc's
 	}
-	if (sec === "ai") return $("#ai-guide");
 	if (sec === "boss") return $("#bg-row > .bg-toolbar-slot, #boss-guide");
 	return $();
 }
 function rxSecApply() {
-	["calc", "ai", "boss"].forEach(function (sec) {
+	["calc", "boss"].forEach(function (sec) {
 		var off = !!RX_SEC_HIDDEN[sec];
 		rxSecParts(sec).toggleClass("rx-sec-off", off);
 		$(".rx-sec[data-sec='" + sec + "'] .rx-sec-hide").text(off ? "Show" : "Hide");

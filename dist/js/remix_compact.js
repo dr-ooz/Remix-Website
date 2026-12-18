@@ -117,6 +117,8 @@ $(function () {
 				"<div class='rf-ai-body'>Coming soon: how trainers pick their moves, when they switch, and how they use items.</div></details></fieldset>");
 			$(".field-info").after(ai);
 			$("#dai-open").insertAfter(ai.find("legend"));
+			// the guide is a pop-up (remix_ai_guide.js); without it (public view while it's a draft) the "Coming soon" line stays
+			if (window.remixOpenAiGuide) ai.find(".rf-ai-more").replaceWith($("<button type='button' class='" + ($("#dai-open").attr("class") || "btn") + " ag-open'>Open Trainer AI Guide</button>").on("click", remixOpenAiGuide));
 		}
 		if (window.remixEqualizeColumns) window.remixEqualizeColumns();
 	}, 120);

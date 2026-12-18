@@ -1,43 +1,45 @@
-// Battle HQ: the "Trainer AI Guide" section. Text lives in remix_ai_guide_data.js; the Hide button is remix_sections.js.
+// The Trainer AI Guide: a pop-up window opened from the calc's "Trainer AI Guide" box (remix_compact.js).
+// Topics on the left, the picked topic's points on the right. The text lives in remix_ai_guide_data.js.
 (function () {
 	var G = window.REMIX_AI_GUIDE, pub = !window.RemixView || RemixView.pub;
-	if (!G || (G.draft && pub)) return; // a draft is only for the dev view
+	if (!G || (G.draft && pub)) return; // a draft is only for the dev view (the box keeps its "Coming soon" line)
 	function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 	function txt(s) { return esc(s).replace(/\*([^*]+)\*/g, "<b>$1</b>"); }
-	function part(label, cls, s) { return s ? "<div class='ag-part'><span class='ag-lab " + cls + "'>" + label + "</span><span>" + txt(s) + "</span></div>" : ""; }
+	function part(label, cls, s) { return s ? "<div class='ag-part'><span class='ag-lab " + cls + "'>" + label + "</span><div>" + [].concat(s).map(function (l) { return "<p>" + txt(l) + "</p>"; }).join("") + "</div></div>" : ""; }
 	function item(i) {
 		return "<details class='ag-item'><summary><span>" + txt(i.t) + "</span>" +
 			(i.test && !pub ? "<small class='ag-test' title='Only you see this tag: built, but not confirmed in a battle yet'>untested</small>" : "") + "</summary><div class='ag-body'>" +
-			part("Vanilla", "ag-v", i.v) + part("Remix", "ag-r", i.r) + part("Example", "ag-e", i.ex) +
-			(i.list ? "<div class='ag-list'><b>" + esc(i.list.name) + ":</b> " + esc(i.list.items) + "</div>" : "") + "</div></details>";
+			part("Vanilla", "ag-v", i.v) + part("Remix", "ag-r", i.r) + "</div></details>";
 	}
-	$(function () {
-		var row = $("<div id='ag-row'><div class='rx-sec' data-sec='ai'><span class='rx-sec-title'>Trainer AI Guide</span><span class='rx-sec-blurb'>How trainers think in Remix, and everything that changed from vanilla." +
-			(G.draft ? " (Draft: only you can see this)" : "") + "</span><button type='button' class='rx-sec-hide'>Hide</button></div>" +
-			"<div id='ai-guide'><p class='ag-intro'>" + txt(G.intro) + "</p>" +
-			"<div class='ag-short'><div class='ag-title'>The short version</div><ol>" + G.steps.map(function (s) { return "<li>" + txt(s) + "</li>"; }).join("") + "</ol>" +
-			"<p>" + txt(G.walled) + "</p></div>" +
-			"<div class='ag-tools'><button type='button' class='btn ag-all'>Open all</button></div>" +
-			"<div class='ag-cols'>" + G.groups.map(function (g) {
-				return "<section class='ag-card'><div class='ag-title'>" + esc(g.title) + "</div>" + g.items.map(item).join("") + "</section>";
-			}).join("") + "</div></div></div>");
-		// after the calc, before the trainer rosters (those are put in front of the doubles panel, so after this)
-		var before = $("#bg-row").length ? $("#bg-row") : $(".wrapper > #dai-panel");
-		if (before.length) row.insertBefore(before.first()); else $(".wrapper").first().append(row);
-		function label() { row.find(".ag-all").text(row.find("details:not([open])").length ? "Open all" : "Close all"); }
-		row.on("click", ".ag-all", function () {
-			var open = row.find("details:not([open])").length > 0;
-			row.find("details").prop("open", open);
-			label();
-		});
-		row.find("details").on("toggle", label);
-		// the calc's "Trainer AI Guide" box (remix_compact.js): its line jumps down here instead of opening "Coming soon"
-		$(document).on("click", ".rf-ai-more summary", function (e) {
-			e.preventDefault();
-			var hide = row.find(".rx-sec.rx-sec-closed .rx-sec-hide");
-			if (hide.length) hide.trigger("click"); // the guide was hidden: show it first
-			row[0].scrollIntoView({behavior: "smooth", block: "start"});
-		});
-		if (typeof rxSecApply === "function") rxSecApply();
-	});
+	function page(n) {
+		if (!n) return "<div class='ag-title'>Biggest changes</div><ul class='ag-big'>" + G.biggest.map(function (b) {
+			return "<li><b>" + txt(b.t) + "</b>" + b.n.map(function (s) { return "<p>" + txt(s) + "</p>"; }).join("") + "</li>";
+		}).join("") + "</ul>";
+		var g = G.groups[n - 1];
+		return "<div class='ag-title'>" + esc(g.title) + (g.items.length ? "<button type='button' class='btn ag-all'>Open all</button>" : "") + "</div>" +
+			(g.say ? "<p class='ag-say'>" + txt(g.say) + "</p>" : "") + (g.steps ? "<ol>" + g.steps.map(function (s) { return "<li>" + txt(s) + "</li>"; }).join("") + "</ol>" : "") + (g.doubles ? "<button type='button' class='btn ag-doubles'>Open Doubles AI Calc</button>" : "") + g.items.map(item).join("");
+	}
+	var box = null;
+	function pick(n) {
+		box.find(".ag-nav button").each(function (i) { $(this).toggleClass("ag-cur", i === n).attr("aria-current", i === n ? "true" : null); });
+		box.find(".ag-main").html(page(n)).scrollTop(0);
+	}
+	function build() {
+		box = $("<dialog id='ai-guide' aria-label='Trainer AI Guide'><div class='ag-head'><b>Trainer AI Guide</b>" + (G.draft ? "<i>Draft: only you can see this</i>" : "") +
+			"<button type='button' class='ag-close' title='Close' aria-label='Close'>&times;</button></div><div class='ag-cols'><nav class='ag-nav'>" +
+			["Biggest changes"].concat(G.groups.map(function (g) { return g.title; })).map(function (t) { return "<button type='button'>" + esc(t) + "</button>"; }).join("") +
+			"</nav><div class='ag-main'></div></div></dialog>").appendTo("body");
+		function label() { box.find(".ag-all").text(box.find("details:not([open])").length ? "Open all" : "Close all"); }
+		box.on("click", ".ag-nav button", function () { pick($(this).index()); });
+		box.on("click", ".ag-all", function () { box.find("details").prop("open", box.find("details:not([open])").length > 0); label(); });
+		box[0].addEventListener("toggle", label, true); // "toggle" doesn't bubble
+		box.on("click", ".ag-doubles", function () { box[0].close(); if (!$("#dai-open").hasClass("on")) $("#dai-open").click(); });
+		box.on("click", ".ag-close", function () { box[0].close(); });
+		box.on("mousedown", function (e) { if (e.target === box[0]) box[0].close(); }); // a click outside the window
+		pick(0);
+	}
+	window.remixOpenAiGuide = function () {
+		if (!box) build();
+		if (!box[0].open) box[0].showModal(); // reopens on the topic you were reading
+	};
 })();
