@@ -196,14 +196,17 @@ const CardSprites = (props: { family: PokemonData[]; mons: PokemonData[]; width:
 };
 const MARK_NEW = "font-bold text-white", MARK_JOINED = "italic underline decoration-white/50 underline-offset-2 text-white";
 // a card's note with its new Pokemon and the ones that had no evolution line before marked (bold / italic + underlined)
-const markNote = (note: string, marks: Mark[]) => {
-  if (!marks.length) return [{ t: note, c: "" }];
+// In a note, _text_ is italic and *text* is bold + underlined.
+const markNote = (note: string, marks: Mark[]): { t: string; c: string }[] => note.split(/(_[^_]+_|\*[^*]+\*)/).filter(Boolean).flatMap((part) => {
+  if (/^_.+_$/.test(part)) return [{ t: part.slice(1, -1), c: "italic" }];
+  if (/^\*.+\*$/.test(part)) return [{ t: part.slice(1, -1), c: "font-bold text-white underline underline-offset-2" }];
+  if (!marks.length) return [{ t: part, c: "" }];
   const names = [...new Set(marks.map((m) => m.name))].sort((a, b) => b.length - a.length);
-  return note.split(new RegExp(`\\b(${names.join("|")})\\b`)).map((t) => {
+  return part.split(new RegExp(`\\b(${names.join("|")})\\b`)).map((t) => {
     const m = marks.find((x) => x.name === t);
     return { t, c: m ? (m.fresh ? MARK_NEW : MARK_JOINED) : "" };
   });
-};
+});
 // Battle Armor and Oblivious are the same ability in Remix (crit immunity): each search lists the other too
 const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivious: "Battle Armor" };
 // abilities that are variants of each other: searching one shows the other's card under it (click: its Pokemon below)

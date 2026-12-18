@@ -708,7 +708,7 @@
     {
      "group": "Raticate",
      "title": "Raticate",
-     "note": "Raticate can swap between its Rabid and Plague forms later in the game.",
+     "note": "Raticate can swap _between_ its Rabid and Plague forms later in the game.",
      "fullTitle": "Raticate's Forms"
     },
     {
@@ -717,7 +717,7 @@
       "Floette-Eternal"
      ],
      "title": "Floette",
-     "note": "Floette can become Eternal Floette later in the game. This change is permanent!",
+     "note": "Floette can become Eternal Floette later in the game. *This change is permanent*, almost like an evolution!",
      "fullTitle": "Floette's Forms"
     },
     {
@@ -726,7 +726,7 @@
       "Rotom"
      ],
      "title": "Rotom",
-     "note": "Rotom can swap appliances later in the game.",
+     "note": "Rotom can swap _between_ appliances later in the game.",
      "fullTitle": "Rotom's Forms"
     },
     {
@@ -735,7 +735,7 @@
       "Furfrou"
      ],
      "title": "Furfrou",
-     "note": "Furfrou can swap between its forms, but not until after the early game.",
+     "note": "Furfrou can swap _between_ its forms, but not until after the early game.",
      "fullTitle": "Furfrou's Forms"
     },
     {
@@ -744,7 +744,7 @@
       "Castform"
      ],
      "title": "Castform",
-     "note": "Castform can summon weather and change forms more easily later in the game.",
+     "note": "Castform can change forms in weather from the start, but unlocks the ability to summon weather by holding weather rocks later in the game.",
      "fullTitle": "Castform's Forms"
     },
     {
@@ -753,7 +753,7 @@
       "Deoxys"
      ],
      "title": "Deoxys",
-     "note": "Deoxys can cycle between its forms later in the game.",
+     "note": "Deoxys can cycle _between_ its forms later in the game.",
      "fullTitle": "Deoxys's Forms"
     },
     {
@@ -762,7 +762,7 @@
       "Shaymin-Sky"
      ],
      "title": "Shaymin",
-     "note": "Shaymin can swap between its Land and Sky forms later in the game.",
+     "note": "Shaymin can swap _between_ its Land and Sky forms later in the game.",
      "fullTitle": "Shaymin's Forms"
     },
     {
@@ -771,7 +771,7 @@
       "Zygarde-Complete"
      ],
      "title": "Zygarde",
-     "note": "Zygarde can swap between its forms later in the game.",
+     "note": "Zygarde can swap _between_ its forms later in the game.",
      "fullTitle": "Zygarde's Forms"
     },
     {
@@ -780,7 +780,7 @@
       "Hoopa-Unbound"
      ],
      "title": "Hoopa",
-     "note": "Hoopa can swap between its Confined and Unbound forms later in the game.",
+     "note": "Hoopa can swap _between_ its Confined and Unbound forms later in the game.",
      "fullTitle": "Hoopa's Forms"
     }
    ]
