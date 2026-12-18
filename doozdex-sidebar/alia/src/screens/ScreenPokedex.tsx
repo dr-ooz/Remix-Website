@@ -118,14 +118,50 @@ const MiniSprite = (props: { p: PokemonData }) => {
     </div>
   );
 };
-// a compact card's minisprites: every member at its size in the main list relative to the others, the whole family
+// A card's evolution stages. Many icons of a family are drawn about equally big in the game (Burmy ~ Wormadam), so an
+// earlier stage is shown at most STAGE_SIZE as big as the biggest of the next stage, and always a bit smaller than its smallest.
+const STAGE_SIZE = 0.8, STAGE_SMALLEST = 0.85;
+// Stages the (partly vanilla) evolution data doesn't give. Everyone else without a pre-evolution in the card: the first
+// member is stage 0, the others stage 1; a form of the first member (Rotom, Deoxys...) is stage 0 too.
+const CARD_STAGE: Record<string, number> = {
+  Bounsour: 0, Chimpower: 0, Beautifly: 2, "Wormadam-Sand": 1, Mothim: 2, "Wormadam-Snow": 1, Vivillon: 2, Venomoth: 2, Clefable: 2,
+  Carnivoid: 2, "Graveler-Alola": 1, Nidorina: 1, "Raticate-Plague": 1, "Floette-Eternal": 1, Necrozma: 2, Umbreon: 0, Espeon: 0, Leafeon: 0,
+};
+// really bigger than (some of) what they evolve into
+const STAGE_FREE = ["Cosmog", "Wishiwashi-School"];
+const isMega = (n: string) => /-Mega(-[XY])?$/.test(n);
+const cardStages = (family: PokemonData[]) => {
+  const byName = new Map(family.map((p) => [p.name, p])), first = family[0]?.name.split("-")[0];
+  const stage = (p: PokemonData, guard = 0): number => {
+    if (CARD_STAGE[p.name] !== undefined) return CARD_STAGE[p.name]!;
+    const prevo = byName.get((p as any).prevo);
+    if (prevo && guard < 6) return stage(prevo, guard + 1) + 1;
+    return p.name.split("-")[0] === first ? 0 : 1;
+  };
+  return new Map(family.filter((p) => !isMega(p.name)).map((p) => [p.name, stage(p)]));
+};
+// a compact card's minisprites: every member at its size in the main list relative to the others (earlier
+// stages smaller, see STAGE_SIZE), the whole family
 // enlarged together until it fills the card's height or width
 const CardSprites = (props: { family: PokemonData[]; mons: PokemonData[]; width: number }) => {
-  const size = (p: PokemonData) => {
+  const own = (p: PokemonData) => {
     const id = nameToId(p.name), [top, bottom] = ((p as any).spriteY ?? [0, 30]) as [number, number], h = bottom - top;
     const s = SPRITE_FILL[id] !== undefined ? 27 / h : SPRITE_SIZE[id] ?? 1;
-    return { top, h, s, w: (p as any).spriteW ?? 40 };
+    return { top, h, s, w: ((p as any).spriteW ?? 40) as number };
   };
+  // last stage first, so each one is measured against the already adjusted next stage
+  const sizes = createMemo(() => {
+    const out = new Map(props.family.map((p) => [p.name, own(p)])), stages = cardStages(props.family);
+    const big = (n: string) => { const z = out.get(n)!; return z.s * Math.sqrt(z.w * z.h); };
+    for (let st = Math.max(0, ...stages.values()) - 1; st >= 0; st--) {
+      const next = [...stages].filter(([, x]) => x === st + 1).map(([n]) => big(n));
+      if (!next.length) continue;
+      const most = Math.min(STAGE_SIZE * Math.max(...next), STAGE_SMALLEST * Math.min(...next));
+      for (const [n, x] of stages) if (x === st && !STAGE_FREE.includes(n) && big(n) > most) out.get(n)!.s *= most / big(n);
+    }
+    return out;
+  });
+  const size = (p: PokemonData) => sizes().get(p.name)!;
   const rows = () => cardRows(props.family);
   const rowW = (r: PokemonData[]) => r.reduce((a, p) => a + size(p).w * size(p).s, 0);
   const room = () => props.width - 20;
