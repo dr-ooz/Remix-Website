@@ -127,7 +127,7 @@ var BG_ART_SLUG = {
 // Kept only in this browser (localStorage remixPlayerArt: species -> small data URL).
 var bgSideNow = "p2", bgPlayerArt = {};
 try { bgPlayerArt = JSON.parse(localStorage.getItem("remixPlayerArt") || "{}") || {}; } catch (e) {}
-// the Poke Ball your Pokemon is in (imported from RemixHex), in the art's top right corner; the Balls button hides them
+// the Poke Ball your Pokemon is in (imported from RemixHex), in the art's bottom left corner; the "Show Poké Balls" checkbox hides them
 function plBallHtml(set) {
 	if (bgSideNow !== "p1" || plData.balls === false || !set || !set.ball) return "";
 	var icon = remixItemIcon(set.ball); if (!icon) return "";
@@ -643,7 +643,7 @@ function plEd(tag, cls, group, key, text, placeholder) {
 function plBarHtml() {
 	return "<div class='pl-bar'><span class='pl-bar-label'>Layout:</span>" + PL_MODES.map(function (m) {
 		return "<button type='button' class='pl-mode" + (plMode() === m[0] ? " on" : "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
-	}).join("") + "<button type='button' class='pl-mode pl-balls" + (plData.balls === false ? "" : " on") + "' title='Show the Poke Ball each Pokemon is in (from RemixHex) in the art&#39;s corner'>Poké Balls</button></div>";
+	}).join("") + "<label class='pl-balls' title='Show the Poké Ball each Pokémon is in (from RemixHex) in the art&#39;s corner'><input type='checkbox'" + (plData.balls === false ? "" : " checked") + ">Show Poké Balls</label></div>";
 }
 function plHeader(t) {
 	return "<div class='bg-title pl-title'>" + plEd("span", "pl-tt", "top", "title", plGet("top", "title", "Player's Team"), "Player's Team") +
@@ -695,11 +695,11 @@ function plRenderHtml(t) {
 	return h + "</div>";
 }
 
-$(document).on("click", "#bg-row .pl-balls", function () {
-	plData.balls = plData.balls === false; plSave(); bgRenderSide("p1"); bgScaleAll();
+$(document).on("change", "#bg-row .pl-balls input", function () {
+	plData.balls = this.checked; plSave(); bgRenderSide("p1"); bgScaleAll();
 	$("#bg-row .pl-bar-slot").html(plBarHtml());
 });
-$(document).on("click", "#bg-row .pl-mode:not(.pl-balls)", function () {
+$(document).on("click", "#bg-row .pl-mode", function () {
 	plData.mode = this.getAttribute("data-mode"); plSave(); bgRenderSide("p1"); bgScaleAll();
 	$("#bg-row .pl-bar-slot").html(plBarHtml());
 });

@@ -74,6 +74,7 @@ var RemixView = (function () {
 			box.appendChild(a);
 		}
 		document.body.appendChild(box);
+		document.body.style.paddingBottom = "90px"; // room to scroll page content clear of these buttons
 	});
 
 	// Signature items (remix_item_reveal.js, from remix-data/item_teasers.json): parts of the text stay "???" until the

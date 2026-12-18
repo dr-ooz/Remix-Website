@@ -217,6 +217,10 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 .rx-unrevealed .current-hp, .rx-unrevealed .base { color: transparent !important; }
 body.rx-noresult .remix-apply { visibility: hidden; }
 
-/* the Poke Ball in the player art's top right corner (plBallHtml) */
-.pl-ball { position: absolute; top: 4px; right: 4px; z-index: 4; width: 56px; height: 56px; image-rendering: pixelated; pointer-events: auto; }
-.pl-bar .pl-balls { margin-left: 10px; }
+/* the Poke Ball in the player art's bottom left corner (plBallHtml) */
+.pl-ball { position: absolute; bottom: 4px; left: 4px; z-index: 4; width: 56px; height: 56px; image-rendering: pixelated; pointer-events: auto; }
+.pl-hasbars .pl-ball { bottom: calc(34% + 4px); } /* just above the stat bars */
+/* its on/off checkbox: a red pill, so it doesn't read as another layout button */
+.pl-balls { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 0 18px; padding: 2px 14px 2px 9px; border-radius: 999px; border: 2px solid #d9534a; background: #3a1715; color: #fff; font-weight: bold; white-space: nowrap; cursor: pointer; }
+.pl-balls:hover { background: #55211d; }
+.pl-balls input { width: 18px; height: 18px; margin: 0; accent-color: #e8473c; cursor: pointer; }
