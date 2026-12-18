@@ -43,6 +43,27 @@ function itemDescsWithExtras() {
 	}
 	return descs;
 }
+// signature items: each holder's own text (remix-data/item_by_mon.json, written by hand). item -> {mon: text}; null = a holder
+// that shows the full description; "*" = anyone who isn't a holder. An item whose description changed is left out (full text).
+function itemDescsByMon(descs) {
+	const src = read("item_by_mon.json", {}), sig = read("signature_items.json", {}), out = {};
+	for (const item of Object.keys(src)) {
+		if (item.startsWith("_")) continue;
+		if (descs[item] !== src[item].desc) {
+			console.log("WARNING item_by_mon.json: " + item + "'s description changed, so every Pokemon shows the full one. Update its texts.");
+			continue;
+		}
+		const mons = src[item].mons, named = Object.keys(mons).some((m) => m !== "*"), map = Object.assign({}, mons);
+		for (const holder of (sig[item] || {holders: []}).holders) {
+			let key = holder;
+			while (!(key in mons) && key.includes("-")) key = key.slice(0, key.lastIndexOf("-")); // a Mega / form uses its base's text
+			if (!(key in mons) && named) console.log("WARNING item_by_mon.json: " + item + " has no text for " + holder + " (shows the full description)");
+			map[holder] = key in mons ? mons[key] : null;
+		}
+		out[item] = map;
+	}
+	return out;
+}
 fs.writeFileSync(path.join(ROOT, "src", "js", "data", "sets", "gen7.js"), header + "var SETDEX_SM = " + JSON.stringify(setdex) + ";\n");
 const abilities = read("abilities.json", []);
 const abilityDescs = {};
@@ -70,6 +91,7 @@ fs.writeFileSync(path.join(ROOT, "src", "js", "remix_guide_data.js"), header +
 	"var REMIX_MOVE_DESCS = " + JSON.stringify(moveDescs) + ";\n" +
 	"var REMIX_ABILITY_DESCS = " + JSON.stringify(abilityDescs) + ";\n" +
 	"var REMIX_ITEM_DESCS = " + JSON.stringify(itemDescsWithExtras()) + ";\n" +
+	"var REMIX_ITEM_BY_MON = " + JSON.stringify(itemDescsByMon(itemDescsWithExtras())) + ";\n" +
 	"var REMIX_ITEM_SUMMARIES = " + JSON.stringify(cfg.itemSummaries || {}) + ";\n" +
 	"// Layout edits made in the guide's Edit mode, saved with \"Save to file\" (remix-data/guide_edits.json)\n" +
 	"var REMIX_GUIDE_EDITS = " + JSON.stringify(read("guide_edits.json", {})) + ";\n");

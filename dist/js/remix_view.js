@@ -100,7 +100,15 @@ var RemixView = (function () {
 		return text.replace(/\?\?\?\.( \?\?\?\.)+/g, "???.");
 	}
 
+	// May the public see one Pokemon's own text for an item (REMIX_ITEM_BY_MON)? Only once nothing in the item is hidden any
+	// more: a Pokemon's text can repeat effects that another holder still keeps secret. mon = "" for a Pokemon that isn't a holder.
+	function itemMonOpen(item, mon) {
+		var r = items()[item];
+		return !pub || !r || ((r.hide || []).every(function (h) { return h[2].some(open); }) && (mon ? open(mon) : r.holders.every(open)));
+	}
+
 	return {
+		itemMonOpen: itemMonOpen,
 		itemTotal: function (item) { return pub && items()[item] ? items()[item].shown.length : 0; }, // 0 = don't show a total
 		// is this Pokemon listed under the item: revealed, or one the item shows anyway (never a secret one)
 		itemLists: function (item, name) { var r = items()[item]; return !pub || open(name) || !!(r && r.listed && r.listed.indexOf(name) !== -1 && state(name) !== "secret"); },

@@ -1,0 +1,502 @@
+{
+ "_readme": "What each Pokemon's hover text says about a signature item in the boss guide and team layout (only ITS effects). desc = the in-game description these were written from: if it changes, the build warns and the full description shows until this is rewritten. mons: the Pokemon (a form not listed uses its base's text) -> their text; * = any Pokemon that isn't a holder. Items not here always show the full description.",
+ "Comet Shard": {
+  "desc": "If held by Minior or the Swellow line, they gain Life Orb, Refraction, Good Fortune and instant use of 2 turn moves. Latios loses Fortune. Latias loses Life Orb.",
+  "mons": {
+   "Minior": "If held by Minior, it gains Life Orb, Refraction, Good Fortune and instant use of 2 turn moves.",
+   "Swellow": "If held by Swellow, it gains Life Orb, Refraction, Good Fortune and instant use of 2 turn moves.",
+   "Taillow": "If held by Taillow, it gains Life Orb, Refraction, Good Fortune and instant use of 2 turn moves.",
+   "Latios": "If held by Latios, it gains Life Orb, Refraction and instant use of 2 turn moves.",
+   "Latias": "If held by Latias, it gains Refraction, Good Fortune and instant use of 2 turn moves."
+  }
+ },
+ "Heart Scale": {
+  "desc": "A radiant, heart-shaped scale that is very rare. If held by Luvdisc, Alomomola, Nidorina or Nidoqueen, they gain Refraction & Soul Heart.",
+  "mons": {
+   "Luvdisc": "A radiant, heart-shaped scale that is very rare. If held by Luvdisc, it gains Refraction & Soul Heart.",
+   "Alomomola": "A radiant, heart-shaped scale that is very rare. If held by Alomomola, it gains Refraction & Soul Heart.",
+   "Nidorina": "A radiant, heart-shaped scale that is very rare. If held by Nidorina, it gains Refraction & Soul Heart.",
+   "Nidoqueen": "A radiant, heart-shaped scale that is very rare. If held by Nidoqueen, it gains Refraction & Soul Heart."
+  }
+ },
+ "Savage Scale": {
+  "desc": "A scale that fell off during a violent fight. When held by Basculin, Nidorino or Nidoking, they gain effects of Moxie, Rough Skin and Stakeout.",
+  "mons": {
+   "Basculin": "A scale that fell off during a violent fight. When held by Basculin, it gains effects of Moxie, Rough Skin and Stakeout.",
+   "Nidorino": "A scale that fell off during a violent fight. When held by Nidorino, it gains effects of Moxie, Rough Skin and Stakeout.",
+   "Nidoking": "A scale that fell off during a violent fight. When held by Nidoking, it gains effects of Moxie, Rough Skin and Stakeout."
+  }
+ },
+ "Dragon Scale": {
+  "desc": "If held by the Dratini line or Kingdra, they gain a 50% Dragon damage boost, take less from super-effective moves & ignore secondary effects.",
+  "mons": {
+   "Dratini": "If held by Dratini, it gains a 50% Dragon damage boost, takes less from super-effective moves & ignores secondary effects.",
+   "Dragonair": "If held by Dragonair, it gains a 50% Dragon damage boost, takes less from super-effective moves & ignores secondary effects.",
+   "Dragonite": "If held by Dragonite, it gains a 50% Dragon damage boost, takes less from super-effective moves & ignores secondary effects.",
+   "Kingdra": "If held by Kingdra, it gains a 50% Dragon damage boost, takes less from super-effective moves & ignores secondary effects."
+  }
+ },
+ "Reaper Cloth": {
+  "desc": "If held by the Duskull line, gains a 50% Ghost boost, resist + Covert Cloak. Dusknoir also absorbs souls for 50% of damage dealt, and is immune to crits.",
+  "mons": {
+   "Duskull": "If held by Duskull, it gains a 50% Ghost boost, resist + Covert Cloak.",
+   "Dusclops": "If held by Dusclops, it gains a 50% Ghost boost, resist + Covert Cloak.",
+   "Dusknoir": "If held by Dusknoir, it gains a 50% Ghost boost, resist + Covert Cloak. It also absorbs souls for 50% of damage dealt, and is immune to crits."
+  }
+ },
+ "Chipped Tooth": {
+  "desc": "Seviper, Alibite & the Granbull line -> Strong Jaw. Granbull ALSO gains Mold Breaker & Dark/Steel STAB. Kingler can Mega & gains Battle Armor, Rough Skin & bites drain 50%.",
+  "mons": {
+   "Seviper": "Seviper gains Strong Jaw.",
+   "Alibite": "Alibite gains Strong Jaw.",
+   "Snubbull": "Snubbull gains Strong Jaw.",
+   "Granbull": "Granbull gains Strong Jaw, Mold Breaker & Dark/Steel STAB.",
+   "Krabby": "Krabby gains Battle Armor, Rough Skin & bites drain 50%.",
+   "Kingler": "Kingler can Mega & gains Battle Armor, Rough Skin & bites drain 50%."
+  }
+ },
+ "Shiny Scale": {
+  "desc": "This iridescent scale boosts the Ariados & Salamence line's Dragon-type moves by 50%, and grants Magic Bounce. Ariados line also takes 1/4 from Dragon.",
+  "mons": {
+   "Bagon": "This iridescent scale boosts Bagon's Dragon-type moves by 50%, and grants Magic Bounce.",
+   "Shelgon": "This iridescent scale boosts Shelgon's Dragon-type moves by 50%, and grants Magic Bounce.",
+   "Salamence": "This iridescent scale boosts Salamence's Dragon-type moves by 50%, and grants Magic Bounce.",
+   "Spinarak": "This iridescent scale boosts Spinarak's Dragon-type moves by 50%, and grants Magic Bounce. It also takes 1/4 from Dragon.",
+   "Ariados": "This iridescent scale boosts Ariados's Dragon-type moves by 50%, and grants Magic Bounce. It also takes 1/4 from Dragon."
+  }
+ },
+ "Buried Seal": {
+  "desc": "An ancient band used to contain the energy of the Pyroar & Golurk lines. When held, they gain Sand Force, a 50% Ghost boost, & Magic Guard.",
+  "mons": {
+   "Golett": "An ancient band used to contain the energy of the Golurk line. When held, Golett gains Sand Force, a 50% Ghost boost, & Magic Guard.",
+   "Golurk": "An ancient band used to contain the energy of the Golurk line. When held, Golurk gains Sand Force, a 50% Ghost boost, & Magic Guard.",
+   "Litleo": "An ancient band used to contain the energy of the Pyroar line. When held, Litleo gains Sand Force, a 50% Ghost boost, & Magic Guard.",
+   "Pyroar": "An ancient band used to contain the energy of the Pyroar line. When held, Pyroar gains Sand Force, a 50% Ghost boost, & Magic Guard."
+  }
+ },
+ "Metal Coat": {
+  "desc": "A shiny piece of metal that boosts Steel moves by 20%. If held by Registeel, Scizor or Steelix, they gain Full Metal Body.",
+  "mons": {
+   "Registeel": "A shiny piece of metal that boosts Steel moves by 20%. If held by Registeel, it gains Full Metal Body.",
+   "Scizor": "A shiny piece of metal that boosts Steel moves by 20%. If held by Scizor, it gains Full Metal Body.",
+   "Steelix": "A shiny piece of metal that boosts Steel moves by 20%. If held by Steelix, it gains Full Metal Body.",
+   "*": "A shiny piece of metal that boosts Steel moves by 20%."
+  }
+ },
+ "Light Ball": {
+  "desc": "A ball teeming with electricity. When held by Pikachu, it grants a 50% boost to their offensive stats & a passive damage immunity. Arcanine line gains Showstopper.",
+  "mons": {
+   "Pikachu": "A ball teeming with electricity. When held by Pikachu, it grants a 50% boost to its offensive stats & a passive damage immunity.",
+   "Growlithe": "A ball teeming with electricity. Growlithe gains Showstopper.",
+   "Arcanine": "A ball teeming with electricity. Arcanine gains Showstopper."
+  }
+ },
+ "Soft Sand": {
+  "desc": "A loose, silky sand that boosts Ground moves by 20%. If held by the Palossand line, they also gain Sand Spit + Regenerator & heal from the sand chip.",
+  "mons": {
+   "*": "A loose, silky sand that boosts Ground moves by 20%."
+  }
+ },
+ "Hard Stone": {
+  "desc": "Boosts Rock by 20%. Regirock & Onix immune to stat drops, secondary effects, phasing & trapping. Torterra ALSO sets Stealth Rock on contact, recoil & crit immune.",
+  "mons": {
+   "Regirock": "Boosts Rock by 20%. Regirock is immune to stat drops, secondary effects, phasing & trapping.",
+   "Onix": "Boosts Rock by 20%. Onix is immune to stat drops, secondary effects, phasing & trapping.",
+   "Torterra": "Boosts Rock by 20%. Torterra is immune to stat drops, secondary effects, phasing & trapping. It ALSO sets Stealth Rock on contact, and is recoil & crit immune.",
+   "*": "Boosts Rock by 20%."
+  }
+ },
+ "Miracle Seed": {
+  "desc": "A seed imbued with life force, boosting Grass moves by 20%. If held by the Sunkern line, they gain Grassy Guard, and gain 1.5x Sp. Def + Heal 1/6 in the sun.",
+  "mons": {
+   "*": "A seed imbued with life force, boosting Grass moves by 20%."
+  }
+ },
+ "Black Glasses": {
+  "desc": "A pair of shady glasses that boost Dark moves by 20%. If held by the Krookodile line, also gains Moxie, Covert Cloak, Tinted Lens & Stakeout.",
+  "mons": {
+   "*": "A pair of shady glasses that boost Dark moves by 20%."
+  }
+ },
+ "Chi Bracelet": {
+  "desc": "Harnesses the holder's chi, boosting Fighting by 20%. Mienshao line gains Dragonize, Technician & Psychic STAB+Neutrality. Infernape gains Inner Focus+Berserk. It's used up when Inner Focus saves Infernape from a KO.",
+  "mons": {
+   "Mienfoo": "Harnesses the holder's chi, boosting Fighting by 20%. Mienfoo gains Dragonize, Technician & Psychic STAB+Neutrality.",
+   "Mienshao": "Harnesses the holder's chi, boosting Fighting by 20%. Mienshao gains Dragonize, Technician & Psychic STAB+Neutrality.",
+   "Infernape": "Harnesses the holder's chi, boosting Fighting by 20%. Infernape gains Inner Focus+Berserk. It's used up when Inner Focus saves Infernape from a KO.",
+   "*": "Harnesses the holder's chi, boosting Fighting by 20%."
+  }
+ },
+ "Magnet": {
+  "desc": "A magnet that boosts Electric by 20%. If held by the Magnemite or Nosepass lines, also grants 50% Steel boost & summons Electric terrain when hit.",
+  "mons": {
+   "Magnemite": "A magnet that boosts Electric by 20%. If held by Magnemite, also grants 50% Steel boost & summons Electric terrain when hit.",
+   "Magneton": "A magnet that boosts Electric by 20%. If held by Magneton, also grants 50% Steel boost & summons Electric terrain when hit.",
+   "Magnezone": "A magnet that boosts Electric by 20%. If held by Magnezone, also grants 50% Steel boost & summons Electric terrain when hit.",
+   "Nosepass": "A magnet that boosts Electric by 20%. If held by Nosepass, also grants 50% Steel boost & summons Electric terrain when hit.",
+   "Probopass": "A magnet that boosts Electric by 20%. If held by Probopass, also grants 50% Steel boost & summons Electric terrain when hit.",
+   "*": "A magnet that boosts Electric by 20%."
+  }
+ },
+ "Mystic Water": {
+  "desc": "This teardrop gem boosts Water moves by 20%. If held by Phione or Manaphy, rain lasts 5 extra turns, gain Rain Dish & ignore secondary effects.",
+  "mons": {
+   "Phione": "This teardrop gem boosts Water moves by 20%. If held by Phione, rain lasts 5 extra turns, and it gains Rain Dish & ignores secondary effects.",
+   "Manaphy": "This teardrop gem boosts Water moves by 20%. If held by Manaphy, rain lasts 5 extra turns, and it gains Rain Dish & ignores secondary effects.",
+   "*": "This teardrop gem boosts Water moves by 20%."
+  }
+ },
+ "Sharp Beak": {
+  "desc": "Grants a 20% boost to Flying moves. If held by Spearow or Fearow, this also grants them Teravolt & +1 crit rate in addition to the boost.",
+  "mons": {
+   "Spearow": "Grants a 20% boost to Flying moves. If held by Spearow, this also grants it Teravolt, +1 crit rate & Stakeout in addition to the boost.",
+   "Fearow": "Grants a 20% boost to Flying moves. If held by Fearow, this also grants it Teravolt, +1 crit rate & Stakeout in addition to the boost.",
+   "*": "Grants a 20% boost to Flying moves."
+  }
+ },
+ "Poison Barb": {
+  "desc": "This small, venomous barb boosts Poison moves by 20%. If held by Samurott or Seadra, also gains Poisonous, Rocky Helmet & Loaded Dice.",
+  "mons": {
+   "Samurott": "This small, venomous barb boosts Poison moves by 20%. If held by Samurott, it also gains Poisonous, Rocky Helmet & Loaded Dice.",
+   "Seadra": "This small, venomous barb boosts Poison moves by 20%. If held by Seadra, it also gains Poisonous, Rocky Helmet & Loaded Dice.",
+   "*": "This small, venomous barb boosts Poison moves by 20%."
+  }
+ },
+ "Never-Melt Ice": {
+  "desc": "A hardy block of ice that boosts Ice moves by 20%. Regice & Avalugg line also become immune to stat drops, secondary effects, phasing & trapping.",
+  "mons": {
+   "Regice": "A hardy block of ice that boosts Ice moves by 20%. Regice also becomes immune to stat drops, secondary effects, phasing & trapping.",
+   "Bergmite": "A hardy block of ice that boosts Ice moves by 20%. Bergmite also becomes immune to stat drops, secondary effects, phasing & trapping.",
+   "Avalugg": "A hardy block of ice that boosts Ice moves by 20%. Avalugg also becomes immune to stat drops, secondary effects, phasing & trapping.",
+   "*": "A hardy block of ice that boosts Ice moves by 20%."
+  }
+ },
+ "Spell Tag": {
+  "desc": "A sinister, eerie tag that boosts Ghost moves by 20%. If held by Misdreavus or Mismagius, they also gain the effects of Merciless & Cursed Body.",
+  "mons": {
+   "Misdreavus": "A sinister, eerie tag that boosts Ghost moves by 20%. If held by Misdreavus, it also gains the effects of Merciless & Cursed Body.",
+   "Mismagius": "A sinister, eerie tag that boosts Ghost moves by 20%. If held by Mismagius, it also gains the effects of Merciless & Cursed Body.",
+   "*": "A sinister, eerie tag that boosts Ghost moves by 20%."
+  }
+ },
+ "Kaleidoscope": {
+  "desc": "Boosts Psychic moves by 20%. Bruxish & Lurantis line BOTH set Light Screen when hit. Bruxish: Refraction. Lurantis line: Scope Lens, Tangled Feet, & Tinted Lens. Totem Lurantis is also immune to Bug-type moves.",
+  "mons": {
+   "Bruxish": "Boosts Psychic moves by 20%. Bruxish sets Light Screen when hit & gains Refraction.",
+   "Fomantis": "Boosts Psychic moves by 20%. Fomantis sets Light Screen when hit & gains Scope Lens, Tangled Feet, & Tinted Lens.",
+   "Lurantis": "Boosts Psychic moves by 20%. Lurantis sets Light Screen when hit & gains Scope Lens, Tangled Feet, & Tinted Lens.",
+   "Lurantis-Totem": "Boosts Psychic moves by 20%. Totem Lurantis sets Light Screen when hit & gains Scope Lens, Tangled Feet, & Tinted Lens. It is also immune to Bug-type moves.",
+   "*": "Boosts Psychic moves by 20%."
+  }
+ },
+ "Dragon Fang": {
+  "desc": "Boosts Dragon by 20%. If held by Haxorus line, Dragon moves deal 4x vs Steel, gains +1 crit rate, Mold Breaker, and Guillotine is boosted by 50%.",
+  "mons": {
+   "*": "Boosts Dragon by 20%."
+  }
+ },
+ "Silk Scarf": {
+  "desc": "This luxurious scarf boosts normal moves by 20%. If held by Furfrou, they also gain Adaptability and ignore secondary move effects.",
+  "mons": {
+   "*": "This luxurious scarf boosts normal moves by 20%."
+  }
+ },
+ "Star Gauntlet": {
+  "desc": "A glove formed from stardust. Pignite, Emboar & the Ledian line gain Iron Fist, and 2 turn moves need no charge. Ledian line also sets Light Screen when hit.",
+  "mons": {
+   "Pignite": "A glove formed from stardust. Pignite gains Iron Fist, and 2 turn moves need no charge.",
+   "Emboar": "A glove formed from stardust. Emboar gains Iron Fist, and 2 turn moves need no charge.",
+   "Ledyba": "A glove formed from stardust. Ledyba gains Iron Fist, and 2 turn moves need no charge. It also sets Light Screen when hit.",
+   "Ledian": "A glove formed from stardust. Ledian gains Iron Fist, and 2 turn moves need no charge. It also sets Light Screen when hit."
+  }
+ },
+ "Strange Souvenir": {
+  "desc": "A tribal statue radiating with energy. If held by the Xatu or Gumshoos lines, they gain Solar Power and ignore secondary effects.",
+  "mons": {
+   "Natu": "A tribal statue radiating with energy. If held by Natu, it gains Solar Power and ignores secondary effects.",
+   "Xatu": "A tribal statue radiating with energy. If held by Xatu, it gains Solar Power and ignores secondary effects.",
+   "Yungoos": "A tribal statue radiating with energy. If held by Yungoos, it gains Solar Power and ignores secondary effects.",
+   "Gumshoos": "A tribal statue radiating with energy. If held by Gumshoos, it gains Solar Power and ignores secondary effects."
+  }
+ },
+ "Metronome": {
+  "desc": "If held by Chatot or the Kricketune line, boosts the power of moves used consecutively by 35% maxing out at 2x damage. (1x, 1.35x, 1.70x, 2x)",
+  "mons": {
+   "Chatot": "If held by Chatot, boosts the power of moves used consecutively by 35% maxing out at 2x damage. (1x, 1.35x, 1.70x, 2x)",
+   "Kricketot": "If held by Kricketot, boosts the power of moves used consecutively by 35% maxing out at 2x damage. (1x, 1.35x, 1.70x, 2x)",
+   "Kricketune": "If held by Kricketune, boosts the power of moves used consecutively by 35% maxing out at 2x damage. (1x, 1.35x, 1.70x, 2x)"
+  }
+ },
+ "Icy Rock": {
+  "desc": "Extends the duration of snow by 3 turns. If held by the Feraligatr line, they also heal 1/6 in snow, and ignore secondary move effects and critical hits. Sets Snow with Forecast.",
+  "mons": {
+   "Totodile": "Extends the duration of snow by 3 turns. If held by Totodile, it also heals 1/6 in snow, and ignores secondary move effects and critical hits.",
+   "Croconaw": "Extends the duration of snow by 3 turns. If held by Croconaw, it also heals 1/6 in snow, and ignores secondary move effects and critical hits.",
+   "Feraligatr": "Extends the duration of snow by 3 turns. If held by Feraligatr, it also heals 1/6 in snow, and ignores secondary move effects and critical hits.",
+   "Castform": "Extends the duration of snow by 3 turns. Sets Snow with Forecast.",
+   "Castform-Snowy": "Extends the duration of snow by 3 turns. Sets Snow with Forecast.",
+   "*": "Extends the duration of snow by 3 turns."
+  }
+ },
+ "Smooth Rock": {
+  "desc": "Extends the duration of sand by 3 turns. If held by the Crustle line: Rock Head, status/stat drop immunity in sand & sets Stealth Rock when hit by physical moves. Sets Sand with Forecast.",
+  "mons": {
+   "Dwebble": "Extends the duration of sand by 3 turns. If held by Dwebble: Rock Head, status/stat drop immunity in sand & sets Stealth Rock when hit by physical moves.",
+   "Crustle": "Extends the duration of sand by 3 turns. If held by Crustle: Rock Head, status/stat drop immunity in sand & sets Stealth Rock when hit by physical moves.",
+   "Castform": "Extends the duration of sand by 3 turns. Sets Sand with Forecast.",
+   "Castform-Sandy": "Extends the duration of sand by 3 turns. Sets Sand with Forecast.",
+   "*": "Extends the duration of sand by 3 turns."
+  }
+ },
+ "Heat Rock": {
+  "desc": "Extends the duration of sun by 3 turns. If held by the Gigalith line, also gains a 1/4 Fire resist, burn & secondary effect immunity, and heals 1/6 in sun. Sets Sun with Forecast.",
+  "mons": {
+   "Roggenrola": "Extends the duration of sun by 3 turns. If held by Roggenrola, it also gains a 1/4 Fire resist, burn & secondary effect immunity, and heals 1/6 in sun.",
+   "Boldore": "Extends the duration of sun by 3 turns. If held by Boldore, it also gains a 1/4 Fire resist, burn & secondary effect immunity, and heals 1/6 in sun.",
+   "Gigalith": "Extends the duration of sun by 3 turns. If held by Gigalith, it also gains a 1/4 Fire resist, burn & secondary effect immunity, and heals 1/6 in sun.",
+   "Castform": "Extends the duration of sun by 3 turns. Sets Sun with Forecast.",
+   "Castform-Sunny": "Extends the duration of sun by 3 turns. Sets Sun with Forecast.",
+   "*": "Extends the duration of sun by 3 turns."
+  }
+ },
+ "Damp Rock": {
+  "desc": "Extends the duration of rain by 3 turns. If held by Relicanth, it gains Rock Head, buffed Rain Dish, and immunity to secondary effects of moves. Sets Rain with Forecast.",
+  "mons": {
+   "Relicanth": "Extends the duration of rain by 3 turns. If held by Relicanth, it gains Rock Head, buffed Rain Dish, and immunity to secondary effects of moves.",
+   "Castform": "Extends the duration of rain by 3 turns. Sets Rain with Forecast.",
+   "Castform-Rainy": "Extends the duration of rain by 3 turns. Sets Rain with Forecast.",
+   "*": "Extends the duration of rain by 3 turns."
+  }
+ },
+ "Prickly Pear": {
+  "desc": "A thorny fruit to be held by the Cacturne line & Maractus. Grants immunity to status/stat drops in sand, & passive Rocky Helmet+Crit immunity.",
+  "mons": {
+   "Cacnea": "A thorny fruit to be held by Cacnea. Grants immunity to status/stat drops in sand, & passive Rocky Helmet+Crit immunity.",
+   "Cacturne": "A thorny fruit to be held by Cacturne. Grants immunity to status/stat drops in sand, & passive Rocky Helmet+Crit immunity.",
+   "Maractus": "A thorny fruit to be held by Maractus. Grants immunity to status/stat drops in sand, & passive Rocky Helmet+Crit immunity."
+  }
+ },
+ "Trash Bag": {
+  "desc": "Rancid garbage that the Trubbish & A-Grimer lines love to eat. Grants Black Sludge, Covert Cloak, Poisonous, Liquid Ooze & Aftermath.",
+  "mons": {
+   "Trubbish": "Rancid garbage that Trubbish loves to eat. Grants Black Sludge, Covert Cloak, Poisonous, Liquid Ooze & Aftermath.",
+   "Garbodor": "Rancid garbage that Garbodor loves to eat. Grants Black Sludge, Covert Cloak, Poisonous, Liquid Ooze & Aftermath.",
+   "Grimer": "Rancid garbage that Grimer loves to eat. Grants Black Sludge, Covert Cloak, Poisonous, Liquid Ooze & Aftermath.",
+   "Muk": "Rancid garbage that Muk loves to eat. Grants Black Sludge, Covert Cloak, Poisonous, Liquid Ooze & Aftermath."
+  }
+ },
+ "Cracked Compass": {
+  "desc": "Adds the Steel type to the Dhelmise line when held. Grants Machoke a 50% Grass boost, No Guard, Covert Cloak, & a 50% resist to Bug, Poison & Grass.",
+  "mons": {
+   "Snagghoul": "Adds the Steel type to Snagghoul when held.",
+   "Dhelmise": "Adds the Steel type to Dhelmise when held.",
+   "Machoke": "Grants Machoke a 50% Grass boost, No Guard, Covert Cloak, & a 50% resist to Bug, Poison & Grass."
+  }
+ },
+ "Coconut": {
+  "desc": "A tough, unripe coconut. Passimian or Exeggutor gain a 50% Grass damage boost & are protected from critical hits & recoil. Chimpeace > Chimpower.",
+  "mons": {
+   "Passimian": "A tough, unripe coconut. Passimian gains a 50% Grass damage boost & is protected from critical hits & recoil. Chimpeace > Chimpower.",
+   "Exeggutor": "A tough, unripe coconut. Exeggutor gains a 50% Grass damage boost & is protected from critical hits & recoil."
+  }
+ },
+ "Leaf Fan": {
+  "desc": "Oranguru or Shiftry gain a 50% Grass/Flying boost & Grassy Guard. Shiftry gains +1 crit rate. Oranguru gains Analytic. Swaps Chimpower to Chimpeace.",
+  "mons": {
+   "Oranguru": "Oranguru gains a 50% Grass/Flying boost, Grassy Guard & Analytic. Swaps Chimpower to Chimpeace.",
+   "Shiftry": "Shiftry gains a 50% Grass/Flying boost, Grassy Guard & +1 crit rate."
+  }
+ },
+ "Wooden Log": {
+  "desc": "Komala & Timburr gain Headstrong, Grassy Guard, & immunity to phasing & secondary effects.",
+  "mons": {
+   "Komala": "Komala gains Headstrong, Grassy Guard, & immunity to phasing & secondary effects.",
+   "Timburr": "Timburr gains Headstrong, Grassy Guard, & immunity to phasing & secondary effects."
+  }
+ },
+ "Liepard Pelt": {
+  "desc": "When worn by Machamp or Liepard, it acts as Covert Cloak. Liepard gains Fur Coat. Machamp gains No Guard AND +1 offenses when hit by a Dark move.",
+  "mons": {
+   "Liepard": "When worn by Liepard, it acts as Covert Cloak. Liepard also gains Fur Coat.",
+   "Machamp": "When worn by Machamp, it acts as Covert Cloak. Machamp also gains No Guard AND +1 offenses when hit by a Dark move."
+  }
+ },
+ "Frozen Crown": {
+  "desc": "When worn by Tyrantrum or Slaking, they gain Mold Breaker & crit immunity. Empoleon gains Permafrost+Ice STAB. All 3 can Skull Bash in 1 turn.",
+  "mons": {
+   "Tyrantrum": "When worn by Tyrantrum, it gains Mold Breaker & crit immunity. It can also Skull Bash in 1 turn.",
+   "Slaking": "When worn by Slaking, it gains Mold Breaker & crit immunity. It can also Skull Bash in 1 turn.",
+   "Empoleon": "Empoleon gains Permafrost+Ice STAB. It can also Skull Bash in 1 turn."
+  }
+ },
+ "Bubble-Tron": {
+  "desc": "A bubble-making gadget. If held by the Wailord line, Pyukumuku, Octillery, Qwilfish or Corsola- they gain (buffed) Full Metal Body & Rain Dish.",
+  "mons": {
+   "Wailmer": "A bubble-making gadget. If held by Wailmer, it gains (buffed) Full Metal Body & Rain Dish.",
+   "Wailord": "A bubble-making gadget. If held by Wailord, it gains (buffed) Full Metal Body & Rain Dish.",
+   "Pyukumuku": "A bubble-making gadget. If held by Pyukumuku, it gains (buffed) Full Metal Body & Rain Dish.",
+   "Octillery": "A bubble-making gadget. If held by Octillery, it gains (buffed) Full Metal Body & Rain Dish.",
+   "Qwilfish": "A bubble-making gadget. If held by Qwilfish, it gains (buffed) Full Metal Body & Rain Dish.",
+   "Corsola": "A bubble-making gadget. If held by Corsola, it gains (buffed) Full Metal Body & Rain Dish."
+  }
+ },
+ "Frozen Claw": {
+  "desc": "When held by Alolan Sandslash, Beartic or the Sneasel line, they gain Refrigerate and +1 crit rate. Sandslash also gains (buffed) Iron Barbs.",
+  "mons": {
+   "Beartic": "When held by Beartic, it gains Refrigerate and +1 crit rate.",
+   "Sneasel": "When held by Sneasel, it gains Refrigerate and +1 crit rate.",
+   "Weavile": "When held by Weavile, it gains Refrigerate and +1 crit rate.",
+   "Sandslash-Alola": "When held by Alolan Sandslash, it gains Refrigerate, +1 crit rate and (buffed) Iron Barbs."
+  }
+ },
+ "Toxic Claw": {
+  "desc": "Grants +1 crit rate & 50% Bug boost if held by the Gligar line, Sandslash or Scolipede. Gligar line are Poisonous. Others get Toxic Debris+Rocky Helmet.",
+  "mons": {
+   "Gligar": "Grants +1 crit rate & 50% Bug boost if held by Gligar. It is also Poisonous.",
+   "Gliscor": "Grants +1 crit rate & 50% Bug boost if held by Gliscor. It is also Poisonous.",
+   "Sandslash": "Grants +1 crit rate & 50% Bug boost if held by Sandslash. It also gets Toxic Debris+Rocky Helmet.",
+   "Scolipede": "Grants +1 crit rate & 50% Bug boost if held by Scolipede. It also gets Toxic Debris+Rocky Helmet."
+  }
+ },
+ "Absorb Bulb": {
+  "desc": "Boosts Atk/Sp.A if hit by Water- but is used up. If held by the Lilligant line, also gains Big Root, Storm Drain & buffed Rain Dish. (Sp. Def+Heal)",
+  "mons": {
+   "*": "Boosts Atk/Sp.A if hit by Water- but is used up."
+  }
+ },
+ "Cell Battery": {
+  "desc": "Boosts Atk/Sp.A if hit by Electricity- but is used up. Typhlosion line also gains the powerful effects of Trifecta and doesn't need to charge 2 turn moves.",
+  "mons": {
+   "*": "Boosts Atk/Sp.A if hit by Electricity- but is used up."
+  }
+ },
+ "Snowball": {
+  "desc": "Boosts Atk/Sp.A if hit by Ice- but is used up. If held by Stoutland line, also gains Refrigerate, Ice Body & Metronome's 20% \"snowball\" effect.",
+  "mons": {
+   "*": "Boosts Atk/Sp.A if hit by Ice- but is used up."
+  }
+ },
+ "Buried Idol": {
+  "desc": "An ancient statue of worship. If held by Sigilyph, Zen Darmanitan or the Claydol line, they gain Sandy Shield, Rock STAB and Magic Guard.",
+  "mons": {
+   "Sigilyph": "An ancient statue of worship. If held by Sigilyph, it gains Sandy Shield, Rock STAB and Magic Guard.",
+   "Darmanitan-Zen": "An ancient statue of worship. If held by Zen Darmanitan, it gains Sandy Shield, Rock STAB and Magic Guard.",
+   "Baltoy": "An ancient statue of worship. If held by Baltoy, it gains Sandy Shield, Rock STAB and Magic Guard.",
+   "Claydol": "An ancient statue of worship. If held by Claydol, it gains Sandy Shield, Rock STAB and Magic Guard."
+  }
+ },
+ "Sharp Bone": {
+  "desc": "When held by the Kabutops or Seaking lines, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+  "mons": {
+   "Kabuto": "When held by Kabuto, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+   "Kabutops": "When held by Kabutops, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+   "Goldeen": "When held by Goldeen, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+   "Seaking": "When held by Seaking, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits."
+  }
+ },
+ "Treasure Chest": {
+  "desc": "A lucky chest full of treasure that shines so brightly it hurts. If held by Omastar, Persian or Cofagrigus lines, gains Rock STAB, +1 crit rate, and Refraction.",
+  "mons": {
+   "Omanyte": "A lucky chest full of treasure that shines so brightly it hurts. If held by Omanyte, it gains Rock STAB, +1 crit rate, and Refraction.",
+   "Omastar": "A lucky chest full of treasure that shines so brightly it hurts. If held by Omastar, it gains Rock STAB, +1 crit rate, and Refraction.",
+   "Meowth-Dune": "A lucky chest full of treasure that shines so brightly it hurts. If held by Dune Meowth, it gains Rock STAB, +1 crit rate, and Refraction.",
+   "Persian": "A lucky chest full of treasure that shines so brightly it hurts. If held by Persian, it gains Rock STAB, +1 crit rate, and Refraction.",
+   "Yamask": "A lucky chest full of treasure that shines so brightly it hurts. If held by Yamask, it gains Rock STAB, +1 crit rate, and Refraction.",
+   "Cofagrigus": "A lucky chest full of treasure that shines so brightly it hurts. If held by Cofagrigus, it gains Rock STAB, +1 crit rate, and Refraction."
+  }
+ },
+ "Fairy Flower": {
+  "desc": "A delicate flower that boosts Fairy by 20%. If held by Comfey, the Flabebe or Cutiefly line, they gain Big Root, Seed Sower, & Sap Sipper.",
+  "mons": {
+   "Comfey": "A delicate flower that boosts Fairy by 20%. If held by Comfey, it gains Big Root, Seed Sower, & Sap Sipper.",
+   "Flabebe": "A delicate flower that boosts Fairy by 20%. If held by Flabebe, it gains Big Root, Seed Sower, & Sap Sipper.",
+   "Floette": "A delicate flower that boosts Fairy by 20%. If held by Floette, it gains Big Root, Seed Sower, & Sap Sipper.",
+   "Florges": "A delicate flower that boosts Fairy by 20%. If held by Florges, it gains Big Root, Seed Sower, & Sap Sipper.",
+   "Cutiefly": "A delicate flower that boosts Fairy by 20%. If held by Cutiefly, it gains Big Root, Seed Sower, & Sap Sipper.",
+   "Ribombee": "A delicate flower that boosts Fairy by 20%. If held by Ribombee, it gains Big Root, Seed Sower, & Sap Sipper.",
+   "*": "A delicate flower that boosts Fairy by 20%."
+  }
+ },
+ "Aurora Crystal": {
+  "desc": "A magnificent crystal that is cold to the touch. When held by the Venomoth line or Aurorus, they gain both Prism Armor & Magic Guard, & screens last 10 turns.",
+  "mons": {
+   "Caterpie": "A magnificent crystal that is cold to the touch. When held by Caterpie, it gains both Prism Armor & Magic Guard, & screens last 10 turns.",
+   "Metapod": "A magnificent crystal that is cold to the touch. When held by Metapod, it gains both Prism Armor & Magic Guard, & screens last 10 turns.",
+   "Venomoth": "A magnificent crystal that is cold to the touch. When held by Venomoth, it gains both Prism Armor & Magic Guard, & screens last 10 turns.",
+   "Aurorus": "A magnificent crystal that is cold to the touch. When held by Aurorus, it gains both Prism Armor & Magic Guard, & screens last 10 turns."
+  }
+ },
+ "Geothermal Rock": {
+  "desc": "Swaps Georupt forms. Clauncher/Remoraid lines: Fire/Water no rain/sun drop + Turboblaze. Swift Swim Huntail, Solar Rush Gorebyss, Remoraid: both. Clauncher: 1.5x rain dmg.",
+  "mons": {
+   "Remoraid": "Remoraid: Fire/Water no rain/sun drop + Turboblaze. Also gains both Swift Swim & Solar Rush.",
+   "Huntail": "Huntail: Fire/Water no rain/sun drop + Turboblaze. Also gains Swift Swim.",
+   "Gorebyss": "Gorebyss: Fire/Water no rain/sun drop + Turboblaze. Also gains Solar Rush.",
+   "Clauncher": "Clauncher: Fire/Water no rain/sun drop + Turboblaze. Also deals 1.5x damage in rain.",
+   "Clawitzer": "Clawitzer: Fire/Water no rain/sun drop + Turboblaze. Also deals 1.5x damage in rain."
+  }
+ },
+ "Electric Seed": {
+  "desc": "Consumed under Electric Terrain to boost Sp. Def. Tapu Bibi/Koko & Cherrim Overcast (no Rise & Shine) summon terrain when attacked first.",
+  "mons": {
+   "Tapu Bibi": "Consumed under Electric Terrain to boost Sp. Def. Tapu Bibi summons terrain when attacked first.",
+   "Tapu Koko": "Consumed under Electric Terrain to boost Sp. Def. Tapu Koko summons terrain when attacked first.",
+   "Cherrim": "Consumed under Electric Terrain to boost Sp. Def. Cherrim Overcast (no Rise & Shine) summons terrain when attacked first.",
+   "*": "Consumed under Electric Terrain to boost Sp. Def."
+  }
+ },
+ "Psychic Seed": {
+  "desc": "Consumed under Psychic Terrain to boost Sp. Def. Tapu Bibi/Lele, Exeggcute & Kanto Exeggutor also summon terrain when attacked, boosting after.",
+  "mons": {
+   "Tapu Bibi": "Consumed under Psychic Terrain to boost Sp. Def. Tapu Bibi also summons terrain when attacked, boosting after.",
+   "Tapu Lele": "Consumed under Psychic Terrain to boost Sp. Def. Tapu Lele also summons terrain when attacked, boosting after.",
+   "Exeggcute": "Consumed under Psychic Terrain to boost Sp. Def. Exeggcute also summons terrain when attacked, boosting after.",
+   "Exeggutor": "Consumed under Psychic Terrain to boost Sp. Def. Exeggutor also summons terrain when attacked, boosting after.",
+   "*": "Consumed under Psychic Terrain to boost Sp. Def."
+  }
+ },
+ "Misty Seed": {
+  "desc": "Consumed under Misty Terrain to boost Sp. Def. Tapu Bibi/Fini and Shiinotic line also summon terrain when attacked, boosting stats afterwards.",
+  "mons": {
+   "Tapu Bibi": "Consumed under Misty Terrain to boost Sp. Def. Tapu Bibi also summons terrain when attacked, boosting stats afterwards.",
+   "Tapu Fini": "Consumed under Misty Terrain to boost Sp. Def. Tapu Fini also summons terrain when attacked, boosting stats afterwards.",
+   "Morelull": "Consumed under Misty Terrain to boost Sp. Def. Morelull also summons terrain when attacked, boosting stats afterwards.",
+   "Shiinotic": "Consumed under Misty Terrain to boost Sp. Def. Shiinotic also summons terrain when attacked, boosting stats afterwards.",
+   "*": "Consumed under Misty Terrain to boost Sp. Def."
+  }
+ },
+ "Grassy Seed": {
+  "desc": "Consumed under Grassy Terrain to boost Sp. Def. Tapu Bibi/Bulu & Gogoat Line summon Grassy Terrain when attacked, boosting stats afterwards.",
+  "mons": {
+   "Tapu Bibi": "Consumed under Grassy Terrain to boost Sp. Def. Tapu Bibi summons Grassy Terrain when attacked, boosting stats afterwards.",
+   "Tapu Bulu": "Consumed under Grassy Terrain to boost Sp. Def. Tapu Bulu summons Grassy Terrain when attacked, boosting stats afterwards.",
+   "Skiddo": "Consumed under Grassy Terrain to boost Sp. Def. Skiddo summons Grassy Terrain when attacked, boosting stats afterwards.",
+   "Gogoat": "Consumed under Grassy Terrain to boost Sp. Def. Gogoat summons Grassy Terrain when attacked, boosting stats afterwards.",
+   "*": "Consumed under Grassy Terrain to boost Sp. Def."
+  }
+ },
+ "Black Sludge": {
+  "desc": "Now heals Poison types by 1/8, but damages non-Poison types by 1/8 per turn. Can also be held to change Raticate into Plague form.",
+  "mons": {
+   "*": "Now heals Poison types by 1/8, but damages non-Poison types by 1/8 per turn."
+  }
+ },
+ "Silver Powder": {
+  "desc": "A fine, irritating powder that boosts Bug moves by 20%. If held by Dustox, also gains effects of Poisonous, Shield Dust & crit immunity.",
+  "mons": {
+   "*": "A fine, irritating powder that boosts Bug moves by 20%."
+  }
+ },
+ "Charcoal": {
+  "desc": "A combustible fuel that boosts Fire moves by 20%. If held by Ursaring, it burns itself, gains Flare Boost, (boosts Atk+Sp. Atk now) and gains Turboblaze.",
+  "mons": {
+   "*": "A combustible fuel that boosts Fire moves by 20%."
+  }
+ },
+ "Shell Bell": {
+  "desc": "This shell's soothing sound restores 25% damage dealt. Lapras also gains Shell Armor, Rock/Ground STAB & immunity to status/stat drops in sand.",
+  "mons": {
+   "*": "This shell's soothing sound restores 25% damage dealt."
+  }
+ }
+}

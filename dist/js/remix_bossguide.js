@@ -494,12 +494,20 @@ function bgTooWide(name, bpTxt) {
 	c.font = "italic bold 20px " + fam;
 	return (w + c.measureText(" " + bpTxt).width) * 0.8 > 264;
 }
+// An item's hover text for this Pokemon: a signature item shows only what it does for THIS holder (REMIX_ITEM_BY_MON,
+// from remix-data/item_by_mon.json), and just its general boost for anyone else. Otherwise the full description.
+function bgItemDesc(item, species) {
+	var full = REMIX_ITEM_DESCS[item] || "", by = typeof REMIX_ITEM_BY_MON !== "undefined" && REMIX_ITEM_BY_MON[item];
+	if (!by) return full;
+	var holder = by.hasOwnProperty(species), own = holder ? by[species] : by["*"];
+	return own && RemixView.itemMonOpen(item, holder ? species : "") ? own : full;
+}
 function bgCard(n, species, label, set, info) {
 	// species = the Pokemon in the set (edits are kept under it); form = what's shown (its Mega, if on)
 	var shown = bgShown(species, label, set), form = shown.species;
 	set = shown.set;
 	var p = pokedex[form] || {}, types = p.types || [];
-	var itemDesc = set.item ? (REMIX_ITEM_DESCS[set.item] || "") : "";
+	var itemDesc = set.item ? bgItemDesc(set.item, species) : "";
 	var summary = set.item ? (REMIX_ITEM_SUMMARIES[set.item] || "") : "";
 	var icon = set.item ? remixItemIcon(set.item) : "";
 	var sigInfo = set.item && typeof REMIX_SIGNATURE_ITEMS !== "undefined" && REMIX_SIGNATURE_ITEMS[set.item];
@@ -668,7 +676,7 @@ function plCard(n, c, mode) {
 	var itemIcon = part.item && c.set.item ? remixItemIcon(c.set.item) : "";
 	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(shown.species) + plBallHtml(c.set) + bgMegaBox(c.species, c.label, shown, "pl-mega") +
 		(itemIcon ? "<img class='pl-itemcorner' src='" + itemIcon + "' alt='' draggable='false' data-tip='" +
-			bgEsc(c.set.item + ": " + (REMIX_ITEM_DESCS[c.set.item] || "")) + "'>" : "") +
+			bgEsc(c.set.item + ": " + bgItemDesc(c.set.item, c.species)) + "'>" : "") +
 		(part.bars && p.bs ? "<div class='pl-artbars'>" + (p.unrevealed ? "<div class='bg-unrevealed'>Unrevealed</div>" : bgBars(p.bs, 200)) + "</div>" : "") + "</div>";
 	if (part.nature) {
 		h += "<div class='bg-natrow pl-natrow'><div class='bg-natname' data-tip='" + bgEsc(bgNatureTip(c.set.nature)) + "'>" + bgEsc(c.set.nature || "Hardy") + "</div>" +
