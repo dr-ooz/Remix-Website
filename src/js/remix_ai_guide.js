@@ -7,18 +7,18 @@
 	function txt(s) { return esc(s).replace(/\*([^*]+)\*/g, "<b>$1</b>"); }
 	function part(label, cls, s) { return s ? "<div class='ag-part'><span class='ag-lab " + cls + "'>" + label + "</span><div>" + [].concat(s).map(function (l) { return "<p>" + txt(l) + "</p>"; }).join("") + "</div></div>" : ""; }
 	function item(i) {
-		return "<details class='ag-item'><summary><span>" + txt(i.t) + "</span>" +
-			(i.test && !pub ? "<small class='ag-test' title='Only you see this tag: built, but not confirmed in a battle yet'>untested</small>" : "") + "</summary><div class='ag-body'>" +
+		return "<details class='ag-item'><summary><span>" + txt(i.t) + "</span></summary><div class='ag-body'>" +
 			part("Vanilla", "ag-v", i.v) + part("Remix", "ag-r", i.r) + "</div></details>";
 	}
 	function page(n) {
 		if (!n) return "<div class='ag-title'>Biggest changes</div><ul class='ag-big'>" + G.biggest.map(function (b) {
-			return "<li><b>" + txt(b.t) + "</b>" + b.n.map(function (s) { return "<p>" + txt(s) + "</p>"; }).join("") + "</li>";
+			return "<li><button type='button' class='ag-go' data-go='" + (titles.indexOf(b.go) + 1) + "' title='More about this'>" + txt(b.t) + "</button>" + b.n.map(function (s) { return "<p>" + txt(s) + "</p>"; }).join("") + "</li>";
 		}).join("") + "</ul>";
 		var g = G.groups[n - 1];
 		return "<div class='ag-title'>" + esc(g.title) + (g.items.length ? "<button type='button' class='btn ag-all'>Open all</button>" : "") + "</div>" +
 			(g.say ? "<p class='ag-say'>" + txt(g.say) + "</p>" : "") + (g.steps ? "<ol>" + g.steps.map(function (s) { return "<li>" + txt(s) + "</li>"; }).join("") + "</ol>" : "") + (g.doubles ? "<button type='button' class='btn ag-doubles'>Open Doubles AI Calc</button>" : "") + g.items.map(item).join("");
 	}
+	var titles = G.groups.map(function (g) { return g.title; });
 	var box = null;
 	function pick(n) {
 		box.find(".ag-nav button").each(function (i) { $(this).toggleClass("ag-cur", i === n).attr("aria-current", i === n ? "true" : null); });
@@ -27,10 +27,11 @@
 	function build() {
 		box = $("<dialog id='ai-guide' aria-label='Trainer AI Guide'><div class='ag-head'><b>Trainer AI Guide</b>" + (G.draft ? "<i>Draft: only you can see this</i>" : "") +
 			"<button type='button' class='ag-close' title='Close' aria-label='Close'>&times;</button></div><div class='ag-cols'><nav class='ag-nav'>" +
-			["Biggest changes"].concat(G.groups.map(function (g) { return g.title; })).map(function (t) { return "<button type='button'>" + esc(t) + "</button>"; }).join("") +
+			["Biggest changes"].concat(titles).map(function (t) { return "<button type='button'>" + esc(t) + "</button>"; }).join("") +
 			"</nav><div class='ag-main'></div></div></dialog>").appendTo("body");
 		function label() { box.find(".ag-all").text(box.find("details:not([open])").length ? "Open all" : "Close all"); }
 		box.on("click", ".ag-nav button", function () { pick($(this).index()); });
+		box.on("click", ".ag-go", function () { pick(+$(this).attr("data-go")); });
 		box.on("click", ".ag-all", function () { box.find("details").prop("open", box.find("details:not([open])").length > 0); label(); });
 		box[0].addEventListener("toggle", label, true); // "toggle" doesn't bubble
 		box.on("click", ".ag-doubles", function () { box[0].close(); if (!$("#dai-open").hasClass("on")) $("#dai-open").click(); });
