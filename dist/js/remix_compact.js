@@ -118,7 +118,11 @@ $(function () {
 			$(".field-info").after(ai);
 			$("#dai-open").insertAfter(ai.find("legend"));
 			// the guide is a pop-up (remix_ai_guide.js); without it (public view while it's a draft) the "Coming soon" line stays
-			if (window.remixOpenAiGuide) ai.find(".rf-ai-more").replaceWith($("<button type='button' class='" + ($("#dai-open").attr("class") || "btn") + " ag-open'>Open Trainer AI Guide</button>").on("click", remixOpenAiGuide));
+			if (window.remixOpenAiGuide) {
+				ai.find(".rf-ai-more").remove();
+				ai.find("legend").after($("<button type='button' class='ag-open'><b>See how the Trainer AI works!</b><span>Everything that changed from vanilla</span></button>").on("click", remixOpenAiGuide),
+					"<div class='ag-sub'>Playing doubles?</div>");
+			}
 		}
 		if (window.remixEqualizeColumns) window.remixEqualizeColumns();
 	}, 120);

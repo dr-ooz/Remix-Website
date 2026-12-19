@@ -1278,7 +1278,7 @@ body.dark .remix-apply.heals { border-color: #4fb56b; color: #c9f3d4; }
 
 .rx-sec .rx-sec-blurb { order: 3; font-size: 12px; font-style: italic; opacity: 0.85; margin-left: 4px; }
 /* Trainer AI Guide pop-up (js/remix_ai_guide.js) */
-#ai-guide { color-scheme: dark; box-sizing: border-box; width: min(1000px, 94vw); height: min(680px, 88vh); padding: 0; border: 1.5px solid #8a5ab8; border-radius: 10px;
+#ai-guide { color-scheme: dark; box-sizing: border-box; width: min(1250px, 96vw); max-width: none; max-height: 97vh; padding: 0; border: 1.5px solid #8a5ab8; border-radius: 10px;
 	background: #1d1924; color: #fff; font-size: 15px; line-height: 1.45; text-align: left; overflow: hidden; }
 #ai-guide[open] { display: flex; flex-direction: column; }
 #ai-guide::backdrop { background: rgba(0, 0, 0, 0.65); }
@@ -1290,16 +1290,17 @@ body.dark .remix-apply.heals { border-color: #4fb56b; color: #c9f3d4; }
 .ag-nav button { padding: 8px 10px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ag-nav button:hover, .ag-close:hover { background: #2e2837; }
 .ag-nav button.ag-cur { background: #2e2837; border-color: #8a5ab8; font-weight: bold; }
-.ag-main { flex: 1; min-width: 0; box-sizing: border-box; padding: 14px 20px; overflow-y: auto; }
+.ag-main { flex: 1; min-width: 0; box-sizing: border-box; padding: 14px 20px; overflow-y: auto; scrollbar-gutter: stable; }
 .ag-title { display: flex; align-items: center; font-weight: bold; font-size: 19px; margin-bottom: 6px; }
 .ag-title .ag-all { margin-left: auto; width: auto; padding: 3px 14px; font-size: 13px; }
 .ag-main p { margin: 0; } .ag-part p + p { margin-top: 3px; }
 .ag-main .ag-say { margin: 0 0 10px; }
 .ag-main ol { margin: 0; padding-left: 24px; } .ag-main ol li { margin: 0 0 10px; }
-.ag-big { margin: 10px 0 0; padding-left: 20px; } .ag-big li { margin: 0 0 13px; } .ag-go { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 17px; font-weight: bold; text-align: left; cursor: pointer; }
+.ag-big { margin: 10px 0 0; padding-left: 20px; } .ag-big li { margin: 0 0 0.75em; } .ag-big li:last-child { margin: 0; } .ag-go { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.13em; font-weight: bold; text-align: left; cursor: pointer; }
 .ag-go::after { content: " \203A"; color: #c9a6ef; } .ag-go:hover { color: #c9a6ef; text-decoration: underline; }
 body:not(.dark) .ag-go:hover, body:not(.dark) .ag-go::after { color: #7a3fb0; }
- .ag-big p { margin-top: 2px; opacity: 0.85; }
+ .ag-big p { margin-top: 2px; color: #d6d0de; } .ag-big p b { color: #fff; }
+body:not(.dark) .ag-big p { color: #4a4356; } body:not(.dark) .ag-big p b { color: #17141c; }
 .ag-main .ag-doubles { width: auto; padding: 6px 18px; font-weight: bold; }
 .ag-item + .ag-item { border-top: 1px solid #3a3246; }
 .ag-item summary { display: flex; align-items: baseline; gap: 8px; padding: 9px 4px; cursor: pointer; list-style: none; border-radius: 4px; }
@@ -1321,6 +1322,18 @@ body:not(.dark) #ai-guide { color-scheme: light; background: #fff; color: #17141
 body:not(.dark) .ag-head, body:not(.dark) .ag-nav, body:not(.dark) .ag-item + .ag-item { border-color: #d8cfe2; }
 body:not(.dark) .ag-nav button:hover, body:not(.dark) .ag-nav button.ag-cur, body:not(.dark) .ag-close:hover, body:not(.dark) .ag-item summary:hover { background: #f0e9f6; }
 body:not(.dark) .ag-v { color: #6f6780; } body:not(.dark) .ag-r, body:not(.dark) .ag-item summary::before { color: #7a3fb0; }
+
+/* the calc box's button that opens the guide: the box's main thing, with the Doubles AI calc small under it */
+.rf-ai .ag-open { display: block; width: 100%; box-sizing: border-box; padding: 14px 10px; border: 2px solid #d9a8ff; border-radius: 12px; cursor: pointer; color: #fff;
+	font: inherit; text-align: center; background: linear-gradient(110deg, #6a2fc0, #b0379a 45%, #e0559a 55%, #6a2fc0); background-size: 250% 100%;
+	box-shadow: 0 0 14px rgba(190, 90, 240, 0.65); animation: ag-shine 7s ease-in-out infinite alternate; transition: transform .12s, box-shadow .12s; }
+.rf-ai .ag-open b { display: block; font-size: 21px; line-height: 1.2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.rf-ai .ag-open span { display: block; margin-top: 4px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.rf-ai .ag-open:hover, .rf-ai .ag-open:focus-visible { transform: scale(1.03); box-shadow: 0 0 24px rgba(220, 120, 255, 0.95); }
+@keyframes ag-shine { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .rf-ai .ag-open { animation: none; transition: none; } }
+.rf-ai .ag-sub { margin-top: 4px; font-size: 12px; opacity: 0.8; }
+.rf-ai .ag-sub + .dai-open { align-self: center; padding: 3px 14px; font-size: 12px; }
 
 /* Top bar (src/js/remix_nav.js): DoozDex logo | section tabs | Ultra Remix logo */
 #rx-nav { background: #1d1924; border-bottom: 2px solid #3a3246; }

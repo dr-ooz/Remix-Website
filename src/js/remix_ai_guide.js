@@ -39,8 +39,22 @@
 		box.on("mousedown", function (e) { if (e.target === box[0]) box[0].close(); }); // a click outside the window
 		pick(0);
 	}
+	// the window is as tall as "Biggest changes" needs, so all of it shows at once (a small screen gets smaller text first);
+	// the other topics keep that height, then it goes back to the topic you were reading
+	function fit() {
+		var cur = box.find(".ag-cur").index(), el = box[0], main = box.find(".ag-main")[0], size = 16;
+		pick(0);
+		main.style.overflowY = "hidden"; // a scrollbar left over from the last size would throw the measuring off
+		do { el.style.height = ""; el.style.fontSize = size + "px"; } while (main.scrollHeight > main.clientHeight + 1 && --size >= 12);
+		el.style.height = el.offsetHeight + "px";
+		main.style.overflowY = "";
+		pick(cur);
+	}
+	$(window).on("resize", function () { if (box && box[0].open) fit(); });
 	window.remixOpenAiGuide = function () {
 		if (!box) build();
-		if (!box[0].open) box[0].showModal(); // reopens on the topic you were reading
+		if (box[0].open) return;
+		box[0].showModal();
+		fit();
 	};
 })();

@@ -9,23 +9,23 @@
 var REMIX_AI_GUIDE = {
 	draft: true,
 	biggest: [
-		{t: "It always goes for the KO if it sees one", go: "Its turn, step by step", n: ["Never a status or setup move instead."]},
+		{t: "It always goes for the KO if it sees one", go: "Its turn, step by step", n: ["*Never* a status or setup move instead."]},
 		{t: "It always uses its strongest attack, even if several would KO", go: "Specific moves", n: [
 			"Unless a *priority move* or a *finisher* also gets the KO. Then it uses that. A finisher is an attack that boosts its own stats, like Power-Up Punch or Finishing Blow.",
 			"Unless it has a *Fake Out move* on its first turn out. It always starts with that."]},
 		{t: "It understands multi-hit and crit moves", go: "How it sees damage", n: [
-			"It picks moves by the damage they really do, not just the listed power.",
+			"It picks moves by *the damage they really do*, not just the listed power.",
 			"It also expects its *highest damage roll*. Vanilla used the lowest."]},
 		{t: "It's smarter about moves that won't work", go: "Moves it won't waste", n: [
-			"It never spams moves into an immunity. Once your ability or item blocks a move, it stops using it on you.",
-			"It won't use Water moves in Sweltering Sun, Fire moves in Stormy Seas, or priority into Psychic Terrain."]},
+			"It *never spams moves into an immunity*. Once your ability or item blocks a move, it stops using it on you.",
+			"It *won't* use Water moves in Sweltering Sun, Fire moves in Stormy Seas, or priority into Psychic Terrain."]},
 		{t: "If its best move is blocked, it uses its 2nd best", go: "Moves it won't waste", n: [
 			"Blocked by an immunity, by Disable, because it can't be used twice in a row, and so on. Vanilla went for a completely random move."]},
 		{t: "Hard swapping is now consistent", go: "Hard swapping", n: [
-			"This was completely overhauled, so it's easy to predict. It only hard swaps when it's *walled*, meaning every attack does under 20% to you.",
-			"It almost always does one thing first, like using a status move or attacking once."]},
-		{t: "Switch-in AI is mostly the same as vanilla", go: "Switch-in AI", n: [
-			"Who it sends in still comes down to base power and type matchup. The difference is that it now sees multi-hit, crit and type-changing moves."]},
+			"This was *completely overhauled*, so it's easy to predict. It only hard swaps when it's *walled*, meaning every attack does *under 20%* to you.",
+			"It almost always *does one thing first*, like using a status move or attacking once."]},
+		{t: "Switch-in AI now sees multi-hit, crit and type-changing moves", go: "Switch-in AI", n: [
+			"Other than that it's *unchanged from vanilla*, so you don't have to relearn it. It still doesn't see anything it never saw, like STAB, stats and weather."]},
 		{t: "No more cheating on immunities", go: "Fairness and immunities", n: [
 			"*Has to find out:* abilities and items that make you immune.",
 			"*Never knows:* resist berries and Sturdy.",
@@ -153,7 +153,11 @@ var REMIX_AI_GUIDE = {
 					"*It has a useful status Z-Move?* It uses that.",
 					"*None of those?* It uses its strongest Z-Move if it does at least half of your current HP and beats its regular moves."]},
 			{t: "Aurora Veil",
-				r: "It knows this also works with Lunar Aura, not just in snow."}
+				r: "It knows this also works with Lunar Aura, not just in snow."},
+			{t: "Setup moves when it isn't walled",
+				r: "Same as vanilla: if it can't KO you, it's close to a coin flip between setting up and attacking. It gets less likely at low HP or once it's boosted."},
+			{t: "Protect",
+				r: "Same as vanilla: it's still a dice roll, so you can't fully predict it."}
 		]},
 		{title: "Double battles", doubles: true, say: "In doubles, its two Pokémon plan together and usually attack different targets. The Doubles AI Calc shows you what they'll do against your team.", items: [
 			{t: "They split their attacks",
@@ -163,14 +167,6 @@ var REMIX_AI_GUIDE = {
 				r: ["You only have one Pokémon left.", "One of them is walled by its target and has no useful status move, so it hits the other one instead."]},
 			{t: "When they swap",
 				r: "Only if it's walled by both of your Pokémon."}
-		]},
-		{title: "What hasn't changed", items: [
-			{t: "Setting up when it isn't walled",
-				r: "If it can't KO you, it's close to a coin flip between setting up and attacking. It gets less likely at low HP or once it's boosted."},
-			{t: "Speed boosts",
-				r: "It still avoids moves like Agility if it's already faster."},
-			{t: "Protect",
-				r: "This still uses vanilla's dice rolls, so you can't fully predict it."}
 		]}
 	]
 };
