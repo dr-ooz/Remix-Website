@@ -1,7 +1,8 @@
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import { PUBLIC_VIEW, isUnrevealed, revealCount } from "@/utils/reveals";
-import { RARITY_TIERS, rarityTier, moveSpread } from "@/utils/rarity";
+import { RARITY_TIERS, rarityTier, moveSpread, isExclusive } from "@/utils/rarity";
+import { Star } from "@/components/Star";
 import { wantedMove, setWantedMove } from "@/utils/wantedMove";
 import { useCalcData, useEffectCats } from "@/utils/calcData";
 
@@ -127,7 +128,11 @@ export function ScreenMoves() {
 
   // typing without a Pokemon: a move matches by its type (first), an effect keyword (its MoveDex category, or
   // Physical / Special / Status), or its own name; 0 / 1 / 2 = that order, -1 = no match
-  const wordStarts = (label: string, q: string) => label.toLowerCase().split(/[^a-z0-9]+/).some((w) => w && w.startsWith(q));
+  const wordStarts = (label: string, q: string) => {
+    // at the start of any word, over several words too ("ability changing", "fake out var")
+    const flat = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join(" ");
+    return !!flat(q) && ` ${flat(label)}`.includes(` ${flat(q)}`);
+  };
   const keywordMoves = createMemo(() => {
     const q = searchFilter().trim().toLowerCase().replace(/[^a-z0-9 ]/g, "");
     const s = new Set<string>();
@@ -135,6 +140,8 @@ export function ScreenMoves() {
     for (const c of effectCats() ?? []) if (wordStarts(c.name, q)) c.moves.forEach((m) => s.add(m));
     return s;
   });
+  // the typed effect's moves in the guide's order ("priority" -> the priority categories, top to bottom)
+  const keywordPos = createMemo(() => new Map([...keywordMoves()].map((m, i) => [m, i] as const)));
   const searchRank = (m: MoveData) => {
     const sf = nameToId(searchFilter());
     if (!sf) return 0;
@@ -168,9 +175,9 @@ export function ScreenMoves() {
     });
   });
 
-  // A-Z by default; the viewer's choice (and its direction) is remembered
+  // Effect (the MoveDex order) by default; the viewer's choice (and its direction) is remembered
   const saved = (() => { try { return JSON.parse(localStorage.getItem("dzMoveSort") || "null"); } catch { return null; } })();
-  const [order, setOrderRaw] = createSignal<Order>(ORDERS.some((o) => o.value === saved?.o) ? saved.o : "a-z");
+  const [order, setOrderRaw] = createSignal<Order>(ORDERS.some((o) => o.value === saved?.o) ? saved.o : "eff");
   const [reversed, setReversedRaw] = createSignal<boolean>(!!saved?.r);
   const remember = () => { try { localStorage.setItem("dzMoveSort", JSON.stringify({ o: order(), r: reversed() })); } catch { /* private mode */ } };
   const setOrder = (o: Order) => { setOrderRaw(o); setReversedRaw(false); remember(); };
@@ -202,7 +209,12 @@ export function ScreenMoves() {
       if (mb) return 1;
       // typed text: type matches, then effect keywords, then names
       if (!pk) { const q = nameToId(searchFilter()), ea = nameToId(a.name) === q, eb = nameToId(b.name) === q; if (ea !== eb) return ea ? -1 : 1; } // the move typed in full
-      if (!pk) { const ra = searchRank(a), rb = searchRank(b); if (ra !== rb) return ra - rb; }
+      if (!pk) { const ra = searchRank(a), rb = searchRank(b); if (ra !== rb) return ra - rb;
+        // an effect search lists its moves the way the guide does, not A-Z (Power / Rarity / Index still sort their own way)
+        if (ra === 1 && (or === "a-z" || or === "eff")) {
+          const ka = keywordPos().get(nameToId(a.name)) ?? 1e6, kb = keywordPos().get(nameToId(b.name)) ?? 1e6;
+          if (ka !== kb) return (ka - kb) * (reversed() ? -1 : 1);
+        } }
 
       switch (or) {
         case "a-z":
@@ -340,6 +352,7 @@ export function ScreenMoves() {
       <div class="flex flex-col pb-1 text-center text-xs text-white/70 italic">
         <div>Click: options · Double-click: open in MoveDex</div>
         <div>Corner: pin · Right-click: who learns it</div>
+        <div class="not-italic"><Star size={14} /> Exclusive move (hover the star to see who gets it)</div>
         {/* public view: learn counts only know the revealed Pokemon */}
         <Show when={PUBLIC_VIEW && revealCount(pokedex()).shown < revealCount(pokedex()).all}>
           <div class="px-2 text-amber-200/90 [text-wrap:balance]">
@@ -387,7 +400,12 @@ export function ScreenMoves() {
                 class="absolute z-30 flex min-w-48 flex-col overflow-hidden rounded border bg-black text-[13px] shadow-lg"
                 style={{ left: `${m().x}px`, top: `${m().y}px` }}
               >
-                <div class="border-b px-2.5 py-1 font-bold opacity-80">{m().name}</div>
+                <div class="border-b px-2.5 py-1 font-bold opacity-80">
+                  {m().name}
+                  <Show when={isExclusive(moves()?.[nameToId(m().name)])}>
+                    <span class="ml-1.5 text-[11px] font-normal"><Star type={moves()?.[nameToId(m().name)]?.type} size={14} /> Exclusive</span>
+                  </Show>
+                </div>
                 <button type="button" class="cursor-pointer px-2.5 py-1.5 text-left hover:bg-white/10" onClick={() => { const n = m().name; setMenu(null); setOpenMove(n); }}>
                   Show Pokémon that learn this move <span class="text-[11px] italic opacity-60">(or Right-Click)</span>
                 </button>

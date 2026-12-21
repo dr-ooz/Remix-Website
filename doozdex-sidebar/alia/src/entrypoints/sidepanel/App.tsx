@@ -182,6 +182,7 @@ const Layout = () => {
       <Show when={PUBLIC_VIEW && pokedex() && revealCount(pokedex()).shown < revealCount(pokedex()).all}>
         <div class="shrink-0 py-1 text-center text-[14px] leading-tight text-[#c9a6ef]" title="Stats, abilities and movepools show up as each Pokémon is revealed">
           <b class="text-[18px]">{revealCount(pokedex()).shown}</b> of <b class="text-[18px]">{revealCount(pokedex()).all}</b> Pokémon Changes revealed so far
+          <div class="text-[11.5px] text-white/60">Ability and move searches only show revealed Pokémon.</div>
         </div>
       </Show>
       <Show when={helpOpen()}>

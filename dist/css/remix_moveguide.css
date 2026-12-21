@@ -365,6 +365,10 @@ body.mg-sitebg #mg-info, body.mg-sitebg #mg-toc > .mg-scroll, body.mg-sitebg #mg
 .tocx-head { font-size: 2.05cqi; }
 /* pill names never squeeze (so the fit check sees their real width and shrinks the font instead) */
 .mg-hpill { max-width: none; }
+/* one width for every category, a shorter one for every sub-header (clear of the arrows and their hints on the left) */
+.mg-hpill { box-sizing: border-box; }
+.mg-hpill-1 { width: min(87%, calc(100% - 196px)); }
+.mg-hpill-2 { width: min(54%, calc(100% - 196px)); }
 .mg-hpill-t { flex: none; white-space: nowrap; }
 .mg-typehead-t { margin: 0 22px; } /* a fixed gap (some headers are the sheet's mixed-size text, where an em gap came out as 0) */
 

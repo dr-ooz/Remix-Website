@@ -4,7 +4,7 @@ import { statBars, ROW_H_BARS, SPRITE_SIZE, SPRITE_FILL } from "../components/Po
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
-import { isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
+import { hiddenAbilities, hiddenLearns, revealCount, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
@@ -384,6 +384,26 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return options;
   });
 
+  // abilities / moves no listed Pokemon has (only unrevealed ones do in the public view, or nothing does yet): searches and
+  // autofill know them too, and a note under their card says so
+  const soonDescs = useAbilityDescs();
+  const soonAbilities = createMemo(() => {
+    pokedex();
+    const have = new Set(abilityOptions().map((o) => o.value));
+    return [...new Set([...hiddenAbilities(), ...Object.keys(soonDescs() ?? {})])].filter((a) => a && !have.has(a)).sort((a, b) => a.localeCompare(b));
+  });
+  const soonMoves = createMemo(() => {
+    pokedex();
+    const have = new Set(moveOptions().map((o) => nameToId(o.value)));
+    // not the generic Z-Moves (622-657), Struggle, or slots that aren't a move anymore
+    return Object.values(moves() ?? {})
+      .filter((m) => !(m.num >= 622 && m.num <= 657) && m.num !== 165 && m.desc !== "Doesn't exist." && !have.has(nameToId(m.name)))
+      .map((m) => ({ value: nameToId(m.name), label: m.name }));
+  });
+  const withSoon = (o: Option[], soon: Option[]) => [o[0]!, ...[...o.slice(1), ...soon].sort((a, b) => a.label.localeCompare(b.label))];
+  const allAbilityOptions = createMemo(() => withSoon(abilityOptions(), soonAbilities().map((a) => ({ value: a, label: a }))));
+  const allMoveOptions = createMemo(() => withSoon(moveOptions(), soonMoves()));
+
   // What the typed text means, in this order: a type ("fir" -> Fire: lists that type, as if picked in the Type box;
   // "steelix" isn't the start of a type, so it stays a name), then a Pokemon name, then an ability (lists the Pokemon
   // with it + its description card)
@@ -402,7 +422,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const pd = pokedex();
     if (sf.length < 2 || !pd || previewType() || critKeyword()) return "";
     if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
-    const ids = abilityOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.value)] as const);
+    const ids = [...abilityOptions().filter((o) => o.value).map((o) => o.value), ...soonAbilities()].map((v) => [v, nameToId(v)] as [string, string]);
     for (const [old, now] of Object.entries(ABILITY_OLD_NAMES)) if (ids.some(([v]) => v === now)) ids.push([now, nameToId(old)]);
     return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
   });
@@ -412,8 +432,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const pd = pokedex();
     if (sf.length < 2 || !pd || previewType() || previewAbility() || critKeyword()) return "";
     if (Object.values(pd).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return "";
-    if (abilityOptions().some((o) => o.value && nameToId(o.value).includes(sf))) return "";
-    const ids = moveOptions().filter((o) => o.value).map((o) => [o.value, nameToId(o.label)] as const);
+    if (abilityOptions().some((o) => o.value && nameToId(o.value).includes(sf)) || soonAbilities().some((a) => nameToId(a).includes(sf))) return "";
+    const ids = [...moveOptions(), ...soonMoves()].filter((o) => o.value).map((o) => [o.value, nameToId(o.label)] as const);
     return (ids.find(([, i]) => i === sf) ?? ids.find(([, i]) => i.startsWith(sf)) ?? ids.find(([, i]) => i.includes(sf)))?.[0] ?? "";
   });
   // the moves whose cards show above the list: the picked "learns it" moves + the typed one
@@ -1122,6 +1142,22 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // row height changes with the stat display: re-measure the list when it's switched
   createEffect(on([statBars, groupedAndSorted, listW], () => virtualizer.measure(), { defer: true }));
 
+  // the note under an ability / move search in the public view
+  const soonNote = () => {
+    const ab = cardAbilities(), mv = cardMoves(), n = ab.length + mv.length;
+    const what = n !== 1 || critKeyword() ? "" : ab.length ? "ability" : "move";
+    const verb = what === "ability" ? "have" : "learn";
+    if (counts().mons) return what
+      ? `This isn't the full list! Only revealed Pokémon show up here, and more may ${verb} this ${what} as Pokémon Changes are finished.`
+      : "This isn't the full list! Ability and move searches only show revealed Pokémon, and more may match as Pokémon Changes are finished.";
+    if (!what) return "Nothing matches this right now. Keep in mind that ability and move searches only show revealed Pokémon.";
+    if (!PUBLIC_VIEW) return `No Pokémon ${what === "ability" ? "has" : "learns"} this ${what} yet.`;
+    const soon = what === "ability" ? hiddenAbilities().includes(ab[0]!) : hiddenLearns(mv[0]!);
+    return soon
+      ? <>Pokémon <b>will</b> {verb} this {what}, but none of the Pokémon revealed so far {what === "ability" ? "have" : "know"} it.</>
+      : `None of the Pokémon revealed so far ${verb} this ${what}.`;
+  };
+
   const autoCompleteList = createMemo(() => Object.keys({ ...pokedex() }).toSorted());
 
   // everything the search box can suggest, Pokemon first (like the Showdown dex)
@@ -1143,9 +1179,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       ...Object.values(pd).map((p) => ({ label: p.name, tag: "Pokémon", kind: "pokemon", value: p.name, rank: 0 })),
       ...TYPES.filter((t) => t.value).map((t) => ({ label: t.label, tag: "Type", kind: "type", value: t.value, rank: 1 })),
       ...abilityOptions().filter((o) => o.value).map((o) => ({ label: o.label, tag: "Ability", kind: "ability", value: o.value, rank: 2 })),
-      ...Object.entries(ABILITY_OLD_NAMES).filter(([, now]) => abilityOptions().some((o) => o.value === now))
+      ...soonAbilities().map((a) => ({ label: a, tag: "Ability", kind: "ability", value: a, rank: 2 })),
+      ...Object.entries(ABILITY_OLD_NAMES).filter(([, now]) => abilityOptions().some((o) => o.value === now) || soonAbilities().includes(now))
         .map(([old, now]) => ({ label: old, tag: "Ability", kind: "ability", value: now, rank: 2 })),
-      ...moveOptions().filter((o) => o.value).map((o) => ({ label: o.label, tag: "Move", kind: "move", value: o.value, rank: 3 })),
+      ...[...moveOptions(), ...soonMoves()].filter((o) => o.value).map((o) => ({ label: o.label, tag: "Move", kind: "move", value: o.value, rank: 3 })),
       ...[...items].map((i) => ({ label: i, tag: "Item", kind: "item", value: i, rank: 4 })),
       ...FILTERS.map((f) => ({ ...f, rank: 5 })),
       // every way to avoid crits (Oblivious, Battle Armor, Good Fortune + their items)
@@ -1296,7 +1333,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               <Select
                 ref={(el) => boxes.add(el)}
                 class="dz-box dz-box-blank w-full"
-                options={[{ value: "", label: `Abilities ${abilityFilter().filter(Boolean).length ? `(${abilityFilter().filter(Boolean).length}/3)` : "(Up to 3)"}` }, ...abilityOptions().filter((o) => o.value && !abilityFilter().includes(o.value))]}
+                options={[{ value: "", label: `Abilities ${abilityFilter().filter(Boolean).length ? `(${abilityFilter().filter(Boolean).length}/3)` : "(Up to 3)"}` }, ...allAbilityOptions().filter((o) => o.value && !abilityFilter().includes(o.value))]}
                 value=""
                 oninput={(e) => {
                   const v = e.currentTarget.value;
@@ -1317,7 +1354,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 title="Click: learns it ↔ doesn't learn it"
                 onClick={() => setMovesFilter((prev) => prev.map((x) => (x[0] === m[0] ? [x[0], !x[1]] as [string, boolean] : x)))}
               >
-                {m[1] ? "" : "Not "}{moveOptions().find((o) => o.value === m[0])?.label ?? m[0]}
+                {m[1] ? "" : "Not "}{allMoveOptions().find((o) => o.value === m[0])?.label ?? m[0]}
                 <button type="button" class="dz-x" title="Remove" onClick={(e) => { e.stopPropagation(); setMovesFilter((prev) => prev.filter((x) => x[0] !== m[0])); }}>✕</button>
               </span>
             )}
@@ -1326,7 +1363,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             <Select
               ref={(el) => boxes.add(el)}
               class="dz-box dz-box-blank w-full"
-              options={[{ value: "", label: "Moves (Unlimited)" }, ...moveOptions().filter((o) => o.value && !movesFilter().some((m) => m[0] === o.value))]}
+              options={[{ value: "", label: "Moves (Unlimited)" }, ...allMoveOptions().filter((o) => o.value && !movesFilter().some((m) => m[0] === o.value))]}
               value=""
               oninput={(e) => {
                 const v = e.currentTarget.value;
@@ -1454,9 +1491,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <span class="whitespace-nowrap text-white/80"><span class={MARK_NEW}>Bold</span> = new Pokémon</span> <span class="text-white/50">·</span> <span class="whitespace-nowrap text-white/80"><span class={MARK_JOINED}>Italics + underline</span> = had no family before</span>
                 </div>
             </Show>
-            <Show when={PUBLIC_VIEW && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
-              <div class="px-1 text-[11px] leading-tight font-normal text-amber-200/90 italic [text-wrap:balance]">
-                Abilities and moves only search the Pokémon revealed so far.
+            <Show when={(!PUBLIC_VIEW && !counts().mons && cardAbilities().length + cardMoves().length === 1 && !critKeyword()) || PUBLIC_VIEW && revealCount(pokedex()).shown < revealCount(pokedex()).all && (cardAbilities().length || cardMoves().length || movesFilter().some((m) => m[0]) || critKeyword() || (!counts().mons && !sigState() && !itemPick()))}>
+              {/* nothing revealed has it yet: say that it's coming; otherwise: say that the list isn't complete */}
+              <div class="mx-1 mt-0.5 rounded border border-amber-200/40 bg-amber-200/10 px-1.5 py-1 text-[12px] leading-tight font-normal text-amber-200 [text-wrap:balance]">
+                {soonNote()}
               </div>
             </Show>
             <Show when={doozState() === 1}>

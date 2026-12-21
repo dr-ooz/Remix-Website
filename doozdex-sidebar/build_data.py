@@ -335,6 +335,27 @@ if os.path.exists(guide_path):
     def _plain(h):
         return _html.unescape(re.sub(r"<[^>]+>", "", h))
 
+    # "exclusive" on a move: it's in one of the guide's "Exclusive ... Moves" sections, or its row says "Exclusive"
+    excl, sec = set(), ""
+    for r in guide["rows"]:
+        if r.get("zone") not in (None, "body"):
+            continue
+        if r["k"] in ("h0", "h1", "h2", "h3"):
+            sec = _plain(re.split(r"<br>|\n", r["c"][0][3])[0]).strip()
+        elif r["k"] == "row" and len(r["c"]) >= 8:
+            first = _plain(re.split(r"<br>|\n", r["c"][0][3])[0])
+            mid = to_id(re.sub(r"\s*\(.*", "", first.split(">")[-1]).replace("*", "").strip())
+            if mid not in moves:
+                mid = to_id(first.split(">")[-1].replace("*", "").strip())
+            if sec.startswith("Exclusive") or re.search(r"\bExclusive\b", " ".join(_plain(c[3]) for c in r["c"])):
+                if mid in moves:
+                    excl.add(mid)
+                elif first.strip() and first.strip().lower() != "move name":
+                    print("exclusive move not matched:", first)
+    for mid in excl:
+        moves[mid]["exclusive"] = True
+    print("exclusive moves:", len(excl))
+
     in_cat, eff, cats = False, [], []  # cats: [{name, moves}] in guide order (for the sidebar's Effect categories window)
     for r in guide["rows"]:
         if r.get("zone") not in (None, "body"):

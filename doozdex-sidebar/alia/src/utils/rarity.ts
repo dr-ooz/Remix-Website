@@ -55,3 +55,6 @@ export const moveSpread = (pd: Record<string, PokemonData>) => {
   }
   return { all, byMove: out };
 };
+
+// the star in front of a move's name: the Move Guide lists it as exclusive (build_data.py)
+export const isExclusive = (m: MoveData | undefined) => !!(m as any)?.exclusive;

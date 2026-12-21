@@ -218,27 +218,21 @@
 		// window titles: one line, shrinking only if the window is too narrow
 		$$("#mg-toc .tocx-head").forEach(function (h) { h.style.fontSize = ""; var room = h.clientWidth - 16; if (h.scrollWidth > room) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * room / h.scrollWidth) + "px"; });
 	}
-	// pills keep one size and only shrink when a name needs more room than its row
+	// every category pill has the same width, and every sub-header pill has its own shorter one (remix_moveguide.css);
+	// a name that needs more room than its pill shrinks just enough. Measured on screen, so it holds at any zoom.
 	function fitHeads(scope) {
 		var list = scope ? scope.reduce(function (a, tr) { return a.concat($$(".mg-hpill", tr)); }, []) : $$("#mg-guide .mg-hpill");
-		var todo = list.filter(function (p) { return p.offsetParent; });
-		todo.forEach(function (p) { p.style.fontSize = ""; });
-		// the pill stays clear of the arrows + their hints on the left (and the same space on the right, since it's centered).
-		// Measured on screen each time, so it holds at any zoom (e.g. with the DoozDex sidebar open).
-		var measure = function (p) {
-			var td = p.parentNode, tb = td.getBoundingClientRect(), left = 0;
-			td.querySelectorAll(".mg-caret, .mg-caret2, .mg-lbl").forEach(function (el) {
-				if (getComputedStyle(el).display === "none") return;
-				left = Math.max(left, el.getBoundingClientRect().right - tb.left);
-			});
-			p._room = tb.width - 2 * (left + tb.width * 0.012) - 8;
-			p._w = p.getBoundingClientRect().width;
-		};
+		var all = list.filter(function (p) { return p.offsetParent; }), todo = all;
+		all.forEach(function (p) { p.style.fontSize = ""; p.style.width = ""; });
+		all.forEach(function (p) { p._room = p.getBoundingClientRect().width; }); // the pill's own width
+		all.forEach(function (p) { p.style.width = "max-content"; });             // what its name needs
+		var measure = function (p) { p._w = p.getBoundingClientRect().width; };
 		todo.forEach(measure);
 		for (var round = 0; round < 5 && todo.length; round++) {
 			todo.forEach(function (p) { if (p._w > p._room) p.style.fontSize = (parseFloat(getComputedStyle(p).fontSize) * Math.max(0.4, p._room / p._w) * 0.98) + "px"; });
 			todo = todo.filter(function (p) { measure(p); return p._w > p._room; }); // check again: icons and padding don't shrink exactly with the text
 		}
+		all.forEach(function (p) { p.style.width = ""; });
 	}
 
 	// does this header have headers inside it (so "open everything" means something)?

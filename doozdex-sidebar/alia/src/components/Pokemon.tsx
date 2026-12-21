@@ -299,8 +299,26 @@ const showTip = (el: HTMLElement, name: string, desc: string, clickable: boolean
 };
 const hideTip = () => { if (tipEl) tipEl.style.display = "none"; };
 
+// 1 or 2 abilities: their boxes grow so the column stays about as full as with 3, and a name with a space takes two
+// lines, split as evenly as it goes
+const ABILITY_BOX: Record<number, { h: number; size: string; lead: string }> = {
+  1: { h: 44, size: "13px", lead: "15px" },
+  2: { h: 22, size: "10.5px", lead: "10.5px" },
+};
+const twoLines = (name: string) => {
+  const w = name.split(" ");
+  if (w.length < 2) return [name];
+  let best = 1, gap = 1e9;
+  for (let i = 1; i < w.length; i++) {
+    const g = Math.abs(w.slice(0, i).join(" ").length - w.slice(i).join(" ").length);
+    if (g < gap) { gap = g; best = i; }
+  }
+  return [w.slice(0, best).join(" "), w.slice(best).join(" ")];
+};
+
 const Abilities = (props: { data: PokemonData; onAbility?: (a: string) => void }) => {
   const descs = useAbilityDescs();
+  const box = () => ABILITY_BOX[props.data.abilities.length];
   return (
     <div class="flex w-24 shrink-0 flex-col justify-center gap-[3px] py-1 text-[10px] leading-[12px] font-bold">
       <Show when={isUnrevealed(props.data)}>
@@ -309,12 +327,13 @@ const Abilities = (props: { data: PokemonData; onAbility?: (a: string) => void }
       <For each={props.data.abilities}>
         {(v) => (
           <div
-            class={cn("bg-ability/25 py-px text-center", props.onAbility && "cursor-pointer hover:bg-ability/45")}
+            class={cn("bg-ability/25 text-center", box() ? "flex flex-col items-center justify-center" : "py-px", props.onAbility && "cursor-pointer hover:bg-ability/45")}
+            style={box() && { height: `${box()!.h}px`, "font-size": box()!.size, "line-height": box()!.lead }}
             onMouseEnter={(e) => showTip(e.currentTarget, v, descs()?.[v] ?? "", !!props.onAbility)}
             onMouseLeave={hideTip}
             onClick={(e) => { if (!props.onAbility) return; e.stopPropagation(); hideTip(); props.onAbility(v); }}
           >
-            {ABILITY_SHORT[v] ?? v}
+            {box() ? <For each={twoLines(v)}>{(l) => <span class="block whitespace-nowrap">{l}</span>}</For> : ABILITY_SHORT[v] ?? v}
           </div>
         )}
       </For>

@@ -10,17 +10,29 @@ export const isSecret = (n: string) => !!V?.secret(n);
 export const inProgress = (p: PokemonData) => V?.state(p.name) === "progress";
 export const isUnrevealed = (p: any): boolean => !!p?.unrevealed;
 
+// public view: the abilities / moves some unrevealed Pokemon will have (so a search can say so instead of coming up empty)
+const hidAbilities = new Set<string>(), hidMoves = new Set<string>();
+export const hiddenAbilities = () => [...hidAbilities];
+export const hiddenMoves = () => [...hidMoves];
+export const hiddenLearns = (move: string) => { const id = nameToId(move); return hiddenMoves().some((m) => nameToId(m) === id); };
+
 export const maskPokedex = (pd: Record<string, PokemonData>): Record<string, PokemonData> => {
   if (!PUBLIC_VIEW) return pd;
   // secret Pokemon: "???" with nothing to recognise them by; links from their family point at the new name
   const secret = new Map<string, string>();
   for (const p of Object.values(pd)) if (V?.secret(p.name)) secret.set(p.name, "???-" + (secret.size + 1));
   const link = (n?: string) => (n && secret.get(n)) || n;
+  hidAbilities.clear(); hidMoves.clear();
   const out: Record<string, PokemonData> = {};
   for (const [id, p] of Object.entries(pd)) {
     const x: any = { ...p };
     if (x.prevo) x.prevo = link(x.prevo);
     if (x.evos) x.evos = x.evos.map(link);
+    // only THAT something unrevealed has it is kept, never which Pokemon (secret ones don't count at all)
+    if (masked(p.name) && !secret.has(p.name) && !p.unusable) {
+      for (const a of p.abilities) if (a) hidAbilities.add(a);
+      for (const m of p.learntMoves) hidMoves.add(m[0]);
+    }
     if (masked(p.name)) Object.assign(x, { unrevealed: true, baseStats: [0, 0, 0, 0, 0, 0], abilities: [], learntMoves: [], critItems: [], typeItems: [] });
     const s = secret.get(p.name);
     if (s) {

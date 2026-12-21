@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { PUBLIC_VIEW, revealCount } from "@/utils/reveals";
+import { PUBLIC_VIEW, revealCount, hiddenLearns } from "@/utils/reveals";
 import { RARITY_TIERS, rarityTier } from "@/utils/rarity";
 
 type How = number | "tm" | "tutor";
@@ -267,10 +267,19 @@ export function LearnsMove(props: { move: string; close: () => void; datasetId: 
 
         <Show when={PARTIAL()}>
           <div class="shrink-0 border-b px-2 py-1 text-center text-[11px] leading-tight text-amber-200/90 italic [text-wrap:balance]">
-            Only revealed Pokémon are listed. This won't be fully accurate until every Pokémon's changes are revealed.
+            {learnsIt().length
+              ? "This isn't the full list! Only revealed Pokémon show up here, and more may learn this move as Pokémon Changes are finished."
+              : "This list fills in as Pokémon Changes are finished and revealed."}
           </div>
         </Show>
         <div ref={listEl} class="relative flex-auto overflow-auto">
+          <Show when={pokedex() && !learnsIt().length}>
+            <div class="px-4 py-6 text-center text-[14px] leading-snug text-white/80 [text-wrap:balance]">
+              {!PARTIAL() ? "No Pokémon learns this move right now."
+                : hiddenLearns(props.move) ? <>Pokémon <b>will</b> learn this move, but none of the Pokémon revealed so far know it.</>
+                : "None of the Pokémon revealed so far learn this move."}
+            </div>
+          </Show>
           <For each={learnsIt()}>
             {(row) => (
               <div class="flex border-b" style={{ "min-height": `${LINE_H}px` }}>
