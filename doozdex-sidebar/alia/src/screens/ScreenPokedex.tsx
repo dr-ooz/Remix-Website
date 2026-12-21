@@ -1129,6 +1129,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   };
   // where an ability search's signature item section starts (-1: it has none)
   const itemSectionAt = () => groupedAndSorted().findIndex((x) => x.type === "header" && /^(Gains the effects of|Signature items that)/.test(x.label));
+  // a related ability clicked: its Pokemon show (or hide) below, and the list goes to them
+  const toggleRel = (r: { name: string; tag: string; auto: boolean }) => {
+    const open = r.auto || !openRel()[r.name];
+    if (!r.auto) setOpenRel((o) => ({ ...o, [r.name]: open }));
+    if (open) requestAnimationFrame(() => {
+      const i = relSectionAt(r);
+      if (i >= 0) virtualizer.scrollToIndex(i, { align: "start" });
+    });
+  };
   // the "Same effect" row: the ability's clones, then its signature items (with the name they use: Resilient -> Prism Armor)
   const sameEffects = () => {
     const picked = cardAbilities();
@@ -1455,18 +1464,43 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                       </For>
                     </div>
                   </Show>
-                  <For each={relatedAbilities().filter((r) => r.tag !== "Same effect")}>
+                  {/* abilities that include it / set the same thing when hit: just their names, a click searches that ability (its card has the full text) */}
+                  <For each={(["Has its effects", "Sets it when hit"] as const).filter((tag) => relatedAbilities().some((r) => r.tag === tag))}>
+                    {(tag) => (
+                      <div class="dz-abil-card dz-has rounded border border-sky-400/60 px-1.5 py-0.5 text-[11.5px] leading-snug tracking-tight">
+                        <span class="text-[11px] font-semibold text-sky-300">{tag}: </span>
+                        <For each={relatedAbilities().filter((r) => r.tag === tag)}>
+                          {(r, i) => (
+                            <>
+                              {i() ? <span class="text-white/50"> · </span> : null}
+                              <button type="button" class="cursor-pointer font-bold hover:underline" title={abilityDescs()?.[r.name]}
+                                onClick={() => { setSearchText(""); setAbilityFilter(packThree([r.name])); parentRef?.scrollTo({ top: 0 }); }}>{r.name}</button>
+                            </>
+                          )}
+                        </For>
+                      </div>
+                    )}
+                  </For>
+                  {/* the abilities it includes: one row, a click shows / hides that ability's Pokemon below */}
+                  <Show when={relatedAbilities().some((r) => r.tag === "Includes")}>
+                    <div class="dz-abil-card dz-has rounded border border-sky-400/60 px-1.5 py-0.5 text-[11.5px] leading-snug tracking-tight">
+                      <span class="text-[11px] font-semibold text-sky-300">Includes: </span>
+                      <For each={relatedAbilities().filter((r) => r.tag === "Includes")}>
+                        {(r, i) => (
+                          <>
+                            {i() ? <span class="text-white/50"> · </span> : null}
+                            <button type="button" class={cn("cursor-pointer font-bold hover:underline", openRel()[r.name] && "text-sky-300")}
+                              title={`${abilityDescs()?.[r.name] ?? ""}\n(Click to ${openRel()[r.name] ? "hide" : "show"} its Pokémon below)`} onClick={() => toggleRel(r)}>{r.name}</button>
+                          </>
+                        )}
+                      </For>
+                    </div>
+                  </Show>
+                  <For each={relatedAbilities().filter((r) => !["Same effect", "Has its effects", "Sets it when hit", "Includes"].includes(r.tag))}>
                     {(r) => (
                       <button type="button" class="dz-abil-card cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-left text-[12px] leading-snug hover:bg-white/5"
                         title={abilityDescs()?.[r.name]}
-                        onClick={() => {
-                          const open = r.auto || !openRel()[r.name];
-                          if (!r.auto) setOpenRel((o) => ({ ...o, [r.name]: open }));
-                          if (open) requestAnimationFrame(() => {
-                            const i = relSectionAt(r);
-                            if (i >= 0) virtualizer.scrollToIndex(i, { align: "start" });
-                          });
-                        }}>
+                        onClick={() => toggleRel(r)}>
                         <span class="text-[11px] font-semibold text-sky-300">{r.auto ? "" : openRel()[r.name] ? "▾ " : "▸ "}{r.tag}: </span>
                         <b class="text-[13px]">{r.name}</b>
                         <Show when={relatedAbilities().length <= 3}>
