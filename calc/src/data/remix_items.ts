@@ -362,6 +362,9 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    ],
    "items": [
     "Rocky Helmet"
+   ],
+   "searchAs": [
+    "Rough Skin"
    ]
   },
   {
@@ -486,7 +489,10 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    ],
    "abilities": [
     "Regenerator"
-   ]
+   ],
+   "weatherHeal": {
+    "Sand": 16
+   }
   }
  ],
  "Hard Stone": [
@@ -763,6 +769,17 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Rock",
     "Ground"
    ]
+  },
+  {
+   "species": [
+    "Lapras"
+   ],
+   "weatherOnly": [
+    "Sand"
+   ],
+   "items": [
+    "Clear Amulet"
+   ]
   }
  ],
  "Pendulum": [
@@ -876,7 +893,10 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Moxie",
     "Infected"
    ],
-   "selfStatus": "tox"
+   "selfStatus": "tox",
+   "searchAs": [
+    "Pixilate"
+   ]
   }
  ],
  "Metronome": [
@@ -903,6 +923,9 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Loaded Dice",
     "Covert Cloak",
     "Scope Lens"
+   ],
+   "searchAs": [
+    "Incinerate"
    ]
   }
  ],
@@ -1099,14 +1122,16 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Grass": 1.5
    },
    "items": [
-    "Wide Lens",
     "Covert Cloak"
    ],
    "resist": {
     "Bug": 0.5,
     "Poison": 0.5,
     "Grass": 0.5
-   }
+   },
+   "abilities": [
+    "No Guard"
+   ]
   },
   {
    "species": [
@@ -1344,7 +1369,8 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Machamp"
    ],
    "abilities": [
-    "Justified"
+    "Justified",
+    "No Guard"
    ]
   }
  ],
@@ -1394,7 +1420,11 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
       "Harsh Sunshine"
      ]
     }
-   ]
+   ],
+   "weatherHeal": {
+    "Sun": -8,
+    "Harsh Sunshine": -8
+   }
   }
  ],
  "Frozen Crown": [
@@ -1501,6 +1531,9 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    "ate": "Ice",
    "items": [
     "Scope Lens"
+   ],
+   "searchAs": [
+    "Refrigerate"
    ]
   },
   {
@@ -1623,6 +1656,9 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "par",
     "brn",
     "frz"
+   ],
+   "searchAs": [
+    "Trifecta"
    ]
   }
  ],
@@ -1967,6 +2003,9 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     "Leftovers",
     "Loaded Dice",
     "Wide Lens"
+   ],
+   "searchAs": [
+    "Refrigerate"
    ]
   }
  ],
@@ -2021,6 +2060,10 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
       "Harsh Sunshine"
      ]
     }
+   ],
+   "searchAs": [
+    "Swift Swim",
+    "Solar Rush"
    ]
   },
   {
@@ -2040,6 +2083,9 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
       "Heavy Rain"
      ]
     }
+   ],
+   "searchAs": [
+    "Swift Swim"
    ]
   },
   {
@@ -2059,6 +2105,9 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
       "Harsh Sunshine"
      ]
     }
+   ],
+   "searchAs": [
+    "Solar Rush"
    ]
   },
   {

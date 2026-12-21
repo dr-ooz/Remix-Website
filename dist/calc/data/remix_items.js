@@ -364,6 +364,9 @@ exports.REMIX_ITEM_EFFECTS = {
             ],
             "items": [
                 "Rocky Helmet"
+            ],
+            "searchAs": [
+                "Rough Skin"
             ]
         },
         {
@@ -488,7 +491,10 @@ exports.REMIX_ITEM_EFFECTS = {
             ],
             "abilities": [
                 "Regenerator"
-            ]
+            ],
+            "weatherHeal": {
+                "Sand": 16
+            }
         }
     ],
     "Hard Stone": [
@@ -765,6 +771,17 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Rock",
                 "Ground"
             ]
+        },
+        {
+            "species": [
+                "Lapras"
+            ],
+            "weatherOnly": [
+                "Sand"
+            ],
+            "items": [
+                "Clear Amulet"
+            ]
         }
     ],
     "Pendulum": [
@@ -878,7 +895,10 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Moxie",
                 "Infected"
             ],
-            "selfStatus": "tox"
+            "selfStatus": "tox",
+            "searchAs": [
+                "Pixilate"
+            ]
         }
     ],
     "Metronome": [
@@ -905,6 +925,9 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Loaded Dice",
                 "Covert Cloak",
                 "Scope Lens"
+            ],
+            "searchAs": [
+                "Incinerate"
             ]
         }
     ],
@@ -1101,14 +1124,16 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Grass": 1.5
             },
             "items": [
-                "Wide Lens",
                 "Covert Cloak"
             ],
             "resist": {
                 "Bug": 0.5,
                 "Poison": 0.5,
                 "Grass": 0.5
-            }
+            },
+            "abilities": [
+                "No Guard"
+            ]
         },
         {
             "species": [
@@ -1346,7 +1371,8 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Machamp"
             ],
             "abilities": [
-                "Justified"
+                "Justified",
+                "No Guard"
             ]
         }
     ],
@@ -1396,7 +1422,11 @@ exports.REMIX_ITEM_EFFECTS = {
                         "Harsh Sunshine"
                     ]
                 }
-            ]
+            ],
+            "weatherHeal": {
+                "Sun": -8,
+                "Harsh Sunshine": -8
+            }
         }
     ],
     "Frozen Crown": [
@@ -1503,6 +1533,9 @@ exports.REMIX_ITEM_EFFECTS = {
             "ate": "Ice",
             "items": [
                 "Scope Lens"
+            ],
+            "searchAs": [
+                "Refrigerate"
             ]
         },
         {
@@ -1625,6 +1658,9 @@ exports.REMIX_ITEM_EFFECTS = {
                 "par",
                 "brn",
                 "frz"
+            ],
+            "searchAs": [
+                "Trifecta"
             ]
         }
     ],
@@ -1969,6 +2005,9 @@ exports.REMIX_ITEM_EFFECTS = {
                 "Leftovers",
                 "Loaded Dice",
                 "Wide Lens"
+            ],
+            "searchAs": [
+                "Refrigerate"
             ]
         }
     ],
@@ -2023,6 +2062,10 @@ exports.REMIX_ITEM_EFFECTS = {
                         "Harsh Sunshine"
                     ]
                 }
+            ],
+            "searchAs": [
+                "Swift Swim",
+                "Solar Rush"
             ]
         },
         {
@@ -2042,6 +2085,9 @@ exports.REMIX_ITEM_EFFECTS = {
                         "Heavy Rain"
                     ]
                 }
+            ],
+            "searchAs": [
+                "Swift Swim"
             ]
         },
         {
@@ -2061,6 +2107,9 @@ exports.REMIX_ITEM_EFFECTS = {
                         "Harsh Sunshine"
                     ]
                 }
+            ],
+            "searchAs": [
+                "Solar Rush"
             ]
         },
         {

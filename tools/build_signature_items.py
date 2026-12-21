@@ -16,6 +16,10 @@ for e in dex:
 known |= set((renames.get("rename") or {}).values())
 
 
+def gives(r):  # a rule's abilities + the ones it works out under other keys ("searchAs", see item_effects.json's _readme)
+    return r.get("abilities", []) + r.get("searchAs", [])
+
+
 def expand(name):
     if name.endswith("*"):
         base = name[:-1].rstrip("-")
@@ -34,7 +38,7 @@ for item, rules in effects.items():
             continue
         for sp in r["species"]:
             holders += expand(sp)
-        for a in r.get("abilities", []):
+        for a in gives(r):
             if a not in abilities:
                 abilities.append(a)
     if holders:
@@ -133,12 +137,12 @@ def hits(pats, name):
 
 for item, entry in out.items():
     rules = [r for r in effects.get(item, []) if isinstance(r, dict) and r.get("species")] if isinstance(effects.get(item), list) else []
-    if not any(r.get("abilities") for r in rules):
+    if not any(gives(r) for r in rules):
         continue  # abilities read from the text: they go for every holder
     by = {}
     for h in entry["holders"]:
         name = h if any(hits(r["species"], h) for r in rules) else h.split("-")[0]
-        by[h] = [a for a in entry["abilities"] if any(a in r.get("abilities", []) and hits(r["species"], name) for r in rules)]
+        by[h] = [a for a in entry["abilities"] if any(a in gives(r) and hits(r["species"], name) for r in rules)]
     if any(v != entry["abilities"] for v in by.values()):
         entry["byHolder"] = by
 

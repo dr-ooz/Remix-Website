@@ -1,5 +1,5 @@
 {
- "_readme": "Remix item effects for the calc. Each item = a list of rules. A rule with 'species' only works for those Pokemon (calc names; a name ending in * matches every form, e.g. Minior-*). No 'species' = everyone. Keys: abilities (counts as having them), items (counts as holding them), boost {Type: x} power boost, resist {Type: x} damage taken, stab [types], ate (Normal moves become this type, 1.2x), addType (extra type), vsSteel {Type: x} damage vs Steel types, moveBoost {Move: x}, stats [{stat at/sa/df/sd, mult, weather [], terrain []}], critImmune, alwaysCrit, weatherHeal {Weather: divisor}, metronomeStep (0.35 = +35% per use), selfStatus (brn/psn/tox: the item statuses its holder, set automatically), selfDamagePct (% max HP lost per attack, like Life Orb), drainPct (% of damage dealt healed; drainIfAsleep = only vs a sleeping target). \"Scope Lens\" in items = +1 crit rate (high-crit moves always crit). Only damage-relevant effects are here; game-only parts (pivoting, hazards, speed below half, etc.) are left out. drainType = only moves of that type drain. healPct = % max HP healed per turn. appetiteDoubles = this item's healing (Big Root bonus, drain, weather heal, healPct) doubles if the holder has Appetite.",
+ "_readme": "Remix item effects for the calc. Each item = a list of rules. A rule with 'species' only works for those Pokemon (calc names; a name ending in * matches every form, e.g. Minior-*). No 'species' = everyone. Keys: abilities (counts as having them), items (counts as holding them), boost {Type: x} power boost, resist {Type: x} damage taken, stab [types], ate (Normal moves become this type, 1.2x), addType (extra type), vsSteel {Type: x} damage vs Steel types, moveBoost {Move: x}, stats [{stat at/sa/df/sd, mult, weather [], terrain []}], critImmune, alwaysCrit, weatherHeal {Weather: divisor}, metronomeStep (0.35 = +35% per use), selfStatus (brn/psn/tox: the item statuses its holder, set automatically), selfDamagePct (% max HP lost per attack, like Life Orb), drainPct (% of damage dealt healed; drainIfAsleep = only vs a sleeping target). \"Scope Lens\" in items = +1 crit rate (high-crit moves always crit). Only damage-relevant effects are here; game-only parts (pivoting, hazards, speed below half, etc.) are left out. drainType = only moves of that type drain. healPct = % max HP healed per turn. appetiteDoubles = this item's healing (Big Root bonus, drain, weather heal, healPct) doubles if the holder has Appetite. weatherHeal with a negative number = loses that much HP instead (Solar Panel). searchAs = abilities whose effect is already worked out by the rule's other keys (ate Ice = Refrigerate): the calc ignores it, the sidebar's ability filter uses it.",
  "_removed": [
   "Toxic Plate",
   "Meadow Plate",
@@ -398,6 +398,9 @@
    ],
    "items": [
     "Rocky Helmet"
+   ],
+   "searchAs": [
+    "Rough Skin"
    ]
   },
   {
@@ -522,7 +525,10 @@
    ],
    "abilities": [
     "Regenerator"
-   ]
+   ],
+   "weatherHeal": {
+    "Sand": 16
+   }
   }
  ],
  "Hard Stone": [
@@ -616,7 +622,8 @@
     "Infernape"
    ],
    "abilities": [
-    "Inner Focus", "Berserk"
+    "Inner Focus",
+    "Berserk"
    ]
   }
  ],
@@ -798,6 +805,17 @@
     "Rock",
     "Ground"
    ]
+  },
+  {
+   "species": [
+    "Lapras"
+   ],
+   "weatherOnly": [
+    "Sand"
+   ],
+   "items": [
+    "Clear Amulet"
+   ]
   }
  ],
  "Pendulum": [
@@ -911,7 +929,10 @@
     "Moxie",
     "Infected"
    ],
-   "selfStatus": "tox"
+   "selfStatus": "tox",
+   "searchAs": [
+    "Pixilate"
+   ]
   }
  ],
  "Metronome": [
@@ -938,6 +959,9 @@
     "Loaded Dice",
     "Covert Cloak",
     "Scope Lens"
+   ],
+   "searchAs": [
+    "Incinerate"
    ]
   }
  ],
@@ -1134,14 +1158,16 @@
     "Grass": 1.5
    },
    "items": [
-    "Wide Lens",
     "Covert Cloak"
    ],
    "resist": {
     "Bug": 0.5,
     "Poison": 0.5,
     "Grass": 0.5
-   }
+   },
+   "abilities": [
+    "No Guard"
+   ]
   },
   {
    "species": [
@@ -1379,7 +1405,8 @@
     "Machamp"
    ],
    "abilities": [
-    "Justified"
+    "Justified",
+    "No Guard"
    ]
   }
  ],
@@ -1429,7 +1456,11 @@
       "Harsh Sunshine"
      ]
     }
-   ]
+   ],
+   "weatherHeal": {
+    "Sun": -8,
+    "Harsh Sunshine": -8
+   }
   }
  ],
  "Frozen Crown": [
@@ -1536,6 +1567,9 @@
    "ate": "Ice",
    "items": [
     "Scope Lens"
+   ],
+   "searchAs": [
+    "Refrigerate"
    ]
   },
   {
@@ -1658,6 +1692,9 @@
     "par",
     "brn",
     "frz"
+   ],
+   "searchAs": [
+    "Trifecta"
    ]
   }
  ],
@@ -2002,6 +2039,9 @@
     "Leftovers",
     "Loaded Dice",
     "Wide Lens"
+   ],
+   "searchAs": [
+    "Refrigerate"
    ]
   }
  ],
@@ -2056,6 +2096,10 @@
       "Harsh Sunshine"
      ]
     }
+   ],
+   "searchAs": [
+    "Swift Swim",
+    "Solar Rush"
    ]
   },
   {
@@ -2075,6 +2119,9 @@
       "Heavy Rain"
      ]
     }
+   ],
+   "searchAs": [
+    "Swift Swim"
    ]
   },
   {
@@ -2094,6 +2141,9 @@
       "Harsh Sunshine"
      ]
     }
+   ],
+   "searchAs": [
+    "Solar Rush"
    ]
   },
   {

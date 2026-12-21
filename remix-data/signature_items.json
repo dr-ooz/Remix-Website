@@ -300,7 +300,8 @@
   "abilities": [
    "Strong Jaw",
    "Mold Breaker",
-   "Battle Armor"
+   "Battle Armor",
+   "Rough Skin"
   ],
   "byHolder": {
    "Alibite": [
@@ -311,13 +312,16 @@
     "Mold Breaker"
    ],
    "Kingler": [
-    "Battle Armor"
+    "Battle Armor",
+    "Rough Skin"
    ],
    "Kingler-Mega": [
-    "Battle Armor"
+    "Battle Armor",
+    "Rough Skin"
    ],
    "Krabby": [
-    "Battle Armor"
+    "Battle Armor",
+    "Rough Skin"
    ],
    "Seviper": [
     "Strong Jaw"
@@ -667,7 +671,8 @@
   ],
   "abilities": [
    "Moxie",
-   "Infected"
+   "Infected",
+   "Pixilate"
   ]
  },
  "Metronome": {
@@ -684,7 +689,8 @@
    "Spoink"
   ],
   "abilities": [
-   "Filter"
+   "Filter",
+   "Incinerate"
   ]
  },
  "Icy Rock": {
@@ -826,7 +832,16 @@
    "Machoke",
    "Snagghoul"
   ],
-  "abilities": []
+  "abilities": [
+   "No Guard"
+  ],
+  "byHolder": {
+   "Dhelmise": [],
+   "Machoke": [
+    "No Guard"
+   ],
+   "Snagghoul": []
+  }
  },
  "Desert Cloak": {
   "holders": [
@@ -946,14 +961,16 @@
   ],
   "abilities": [
    "Fur Coat",
-   "Justified"
+   "Justified",
+   "No Guard"
   ],
   "byHolder": {
    "Liepard": [
     "Fur Coat"
    ],
    "Machamp": [
-    "Justified"
+    "Justified",
+    "No Guard"
    ]
   }
  },
@@ -1067,15 +1084,23 @@
    "Weavile"
   ],
   "abilities": [
+   "Refrigerate",
    "Iron Barbs"
   ],
   "byHolder": {
-   "Beartic": [],
+   "Beartic": [
+    "Refrigerate"
+   ],
    "Sandslash-Alola": [
+    "Refrigerate",
     "Iron Barbs"
    ],
-   "Sneasel": [],
-   "Weavile": []
+   "Sneasel": [
+    "Refrigerate"
+   ],
+   "Weavile": [
+    "Refrigerate"
+   ]
   }
  },
  "Toxic Claw": {
@@ -1144,7 +1169,9 @@
    "Quilava",
    "Typhlosion"
   ],
-  "abilities": []
+  "abilities": [
+   "Trifecta"
+  ]
  },
  "Buried Idol": {
   "holders": [
@@ -1341,7 +1368,8 @@
    "Delibird"
   ],
   "abilities": [
-   "Good Fortune"
+   "Good Fortune",
+   "Refrigerate"
   ]
  },
  "Hard Scale": {
@@ -1373,8 +1401,31 @@
    "Remoraid"
   ],
   "abilities": [
-   "Turboblaze"
-  ]
+   "Turboblaze",
+   "Swift Swim",
+   "Solar Rush"
+  ],
+  "byHolder": {
+   "Clauncher": [
+    "Turboblaze"
+   ],
+   "Clawitzer": [
+    "Turboblaze"
+   ],
+   "Gorebyss": [
+    "Turboblaze",
+    "Solar Rush"
+   ],
+   "Huntail": [
+    "Turboblaze",
+    "Swift Swim"
+   ],
+   "Remoraid": [
+    "Turboblaze",
+    "Swift Swim",
+    "Solar Rush"
+   ]
+  }
  },
  "Thick Club": {
   "holders": [

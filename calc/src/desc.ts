@@ -578,10 +578,11 @@ function getEndOfTurn(
     }
   }
 
-  // Remix items that heal in weather (Miracle Seed, Heat Rock, Frosty Spoon...)
+  // Remix items that heal in weather (Miracle Seed, Heat Rock, Frosty Spoon...); a negative divisor costs HP (Solar Panel)
   if (gen.num === 7 && field.weather && defender.remixItemFx().weatherHeal[field.weather]) {
-    damage += Math.floor(defender.maxHP() / defender.remixItemFx().weatherHeal[field.weather]);
-    texts.push(defender.item + ' recovery');
+    const weatherHp = Math.trunc(defender.maxHP() / defender.remixItemFx().weatherHeal[field.weather]);
+    damage += weatherHp;
+    texts.push(defender.item + (weatherHp < 0 ? ' damage' : ' recovery'));
   }
 
   const loseItem = move.named('Knock Off') && !defender.hasAbility('Sticky Hold');
@@ -1105,7 +1106,7 @@ export function getRemixResidual(gen: Generation, pokemon: Pokemon, foe: Pokemon
       !pokemon.hasItem('Safety Goggles') && field.hasWeather('Hail') && gen.num !== 7) add('Hail', -Math.floor(max / 16));
   }
   if (gen.num === 7 && field.weather && pokemon.remixItemFx().weatherHeal[field.weather]) {
-    add(pokemon.item as string, Math.floor(max / pokemon.remixItemFx().weatherHeal[field.weather]));
+    add(pokemon.item as string, Math.trunc(max / pokemon.remixItemFx().weatherHeal[field.weather]));
   }
   // Grassy Terrain
   if (field.hasTerrain('Grassy') && isGrounded(pokemon, field)) {

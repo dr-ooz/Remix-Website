@@ -426,8 +426,9 @@ function getEndOfTurn(gen, attacker, defender, move, field) {
         }
     }
     if (gen.num === 7 && field.weather && defender.remixItemFx().weatherHeal[field.weather]) {
-        damage += Math.floor(defender.maxHP() / defender.remixItemFx().weatherHeal[field.weather]);
-        texts.push(defender.item + ' recovery');
+        var weatherHp = Math.trunc(defender.maxHP() / defender.remixItemFx().weatherHeal[field.weather]);
+        damage += weatherHp;
+        texts.push(defender.item + (weatherHp < 0 ? ' damage' : ' recovery'));
     }
     var loseItem = move.named('Knock Off') && !defender.hasAbility('Sticky Hold');
     if (gen.num === 7 && defender.remixItemFx().healPct && !loseItem) {
@@ -931,7 +932,7 @@ function getRemixResidual(gen, pokemon, foe, field) {
             add('Hail', -Math.floor(max / 16));
     }
     if (gen.num === 7 && field.weather && pokemon.remixItemFx().weatherHeal[field.weather]) {
-        add(pokemon.item, Math.floor(max / pokemon.remixItemFx().weatherHeal[field.weather]));
+        add(pokemon.item, Math.trunc(max / pokemon.remixItemFx().weatherHeal[field.weather]));
     }
     if (field.hasTerrain('Grassy') && (0, util_2.isGrounded)(pokemon, field)) {
         add('Grassy Terrain', Math.floor(max / (gen.num === 7 ? 10 : 16)));
