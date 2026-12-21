@@ -6,7 +6,7 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { hiddenAbilities, hiddenLearns, revealCount, speciesKey, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
+import { ITEM_ABILITIES, ANY_HOLDER_ITEMS, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
 const ITEM_SUMMONS = {
@@ -227,6 +227,8 @@ const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Pow
 const sameAbility = (a: string) => ABILITY_CLONES.find((g) => g.includes(a)) ?? [a];
 // old names people still search for (Energy Shield is in Shadow Shield's slot in game)
 const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield", "Prism Armor": "Resilient", "Rock Head": "Headstrong", "Shell Armor": "Oblivious", "Defeatist": "Infected" };
+// the names signature items use for an ability (or a clone of it): Resilient -> Prism Armor
+const itemNamesFor = (a: string) => Object.entries(ABILITY_OLD_NAMES).filter(([, now]) => sameAbility(a).includes(now) || CRIT_TWIN[a] === now).map(([old]) => old);
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
 const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
   "Dragonite-Mega": "Dragon Scale", "Kingler-Mega": "Chipped Tooth" };
@@ -467,7 +469,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   // (includes come from the calc's own rules: calcData grants). auto = their Pokemon are listed without a click
   const relatedAbilities = createMemo(() => {
     const picked = cardAbilities();
-    const out: { name: string; tag: "Clone" | "Variant" | "Counterpart" | "Has its effects" | "Sets it when hit" | "Includes"; auto: boolean }[] = [];
+    const out: { name: string; tag: "Same effect" | "Variant" | "Counterpart" | "Has its effects" | "Sets it when hit" | "Includes"; auto: boolean }[] = [];
     if (picked.length !== 1) return out;
     const a = picked[0]!;
     const includes: Record<string, Set<string>> = {};
@@ -477,7 +479,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const add = (name: string, tag: (typeof out)[number]["tag"], auto = false) => {
       if (name !== a && !out.some((r) => r.name === name)) out.push({ name, tag, auto });
     };
-    for (const g of ABILITY_CLONES) if (g.includes(a)) g.forEach((n) => add(n, "Clone", true));
+    for (const g of ABILITY_CLONES) if (g.includes(a)) g.forEach((n) => add(n, "Same effect", true));
+    if (CRIT_TWIN[a]) add(CRIT_TWIN[a]!, "Same effect", true);
     if (ABILITY_VARIANT[a]) add(ABILITY_VARIANT[a]!, "Variant");
     for (const [ab, set] of Object.entries(includes)) if (sameAbility(a).some((x) => set.has(x))) add(ab, "Has its effects", true);
     for (const n of Object.keys(ITEM_SUMMONS[a]?.abilities ?? {})) add(n, "Sets it when hit", true);
@@ -536,7 +539,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const grants = calcData()?.grants ?? {};
     // Battle Armor and Oblivious do the same thing (crit immunity): searching one also lists the other's Pokemon
     const critClone = af.length === 1 ? CRIT_TWIN[af[0]!] ?? "" : "";
-    const rel = relatedAbilities().filter((r) => r.tag !== "Has its effects" && r.tag !== "Sets it when hit"); // those are in grantedMons / setterMons
+    const rel = relatedAbilities().filter((r) => r.tag !== "Has its effects" && r.tag !== "Sets it when hit" && r.name !== critClone); // those are in grantedMons / setterMons
     const relMons: Record<string, any[]> = {};
     // typing "crit immunity" (or similar): every way to avoid crits, grouped
     const critKw = critKeyword();
@@ -623,9 +626,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         if (summons && !ownsPicked && Object.entries(summons.abilities ?? {}).some(([ab, l]) => l.includes(p.name) && p.abilities.includes(ab))) setterMons.push(p);
         let inClones = false;
         for (const r of rel) {
-          if (!p.abilities.includes(r.name) || (r.tag === "Clone" && (ownsPicked || inClones))) continue;
+          if (!p.abilities.includes(r.name) || (r.tag === "Same effect" && (ownsPicked || inClones))) continue;
           (relMons[r.name] ??= []).push(p);
-          if (r.tag === "Clone") inClones = true;
+          if (r.tag === "Same effect") inClones = true;
         }
         if (inClones) continue; // listed in the clone's own section
         const sigAbilities = Object.values(ITEM_ABILITIES[id] ?? {}).flat(); // only what its items give this Pokemon
@@ -726,8 +729,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       list.forEach((p, i) => result.push({ type: "item", data: p, famStart: or === "num" && i > 0 && p.family !== list[i - 1].family }));
     };
     // signature items: each item's row (icon + in-game description) above the Pokemon it gives the ability to
-    const byItemSection = (list: any[], label?: string) => {
-      if (!list.length) return;
+    const byItemSection = (list: any[], label?: string, forAnyone: string[] = []) => {
+      if (!list.length && !forAnyone.length) return;
       if (label) result.push({ type: "header", label });
       const info = itemInfo() ?? {};
       const byItem = new Map<string, any[]>();
@@ -738,8 +741,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         if (!byItem.has(it)) byItem.set(it, []);
         byItem.get(it)!.push(p);
       }
+      for (const it of forAnyone) if (!byItem.has(it)) byItem.set(it, []);
       for (const [it, mons] of byItem) {
-        if (it) result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: true, n: mons.length });
+        if (it) result.push({ type: "itemhead", name: it, icon: itemIconUrl(info[it]?.icon), desc: info[it]?.desc ?? "", open: true, n: mons.length, how: forAnyone.includes(it) ? "Works on any Pokémon that holds it" : undefined } as any);
         mons.forEach((p) => result.push({ type: "item", data: p }));
       }
     };
@@ -762,7 +766,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         mons.forEach((p) => result.push({ type: "item", data: p }));
       }
     }
-    byItemSection(signatureItemMons, `Gains the effects of ${af.join(" / ")} via a signature item`);
+    byItemSection(signatureItemMons, `Gains the effects of ${af.length === 1 ? [af[0]!, ...itemNamesFor(af[0]!)].join(" or ") : af.join(" / ")} via a signature item`,
+      af.length === 1 ? sameAbility(af[0]!).flatMap((a) => ANY_HOLDER_ITEMS[a] ?? []).filter((it) => !itemMasked(it)) : []);
     {
       // each crit item's row above its holders (a Pokemon with 2 such items goes under the first)
       const critItemSection = (list: any[], label: string, kinds: string[]) => {
@@ -826,7 +831,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const list = relMons[r.name];
       if (!list?.length || (!r.auto && !openRel()[r.name])) continue;
       list.sort(sortFn);
-      section(list, `${r.name} (${r.tag === "Clone" ? "a clone of" : r.tag === "Variant" ? "a variant of" : r.tag === "Counterpart" ? "counterpart of" : "part of"} ${af[0]})`);
+      section(list, `${r.name} (${r.tag === "Same effect" ? "same effect as" : r.tag === "Variant" ? "a variant of" : r.tag === "Counterpart" ? "counterpart of" : "part of"} ${af[0]})`);
     }
     let rows = result;
 
@@ -1117,6 +1122,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   };
   const descExtra = (text: string) => Math.ceil(Math.max(0, textLines(text, 116) - 4) * 13.2); // 116: the arrow, the icon and the gaps
 
+  // where a related ability's Pokemon start in the list (-1: none are listed)
+  const relSectionAt = (r: { name: string; tag: string }) => {
+    const head = r.tag === "Has its effects" ? "Abilities that include" : r.tag === "Sets it when hit" ? "Abilities that s" : r.name + " (";
+    return groupedAndSorted().findIndex((x) => x.type === "header" && x.label.startsWith(head));
+  };
+  // where an ability search's signature item section starts (-1: it has none)
+  const itemSectionAt = () => groupedAndSorted().findIndex((x) => x.type === "header" && /^(Gains the effects of|Signature items that)/.test(x.label));
   const virtualizer = createVirtualizer({
     get count() {
       return groupedAndSorted()?.length ?? 0;
@@ -1422,8 +1434,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                           const open = r.auto || !openRel()[r.name];
                           if (!r.auto) setOpenRel((o) => ({ ...o, [r.name]: open }));
                           if (open) requestAnimationFrame(() => {
-                            const head = r.tag === "Has its effects" ? "Abilities that include" : r.tag === "Sets it when hit" ? "Abilities that s" : r.name + " (";
-                            const i = groupedAndSorted().findIndex((x) => x.type === "header" && x.label.startsWith(head));
+                            const i = relSectionAt(r);
                             if (i >= 0) virtualizer.scrollToIndex(i, { align: "start" });
                           });
                         }}>
@@ -1432,10 +1443,20 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                         <Show when={relatedAbilities().length <= 3}>
                           <span class="text-white/80"> - {abilityDescs()?.[r.name] ?? "..."}</span>
                         </Show>
-                        <span class="text-[11px] font-semibold text-sky-300"> {r.auto ? "(Pokémon listed below)" : openRel()[r.name] ? "(Click to hide its Pokémon)" : "(Click to show its Pokémon below)"}</span>
+                        <span class="text-[11px] font-semibold text-sky-300"> {r.auto ? (relSectionAt(r) >= 0 ? "(Pokémon listed below)" : "") : openRel()[r.name] ? "(Click to hide its Pokémon)" : "(Click to show its Pokémon below)"}</span>
                       </button>
                     )}
                   </For>
+                  {/* its signature items, under the name they use for it (Resilient -> Prism Armor) */}
+                  <Show when={(itemNamesFor(a).length || relatedAbilities().some((r) => r.tag === "Same effect")) && itemSectionAt() >= 0}>
+                    <button type="button" class="dz-abil-card cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-left text-[12px] leading-snug hover:bg-white/5"
+                      onClick={() => virtualizer.scrollToIndex(itemSectionAt(), { align: "start" })}>
+                      <span class="text-[11px] font-semibold text-sky-300">Same effect: </span>
+                      <b class="text-[13px]">Signature items</b>
+                      <Show when={itemNamesFor(a).length}><span class="text-white/80"> - Some of them call it <b>{itemNamesFor(a).join(" / ")}</b>.</span></Show>
+                      <span class="text-[11px] font-semibold text-sky-300"> (Pokémon listed below)</span>
+                    </button>
+                  </Show>
                 </Show>
                 </>
               )}

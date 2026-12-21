@@ -894,6 +894,9 @@
   "abilities": [
    "Poison Heal",
    "Regenerator"
+  ],
+  "anyHolder": [
+   "Infected"
   ]
  },
  "Root Fossil": {

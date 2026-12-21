@@ -146,6 +146,13 @@ for item, entry in out.items():
     if any(v != entry["abilities"] for v in by.values()):
         entry["byHolder"] = by
 
+# "anyHolder": abilities the item gives whoever holds it (Spoiled Milk infects anyone), not only its signature holders
+for item, entry in out.items():
+    rules = effects.get(item)
+    anyone = [a for r in rules if isinstance(r, dict) and not r.get("species") for a in gives(r)] if isinstance(rules, list) else []
+    if anyone:
+        entry["anyHolder"] = anyone
+
 json.dump(out, open(os.path.join(DATA, "signature_items.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print(len(out), "signature items")
 

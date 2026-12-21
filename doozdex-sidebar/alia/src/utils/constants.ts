@@ -197,11 +197,11 @@ export const ITEM_ONLY_EFFECTS = Object.fromEntries(Object.entries(onlyEffectsJs
 const SIG = (() => {
   const id = (n: string) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
   const byMon: Record<string, string[]> = {};
-  const data = sigItemsJson as unknown as Record<string, { holders: string[]; abilities: string[]; byHolder?: Record<string, string[]> }>;
+  const data = sigItemsJson as unknown as Record<string, { holders: string[]; abilities: string[]; byHolder?: Record<string, string[]>; anyHolder?: string[] }>;
   const given: Record<string, Record<string, string[]>> = {}; // Pokemon -> item -> the abilities that item gives this Pokemon
   for (const [item, info] of Object.entries(data)) for (const h of info.holders) if (listed(item, h)) {
     (byMon[id(h)] ??= []).push(item);
-    (given[id(h)] ??= {})[item] = info.byHolder?.[h] ?? info.abilities;
+    (given[id(h)] ??= {})[item] = [...(info.byHolder?.[h] ?? info.abilities), ...(info.anyHolder ?? [])];
   }
   for (const [name, e] of Object.entries(ITEM_ONLY_EFFECTS)) for (const [item, hs] of Object.entries(e.items)) for (const h of hs)
     if (given[id(h)]?.[item]) given[id(h)]![item] = [...given[id(h)]![item]!, name];
@@ -216,6 +216,10 @@ const SIG = (() => {
 })();
 // what each signature item gives a Pokemon: id -> item -> abilities (Hard Stone gives only Torterra Headstrong, not every holder)
 export const ITEM_ABILITIES: Record<string, Record<string, string[]>> = SIG.given;
+
+// ability -> the items that give it to ANY holder (Infected -> Spoiled Milk)
+export const ANY_HOLDER_ITEMS: Record<string, string[]> = {};
+for (const [item, info] of Object.entries(sigItemsJson as unknown as Record<string, { anyHolder?: string[] }>)) for (const a of info.anyHolder ?? []) (ANY_HOLDER_ITEMS[a] ??= []).push(item);
 
 export const DATASET_IDS: DatasetData[] = [
   {
