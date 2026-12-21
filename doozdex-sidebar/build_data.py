@@ -446,7 +446,8 @@ if os.path.exists(species_src):
                     break
             if old is None and not real_vanilla:  # no vanilla file: fall back to the calc's data
                 old = vanilla.get(p["name"])
-        if old and old != p["types"]:
+        # (the same two types the other way round isn't a change)
+        if old and set(old) != set(p["types"]):
             p["typeChanged"] = True
             p["vanillaTypes"] = old
         # Doozian forms (Dooz's list, remix-data/doozian_forms.json); without the list: anything not in the original game

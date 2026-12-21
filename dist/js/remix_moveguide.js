@@ -311,6 +311,7 @@
 		}
 		startOpenLabel();
 		$("#mg-guide").innerHTML = chunks.map(function (c) { return "<div class='mg-chunk" + (c.group ? " mg-group mg-group-" + c.group : "") + (c.unused ? " mg-group-unused" : "") + "'>" + tableHtml(c) + "</div>"; }).join("");
+		$$("#mg-guide .mg-group-cat").forEach(function (g) { var p = g.querySelector(".mg-hpill-1"); if (p) g.style.borderColor = p.style.borderColor; }); // the window's border in its header's tint
 		placeLogo();
 		applyColors();
 		applyCollapse();

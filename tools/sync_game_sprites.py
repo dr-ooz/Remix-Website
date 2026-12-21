@@ -1,6 +1,6 @@
 """Calc / DoozDex minisprites straight from the game's box icons (a/0/6/2), so icon edits in the game reach the site.
 
-Usage:  python tools/sync_game_sprites.py "<!Remix Files folder>"  [--dry]
+Usage:  python tools/sync_game_sprites.py "<!Remix Files folder>"  [--dry] [--only=kyurem-black,mew]
         (the folder that holds romfs/ and ExtractedExeFS/.code.bin)
 Then rebuild: npm --prefix doozdex-sidebar run build  (sidebar sprites) and node build view.
 
@@ -38,6 +38,7 @@ ICON_FORMS = {
     # genies: their two forms were swapped in sprite_slots.json (2026-12-13)
     "tornadus": (641, 0), "tornadus-therian": (641, 1), "thundurus": (642, 0), "thundurus-therian": (642, 1),
     "landorus": (645, 0), "landorus-therian": (645, 1),
+    "kyurem": (646, 0), "kyurem-white": (646, 1), "kyurem-black": (646, 2),  # (the two were swapped until 2026-12-20)
     # seasons (2026-12-06): game form 0 Spring, 1 Summer, 2 Autumn, 3 Winter (the plain name = Spring)
     "deerling": (585, 0), "deerling-summer": (585, 1), "deerling-autumn": (585, 2), "deerling-winter": (585, 3),
     "sawsbuck": (586, 0), "sawsbuck-summer": (586, 1), "sawsbuck-autumn": (586, 2), "sawsbuck-winter": (586, 3),
@@ -123,7 +124,7 @@ def icon_member(code, species, form):
     return struct.unpack_from("<H", code, fl - CODE_BASE + 2 * form)[0]
 
 
-def main(remix, dry=False):
+def main(remix, dry=False, only=None):
     a062 = garc_files(os.path.join(remix, "romfs", "a", "0", "6", "2"))
     code = open(os.path.join(remix, "ExtractedExeFS", ".code.bin"), "rb").read()
     slots_path = os.path.join(HERE, "sprite_slots.json")
@@ -132,6 +133,8 @@ def main(remix, dry=False):
         slots[name] = icon_member(code, sp, fm)
     changed, colors = [], {}
     for name, m in sorted(slots.items()):
+        if only and name not in only:
+            continue
         new = calc_sprite(a062[m], name)
         path = os.path.join(OUT, name + ".png")
         old = np.asarray(Image.open(path).convert("RGBA")).astype(int) if os.path.exists(path) else None
@@ -160,4 +163,5 @@ def main(remix, dry=False):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "--dry" in sys.argv)
+    only = next((a[7:].split(",") for a in sys.argv if a.startswith("--only=")), None)
+    main(sys.argv[1], "--dry" in sys.argv, only)
