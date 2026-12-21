@@ -1142,11 +1142,20 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const sameEffects = () => {
     const picked = cardAbilities();
     if (picked.length !== 1) return [];
-    const out: { name: string; note: string; title: string; at: () => number }[] = relatedAbilities().filter((r) => r.tag === "Same effect")
+    const out: { name: string; item?: boolean; note: string; title: string; at: () => number }[] = relatedAbilities().filter((r) => r.tag === "Same effect")
       .map((r) => ({ name: r.name, note: "", title: abilityDescs()?.[r.name] ?? "", at: () => relSectionAt(r) }));
     const names = itemNamesFor(picked[0]!);
-    if ((out.length || names.length) && itemSectionAt() >= 0)
-      out.push({ name: "Signature items", note: names.join(" / "), title: names.length ? `Some of them call it ${names.join(" / ")}` : "", at: itemSectionAt });
+    // every item that gives it (or a clone), also the ones whose holders already have the ability (Dragon Fang: Mold Breaker
+    // Haxorus), which the list below leaves out; the same number for all clones
+    const same = sameAbility(picked[0]!), items = new Set(same.flatMap((a) => ANY_HOLDER_ITEMS[a] ?? []).filter((it) => !itemMasked(it)));
+    for (const [id, p] of Object.entries(pokedex() ?? {})) {
+      if (isUnrevealed(p)) continue;
+      if (CRIT_TWIN[picked[0]!]) for (const c of ((p as any).critItems ?? []) as { name: string; kind: string }[]) { if (c.kind !== "fortune") items.add(c.name); }
+      else for (const [it, abs] of Object.entries(ITEM_ABILITIES[id] ?? {})) if (abs.some((a) => same.includes(a))) items.add(it);
+    }
+    const n = items.size;
+    if ((out.length || names.length) && n)
+      out.push({ name: `${n} signature item${n === 1 ? "" : "s"}`, item: true, note: names.join(" / "), title: [...items].sort().join(", ") + (names.length ? `\n(some of them call it ${names.join(" / ")})` : ""), at: itemSectionAt });
     return out;
   };
 
@@ -1455,8 +1464,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                         {(s, i) => (
                           <>
                             {i() ? <span class="text-white/50"> · </span> : null}
-                            <Show when={s.at() >= 0} fallback={<b title={s.title}>{s.name}</b>}>
-                              <button type="button" class="cursor-pointer font-bold hover:underline" title={s.title} onClick={() => virtualizer.scrollToIndex(s.at(), { align: "start" })}>{s.name}</button>
+                            <Show when={s.at() >= 0} fallback={<span class={s.item ? "italic" : "font-bold"} title={s.title}>{s.name}</span>}>
+                              <button type="button" class={cn("cursor-pointer hover:underline", s.item ? "italic" : "font-bold")} title={s.title} onClick={() => virtualizer.scrollToIndex(s.at(), { align: "start" })}>{s.name}</button>
                             </Show>
                             {s.note ? <span class="text-[10.5px] text-white/70"> ({s.note})</span> : null}
                           </>
