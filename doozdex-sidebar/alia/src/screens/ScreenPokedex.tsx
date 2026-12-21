@@ -225,6 +225,9 @@ const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Pow
   ["Plus", "Minus"]];
 // an ability and its clones: an item / ability that gives one of them counts for all of them
 const sameAbility = (a: string) => ABILITY_CLONES.find((g) => g.includes(a)) ?? [a];
+// the names in the small rows under an ability's card (Same effect, Has its effects, Includes), and the tiny hint at their right end
+const REL_LINK = "cursor-pointer font-bold underline decoration-white/40 underline-offset-2 hover:decoration-white";
+const RelHint = (props: { short?: boolean }) => <span class="dz-relhint float-right text-[9px] leading-[16px] font-normal tracking-tighter text-white/50 italic">{props.short ? "click" : "click to view"}</span>;
 // old names people still search for (Energy Shield is in Shadow Shield's slot in game)
 const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield", "Prism Armor": "Resilient", "Rock Head": "Headstrong", "Shell Armor": "Oblivious", "Defeatist": "Infected" };
 // the names signature items use for an ability (or a clone of it): Resilient -> Prism Armor
@@ -1458,51 +1461,54 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 <Show when={cardAbilities().length === 1}>
                   {/* clones and signature items with the same effect: one row, each name jumps to its Pokemon */}
                   <Show when={sameEffects().length}>
-                    <div class="dz-abil-card dz-same truncate rounded border border-sky-400/60 px-1.5 py-0.5 text-[11.5px] leading-snug tracking-tight">
+                    <div class="dz-abil-card dz-same h-[22px] overflow-hidden rounded border border-sky-400/60 px-1 py-0.5 text-[11px] leading-[16px] tracking-tight">
                       <span class="text-[11px] font-semibold text-sky-300">Same effect: </span>
                       <For each={sameEffects()}>
                         {(s, i) => (
                           <>
                             {i() ? <span class="text-white/50"> · </span> : null}
-                            <Show when={s.at() >= 0} fallback={<span class={s.item ? "italic" : "font-bold"} title={s.title}>{s.name}</span>}>
-                              <button type="button" class={cn("cursor-pointer hover:underline", s.item ? "italic" : "font-bold")} title={s.title} onClick={() => virtualizer.scrollToIndex(s.at(), { align: "start" })}>{s.name}</button>
+                            <Show when={s.at() >= 0} fallback={<span class={cn("font-bold", s.item && "italic")} title={s.title}>{s.name}</span>}>
+                              <button type="button" class={cn(REL_LINK, s.item && "italic")} title={s.title} onClick={() => virtualizer.scrollToIndex(s.at(), { align: "start" })}>{s.name}</button>
                             </Show>
-                            {s.note ? <span class="text-[10.5px] text-white/70"> ({s.note})</span> : null}
+                            {s.note ? <span class="text-[9.5px] tracking-tighter text-white/70"> ({s.note})</span> : null}
                           </>
                         )}
                       </For>
+                      <Show when={sameEffects().some((s) => s.at() >= 0)}><RelHint short={sameEffects().map((s) => s.name + (s.note ? ` (${s.note})` : "")).join(" · ").length > 44} /></Show>
                     </div>
                   </Show>
                   {/* abilities that include it / set the same thing when hit: just their names, a click searches that ability (its card has the full text) */}
                   <For each={(["Has its effects", "Sets it when hit"] as const).filter((tag) => relatedAbilities().some((r) => r.tag === tag))}>
                     {(tag) => (
-                      <div class="dz-abil-card dz-has rounded border border-sky-400/60 px-1.5 py-0.5 text-[11.5px] leading-snug tracking-tight">
+                      <div class="dz-abil-card dz-has rounded border border-sky-400/60 px-1 py-0.5 text-[11px] leading-[16px] tracking-tight">
                         <span class="text-[11px] font-semibold text-sky-300">{tag}: </span>
                         <For each={relatedAbilities().filter((r) => r.tag === tag)}>
                           {(r, i) => (
                             <>
                               {i() ? <span class="text-white/50"> · </span> : null}
-                              <button type="button" class="cursor-pointer font-bold hover:underline" title={abilityDescs()?.[r.name]}
+                              <button type="button" class={REL_LINK} title={abilityDescs()?.[r.name]}
                                 onClick={() => { setSearchText(""); setAbilityFilter(packThree([r.name])); parentRef?.scrollTo({ top: 0 }); }}>{r.name}</button>
                             </>
                           )}
                         </For>
+                        <RelHint />
                       </div>
                     )}
                   </For>
                   {/* the abilities it includes: one row, a click shows / hides that ability's Pokemon below */}
                   <Show when={relatedAbilities().some((r) => r.tag === "Includes")}>
-                    <div class="dz-abil-card dz-has rounded border border-sky-400/60 px-1.5 py-0.5 text-[11.5px] leading-snug tracking-tight">
+                    <div class="dz-abil-card dz-has rounded border border-sky-400/60 px-1 py-0.5 text-[11px] leading-[16px] tracking-tight">
                       <span class="text-[11px] font-semibold text-sky-300">Includes: </span>
                       <For each={relatedAbilities().filter((r) => r.tag === "Includes")}>
                         {(r, i) => (
                           <>
                             {i() ? <span class="text-white/50"> · </span> : null}
-                            <button type="button" class={cn("cursor-pointer font-bold hover:underline", openRel()[r.name] && "text-sky-300")}
+                            <button type="button" class={cn(REL_LINK, openRel()[r.name] && "text-sky-300")}
                               title={`${abilityDescs()?.[r.name] ?? ""}\n(Click to ${openRel()[r.name] ? "hide" : "show"} its Pokémon below)`} onClick={() => toggleRel(r)}>{r.name}</button>
                           </>
                         )}
                       </For>
+                      <RelHint />
                     </div>
                   </Show>
                   <For each={relatedAbilities().filter((r) => !["Same effect", "Has its effects", "Sets it when hit", "Includes"].includes(r.tag))}>
