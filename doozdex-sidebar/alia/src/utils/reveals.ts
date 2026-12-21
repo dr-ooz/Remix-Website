@@ -53,10 +53,13 @@ export const itemIconHidden = (item: string) => !!V?.itemIconHidden(item);
 export const hiddenNameParts = (text: string) => text.split(/(\u2063\?\?\?)/).map((t) => (t[0] === "\u2063" ? { name: true, t: "???" } : { name: false, t }));
 // how many Pokemon hold it once everything is revealed ("2/4"); 0 in the dev view
 export const itemTotal = (item: string) => V?.itemTotal(item) ?? 0;
-// "143 of 900 Pokemon revealed"
+// forms, Megas and alt forms belong to their species (secret ones stand alone: nothing tells which species they are)
+export const speciesKey = (p: PokemonData): string => (!(p as any).secret && (p as any).baseSpecies) || p.name.replace(/-(Mega|Primal)(-[XY])?$/, "");
+// "143 of 814 Pokemon revealed": by species; one counts once all of its forms are revealed
 export const revealCount = (pd: Record<string, PokemonData> | null) => {
-  const all = Object.values(pd ?? {}).filter((p) => !p.unusable);
-  return { shown: all.filter((p) => !isUnrevealed(p)).length, all: all.length };
+  const all = new Set<string>(), left = new Set<string>();
+  for (const p of Object.values(pd ?? {})) if (!p.unusable) { all.add(speciesKey(p)); if (isUnrevealed(p)) left.add(speciesKey(p)); }
+  return { shown: all.size - left.size, all: all.size };
 };
 // a Pokemon's minisprite (secret ones get a "?")
 export const spriteFile = (p: PokemonData) => ((p as any).secret ? "../icons/secret" : nameToId(p.name));

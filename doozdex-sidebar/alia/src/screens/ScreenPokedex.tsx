@@ -4,7 +4,7 @@ import { statBars, ROW_H_BARS, SPRITE_SIZE, SPRITE_FILL } from "../components/Po
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
-import { hiddenAbilities, hiddenLearns, revealCount, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
+import { hiddenAbilities, hiddenLearns, revealCount, speciesKey, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
@@ -484,30 +484,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     return out;
   });
 
-  // how many Pokemon are listed, and how many separate evolution lines they come from (Megas count as their base)
+  // how many Pokemon are listed, and how many separate evolution lines they come from (= the dex order board's families)
   const countRows = (rows: PokemonRowItem[]) => {
-    const pd = pokedex();
     // folded forms (Minior / Furfrou) still count
     const shown = [...new Set(rows.flatMap((r) =>
       r.type === "item" ? ((r as any).extra ? [] : [(r as any).data as PokemonData]) : r.type === "forms" && !r.open ? r.mons
         : r.type === "evocard" ? r.mons : r.type === "header" && r.fold && !r.fold.open ? r.fold.mons : []))];
     // species = by name: a species' forms, Megas and alt forms count once (Rotom, Silvally, Meowth Lucky/Dune...)
-    const species = new Set(shown.map((p) => (!(p as any).secret && (p as any).baseSpecies) || p.name.replace(/-(Mega|Primal)(-[XY])?$/, ""))).size;
-    if (!pd) return { mons: shown.length, species, lines: 0 };
-    const byName: Record<string, any> = {};
-    for (const p of Object.values(pd)) byName[p.name] = p;
-    const roots = new Set<string>();
-    for (const p of shown) {
-      // forms of one species are one line (all of Minior's colors), Megas count as their base
-      const bs = (p as any).baseSpecies;
-      let n = bs && byName[bs] ? bs : p.name.replace(/-(Mega|Primal)(-[XY])?$/, "");
-      if (!byName[n]) n = p.name;
-      let guard = 0;
-      while (byName[n]?.prevo && byName[byName[n].prevo] && guard++ < 6) n = byName[n].prevo;
-      const rb = byName[n]?.baseSpecies; // a species only listed as forms (Regiflow-Mud / -Water / -Lava): still one line
-      roots.add(rb && !byName[rb] ? rb : n);
-    }
-    return { mons: shown.length, species, lines: roots.size };
+    const species = new Set(shown.map(speciesKey)).size;
+    return { mons: shown.length, species, lines: new Set(shown.map((p) => (p as any).family ?? p.name)).size };
   };
   const countText = (c: { mons: number; species: number; lines: number }) =>
     `${c.mons === c.species ? `${c.mons} Pokémon` : `${c.mons} ${c.mons === 1 ? "entry" : "entries"} · ${c.species} species`} · ${c.lines} evolution line${c.lines === 1 ? "" : "s"}`;

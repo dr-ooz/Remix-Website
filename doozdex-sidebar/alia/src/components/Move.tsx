@@ -1,5 +1,6 @@
 import styles from "./Move.module.css";
 import { Star } from "./Star";
+import { Shuffle } from "./Shuffle";
 import { isExclusive } from "@/utils/rarity";
 import { showLearners, hideLearners } from "@/utils/learnersTip";
 
@@ -30,7 +31,11 @@ export const Move = (props: {
     >
       <div class={cn("relative flex h-6.5 items-center gap-1.5 pr-2 text-[14px]", styles.info)}>
         <div class="h-full w-6.5">
-          <Type type={props.data.type} muted />
+          <Show when={(props.data as any).matchType} fallback={<Type type={props.data.type} muted />}>
+            <div class="flex h-full items-center justify-center" title="Matches the user's type">
+              <Shuffle />
+            </div>
+          </Show>
         </div>
 
         <Show
@@ -44,29 +49,22 @@ export const Move = (props: {
         >
           {/* uses the higher attacking stat: a shuffle icon */}
           <div class="-ml-1 flex aspect-square h-full items-center justify-center" title="Uses the user's higher attacking stat (Physical or Special)">
-            <svg viewBox="0 0 24 24" class="h-[82%] w-[82%]" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-
-              <g stroke="#fff">
-                <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
-                <path d="m18 2 4 4-4 4" />
-                <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
-                <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
-                <path d="m18 14 4 4-4 4" />
-              </g>
-            </svg>
+            <Shuffle />
           </div>
         </Show>
 
-        <div class="flex-auto text-center font-bold text-nowrap">
-          {/* the Move Guide's exclusive moves: hovering the star shows who gets it */}
+        {/* the Move Guide's exclusive moves: a star next to the category icon, hovering it shows who gets the move. The empty
+            part after the name keeps the name centered (it gives way first when there's no room) */}
+        <div class="flex flex-auto items-center">
           <Show when={isExclusive(props.data)}>
             <span
-              class="dz-mark mr-0.5 px-0.5"
+              class="dz-mark flex h-6.5 w-[17px] shrink-0 items-center"
               onMouseEnter={(e) => showLearners(e.currentTarget, props.data, pokedex())}
               onMouseLeave={hideLearners}
             ><Star type={props.data.type} /></span>
           </Show>
-          {props.data.name}
+          <div class="dz-name flex-auto text-center font-bold text-nowrap">{props.data.name}</div>
+          <Show when={isExclusive(props.data)}><span class="w-[17px]" /></Show>
         </div>
 
         <div

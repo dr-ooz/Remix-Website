@@ -96,6 +96,9 @@ for m in moves_raw:
     # moves that use the higher attacking stat (Grass Knot, Gold Rush, ...) show both category icons
     if move["category"] != "Status" and ((move_effects.get(m["name"]) or {}).get("remix") or {}).get("useHigherStat"):
         move["mixed"] = True
+    # moves that match the user's type show the same icon in place of their type
+    if move["name"] == "Revelation Dance" or ((move_effects.get(move["name"]) or {}).get("remix") or {}).get("matchUserType"):
+        move["matchType"] = True
     moves[mid] = move
 
 # Pokemon. Raw name = the game's species + form; the calc renames some of them.
@@ -342,12 +345,18 @@ if os.path.exists(guide_path):
             continue
         if r["k"] in ("h0", "h1", "h2", "h3"):
             sec = _plain(re.split(r"<br>|\n", r["c"][0][3])[0]).strip()
-        elif r["k"] == "row" and len(r["c"]) >= 8:
+        elif r["k"] == "row" and r["c"]:
             first = _plain(re.split(r"<br>|\n", r["c"][0][3])[0])
-            mid = to_id(re.sub(r"\s*\(.*", "", first.split(">")[-1]).replace("*", "").strip())
+            # some sections start with a plain row instead of a header ("Exclusive Normal Type Moves", "Poison Type Status Moves")
+            if re.match(r"(Exclusive|Signature|Widespread|Misc\.|Physical|Special|\w+ Type) .*Moves\s*$", first.strip()):
+                sec = first.strip()
+                continue
+            if len(r["c"]) < 8:
+                continue
+            mid = to_id(re.sub(r"\s*\(.*", "", first.split(">")[-1].split(" - ")[0]).replace("*", "").strip())
             if mid not in moves:
                 mid = to_id(first.split(">")[-1].replace("*", "").strip())
-            if sec.startswith("Exclusive") or re.search(r"\bExclusive\b", " ".join(_plain(c[3]) for c in r["c"])):
+            if sec.startswith(("Exclusive", "Signature")) or re.search(r"\bExclusive\b", " ".join(_plain(c[3]) for c in r["c"])):
                 if mid in moves:
                     excl.add(mid)
                 elif first.strip() and first.strip().lower() != "move name":
