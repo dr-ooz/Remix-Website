@@ -93,7 +93,7 @@
  ],
  [
   "Rough Skin",
-  "Its rough skin hurts attackers that make contact for 1/6 of their max HP."
+  "Its rough skin hurts attackers that make contact for 1/8 of their max HP."
  ],
  [
   "Wonder Guard",
@@ -161,7 +161,7 @@
  ],
  [
   "Radiant Fur",
-  "Its glowing fur doubles its Sp. Def and reflects special attacks back at the attacker, dealing 1/6 of their max HP."
+  "Its glowing fur doubles its Sp. Def and reflects special attacks back at the attacker, dealing 1/8 of their max HP."
  ],
  [
   "Magnet Pull",
@@ -221,7 +221,7 @@
  ],
  [
   "Steel Wool",
-  "It halves contact damage but takes 2x from Fire. Attackers that make contact lose 1/6 of their max HP."
+  "It halves contact damage but takes 2x from Fire. Attackers that make contact lose 1/8 of their max HP."
  ],
  [
   "Plus",
@@ -637,7 +637,7 @@
  ],
  [
   "Iron Barbs",
-  "Its sharp spines hurt attackers that make contact for 1/6 of their max HP. The first time, it also sets Spikes."
+  "Its sharp spines hurt attackers that make contact for 1/8 of their max HP. The first time, it also sets Spikes."
  ],
  [
   "Zen Mode",
@@ -889,7 +889,7 @@
  ],
  [
   "Refraction",
-  "Its prismatic body reflects special attacks back at the attacker, dealing 1/6 of their max HP."
+  "Its prismatic body reflects special attacks back at the attacker, dealing 1/8 of their max HP."
  ],
  [
   "Proficiency",

@@ -386,12 +386,12 @@
   }
  },
  "Sharp Bone": {
-  "desc": "When held by the Kabutops or Seaking lines, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+  "desc": "When held by the Kabutops or Seaking lines, this deals 1/8 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
   "mons": {
-   "Kabuto": "When held by Kabuto, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
-   "Kabutops": "When held by Kabutops, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
-   "Goldeen": "When held by Goldeen, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
-   "Seaking": "When held by Seaking, this deals 1/6 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits."
+   "Kabuto": "When held by Kabuto, this deals 1/8 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+   "Kabutops": "When held by Kabutops, this deals 1/8 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+   "Goldeen": "When held by Goldeen, this deals 1/8 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits.",
+   "Seaking": "When held by Seaking, this deals 1/8 chip damage when an attacker makes contact, gives +1 crit rate, Big Root (50% HP drain) & blocks critical hits."
   }
  },
  "Treasure Chest": {

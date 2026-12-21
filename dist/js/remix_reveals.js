@@ -1,1 +1,4 @@
-var REMIX_REVEALS = {"states": {}, "hide": []};
+var REMIX_REVEALS = {
+ "states": {},
+ "hide": []
+};
