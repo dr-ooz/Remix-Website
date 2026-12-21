@@ -396,7 +396,9 @@ if os.path.exists(guide_path):
     for i, mid in enumerate(eff):
         moves[mid]["effectOrder"] = i
     with open(os.path.join(OUT, "abilities.json"), "w", encoding="utf8") as f:  # ability -> in-game description
-        json.dump({str(a[0]).replace("’", "'"): a[1] for a in read("abilities.json") if a[0] and not str(a[0]).startswith("OLD ")}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({**{str(a[0]).replace("’", "'"): a[1] for a in read("abilities.json") if a[0] and not str(a[0]).startswith("OLD ")},
+                   # effects only items give (Seed Sower, Petrify...): searchable like abilities
+                   **{k: v["desc"] for k, v in read("item_only_effects.json").items() if k[0] != "_"}}, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(OUT, "effect_cats.json"), "w", encoding="utf8") as f:
         json.dump([{"name": c["name"], "moves": c["moves"]} for c in cats if c["moves"]], f, ensure_ascii=False, separators=(",", ":"))
 

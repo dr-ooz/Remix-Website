@@ -6,10 +6,14 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { hiddenAbilities, hiddenLearns, revealCount, speciesKey, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
+import { ITEM_ABILITIES, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
-const ITEM_SUMMONS = itemSummonsJson as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
+const ITEM_SUMMONS = {
+  ...itemSummonsJson,
+  // Seed Sower / Sand Spit: only the abilities that do the same (their items are listed as "via a signature item")
+  ...Object.fromEntries(Object.entries(ITEM_ONLY_EFFECTS).filter(([, e]) => e.what).map(([k, e]) => [k, { what: e.what, items: {}, abilities: e.abilities }])),
+} as unknown as Record<string, { what: string; items: Record<string, { holders: string[]; how: string; desc?: string }>; abilities?: Record<string, string[]> }>;
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
 
@@ -222,7 +226,7 @@ const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Pow
 // an ability and its clones: an item / ability that gives one of them counts for all of them
 const sameAbility = (a: string) => ABILITY_CLONES.find((g) => g.includes(a)) ?? [a];
 // old names people still search for (Energy Shield is in Shadow Shield's slot in game)
-const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield" };
+const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield", "Prism Armor": "Resilient", "Rock Head": "Headstrong", "Shell Armor": "Oblivious", "Defeatist": "Infected" };
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
 const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
   "Dragonite-Mega": "Dragon Scale", "Kingler-Mega": "Chipped Tooth" };
@@ -1137,15 +1141,17 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const ab = cardAbilities(), mv = cardMoves(), n = ab.length + mv.length;
     const what = n !== 1 || critKeyword() ? "" : ab.length ? "ability" : "move";
     const verb = what === "ability" ? "have" : "learn";
+    const word = ITEM_ONLY_EFFECTS[ab[0] ?? ""] ? "effect" : what;
+    if (word === "effect" && !counts().mons) return `No ability has this name in game, only ${["signature items", ...Object.keys(ITEM_ONLY_EFFECTS[ab[0]!]!.abilities ?? {})].join(" and ")} give this effect.` + (PUBLIC_VIEW ? " Only revealed Pokémon show up here." : "");
     if (counts().mons) return what
-      ? `This isn't the full list! Only revealed Pokémon show up here, and more may ${verb} this ${what} as Pokémon Changes are finished.`
+      ? `This isn't the full list! Only revealed Pokémon show up here, and more may ${verb} this ${word} as Pokémon Changes are finished.`
       : "This isn't the full list! Ability and move searches only show revealed Pokémon, and more may match as Pokémon Changes are finished.";
     if (!what) return "Nothing matches this right now. Keep in mind that ability and move searches only show revealed Pokémon.";
-    if (!PUBLIC_VIEW) return `No Pokémon ${what === "ability" ? "has" : "learns"} this ${what} yet.`;
+    if (!PUBLIC_VIEW) return `No Pokémon ${what === "ability" ? "has" : "learns"} this ${word} yet.`;
     const soon = what === "ability" ? hiddenAbilities().includes(ab[0]!) : hiddenLearns(mv[0]!);
     return soon
       ? <>Pokémon <b>will</b> {verb} this {what}, but none of the Pokémon revealed so far {what === "ability" ? "have" : "know"} it.</>
-      : `None of the Pokémon revealed so far ${verb} this ${what}.`;
+      : `None of the Pokémon revealed so far ${verb} this ${word}.`;
   };
 
   const autoCompleteList = createMemo(() => Object.keys({ ...pokedex() }).toSorted());
@@ -1169,7 +1175,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       ...Object.values(pd).map((p) => ({ label: p.name, tag: "Pokémon", kind: "pokemon", value: p.name, rank: 0 })),
       ...TYPES.filter((t) => t.value).map((t) => ({ label: t.label, tag: "Type", kind: "type", value: t.value, rank: 1 })),
       ...abilityOptions().filter((o) => o.value).map((o) => ({ label: o.label, tag: "Ability", kind: "ability", value: o.value, rank: 2 })),
-      ...soonAbilities().map((a) => ({ label: a, tag: "Ability", kind: "ability", value: a, rank: 2 })),
+      ...soonAbilities().map((a) => ({ label: a, tag: ITEM_ONLY_EFFECTS[a] ? "Item effect" : "Ability", kind: "ability", value: a, rank: 2 })),
       ...Object.entries(ABILITY_OLD_NAMES).filter(([, now]) => abilityOptions().some((o) => o.value === now) || soonAbilities().includes(now))
         .map(([old, now]) => ({ label: old, tag: "Ability", kind: "ability", value: now, rank: 2 })),
       ...[...moveOptions(), ...soonMoves()].filter((o) => o.value).map((o) => ({ label: o.label, tag: "Move", kind: "move", value: o.value, rank: 3 })),
@@ -1403,7 +1409,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               {(a) => (
                 <>
                 <div class="dz-abil-card rounded border px-2 py-1 text-[12px] leading-snug">
-                  <b class="text-[13px]">{abilityOptions().find((o) => o.value === a)?.label ?? a}</b>
+                  <b class="text-[13px]">{abilityOptions().find((o) => o.value === a)?.label ?? a}</b>{ITEM_ONLY_EFFECTS[a] ? <span class="text-[11px] text-white/60"> (item effect)</span> : null}
                   <span class="text-white/80"> - {abilityDescs()?.[abilityOptions().find((o) => o.value === a)?.label ?? a] ?? "..."}</span>
                 </div>
                 {/* related abilities (clone / variant / includes): their cards right under, with their Pokemon below */}

@@ -1,0 +1,81 @@
+{
+ "_readme": "Effects that signature items give under a name that is NOT an ability in the game. The sidebar's search and ability filter know them like abilities. Each: desc (the card's text), items: item -> the holders that get it, abilities: abilities that do the same when hit -> their Pokemon, what = the weather / terrain it sets. Checked against Battle.cro.",
+ "Dragonize": {
+  "desc": "Normal-type moves become Dragon-type moves. The power of those moves is boosted by 20%.",
+  "items": {
+   "Chi Bracelet": [
+    "Mienfoo",
+    "Mienshao"
+   ]
+  }
+ },
+ "Petrify": {
+  "desc": "Normal-type moves become Rock-type moves. The power of those moves is boosted by 20%.",
+  "items": {
+   "Petrified Wood": [
+    "Bonsly",
+    "Sudowoodo"
+   ]
+  }
+ },
+ "Seed Sower": {
+  "desc": "Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
+  "what": "Grassy Terrain",
+  "items": {
+   "Rich Mulch": [
+    "Chikorita",
+    "Bayleef",
+    "Meganium"
+   ],
+   "Fairy Flower": [
+    "Comfey",
+    "Flabebe",
+    "Floette",
+    "Floette-Eternal",
+    "Florges",
+    "Cutiefly",
+    "Ribombee"
+   ],
+   "Grassy Seed": [
+    "Tapu Bibi",
+    "Tapu Bulu",
+    "Skiddo",
+    "Gogoat"
+   ]
+  },
+  "abilities": {
+   "Climate Cloak": [
+    "Burmy-Plant",
+    "Wormadam-Plant"
+   ]
+  }
+ },
+ "Sand Spit": {
+  "desc": "Whips up a sandstorm when the Pokémon is hit by an attack.",
+  "what": "Sand",
+  "items": {
+   "Soft Sand": [
+    "Sandygast",
+    "Palossand"
+   ]
+  },
+  "abilities": {
+   "Climate Cloak": [
+    "Burmy-Sand",
+    "Wormadam-Sand"
+   ]
+  }
+ },
+ "Toxic Debris": {
+  "desc": "Scatters Toxic Spikes around the opposing team when the Pokémon is hit by an attack. Works once per battle.",
+  "items": {
+   "Toxic Claw": [
+    "Sandslash",
+    "Scolipede"
+   ],
+   "Putrid Skull": [
+    "Druddigon"
+   ]
+  }
+ }
+}

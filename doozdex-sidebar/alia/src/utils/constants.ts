@@ -173,6 +173,7 @@ export const ABILITY_NOTES: Record<string, string> = {
 // and this runs while both are still loading.
 const listed = (item: string, n: string): boolean => (globalThis as any).RemixView?.itemLists(item, n) ?? false;
 import sigItemsJson from "../../../../remix-data/signature_items.json";
+import onlyEffectsJson from "../../../../remix-data/item_only_effects.json";
 import newEvoJson from "../../../../remix-data/new_evo_lines.json";
 import doozianJson from "../../../../remix-data/doozian_forms.json";
 // Doozian filter sections (remix-data/doozian_forms.json): the New Pokemon section in order (names can repeat from the
@@ -189,6 +190,10 @@ export const NEW_EVO_COUNT = newPreEvo.size;
 export const SINGLE_FORMS = (newEvoJson as unknown as { singleForms: string[] }).singleForms;
 // single-stage Pokemon that still have no pre-evolution
 export const STILL_SINGLE = (newEvoJson as unknown as { stillSingle: string[] }).stillSingle.filter((n) => !newPreEvo.has(n));
+// effects items give under a name that isn't an ability in the game (Seed Sower, Petrify...): searchable like abilities
+export const ITEM_ONLY_EFFECTS = Object.fromEntries(Object.entries(onlyEffectsJson).filter(([k]) => k[0] !== "_")) as unknown as
+  Record<string, { desc: string; what?: string; items: Record<string, string[]>; abilities?: Record<string, string[]> }>;
+
 const SIG = (() => {
   const id = (n: string) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
   const byMon: Record<string, string[]> = {};
@@ -198,6 +203,8 @@ const SIG = (() => {
     (byMon[id(h)] ??= []).push(item);
     (given[id(h)] ??= {})[item] = info.byHolder?.[h] ?? info.abilities;
   }
+  for (const [name, e] of Object.entries(ITEM_ONLY_EFFECTS)) for (const [item, hs] of Object.entries(e.items)) for (const h of hs)
+    if (given[id(h)]?.[item]) given[id(h)]![item] = [...given[id(h)]![item]!, name];
   const signatureItems: Record<string, string> = {};
   const magicItems: Record<string, { abilities: string[] }> = {};
   for (const [mon, items] of Object.entries(byMon)) {
