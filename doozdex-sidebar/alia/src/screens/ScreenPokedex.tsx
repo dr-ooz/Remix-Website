@@ -1129,6 +1129,18 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   };
   // where an ability search's signature item section starts (-1: it has none)
   const itemSectionAt = () => groupedAndSorted().findIndex((x) => x.type === "header" && /^(Gains the effects of|Signature items that)/.test(x.label));
+  // the "Same effect" row: the ability's clones, then its signature items (with the name they use: Resilient -> Prism Armor)
+  const sameEffects = () => {
+    const picked = cardAbilities();
+    if (picked.length !== 1) return [];
+    const out: { name: string; note: string; title: string; at: () => number }[] = relatedAbilities().filter((r) => r.tag === "Same effect")
+      .map((r) => ({ name: r.name, note: "", title: abilityDescs()?.[r.name] ?? "", at: () => relSectionAt(r) }));
+    const names = itemNamesFor(picked[0]!);
+    if ((out.length || names.length) && itemSectionAt() >= 0)
+      out.push({ name: "Signature items", note: names.join(" / "), title: names.length ? `Some of them call it ${names.join(" / ")}` : "", at: itemSectionAt });
+    return out;
+  };
+
   const virtualizer = createVirtualizer({
     get count() {
       return groupedAndSorted()?.length ?? 0;
@@ -1412,9 +1424,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           <div class="flex flex-col gap-1">
             {/* Battle Armor / Oblivious / Good Fortune: a link to the full "crit immunity" list */}
             <Show when={!critKeyword() && cardAbilities().some((a) => CRIT_ABILITIES.includes(a))}>
-              <button type="button" class="cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-[12.5px] font-bold text-sky-300 hover:bg-white/5"
+              <button type="button" class="dz-crit-all cursor-pointer truncate rounded border border-sky-400/60 px-1 py-0.5 text-[12px] font-bold text-sky-300 hover:bg-white/5"
                 onClick={() => { setAbilityFilter((l) => packThree(l.filter((x) => x && !CRIT_ABILITIES.includes(x)))); setSearchText("crit immunity"); parentRef?.scrollTo({ top: 0 }); }}>
-                Click here to see EVERY Pokémon that is immune to critical hits!
+                See EVERY Pokémon immune to critical hits!
               </button>
             </Show>
             <For each={cardAbilities()}>
@@ -1426,7 +1438,24 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 </div>
                 {/* related abilities (clone / variant / includes): their cards right under, with their Pokemon below */}
                 <Show when={cardAbilities().length === 1}>
-                  <For each={relatedAbilities()}>
+                  {/* clones and signature items with the same effect: one row, each name jumps to its Pokemon */}
+                  <Show when={sameEffects().length}>
+                    <div class="dz-abil-card dz-same truncate rounded border border-sky-400/60 px-1.5 py-0.5 text-[11.5px] leading-snug tracking-tight">
+                      <span class="text-[11px] font-semibold text-sky-300">Same effect: </span>
+                      <For each={sameEffects()}>
+                        {(s, i) => (
+                          <>
+                            {i() ? <span class="text-white/50"> · </span> : null}
+                            <Show when={s.at() >= 0} fallback={<b title={s.title}>{s.name}</b>}>
+                              <button type="button" class="cursor-pointer font-bold hover:underline" title={s.title} onClick={() => virtualizer.scrollToIndex(s.at(), { align: "start" })}>{s.name}</button>
+                            </Show>
+                            {s.note ? <span class="text-[10.5px] text-white/70"> ({s.note})</span> : null}
+                          </>
+                        )}
+                      </For>
+                    </div>
+                  </Show>
+                  <For each={relatedAbilities().filter((r) => r.tag !== "Same effect")}>
                     {(r) => (
                       <button type="button" class="dz-abil-card cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-left text-[12px] leading-snug hover:bg-white/5"
                         title={abilityDescs()?.[r.name]}
@@ -1447,16 +1476,6 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                       </button>
                     )}
                   </For>
-                  {/* its signature items, under the name they use for it (Resilient -> Prism Armor) */}
-                  <Show when={(itemNamesFor(a).length || relatedAbilities().some((r) => r.tag === "Same effect")) && itemSectionAt() >= 0}>
-                    <button type="button" class="dz-abil-card cursor-pointer rounded border border-sky-400/60 px-2 py-1 text-left text-[12px] leading-snug hover:bg-white/5"
-                      onClick={() => virtualizer.scrollToIndex(itemSectionAt(), { align: "start" })}>
-                      <span class="text-[11px] font-semibold text-sky-300">Same effect: </span>
-                      <b class="text-[13px]">Signature items</b>
-                      <Show when={itemNamesFor(a).length}><span class="text-white/80"> - Some of them call it <b>{itemNamesFor(a).join(" / ")}</b>.</span></Show>
-                      <span class="text-[11px] font-semibold text-sky-300"> (Pokémon listed below)</span>
-                    </button>
-                  </Show>
                 </Show>
                 </>
               )}
