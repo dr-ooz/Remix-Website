@@ -142,7 +142,7 @@ def main(romfs, hexdir, dry, calc=None):
         pkhex_names(hexdir, dry, report)
         remix_forms(calc, hexdir, dry, report)
         remix_learnsets(calc, hexdir, dry, report)
-        sprites(calc, hexdir, dry, report)
+        sprites(calc, hexdir, dry, report, romfs)
         type_theme(calc, hexdir, dry, report)
     print("\n".join(report))
 
@@ -185,10 +185,11 @@ EXTRA_FORMS = {412: [(1, "Sand"), (2, "Snow")],  # Burmy cloaks (not separate ca
                652: [(0, "Normal"), (1, "Mega")], 655: [(0, "Normal"), (1, "Mega")], 689: [(0, "Normal"), (1, "Mega")], 691: [(0, "Normal"), (1, "Mega")], 780: [(0, "Normal"), (1, "Mega")],
                687: [(0, "Normal"), (1, "Mega")],                      # 2026-11-30 Mega Malamar
                545: [(0, "Normal"), (1, "Mega")],                      # 2026-11-30 Mega Scolipede
-               487: [(0, "Normal"), (1, "Giratina-Origin")]}           # 2026-11-30 Meltan slot: form 1 = Giratina Origin (boss)
+               487: [(0, "Normal"), (1, "Giratina-Origin")],           # 2026-11-30 Meltan slot: form 1 = Giratina Origin (boss)
+               351: [(4, "Sandy")], 381: [(1, "Castform-Sandy")]}      # Sandy Castform = Castform form 4, data in the Mega Latios slot
 
 # PKHeX-only species names (scrapped legend slots hosting new Remix species; the game text isn't renamed yet)
-PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Mewlong", 382: "Regiflow", 384: "Onix Pre-Evo", 487: "Meltan", 493: "Melmetal",
+PKHEX_NAMES = {36: "Cryptfable", 249: "Clefable", 250: "Mewlong", 382: "Regiflow", 384: "Pebblix", 487: "Meltan", 493: "Melmetal",
                808: "Meltan (#808)", 809: "Melmetal (#809)",
                352: "Kecleon"}  # 2026-12-06 Guzzleon left the Kecleon slot (now Necrozma form 2): put the old rename back  # names must be unique (PKHeX crashes otherwise); 808/809 are past the USUM dex
 # box sprites from the game minisprites (New Pokemon/<kit>/minisprite, used as drawn - the user draws them facing the PKHeX way)
@@ -202,7 +203,10 @@ GAME_ICON_SPRITES = {(99, 1): "Mega Kingler", (478, 1): "Mega Froslass", (149, 1
                      # 2026-12-06 Regiflow (the user's minisprites, file names differ from the kit name)
                      (382, 0): ("Regiflow", "RegiflowWaterMinisprite.png"), (711, 0): ("Regiflow", "RegiflowLavaMinisprite.png"),
                      (384, 1): ("Regiflow", "RegiflowMudMinisprite.png")}  # (Sandy Castform = battle-only Castform form 4: no RemixHex form, regular Castform keeps its own sprite)
-CALC_SPRITE_COPY = {(384, 0): "onix"}  # Onix pre-evo placeholder = Onix's sprite
+# slots nobody sees in RemixHex (donor stats, boss-only forms, other Unown): their stock sprite can stay
+UNUSED_SLOTS = {(25, n) for n in range(1, 8)} | {(150, 1), (382, 1), (383, 1), (487, 1), (658, 1)} | {(201, n) for n in range(28)}
+# Kamini: Cottonee's icon until its own is in the game (same as ICON_FORMS in sync_game_sprites.py)
+GAME_ICON_COPY = {(744, 1): (546, 0)}
 
 
 def pkhex_names(hexdir, dry, report):
@@ -234,7 +238,8 @@ def remix_forms(calc, hexdir, dry, report):
         raw = e["species"] + ("-" + form.replace(" ", "-") if form else "")
         name = ren.get(to_id(raw), raw)
         base = sp[num]
-        label = name[len(base) + 1:] if name.startswith(base + "-") else ("" if name == base else name)
+        plain = lambda t: "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+        label = name[len(base) + 1:] if name.startswith(base + "-") else ("" if plain(name) == plain(base) else name)
         if label:
             forms.setdefault(num, {})[n] = label
     for num, rows in EXTRA_FORMS.items():
@@ -388,7 +393,7 @@ def sprite_file(name):
 
 MALE_ONLY = [519, 520, 521, 667, 668]  # Pidove, Tranquill, Unfezant, Litleo, Pyroar
 
-EXTRA_SPRITES = {(19, 1): "geodude-steam", (201, 0): "unown-u", (201, 20): "unown-u"}
+EXTRA_SPRITES = {(19, 1): "geodude-steam", (351, 4): "castform-sandy", (381, 1): "castform-sandy", (201, 0): "unown-u", (201, 20): "unown-u"}
 VIVILLON = ["icy-snow", "polar", "tundra", "continental", "garden", "elegant", "", "modern", "marine", "archipelago",
             "high-plains", "sandstorm", "river", "monsoon", "savanna", "sun", "ocean", "jungle", "fancy", "poke-ball"]
 SILVALLY = ["", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass",
@@ -460,7 +465,7 @@ def box_scale(icon):
 ITEM_ICON_OVERRIDE = {}  # e.g. {154: 458} while an item's own icon isn't in the game yet
 
 
-def sprites(calc, hexdir, dry, report):
+def sprites(calc, hexdir, dry, report, romfs):
     from PIL import Image
     from sync_personal import FORM_MAP
     img = os.path.join(hexdir, "PKHeX.Drawing.PokeSprite", "Resources", "img")
@@ -469,7 +474,7 @@ def sprites(calc, hexdir, dry, report):
     ren = json.load(open(os.path.join(data, "species_renames.json"), encoding="utf-8")).get("rename", {})
     ren = {to_id(k): v for k, v in ren.items()}
     src = os.path.join(calc, "dist", "img", "pokesprite")
-    seen, done, missing = {}, 0, []
+    seen, done, missing, written = {}, 0, [], set()
     for e in dex:
         num, form = e["num"], e.get("form") or ""
         k = seen.get(num, 0)
@@ -486,6 +491,7 @@ def sprites(calc, hexdir, dry, report):
             missing.append(name)
             continue
         write_sprite(Image.open(f), num, n, img, dry)
+        written.add((num, n))
         done += 1
     # slots the calc has no entry for (Georupt Steam in the Alolan Rattata slot, Unown U, Vivillon/Silvally forms)
     silv = Image.open(os.path.join(src, "silvally.png")).convert("RGBA")
@@ -499,18 +505,42 @@ def sprites(calc, hexdir, dry, report):
         if num == 773:  # the recoloured Silvally sprites get the default Silvally's size
             icon = icon.crop(icon.getbbox()).resize(silv_size, Image.NEAREST)
         write_sprite(icon, num, n, img, dry)
+        written.add((num, n))
         done += 1
+    from sync_game_sprites import ICON_FORMS
+    site_names = {v: k for k, v in ICON_FORMS.items()}
     for (num, n), kit in GAME_ICON_SPRITES.items():
         kit, fname = kit if isinstance(kit, tuple) else (kit, kit + " minisprite.png")
         path = os.path.join(NP, kit, "minisprite", fname)
+        # the site's copy (cut from the game's own icon by sync_game_sprites.py) wins: it follows later icon edits.
+        # Clefable keeps its kit drawing: the site shows that one smaller.
+        site = os.path.join(src, site_names.get((num, n), "") + ".png")
+        if (num, n) != (249, 0) and os.path.exists(site):
+            path = site
         if not os.path.exists(path):
             missing.append(kit)
             continue
         write_sprite(Image.open(path).convert("RGBA"), num, n, img, dry)
+        written.add((num, n))
         done += 1
-    for (num, n), fname in CALC_SPRITE_COPY.items():
-        write_sprite(Image.open(os.path.join(src, fname + ".png")).convert("RGBA"), num, n, img, dry)
-        done += 1
+    # every other slot straight from the game's icon table (code.bin + a/0/6/2): Pokemon the site has no entry for
+    # (Pebblix, Dialga, Xerneas...), alternate forms, and Somnia (the site's file name rule drops "-Totem" = Vikavolt)
+    import sync_game_sprites as gs
+    icons = garc_files(os.path.join(romfs, "a", "0", "6", "2"))
+    code = open(os.path.join(romfs, "..", "ExtractedExeFS", ".code.bin"), "rb").read()
+    pers = garc_files(os.path.join(romfs, "a", "0", "1", "7"))[-1]
+    from_site = {k for k in written if k not in {(738, 1), (744, 1)}}
+    game = 0
+    for num in range(1, 808):
+        for n in range(max(1, pers[num * 0x54 + 0x20])):
+            if (num, n) in from_site or (num, n) in UNUSED_SLOTS:
+                continue
+            file = os.path.join(img, "Big Pokemon Sprites", "b_%d%s.png" % (num, "-%d" % n if n else ""))
+            if not os.path.exists(file) and (num, n) not in GAME_ICON_COPY:
+                continue  # forms PKHeX shows with the base sprite (Mothim, Scatterbug...)
+            write_sprite(gs.calc_sprite(icons[gs.icon_member(code, *GAME_ICON_COPY.get((num, n), (num, n)))]), num, n, img, dry)
+            game += 1
+    report.append("sprites straight from the game (not on the site): %d" % game)
     report.append("species sprites: %d written, %d without a calc sprite: %s" % (done, len(missing), ", ".join(missing[:40])))
     register_sprites(hexdir, dry, report)
     isrc, idone = os.path.join(calc, "dist", "img", "items"), 0
