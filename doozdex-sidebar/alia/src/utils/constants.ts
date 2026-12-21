@@ -192,8 +192,12 @@ export const STILL_SINGLE = (newEvoJson as unknown as { stillSingle: string[] })
 const SIG = (() => {
   const id = (n: string) => n.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
   const byMon: Record<string, string[]> = {};
-  const data = sigItemsJson as Record<string, { holders: string[]; abilities: string[] }>;
-  for (const [item, info] of Object.entries(data)) for (const h of info.holders) if (listed(item, h)) (byMon[id(h)] ??= []).push(item);
+  const data = sigItemsJson as unknown as Record<string, { holders: string[]; abilities: string[]; byHolder?: Record<string, string[]> }>;
+  const given: Record<string, Record<string, string[]>> = {}; // Pokemon -> item -> the abilities that item gives this Pokemon
+  for (const [item, info] of Object.entries(data)) for (const h of info.holders) if (listed(item, h)) {
+    (byMon[id(h)] ??= []).push(item);
+    (given[id(h)] ??= {})[item] = info.byHolder?.[h] ?? info.abilities;
+  }
   const signatureItems: Record<string, string> = {};
   const magicItems: Record<string, { abilities: string[] }> = {};
   for (const [mon, items] of Object.entries(byMon)) {
@@ -201,12 +205,10 @@ const SIG = (() => {
     signatureItems[mon] = name;
     magicItems[name] = { abilities: [...new Set(items.flatMap((i) => data[i]!.abilities))] };
   }
-  return { signatureItems, magicItems };
+  return { signatureItems, magicItems, given };
 })();
-// each signature item on its own -> the abilities it gives (a Pokemon with two items has both in magicItems)
-export const ITEM_ABILITIES: Record<string, string[]> = Object.fromEntries(
-  Object.entries(sigItemsJson as Record<string, { abilities: string[] }>).map(([k, v]) => [k, v.abilities]),
-);
+// what each signature item gives a Pokemon: id -> item -> abilities (Hard Stone gives only Torterra Headstrong, not every holder)
+export const ITEM_ABILITIES: Record<string, Record<string, string[]>> = SIG.given;
 
 export const DATASET_IDS: DatasetData[] = [
   {

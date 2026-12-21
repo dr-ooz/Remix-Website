@@ -624,8 +624,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           if (r.tag === "Clone") inClones = true;
         }
         if (inClones) continue; // listed in the clone's own section
-        const sigItem = datasetData?.signatureItems[id];
-        const sigAbilities = (sigItem && (p as any).baseSpecies !== "Castform" && datasetData?.magicItems[sigItem]?.abilities) || []; // (Castform only gets the longer weather from its rock)
+        const sigAbilities = Object.values(ITEM_ABILITIES[id] ?? {}).flat(); // only what its items give this Pokemon
         const granted = Object.values(grants[id] ?? {}).flat();
         const own = af.filter((a) => p.abilities.includes(a));
         const viaGrant = af.filter((a) => !own.includes(a) && sameAbility(a).some((x) => granted.includes(x)));
@@ -731,7 +730,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       for (const p of list) {
         const items = (datasetData?.signatureItems[nameToId(p.name)] ?? "").split(" / ").filter(Boolean);
         const missing = af.filter((a) => !p.abilities.includes(a)).flatMap(sameAbility);
-        const it = items.find((i) => (ITEM_ABILITIES[i] ?? []).some((a) => missing.includes(a))) ?? items[0] ?? "";
+        const it = items.find((i) => (ITEM_ABILITIES[nameToId(p.name)]?.[i] ?? []).some((a) => missing.includes(a))) ?? items[0] ?? "";
         if (!byItem.has(it)) byItem.set(it, []);
         byItem.get(it)!.push(p);
       }
@@ -900,9 +899,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       const info = itemInfo() ?? {};
       const mons = [...rows.filter((r) => r.type === "item").map((r) => (r as any).data as PokemonData), ...signatureItemMons];
       const groups = new Map<string, PokemonData[]>();
+      // with an ability picked too: a Pokemon that only has it thanks to one of its items shows under that item, not its others
+      const wanted = af.flatMap(sameAbility);
+      const gives = (p: PokemonData, it: string) => (ITEM_ABILITIES[nameToId(p.name)]?.[it] ?? []).some((a) => wanted.includes(a));
       mons.forEach((p) => {
-        for (const it of (datasetData?.signatureItems[nameToId(p.name)] ?? "").split(" / ")) {
+        const its = (datasetData?.signatureItems[nameToId(p.name)] ?? "").split(" / ");
+        const fromItem = !p.abilities.some((a) => wanted.includes(a)) && its.some((it) => gives(p, it));
+        for (const it of its) {
           if (!it || (ip && it !== ip)) continue;
+          if (fromItem && !gives(p, it)) continue;
           if (!groups.has(it)) groups.set(it, []);
           if (!groups.get(it)!.includes(p)) groups.get(it)!.push(p);
         }

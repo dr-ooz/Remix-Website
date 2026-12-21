@@ -51,7 +51,91 @@
   "abilities": [
    "Refraction",
    "Good Fortune"
-  ]
+  ],
+  "byHolder": {
+   "Latias": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Latias-Mega": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Latios": [
+    "Refraction"
+   ],
+   "Latios-Mega": [
+    "Refraction"
+   ],
+   "Minior": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Blaze": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Blue": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Draco": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Frost": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Green": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Indigo": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Orange": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Red": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Surge": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Tidal": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Twinkle": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Verdant": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Violet": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Minior-Yellow": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Swellow": [
+    "Refraction",
+    "Good Fortune"
+   ],
+   "Taillow": [
+    "Refraction",
+    "Good Fortune"
+   ]
+  }
  },
  "Sun Stone": {
   "holders": [
@@ -217,7 +301,31 @@
    "Strong Jaw",
    "Mold Breaker",
    "Battle Armor"
-  ]
+  ],
+  "byHolder": {
+   "Alibite": [
+    "Strong Jaw"
+   ],
+   "Granbull": [
+    "Strong Jaw",
+    "Mold Breaker"
+   ],
+   "Kingler": [
+    "Battle Armor"
+   ],
+   "Kingler-Mega": [
+    "Battle Armor"
+   ],
+   "Krabby": [
+    "Battle Armor"
+   ],
+   "Seviper": [
+    "Strong Jaw"
+   ],
+   "Snubbull": [
+    "Strong Jaw"
+   ]
+  }
  },
  "Shiny Scale": {
   "holders": [
@@ -279,7 +387,18 @@
   "abilities": [
    "Magic Guard",
    "Showstopper"
-  ]
+  ],
+  "byHolder": {
+   "Arcanine": [
+    "Showstopper"
+   ],
+   "Growlithe": [
+    "Showstopper"
+   ],
+   "Pikachu": [
+    "Magic Guard"
+   ]
+  }
  },
  "Soft Sand": {
   "holders": [
@@ -298,7 +417,14 @@
   ],
   "abilities": [
    "Headstrong"
-  ]
+  ],
+  "byHolder": {
+   "Onix": [],
+   "Regirock": [],
+   "Torterra": [
+    "Headstrong"
+   ]
+  }
  },
  "Miracle Seed": {
   "holders": [
@@ -331,7 +457,19 @@
    "Technician",
    "Inner Focus",
    "Berserk"
-  ]
+  ],
+  "byHolder": {
+   "Infernape": [
+    "Inner Focus",
+    "Berserk"
+   ],
+   "Mienfoo": [
+    "Technician"
+   ],
+   "Mienshao": [
+    "Technician"
+   ]
+  }
  },
  "Magnet": {
   "holders": [
@@ -400,7 +538,24 @@
    "Refraction",
    "Tangled Feet",
    "Tinted Lens"
-  ]
+  ],
+  "byHolder": {
+   "Bruxish": [
+    "Refraction"
+   ],
+   "Fomantis": [
+    "Tangled Feet",
+    "Tinted Lens"
+   ],
+   "Lurantis": [
+    "Tangled Feet",
+    "Tinted Lens"
+   ],
+   "Lurantis-Totem": [
+    "Tangled Feet",
+    "Tinted Lens"
+   ]
+  }
  },
  "Charcoal": {
   "holders": [
@@ -541,7 +696,19 @@
   ],
   "abilities": [
    "Ice Body"
-  ]
+  ],
+  "byHolder": {
+   "Castform-Snowy": [],
+   "Croconaw": [
+    "Ice Body"
+   ],
+   "Feraligatr": [
+    "Ice Body"
+   ],
+   "Totodile": [
+    "Ice Body"
+   ]
+  }
  },
  "Smooth Rock": {
   "holders": [
@@ -551,7 +718,16 @@
   ],
   "abilities": [
    "Headstrong"
-  ]
+  ],
+  "byHolder": {
+   "Castform-Sandy": [],
+   "Crustle": [
+    "Headstrong"
+   ],
+   "Dwebble": [
+    "Headstrong"
+   ]
+  }
  },
  "Heat Rock": {
   "holders": [
@@ -570,7 +746,14 @@
   "abilities": [
    "Headstrong",
    "Rain Dish"
-  ]
+  ],
+  "byHolder": {
+   "Castform-Rainy": [],
+   "Relicanth": [
+    "Headstrong",
+    "Rain Dish"
+   ]
+  }
  },
  "Rotten Egg": {
   "holders": [
@@ -717,7 +900,16 @@
   "abilities": [
    "Grassy Guard",
    "Analytic"
-  ]
+  ],
+  "byHolder": {
+   "Oranguru": [
+    "Grassy Guard",
+    "Analytic"
+   ],
+   "Shiftry": [
+    "Grassy Guard"
+   ]
+  }
  },
  "Wooden Log": {
   "holders": [
@@ -755,7 +947,15 @@
   "abilities": [
    "Fur Coat",
    "Justified"
-  ]
+  ],
+  "byHolder": {
+   "Liepard": [
+    "Fur Coat"
+   ],
+   "Machamp": [
+    "Justified"
+   ]
+  }
  },
  "Skull Fossil": {
   "holders": [
@@ -793,7 +993,18 @@
   "abilities": [
    "Mold Breaker",
    "Permafrost"
-  ]
+  ],
+  "byHolder": {
+   "Empoleon": [
+    "Permafrost"
+   ],
+   "Slaking": [
+    "Mold Breaker"
+   ],
+   "Tyrantrum": [
+    "Mold Breaker"
+   ]
+  }
  },
  "Armor Fossil": {
   "holders": [
@@ -857,7 +1068,15 @@
   ],
   "abilities": [
    "Iron Barbs"
-  ]
+  ],
+  "byHolder": {
+   "Beartic": [],
+   "Sandslash-Alola": [
+    "Iron Barbs"
+   ],
+   "Sneasel": [],
+   "Weavile": []
+  }
  },
  "Toxic Claw": {
   "holders": [
@@ -869,7 +1088,18 @@
   ],
   "abilities": [
    "Poisonous"
-  ]
+  ],
+  "byHolder": {
+   "Gligar": [
+    "Poisonous"
+   ],
+   "Gliscor": [
+    "Poisonous"
+   ],
+   "Sandslash": [],
+   "Scolipede": [],
+   "Scolipede-Mega": []
+  }
  },
  "Frosty Spoon": {
   "holders": [
