@@ -203,7 +203,7 @@ function remixShowAddedType(info, poke) {
 	var pill = info.find(".remix-type3");
 	var t1 = info.find(".type1").first(), t2 = info.find(".type2").first();
 	var label = t1.siblings("label").first();
-	if (!info.hasClass("has-type3")) info.data("typeEnd", t2.offset().left + t2.outerWidth());
+	if (!info.hasClass("has-type3")) info.data("typeEnd", t2.offset().left + t2.outerWidth() - info.offset().left); // from the panel's left edge
 	info.toggleClass("has-type3", !!add);
 	if (!add) { t1.add(t2).css("width", ""); label.css({ width: "", "margin-right": "" }); pill.hide(); return; }
 	if (!pill.length) {
@@ -214,7 +214,7 @@ function remixShowAddedType(info, poke) {
 		.html("<option>" + add + "</option>").show();
 	// Three pills: start right after the word "Type" and end where Type 2 normally ends.
 	label.css({ width: "auto", "margin-right": "4px" });
-	var start = t1.offset().left, end = info.data("typeEnd") || (t2.offset().left + t2.outerWidth());
+	var start = t1.offset().left, end = (info.data("typeEnd") && info.data("typeEnd") + info.offset().left) || (t2.offset().left + t2.outerWidth());
 	var gap = t2.offset().left - (t1.offset().left + t1.outerWidth());
 	var w = Math.floor((end - start - 2 * gap) / 3);
 	t1.add(t2).add(pill).css("width", w + "px");

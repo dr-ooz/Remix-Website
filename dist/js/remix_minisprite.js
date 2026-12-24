@@ -80,13 +80,17 @@ function remixMiniBox(img) {
 // Main sprite: same size (3x) for every Pokemon, feet on one baseline, centred in a fixed area.
 // The area (right of the Type / Nature / Level boxes, left of the type chart, Type row down to the
 // stat table) is measured once and again only when the window is resized, so switching Pokemon
-// never re-measures or shifts anything. A sprite only shrinks (2.5x, 2x) if its visible pixels
+// never re-measures or shifts anything. It is kept relative to the panel's top block, not the page:
+// anything above that changes height (long result text, the imported sets row) moves the panel. A sprite only shrinks (2.5x, 2x) if its visible pixels
 // wouldn't fit that area; the see-through edges may overlap other things (it ignores clicks).
 var REMIX_MINI_SCALES = [3, 2.5, 2];
 function remixMiniArea(pokeObj) {
-	var area = pokeObj.data("remixMiniArea");
-	if (area) return area;
 	var head = pokeObj.find(".info-group.top").first();
+	var area = pokeObj.data("remixMiniArea");
+	if (area && head.length) {
+		var o = head.offset();
+		return { L: area.L + o.left, R: area.R + o.left, T: area.T + o.top, B: area.B + o.top };
+	}
 	var nature = pokeObj.find(".nature").first(), level = pokeObj.find(".level").first();
 	var chart = pokeObj.find(".type-chart .tc-grid");
 	var stats = pokeObj.find("table").filter(":visible").first();
@@ -95,11 +99,12 @@ function remixMiniArea(pokeObj) {
 	var left = Math.max(nature.offset().left + nature.outerWidth(), level.offset().left + level.outerWidth());
 	// types: use where Type 2 normally ends (with three types they're squeezed into the same space)
 	var t2 = pokeObj.find(".type2").first();
-	var typeEnd = pokeObj.data("typeEnd") || (t2.is(":visible") ? t2.offset().left + t2.outerWidth() : 0);
+	var typeEnd = (pokeObj.data("typeEnd") && pokeObj.data("typeEnd") + pokeObj.offset().left) || (t2.is(":visible") ? t2.offset().left + t2.outerWidth() : 0);
 	left = Math.max(left, typeEnd) + pad;
 	var right = (chart.is(":visible") ? chart.offset().left : head.offset().left + head.outerWidth()) - pad;
 	area = { L: left, R: right, T: head.offset().top + 2, B: stats.offset().top - 2 };
-	pokeObj.data("remixMiniArea", area);
+	var at = head.offset();
+	pokeObj.data("remixMiniArea", { L: area.L - at.left, R: area.R - at.left, T: area.T - at.top, B: area.B - at.top });
 	return area;
 }
 function remixFitMini(pokeObj) {
