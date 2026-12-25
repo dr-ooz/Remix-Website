@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" />
     <link type="text/css" rel="stylesheet" href="./css/main.css?f7969d7c" />
-    <link type="text/css" rel="stylesheet" href="./css/remix_gallery.css?b25e9330" />
+    <link type="text/css" rel="stylesheet" href="./css/remix_gallery.css?9f341e32" />
 </head>
 
 <body>
@@ -34,19 +34,21 @@
     <div class="ga-bar">
         <span id="ga-modes" role="group" aria-label="View"></span>
         <input id="ga-q" type="search" placeholder="Find a Pokémon" aria-label="Find a Pokémon">
-        <button id="ga-shiny" type="button" aria-pressed="false">Shiny art</button>
+        <button id="ga-shiny" type="button" aria-pressed="false">Make all shiny</button>
         <span class="ga-zoom"><button id="ga-out" type="button" aria-label="Zoom out">−</button><input id="ga-zoom" type="range" min="0" max="100" step="any" aria-label="Zoom"><button id="ga-in" type="button" aria-label="Zoom in">+</button></span>
         <button id="ga-all" type="button">See everything</button>
         <button id="ga-every" type="button" hidden>Open all</button>
         <span id="ga-msg" role="status"></span>
     </div>
+    <div id="ga-sub"><span id="ga-show" role="group" aria-label="What every bar shows" hidden></span><p id="ga-about"></p></div>
     <div id="ga-map"></div>
     <div id="ga-list" hidden></div>
     <div id="ga-old" hidden></div>
 </main>
 <dialog id="ga-view" aria-labelledby="ga-title"></dialog>
+<dialog id="ga-big" aria-labelledby="ga-bigname"><div class="ga-top"><h2 id="ga-bigname"></h2></div><div class="ga-bigstage"></div><p>Scroll or pinch to zoom, drag to move around.</p></dialog>
 
 <script src="./js/remix_ditto.js?d4dba4ec"></script>
-<script src="./js/remix_gallery.js?a3df8317"></script>
+<script src="./js/remix_gallery.js?3b467446"></script>
 </body>
 </html>
