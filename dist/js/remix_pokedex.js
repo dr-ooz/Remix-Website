@@ -231,6 +231,7 @@
 		var slug = name.toLowerCase().normalize("NFD").replace(/[^a-z0-9 -]/g, "").replace(/ +/g, "-"), i = id(name);
 		var urls = ["https://img.pokemondb.net/artwork/vector/large/" + slug + ".png", "https://img.pokemondb.net/artwork/vector/" + slug + ".png", "./doozdex-sidebar/calcsprites/" + i + ".png"];
 		if (REMIX_ART.indexOf(i) >= 0) urls.unshift("./img/art/" + i + ".webp");
+		else if (typeof REMIX_DREAM !== "undefined" && REMIX_DREAM[i]) urls.unshift("./img/art/dream/" + REMIX_DREAM[i][0] + "-" + REMIX_DREAM[i][1] + ".webp");
 		return "<img class='pd-art' src='" + urls[0] + "' data-fb='" + urls.slice(1).join("|") + "' alt='" + esc(name) + "'>";
 	}
 	document.addEventListener("error", function (e) {
@@ -435,16 +436,39 @@
 		return f;
 	}
 
+	// ---- banners of the families without a window yet ----
+	// Every family of the sidebar's order (remix_dex_families.js) that isn't written yet gets a banner that opens to "Not revealed yet!", in the
+	// dev view too. They are only drawn, never saved. While editing only the real windows show, in their own order.
+	function todo() {
+		var have = {}, out = [];
+		doc.families.forEach(function (f) { f.mons.forEach(function (n) { have[id(n)] = 1; }); });
+		(window.REMIX_DEX_FAMILIES || []).forEach(function (x, i) {
+			var left = x[1].filter(function (n) { return raw(n) && !have[id(n)]; }); if (!left.length) return;
+			// forms (Silvally-Fire, Rotom-Wash...) go under their Pokémon; Megas keep their minisprite
+			var bases = left.filter(function (n) { var b = n.split("-")[0]; return n === b || left.indexOf(b) < 0; });
+			var minis = left.filter(function (n) { return bases.indexOf(n) >= 0 || /-Mega/.test(n); });
+			out.push({id: "todo-" + id(left[0]), stub: 1, at: i, mons: left, minis: minis, title: x[0] && left.length === x[1].length ? x[0] : bases.map(function (n) { return n.replace(/^(.+)-Alola$/, "Alolan $1").replace(/-(?!o\b)/g, " "); }).join(" - ")});
+		});
+		return out;
+	}
+	var stubs = [];
+	function shown() {
+		stubs = editing ? [] : todo(); if (!stubs.length) return doc.families;
+		var pos = {}; REMIX_DEX_FAMILIES.forEach(function (x, i) { x[1].forEach(function (n) { pos[id(n)] = i; }); });
+		var at = function (f) { return f.stub ? f.at : pos[id(f.mons[f.mons.length - 1])] == null ? 1e4 : pos[id(f.mons[f.mons.length - 1])]; };
+		return doc.families.concat(stubs).map(function (f, i) { return [at(f), i, f]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+	}
+
 	// ---- drawing ----
 	function famTypes(f) { var t = []; f.mons.forEach(function (n) { var p = mon(n); if (p) p.types.forEach(function (x) { if (t.indexOf(x) < 0) t.push(x); }); }); return t.length ? t : ["Normal"]; }
 	function shade(hex) { return remixMixHex(hex, "#000000", 0.55); }
-	function lockState(f) { return !PUB ? "" : f.mons.every(function (n) { return RemixView.secret(n); }) ? "secret" : f.mons.some(function (n) { return RemixView.masked(n); }) ? "masked" : ""; }
+	function lockState(f) { return !PUB ? (f.stub ? "masked" : "") : f.stub && !f.mons.every(function (n) { return RemixView.secret(n); }) ? "masked" : f.mons.every(function (n) { return RemixView.secret(n); }) ? "secret" : f.mons.some(function (n) { return RemixView.masked(n); }) ? "masked" : ""; }
 	function headHtml(f) {
 		var lk = lockState(f), t = lk === "secret" ? ["Normal"] : famTypes(f), g = t.length > 1 ? t : [t[0], t[0]], mine = editing && cur === f.id;
 		var btn = function (act, label, tip) { return "<button type='button' class='mg-btn' data-act='" + act + "' title='" + tip + "'>" + label + "</button>"; };
 		var name = mine ? "<input class='pd-title-in' value=\"" + esc(f.title) + "\" title='The name of this window'>" : "<span class='pd-title'>" + (lk === "secret" ? "???" : esc(f.title)) + "</span>";
-		return "<div class='pd-head' data-fam='" + f.id + "' style='background:linear-gradient(90deg," + g.map(function (x) { return shade(T[x]); }).join(",") + ");border-color:" + T[t[0]] + "'>" +
-			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : f.mons.map(function (n) { return sprite(n, 1.7); }).join("")) + "</span>" + name +
+		return "<div class='pd-head" + (f.stub ? " pd-stub" : "") + "' data-fam='" + f.id + "' style='background:linear-gradient(90deg," + g.map(function (x) { return shade(T[x]); }).join(",") + ");border-color:" + T[t[0]] + "'>" +
+			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : (f.minis || f.mons).map(function (n) { return sprite(n, 1.7); }).join("")) + "</span>" + name +
 			"<span class='pd-tools'>" + (mine ? btn("up", "▲", "Move this window up") + btn("down", "▼", "Move this window down") + btn("remove", "🗑 Remove", "Remove this window") : editing ? btn("pick", "✏️ Edit this one", "Edit this window") : "") + "</span></div>";
 	}
 	function cellStyle(c, f, i, x) {
@@ -485,8 +509,9 @@
 		allLabel();
 	}
 	function render() {
-		$("#pd-list").innerHTML = doc.families.map(function (f) { return "<div id='fam-" + f.id + "'></div>"; }).join("");
-		doc.families.forEach(drawFam);
+		var list = shown();
+		$("#pd-list").innerHTML = list.map(function (f) { return "<div id='fam-" + f.id + "'></div>"; }).join("");
+		list.forEach(drawFam);
 		var all = doc.families.every(function (f) { return open[f.id]; });
 		$("#pd-top").innerHTML = "<h1 class='pd-h1'>Pokémon Changes</h1><div class='pd-hint'>Hover over abilities and moves to see exactly what they do. Click them to see even more detail.</div><button type='button' class='mg-btn pd-all' data-act='all'>" + (all ? "Close all" : "Open all") + "</button>";
 		$("#pd-add").innerHTML = editing ? "<div class='pd-addbox'><b>New window</b><input placeholder='Pokémon, separated by commas'><button type='button' class='mg-btn' data-act='add'>＋ Add</button><span class='pd-adderr'></span></div>" : "";
@@ -518,11 +543,11 @@
 		});
 	}
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (doc) doc.families.forEach(function (f) { if (open[f.id] && box(f) && !(editor && editor.on)) snug(f, box(f)); }); });
-	function famById(i) { return doc.families.filter(function (f) { return f.id === i; })[0]; }
+	function famById(i) { return doc.families.concat(stubs).filter(function (f) { return f.id === i; })[0]; }
 	function curFam() { return famById(cur) || doc.families[0]; }
 
 	// ---- links ----
-	function famOf(name) { var i = id(name); return doc.families.filter(function (f) { return f.mons.some(function (n) { return id(n) === i; }); })[0]; }
+	function famOf(name) { var i = id(name); return doc.families.concat(stubs).filter(function (f) { return f.mons.some(function (n) { return id(n) === i; }); })[0]; }
 	function jump(name) {
 		var f = doc && famOf(name); if (!f) return false;
 		if (!open[f.id]) { open[f.id] = 1; toggled(f); }
@@ -724,7 +749,7 @@
 		if (act === "all") {
 			var any = doc.families.some(function (x) { return !open[x.id]; });
 			open = {}; if (any) doc.families.forEach(function (x) { open[x.id] = 1; }); else if (editing && cur) open[cur] = 1;
-			doc.families.forEach(toggled);
+			doc.families.concat(stubs).forEach(toggled);
 		}
 		else if (act === "edit" || act === "preview") setEdit(act === "edit");
 		else if (act === "pick") setCur(f);

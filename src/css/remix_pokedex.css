@@ -135,3 +135,8 @@ table.mg.pd .rse-colgrip { right: -3px; width: 6px; }
 table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 #rse-selbox.rse-head-y .rse-edge:not(.rse-edge-b), #rse-selbox.rse-head-x .rse-edge:not(.rse-edge-r) { display: none; }
 #rse-selbox.rse-head-y .rse-edge-b { width: 90px; } #rse-selbox.rse-head-x .rse-edge-r { height: 90px; }
+
+/* banners of the families that aren't written yet: slimmer, and long families wrap */
+.pd-stub { flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
+.pd-stub .pd-minis { flex-wrap: wrap; justify-content: center; }
+.pd-stub .pd-title { text-align: center; font-size: clamp(17px, 2.2vw, 28px); }

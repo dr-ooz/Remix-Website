@@ -1,0 +1,78 @@
+"""Original artworks to choose from: src/img/art/dream/<id>-<number>.webp + src/js/remix_dream_art.js
+
+Reads "Showcases/Dream art versions": board2.json (Pokemon that still use original art, with their versions) and picks.json
+(Dooz's defaults, and versions that are never offered). Best source first: "his own versions (always win)/<id>-<number>.png" (his recolors), "full size" (saved by hand),
+"pokemon db" (getdb.py, when it is the same drawing), the 240 px copy from the saved pages.
+A Pokemon with its own art in img/art never gets versions. Usage: python tools/build_dream_art.py
+"""
+import io, json, os, re, subprocess
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+DREAM = os.path.join(ROOT, "..", "..", "Showcases", "Dream art versions")
+OUT = os.path.join(ROOT, "src", "img", "art", "dream")
+toid = lambda s: re.sub(r"[^a-z0-9]", "", s.lower().replace("é", "e"))
+# board name -> calc species, where they differ; Aegislash shows its Blade drawing in every form
+ALSO = {"Aegislash": ["Aegislash-Blade", "Aegislash-Shield", "Aegislash-Both"]}
+
+
+def save(job):
+    im = Image.open(job[0]).convert("RGBA")
+    im = im.crop(im.getbbox())
+    if im.height > 300: im = im.resize((round(im.width * 300 / im.height), 300), Image.LANCZOS)
+    im.save(job[1], "WEBP", quality=88, method=4)
+
+
+def main():
+    js = "const g=require('./calc/dist/index.js').Generations.get(7);console.log(JSON.stringify([...g.species].map(s=>s.name)))"
+    ids = {toid(n) for n in json.loads(subprocess.check_output(["node", "-e", js], cwd=ROOT))}
+    own = {f[:-5] for f in os.listdir(os.path.join(ROOT, "src", "img", "art")) if f.endswith(".webp")}
+    board = json.load(io.open(os.path.join(DREAM, "board2.json"), encoding="utf-8"))
+    picks = json.load(io.open(os.path.join(DREAM, "picks.json"), encoding="utf-8"))
+    gone, default = picks["off the website"], picks["default"]
+    # Aegislash is always the drawing Blade number 2, without other options
+    board = [[i, "Aegislash", [v for v in vs if v[0] == 2]] if n == "Aegislash-Blade" else [i, n, vs] for i, n, vs in board if n not in ("Aegislash", "Raichu", "Muk")]
+    default["Aegislash"] = 2
+    twin = {tuple(x.split(" = ")[0].rsplit(" ", 1)): int(x.split(" = ")[1]) for x in picks["nearly the same, left out by Claude"]}
+    match = os.path.join(DREAM, "dbmatch.json")
+    match = json.load(io.open(match, encoding="utf-8")) if os.path.exists(match) else {}
+    os.makedirs(OUT, exist_ok=True)
+    data, notes, keep, jobs = {}, [], set(), []
+    # every saved page's folder, listed once: (folder, name without ending) -> file
+    files = {(d, os.path.splitext(f)[0]): f for d in os.listdir(DREAM) if d.endswith("_files") for f in os.listdir(os.path.join(DREAM, d))}
+    full = {toid(f[:-4]): f for f in os.listdir(os.path.join(DREAM, "full size")) if f.endswith(".png")}
+    for _, name, versions in board:
+        sid = toid(name)
+        targets = [t for t in [sid] + [toid(x) for x in ALSO.get(name, [])] if t in ids and t not in own]
+        if not targets or name not in default: notes.append((name, "own art" if sid in own else "no pick" if name not in default else "not in the calc")); continue
+        have = []
+        for n, small in versions:
+            if n in gone.get(name, []): continue
+            folder, base = os.path.split(small)
+            stem = re.sub(r"^\d+px-", "", os.path.splitext(base)[0])
+            big = files.get((folder, "240px-" + stem)) or files.get((folder, "180px-" + stem)); best = full.get(toid(re.sub(r"_[A-Za-z0-9]{4}$", "", stem)))
+            dbname = "Aegislash-Blade" if name == "Aegislash" else name
+            m = match.get(dbname)
+            db = os.path.join(DREAM, "pokemon db", re.sub(r"[^\w% -]", "", dbname) + ".png") if m and m["best"][0][0] < 12 and m["best"][0][1] == n else ""
+            his = os.path.join(DREAM, "his own versions (always win)", "%s-%d.png" % (sid, n))
+            big = big or db
+            if not big and not best: notes.append((name, n, "only a small copy"))
+            src = his if os.path.exists(his) else os.path.join(DREAM, "full size", best) if best else db or os.path.join(DREAM, folder, big or base)
+            jobs.append((src, os.path.join(OUT, "%s-%d.webp" % (sid, n))))
+            keep.add("%s-%d.webp" % (sid, n)); have.append(n)
+        pick = default[name] if default[name] in have else twin.get((name, str(default[name])))  # the same drawing under another number
+        if pick not in have: notes.append((name, "default missing", default[name], have)); continue
+        for t in targets: data[t] = [sid, pick] + [n for n in have if n != pick]
+    with ThreadPoolExecutor(4) as pool: list(pool.map(save, jobs))
+    for f in os.listdir(OUT):
+        if f not in keep: os.remove(os.path.join(OUT, f))
+    with io.open(os.path.join(ROOT, "src", "js", "remix_dream_art.js"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("// GENERATED by tools/build_dream_art.py - original artworks in img/art/dream/<file>-<number>.webp\n"
+                "// species id: [file, default number, other numbers...]. The others are only offered in the Player Team Layout.\n"
+                "var REMIX_DREAM = " + json.dumps(data, separators=(",", ":")) + ";\n")
+    print(len(data), "Pokemon,", len(keep), "drawings,", sum(os.path.getsize(os.path.join(OUT, f)) for f in keep) // 1024, "KB")
+    for n in notes: print(*n)
+
+
+if __name__ == "__main__": main()

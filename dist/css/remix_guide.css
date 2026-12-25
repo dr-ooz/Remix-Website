@@ -199,6 +199,8 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 .pl-artreset { right: 42px; }
 .bg-artbox:hover .pl-artswap, .bg-artbox:hover .pl-artreset { opacity: 1; }
 .pl-artswap:hover, .pl-artreset:hover { background: #3a2f55; }
+.pl-arthint { font-size: 15px; text-align: center; opacity: .9; }
+.pl-arthint-btn { display: inline-block; width: 24px; height: 24px; line-height: 20px; border-radius: 6px; border: 2px solid #8a5ab8; background: rgba(34, 29, 42, 0.92); color: #c9a6ef; vertical-align: middle; }
 .pl-bottom-row { display: flex; gap: 10px; justify-content: center; }
 .pl-bottom .pl-saveimg { width: auto; font-size: 16px; font-weight: bold; padding: 8px 20px; border-radius: 8px; cursor: pointer; }
 /* Mega checkbox on the Player layouts without an item cell: in the art's bottom corner */

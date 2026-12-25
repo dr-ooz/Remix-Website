@@ -1,0 +1,446 @@
+// Art gallery (gallery.html): one cell per family in Pokédex order, packed into rows at any zoom. A cell opens its before and after panels.
+// Data and pictures come from ArtCollage/site_gallery.py (src/gallery/gallery.json, cells/, panels/).
+//  - A panel is a base picture (logos, types) with see-through layers on top: og and dooz, each normal or shiny.
+//  - gallery.html#mon=Dhelmise opens that Pokémon's cell.
+(function () {
+	var map = document.getElementById("ga-map"), view = document.getElementById("ga-view"), msg = document.getElementById("ga-msg");
+	// Public view: every before and after is open; a showcase only shows once its set is marked "done" (ArtCollage/showcases done.txt).
+	// The unfinished showcase pictures aren't on the public site at all (.gitignore).
+	var PUB = !window.RemixView || RemixView.pub;
+	function finished(set) { return !!(set && set.w && (!PUB || set.done)); }
+	var DIR = "./gallery/", data, shiny = false, now = null;
+	var STAR = "M10 3.5c.9 6.6 2.9 8.6 9.5 9.5-6.6.9-8.6 2.9-9.5 9.5-.9-6.6-2.9-8.6-9.5-9.5 6.6-.9 8.6-2.9 9.5-9.5zM19 .5c.4 3.2 1.3 4.1 4.5 4.5-3.2.4-4.1 1.3-4.5 4.5-.4-3.2-1.3-4.1-4.5-4.5 3.2-.4 4.1-1.3 4.5-4.5z";
+	var KINDS = [["G", "In-game"], ["D", "Doozdex art"]];
+	function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+	function sparkle() { return "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='" + STAR + "'/></svg>"; }
+	function button(text, cls, fn) { var b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; }
+	function press(b, on) { b.setAttribute("aria-pressed", on ? "true" : "false"); }
+	function plain(s) { return String(s).normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+	function layer(set, kind, name, ver) { return DIR + "panels/" + set.i + "-" + kind.toLowerCase() + "-" + name + ".webp?" + ver; }
+
+	function paint(cell) {
+		cell.f.a.forEach(function (a, i) {
+			var u = DIR + "cells/" + encodeURIComponent(shiny && a.s ? a.s : a.f), im = cell.pics[i];
+			if (im.getAttribute("src") !== u) im.src = u;
+		});
+		cell.pills.forEach(function (i, k) { if (!i.getAttribute("src")) i.src = DIR + "cells/" + cell.f.t[k][0]; });
+	}
+	var seen = new IntersectionObserver(function (list) {
+		list.forEach(function (e) { e.target.near = e.isIntersecting; if (e.isIntersecting) paint(e.target); });
+	}, {rootMargin: "600px"});
+
+	// ---- the cells ----
+	// Sizes in the data are the units of the big picture (a cell is about 900 high, a title 72). `scale` = pixels per unit.
+	var STRIP = 142, GAP = 34, H = 900, K = "remixGalleryZoom", cells = [], scale = 0, single = false;
+	var pen = document.createElement("canvas").getContext("2d");
+	function wide(text, px) { pen.font = "bold 100px Comfortaa, Arial, sans-serif"; return pen.measureText(text).width * px / 100; }
+	// the font sits high in its line: twice the distance between the middle of the capitals and the middle of the line
+	var lift = 0;
+	function centre() { pen.font = "bold 100px Comfortaa, Arial, sans-serif"; var m = pen.measureText("H"); lift = Math.max(0, m.actualBoundingBoxAscent - m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) / 100; }
+	function pct(n) { return n * 100 + "%"; }
+	var GROUPS = ["Doozian Forms", "Mega Doozian Forms", "Design Tweaks", "New Pokémon & Evolutions"], heads = []; // f.k in the data
+	function heading(g) { var h = el("h2", "ga-group ga-group" + g); h.appendChild(el("span", "", GROUPS[g])); return h; }
+	function build() {
+		GROUPS.forEach(function (t, g) { heads.push(map.appendChild(heading(g))); });
+		data.cells.forEach(function (f) {
+			var b = button(null, "ga-cell", function () { show(f); }), t = el("span", "ga-name"), art = el("span", "ga-art"), at = 0;
+			b.group = f.group = f.k; b.f = f; b.title = f.n + (f.sub ? " " + f.sub : ""); b.setAttribute("aria-label", b.title);
+			// the new Pokémon of a group are gold
+			(f.g || []).forEach(function (g) {
+				for (var i; (i = f.n.indexOf(g, at)) >= 0; at = i + g.length) { t.appendChild(document.createTextNode(f.n.slice(at, i))); t.appendChild(el("span", "ga-new", g)); }
+			});
+			t.appendChild(document.createTextNode(f.n.slice(at)));
+			if (f.sub) t.appendChild(el("small", "", " " + f.sub));
+			function pic(p, cls) {
+				var i = el("img", cls); i.alt = "";
+				i.style.cssText = "left:" + pct(p[0] / f.w) + ";top:" + pct((p[1] - STRIP) / (f.h - STRIP)) + ";width:" + pct(p[2] / f.w) + ";height:" + pct(p[3] / (f.h - STRIP));
+				art.appendChild(i); return i;
+			}
+			(f.half || []).forEach(function (x) { var line = el("i", "ga-half"); line.style.left = pct(x); art.appendChild(line); });
+			b.pics = f.a.map(function (a) { return pic(a.p, a.wip ? "ga-wip" : ""); });
+			b.pills = f.t.map(function (p) { return pic(p.slice(1)); });
+			var mark = el("span", "ga-mark"); mark.innerHTML = sparkle(); b.appendChild(mark); // only seen while the shiny art is on
+			b.mark = mark; b.head = t; b.art = art; b.appendChild(t); b.appendChild(art);
+			map.appendChild(b); cells.push(b); seen.observe(b);
+		});
+	}
+	// a title that wouldn't fit makes its cell a little wider
+	function measure() { centre(); cells.forEach(function (b) { b.long = wide(b.f.n, 1) + (b.f.sub ? wide(" " + b.f.sub, .66) : 0); b.need = Math.max(b.f.w, b.long * 56 + 60); b.unit = b.need * H / b.f.h; }); }
+
+	// Packs the cells into rows without changing their order. Every row keeps (nearly) the same size at any zoom: a row that isn't
+	// full gets wider cells instead of bigger drawings. A few sizes close to the wanted one are tried, the one with the fullest rows wins.
+	var GROW = 1.05, SHRINK = .95;
+	function pack() {
+		var W = map.clientWidth, list = cells.filter(function (b) { return !b.hidden; }), n = list.length, tall = Math.max(260, innerHeight * .86), want = scale, top = null;
+		if (!W || !n) { map.style.height = "0"; return; }
+		// every group has its own heading
+		var sets = GROUPS.map(function (t, g) { return g; }).map(function (g) { return list.filter(function (b) { return b.group === g; }); }), y = 0;
+		(single || want <= low() * 1.02 ? [1] : [.92, .96, 1, 1.04, 1.08]).forEach(function (k) {
+			var r = sets.map(function (l) { return l.length ? rowsAt(want * k, W, l, l.length) : null; }), cost = r.reduce(function (a, q) { return a + (q ? q.cost : 0); }, 0);
+			if (!top || cost < top.cost) top = {r: r, cost: cost};
+		});
+		sets.forEach(function (l, g) {
+			heads[g].hidden = !l.length; if (!l.length) return;
+			if (y) y += 26;
+			heads[g].style.top = y + "px"; y += heads[g].offsetHeight + 10;
+			y = place(top.r[g].rows, top.r[g].scale, W, l, tall, y);
+		});
+		map.style.height = y + "px";
+	}
+	function rowsAt(scale, W, list, n) {
+		var best = [0], from = [0], i, j, rows = [];
+		for (i = 1; i <= n; i++) {
+			best[i] = Infinity;
+			for (j = i - 1; j >= 0; j--) {
+				var w = 0, k; for (k = j; k < i; k++) w += list[k].unit;
+				var fill = (W / scale - GAP * (i - j - 1)) / w, one = i - j === 1;
+				if (!one && (single || fill < SHRINK)) break;
+				var off = fill > GROW ? fill / GROW - 1 : 0, cost = i === n ? 0 : off * off;
+				if (best[j] + cost < best[i]) { best[i] = best[j] + cost; from[i] = j; }
+			}
+		}
+		for (i = n; i > 0; i = from[i]) rows.unshift([from[i], i]);
+		return {rows: rows, scale: scale, cost: best[n] / rows.length};
+	}
+	function place(rows, scale, W, list, tall, y) {
+		var gap = Math.max(4, GAP * scale);
+		rows.forEach(function (r, q) {
+			var row = list.slice(r[0], r[1]), w = 0, h = H;
+			row.forEach(function (b) { w += b.unit; });
+			var z = (W - gap * (row.length - 1)) / w, cap = Math.min(tall / h, scale * (q === rows.length - 1 ? 1 : GROW)), s = Math.min(z, Math.max(cap, 0.01));
+			var spare = (W - gap * (row.length - 1) - w * s) / row.length, x = 0;
+			if (q === rows.length - 1 || single) { x = spare * row.length / 2; spare = 0; } // the last row stays in the middle instead of stretching
+			row.forEach(function (b) {
+				var cw = b.unit * s + spare, f = b.f, g = s * H / f.h, px = Math.min(72 * s, (cw - 14) / b.long);
+				b.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + cw + "px;height:" + h * s + "px";
+				b.head.style.cssText = "height:" + STRIP * g + "px;font-size:" + px + "px;padding-top:" + lift * px + "px";
+				b.art.style.cssText = "width:" + f.w * g + "px;height:" + (f.h - STRIP) * g + "px";
+				b.mark.style.cssText = "left:" + 22 * g + "px;top:" + (STRIP + 24) * g + "px;width:" + Math.max(12, 105 * g) + "px";
+				x += cw + gap;
+			});
+			y += h * s + gap;
+		});
+		return y;
+	}
+	// zoom: the slider runs from the whole picture (as wide as the page) to one cell per screen; what you look at stays in place
+	var slider = document.getElementById("ga-zoom");
+	function low() { return map.clientWidth / 14740; }
+	function high() { return Math.max(low() * 1.5, innerHeight * .86 / 900); }
+	function toSlider(s) { return Math.log(s / low()) / Math.log(high() / low()) * 100; }
+	function zoom(s, y, keep) {
+		y = y == null ? innerHeight / 2 : y;
+		var hold = null, top = 0, gone = 1e9;
+		cells.forEach(function (b) { if (b.hidden) return; var r = b.getBoundingClientRect(), d = Math.max(r.top - y, y - r.bottom, 0); if (d < gone) { gone = d; hold = b; top = r.top - y; } });
+		scale = Math.min(high(), Math.max(low(), s)); single = scale >= high() * .97; slider.value = toSlider(scale);
+		pack();
+		if (hold && scrollY > 0) scrollBy(0, hold.getBoundingClientRect().top - y - (scale > low() * 3 ? Math.min(0, top) : top));
+		if (!keep) try { localStorage.setItem(K, scale / Math.sqrt(map.clientWidth)); } catch (e) {}
+	}
+	// at first the names and types are readable: a title is 15 pixels high
+	function start() { var s = 0; try { s = +localStorage.getItem(K) * Math.sqrt(map.clientWidth); } catch (e) {} return s || Math.max(.21, low() * 1.6); }
+	slider.oninput = function () { zoom(low() * Math.pow(high() / low(), slider.value / 100)); };
+	document.getElementById("ga-all").onclick = function () { zoom(low()); };
+	document.getElementById("ga-out").onclick = function () { zoom(scale / 1.25); };
+	document.getElementById("ga-in").onclick = function () { zoom(scale * 1.25); };
+	map.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); zoom(scale * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 300), e.clientY); }, {passive: false});
+	var width = 0, later = 0;
+	window.addEventListener("resize", function () { clearTimeout(later); later = setTimeout(function () { if (data && !view2 && map.clientWidth !== width) { width = map.clientWidth; zoom(start(), null, true); } }, 120); });
+
+	// one before and after panel with a shiny switch beside every logo
+	function panel(set, name, kind, label, gleam) {
+		var shiny1 = gleam == null ? shiny : gleam;
+		var p = set.p[kind], fig = el("figure"), box = el("div", "ga-panel"), on = [shiny1 && !!p.n[1], shiny1 && !!p.o[1]], imgs = [], stars = [];
+		function src(i) { var v = i ? p.o : p.n; return layer(set, kind, (i ? "og" : "dooz") + (on[i] ? "-shiny" : ""), v[on[i] ? 1 : 0]); }
+		var base = el("img"); base.alt = ""; if (gleam != null) base.loading = "lazy"; base.src = layer(set, kind, "base", p.b); box.appendChild(base);
+		[0, 1].forEach(function (i) {
+			var im = el("img"); im.alt = (i ? "Original " : "Remix ") + name + ", " + label; if (gleam != null) im.loading = "lazy"; im.src = src(i); imgs[i] = im; box.appendChild(im);
+		});
+		p.m.forEach(function (m) {
+			var i = m[0];
+			if (!(i ? p.o : p.n)[1]) return; // no shiny picture of this side yet
+			var b = button(null, "ga-star", function () {
+				on[i] = !on[i]; imgs[i].src = src(i);
+				stars.forEach(function (s) { if (s.side === i) press(s, on[i]); });
+			});
+			b.side = i; b.title = "Shiny"; b.setAttribute("aria-label", "Shiny " + (i ? "original" : "Remix version")); press(b, on[i]);
+			b.style.left = m[1] + "%"; b.style.top = m[2] + "%";
+			b.innerHTML = sparkle();
+			stars.push(b); box.appendChild(b);
+		});
+		// the saved picture has no switches; a side that is shiny gets the star beside its logo
+		function drawn() {
+				var c = document.createElement("canvas"), x = c.getContext("2d"), all = [base, imgs[0], imgs[1]];
+				c.width = base.naturalWidth; c.height = base.naturalHeight;
+				x.fillStyle = "#17141c"; x.fillRect(0, 0, c.width, c.height);
+				all.forEach(function (i) { x.drawImage(i, 0, 0); });
+				p.m.forEach(function (m) {
+					if (!on[m[0]]) return;
+					var z = c.width * 0.036 / 24;
+					x.save(); x.translate(c.width * m[1] / 100 + 8, c.height * m[2] / 100 - 12 * z); x.scale(z, z); x.fillStyle = "#ffe066"; x.fill(new Path2D(STAR)); x.restore();
+				});
+				return c;
+		}
+		function ready() { return Promise.all([base, imgs[0], imgs[1]].map(function (i) { return i.decode(); })); }
+		function save() {
+			ready().then(function () {
+				drawn().toBlob(function (blob) {
+					var a = el("a"); a.href = URL.createObjectURL(blob); a.download = name + " " + label.toLowerCase() + ".png"; a.click();
+					setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+				}, "image/png");
+			}).catch(function () { cap.firstChild.textContent = label + ": the picture didn't load, try again"; });
+		}
+		var cap = el("figcaption");
+		cap.appendChild(el("span", "", label));
+		var both = el("span", "ga-two"), copy = button("Copy picture", "", function () {
+			var said = function (t) { copy.textContent = t; clearTimeout(copy.t); copy.t = setTimeout(function () { copy.textContent = "Copy picture"; }, 2000); };
+			// the promise goes in as it is: browsers only allow copying right at the click
+			var png = ready().then(function () { return new Promise(function (ok, no) { drawn().toBlob(function (b) { b ? ok(b) : no(); }, "image/png"); }); });
+			try { navigator.clipboard.write([new ClipboardItem({"image/png": png})]).then(function () { said("Copied"); }, function () { said("Didn't work"); }); } catch (e) { said("Didn't work"); }
+		});
+		both.appendChild(copy); both.appendChild(button("Save picture", "", save)); cap.appendChild(both);
+		// the panel is three see-through pictures on top of each other: for the right-click menu ("Copy image") one whole picture lies over them
+		box.addEventListener("pointerdown", function (e) {
+			var old = box.querySelector("canvas"); if (old) old.remove();
+			if ((e.button !== 2 && !e.ctrlKey) || ![base, imgs[0], imgs[1]].every(function (i) { return i.complete && i.naturalWidth; })) return;
+			var c = drawn(); c.className = "ga-whole"; box.appendChild(c);
+		});
+		fig.appendChild(box); fig.appendChild(cap);
+		return fig;
+	}
+
+	// ---- the second view: every showcase below each other, in the order of the cells (a test: false hides it again) ----
+	var SCROLL = true, list2 = document.getElementById("ga-list"), modes = document.getElementById("ga-modes"), rows2 = [], view2 = 0; // 0 cells, 1 showcases, 2 original Pokémon
+	function wide1(set, on) { return DIR + "showcases/" + set.i + (on && set.w[2] ? "-shiny" : "") + ".webp?" + set.w[on && set.w[2] ? 2 : 1]; }
+	function picture(set, name, on) { var i = el("img", "ga-wide"); i.alt = name + " showcase"; i.width = 2500; i.height = set.w[0]; i.loading = "lazy"; i.src = wide1(set, on); return i; }
+	function buildList() {
+		var used = {}, last = -1;
+		data.cells.forEach(function (f) {
+			f.s.forEach(function (n) {
+				var set = data.sets[n]; if (used[n] || !(PUB ? KINDS.some(function (k) { return set.p[k[0]]; }) : set.w)) return; used[n] = 1; var shades = set.c || ["#8a5ab8", "#8a5ab8"];
+				var r = el("section", "ga-row"), head = el("div", "ga-head"), types = el("span", "ga-types"), toggle = button(null, "ga-toggle", function () { r.expand(!r.open); if (n === "Ditto" && r.open) remixDitto(); }), im = null, minis = el("span", "ga-minis"), h = el("span", "ga-who", (set.n || [n]).join(" - ")), tools = el("span", "ga-tools"), on = false;
+				var sprites = (set.k || []).map(function (k) { var i = el("img"); i.alt = ""; i.loading = "lazy"; minis.appendChild(i); return i; });
+				function sprite() { sprites.forEach(function (i, q) { var k = set.k[q]; i.src = on && k[1] ? DIR + "minis/" + k[0] + ".png?" + k[1] : "./doozdex-sidebar/calcsprites/" + k[0] + ".png"; }); }
+				head.style.background = "linear-gradient(90deg," + shades.map(function (c) { return "color-mix(in srgb," + c + " 42%,#17141c)"; }).join(",") + ")"; head.style.borderColor = shades[0];
+				if (f.group !== last) { last = f.group; list2.appendChild(heading(last)).group = last; }
+				(set.t || []).forEach(function (t) { var i = el("img"); i.alt = t[1]; i.src = DIR + "types/" + t[0] + ".webp"; types.appendChild(i); });
+				var open = PUB ? el("div", "ga-pair ga-openpair") : button(null, "ga-open", function () { show(f, n, 0); }); if (!PUB) open.title = "Before and after, design notes and more"; open.hidden = true;
+				var star = button(null, "ga-star2", function () { r.turn(!on); }); star.innerHTML = sparkle(); star.title = "Shiny"; star.setAttribute("aria-label", "Shiny " + h.textContent); press(star, false);
+				sprite();
+				function both() { open.textContent = ""; KINDS.forEach(function (k) { if (set.p[k[0]]) open.appendChild(panel(set, n.replace(/ line$/, ""), k[0], k[1], on)); }); }
+				r.turn = function (v) { on = v; press(star, on); sprite(); if (PUB) { if (im) both(); } else if (im) im.src = wide1(set, on); };
+				r.expand = function (v) { r.open = v; if (v && !im && PUB) { im = true; both(); } else if (v && !im) { im = picture(set, h.textContent, on); open.appendChild(im); } open.hidden = !v; r.classList.toggle("ga-on", v); toggle.setAttribute("aria-expanded", v ? "true" : "false"); };
+				if (PUB ? KINDS.some(function (k) { var p = set.p[k[0]]; return p && (p.n[1] || p.o[1]); }) : set.w[2]) tools.appendChild(star);
+				tools.appendChild(PUB ? button("Showcase", "", function () { show(f, n, 1); }) : button("Before and after", "", function () { show(f, n, 0); }));
+				tools.appendChild(button("Design notes and lore", "", function () { show(f, n, 2); }));
+				tools.appendChild(button("Video preview", "", function () { show(f, n, 3); }));
+				toggle.setAttribute("aria-expanded", "false"); toggle.appendChild(el("span", "ga-arrow")); toggle.appendChild(minis); toggle.appendChild(h); toggle.appendChild(types); head.appendChild(toggle); head.appendChild(tools); r.group = f.group; r.appendChild(head); r.appendChild(open);
+				r.find = [n].concat(set.n || [], set.mem).map(plain).concat(words(f)); list2.appendChild(r); rows2.push(r);
+			});
+		});
+	}
+	var MODES = ["Doozdex art", PUB ? "Before and afters" : "Showcases", "Original Pokémon, fixed"], SAVE = ["", "showcases", "original"], old = document.getElementById("ga-old");
+	function mode(v) {
+		view2 = v; if (v === 1 && !rows2.length) { buildList(); if (shiny) rows2.forEach(function (r) { r.turn(true); }); if (PUB) every.onclick(); }
+		if (v === 2) loadOld();
+		map.hidden = v !== 0; list2.hidden = v !== 1; old.hidden = v !== 2;
+		document.querySelector(".ga-bar .ga-zoom").hidden = document.getElementById("ga-all").hidden = v !== 0; every.hidden = v !== 1; document.getElementById("ga-shiny").hidden = v === 2;
+		[].forEach.call(modes.children, function (b, i) { press(b, b.mode === v); });
+		if (!v) { pack(); cells.forEach(function (c) { if (c.near) paint(c); }); }
+		scrollTo(0, 0); search();
+		try { localStorage.setItem("remixGalleryView", SAVE[v]); } catch (e) {}
+	}
+
+	// ---- the third view: regular Pokémon, old beside new (ArtCollage/original_wall.py): Sky Battles on top, then the colour wall ----
+	var pairs = [], blocks = [], asked = false;
+	function oldPic(p, i, lazy) { var m = el("img"); m.alt = (i ? "New " : "Old ") + p.n; m.width = p.z[i * 2]; m.height = p.z[i * 2 + 1]; if (lazy) m.loading = "lazy"; m.src = DIR + "wall/" + p.k + (i ? "-b" : "-a") + ".webp?" + p.z[4]; return m; }
+	function pairOf(p, open) {
+		var b = button(null, "ga-duo", function () { open(p); }), two = el("span", "ga-duo2");
+		two.appendChild(oldPic(p, 0, true)); two.appendChild(oldPic(p, 1, true)); b.appendChild(two); b.appendChild(el("span", "ga-duoname", p.n));
+		if (p.x) b.appendChild(el("small", "", p.x));
+		// drawn size in pixels, at most 118 x 146; the box is only as wide as its two pictures
+		var r = p.z[0] / p.z[1], w = p.s ? 1.18 * p.s[0] : Math.min(118, 146 * r); two.style.setProperty("--w", w.toFixed(1)); two.style.setProperty("--h", (w / r).toFixed(1));
+		b.p = p; b.find = plain(p.n); return b;
+	}
+	function part(box, title, note, wide1) {
+		var s1 = el("section", "ga-part" + (wide1 ? " ga-big" : "")), h = el("h3", "", title); if (title) s1.appendChild(h);
+		s1.appendChild(el("p", "ga-side", note)); box.appendChild(s1); blocks.push(s1); return s1;
+	}
+	function loadOld() {
+		if (asked) return; asked = true;
+		fetch(DIR + "original.json", {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+			var NOTE = "Old on the left, new on the right";
+			function group(t, c) { var h = el("h2", "ga-group " + c); h.appendChild(el("span", "", t)); old.appendChild(h); return h; }
+			function put(sec, list, open) { var w = el("div", "ga-wall"); list.forEach(function (line) { var box = el("div", "ga-line"); line.forEach(function (p) { var b = pairOf(p, open); box.appendChild(b); pairs.push(b); }); w.appendChild(box); }); sec.appendChild(w); return w; }
+			var one = function (p) { return [p]; }, cellOf = function (list, n) { return list.filter(function (c) { return c.a.some(function (a) { return a.m === n; }); })[0]; };
+			group("Sky Battles", "ga-group4").id = "ga-sky";
+			var a = part(old, "Regular Pokémon", NOTE + ". They stand on the ground now, so they can battle anywhere.", true);
+			put(a, d.sky.map(one), function (p) { show(cellOf(data.sky, p.n)); });
+			var more = el("details", "ga-more"); more.appendChild(el("summary", "", "Doozian forms in Sky Battles")); old.appendChild(more);
+			var c = part(more, "Doozian forms", NOTE + ". You can also find these with the other Doozian forms.", true);
+			put(c, d.dooz.map(one), function (p) { var f = cellOf(data.cells, p.n); show(f, f.s.filter(function (n) { return data.sets[n].mem.indexOf(p.n) >= 0; })[0]); });
+			group("Resaturated", "ga-group5");
+			// one long wall in Pokédex order, no generations (Dooz 12-24); only the Megas and other forms have a part of their own
+			var all = [].concat.apply([], d.wall.map(function (w) { return [].concat.apply([], w.l); })), last = d.wall.length - 1;
+			put(part(old, "", NOTE), [].concat.apply([], d.wall.slice(0, last).map(function (w) { return w.l; })), function (p) { duo(all, p); });
+			put(part(old, d.wall[last].t, NOTE), d.wall[last].l, function (p) { duo(all, p); });
+			if (view2 === 2) search();
+		}).catch(function (e) { asked = false; old.textContent = ""; pairs = []; blocks = []; msg.textContent = "This part didn't load. Reload the page to try again."; console.error(e); });
+	}
+	function duo(all, p) {
+		var at = all.indexOf(p), top = el("div", "ga-top"), h = el("h2", "", p.n), box = el("div", "ga-duobig");
+		view.textContent = ""; h.id = "ga-title"; top.appendChild(h);
+		now = {step: function (d) { duo(all, all[(at + d + all.length) % all.length]); }};
+		top.appendChild(button("Previous", "", function () { now.step(-1); })); top.appendChild(button("Next", "", function () { now.step(1); })); top.appendChild(button("Close", "", function () { view.close(); }));
+		view.appendChild(top);
+		["Old", "New"].forEach(function (t, i) { var f = el("figure"); f.appendChild(oldPic(p, i)); f.appendChild(el("figcaption", "", t)); box.appendChild(f); });
+		view.appendChild(box); if (p.x) view.appendChild(el("p", "ga-extra", p.x)); if (!view.open) view.showModal(); view.scrollTop = 0; if (p.n === "Ditto") remixDitto();
+	}
+	var every = document.getElementById("ga-every"), opened = false;
+	every.onclick = function () { opened = !opened; every.textContent = opened ? "Close all" : "Open all"; rows2.forEach(function (r) { r.expand(opened); }); };
+	MODES.forEach(function (t, i) { if (i === 1 && !SCROLL) return; modes.appendChild(button(t, "", function () { mode(i); })).mode = i; });
+
+	// ---- video preview: the game's animations as small videos (Showcases/Animations/make_animations.py), idle first, the others on a click ----
+	// The videos are not part of this folder (about 0.7 GB): on Dooz' PC they come from the showcase server. Put the address of their own GitHub project in the other place.
+	var VIDEOS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8792/Showcases/Animations/videos/" : "", clips = null, turnV = 0, backV = false;
+	var MOVES = [["idle", "Idle"], ["attack", "Attack"], ["special", "Special attack"], ["faint", "Fainting"], ["happy", "Happy"], ["dislike", "Doesn't like it"], ["walk", "Walking"], ["run", "Running"]];
+	var LOOPS = {idle: 1, walk: 1, run: 1}, phone = matchMedia("(max-width: 820px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+	function loadClips() {
+		if (!clips) clips = new Promise(function (ok, no) {
+			if (!VIDEOS) { ok({}); return; }
+			var s = el("script"); s.src = VIDEOS + "list.js?" + Date.now(); s.onload = function () { ok(window.remixVideos || {}); }; s.onerror = function () { s.remove(); clips = null; no(); }; document.head.appendChild(s);
+		});
+		return clips;
+	}
+	function quiet() { turnV++; [].forEach.call(view.querySelectorAll("video"), function (v) { v.onended = null; v.pause(); }); }
+	function called(n) { return n === "Mewtwo-Base" ? "Mewtwo" : n === "Mewtwo" ? "Mega Mewtwo Y" : n.replace(/^(.+)-Mega$/, "Mega $1").replace(/^(.+)-Alola$/, "Alolan $1").replace(/-/g, " "); }
+	function videos(f) {
+		var box = el("div", "ga-vid"), wait = box.appendChild(el("p", "ga-soon", "Loading the videos…"));
+		loadClips().then(function (D) {
+			var have = [];
+			f.a.forEach(function (a) { [{Mewtwo: "Mewtwo-Base", "Mewtwo-Mega": "Mewtwo"}[a.m] || a.m].concat(a.m === "Dragonite" ? ["Dragonite-Mega"] : []).forEach(function (n) { if (D[n] && have.indexOf(n) < 0) have.push(n); }); });
+			if (!have.length) { wait.textContent = "The videos for this one aren't made yet. Coming soon!"; return; }
+			wait.remove();
+			var who = el("div", "ga-sets"), two = el("div", "ga-vtwo"), acts = el("div", "ga-sets ga-vacts"), mon, act, SIDES = [["front", "Trainer's angle"], ["back", "Player's angle"]];
+			var sides = SIDES.map(function (s) {
+				var fig = el("figure"), stage = el("div", "ga-stage"), v = [0, 1].map(function () { var e = el("video"); e.muted = true; e.playsInline = true; e.setAttribute("aria-label", s[1]); stage.appendChild(e); return e; });
+				fig.appendChild(stage); fig.appendChild(el("figcaption", "", s[1])); two.appendChild(fig); return {k: s[0], fig: fig, v: v, up: 0};
+			});
+			var turn = button("Turn around", "ga-vturn", function () { backV = !backV; play(act, true); });
+			function near(b) { return Math.min(1.9, Math.max(1, .94 / Math.max(b[2] - b[0], b[3] - b[1]))); }
+			// both angles equally close, as close as the whole animation allows
+			function look(e, b, z) { function c(a, d) { return Math.min(0, Math.max(1 - z, .5 - (a + d) / 2 * z)) * 100; } e.style.transform = "translate(" + c(b[0], b[2]) + "%," + c(b[1], b[3]) + "%) scale(" + z + ")"; }
+			function play(a, clicked) {
+				var me = ++turnV, d = D[mon], shown = sides.filter(function (s) { var on = !phone.matches || s.k === (backV ? "back" : "front"); s.fig.hidden = !on; if (!on) s.v.forEach(function (e) { e.pause(); e.onended = null; }); return on; });
+				act = a; [].forEach.call(acts.children, function (b) { press(b, b.a === a); }); [].forEach.call(who.children, function (b) { press(b, b.n === mon); });
+				Promise.all(shown.map(function (s) { return new Promise(function (ok, no) {
+					var e = s.v[1 - s.up]; e.onended = null; e.loop = !!LOOPS[a]; e.onloadeddata = ok; e.onerror = no; e.src = VIDEOS + encodeURIComponent(mon + "-" + s.k + "-" + a) + ".mp4?" + d[s.k].s[a]; e.load();
+				}); })).then(function () {
+					if (me !== turnV) return;
+					var z = Math.min(near(d.front.b[a]), near(d.back.b[a]));
+					shown.forEach(function (s) { var old = s.v[s.up], e = s.v[1 - s.up]; s.up = 1 - s.up; look(e, d[s.k].b[a], z); if (clicked || !calm.matches) e.play().catch(function () {}); e.className = "ga-up"; old.className = ""; old.pause(); });
+					if (!LOOPS[a]) shown[0].v[shown[0].up].onended = function () { setTimeout(function () { if (me === turnV) play("idle", clicked); }, a === "faint" ? 900 : 0); };
+				}).catch(function () { if (me === turnV) note.textContent = "This video didn't load. Try again in a moment."; });
+				note.textContent = "";
+			}
+			function pick(n) { mon = n; acts.textContent = ""; MOVES.forEach(function (m) { if (!D[n].front.b[m[0]]) return; acts.appendChild(button(m[1], "", function () { play(m[0], true); })).a = m[0]; }); play("idle"); }
+			var note = el("p", "ga-vnote"); note.setAttribute("role", "status");
+			have.forEach(function (n) { who.appendChild(button(called(n), "", function () { pick(n); })).n = n; });
+			box.appendChild(who); box.appendChild(two); box.appendChild(turn); box.appendChild(acts); box.appendChild(note);
+			if (box.isConnected) pick(have[0]);
+		}, function () { wait.textContent = "The videos didn't load. Is the showcase server running?"; });
+		return box;
+	}
+
+	var TABS = ["Before and after", "Showcase", "Design notes and lore", "Video preview"];
+	function show(f, setName, tab) {
+		var list = f.sky ? data.sky : data.cells, at = list.indexOf(f);
+		setName = setName || f.s[0]; tab = tab || 0;
+		var ditto = setName === "Ditto" && (!view.open || now !== f); // opened just now, not a switch between its own tabs
+		now = f;
+		quiet(); view.textContent = "";
+		var top = el("div", "ga-top"), h = el("h2", "", f.n + (f.sub ? " " + f.sub : "")); h.id = "ga-title";
+		top.appendChild(h);
+		top.appendChild(button("Previous", "", function () { show(list[(at + list.length - 1) % list.length]); }));
+		top.appendChild(button("Next", "", function () { show(list[(at + 1) % list.length]); }));
+		top.appendChild(button("Close", "", function () { view.close(); }));
+		// the same shiny switch as on the page, for everything in here
+		var gleam = button("Shiny art", "ga-gleam", function () {
+			turnShiny();
+			var y = view.scrollTop; show(f, setName, tab); view.scrollTop = y; view.querySelector(".ga-gleam").focus({preventScroll: true});
+		});
+		press(gleam, shiny); if (tab !== 3) top.insertBefore(gleam, top.children[1]); // the videos only exist in the regular colours
+		view.appendChild(top);
+		var tabs = el("div", "ga-tabs");
+		TABS.forEach(function (t, i) { if (f.sky && (i === 1 || i === 2)) return; var b = button(t, "", function () { show(f, setName, i); }); press(b, i === tab); tabs.appendChild(b); });
+		view.appendChild(tabs); // the sky battle ones have no showcase of their own
+		var set = data.sets[setName], has = set ? KINDS.filter(function (k) { return set.p[k[0]]; }) : [];
+		if (tab < 2 && f.s.length > 1) {
+			var sets = el("div", "ga-sets");
+			f.s.forEach(function (n) { var b = button(n.replace(/ line$/, ""), "", function () { show(f, n, tab); }); press(b, n === setName); sets.appendChild(b); });
+			view.appendChild(sets);
+		}
+		if (tab === 3) view.appendChild(videos(f));
+		else if (tab === 1 && SCROLL && finished(set)) view.appendChild(picture(set, setName, shiny));
+		else if (tab || !has.length) view.appendChild(el("p", "ga-soon", tab === 1 ? "This showcase isn't finished yet. Coming soon!" :
+			tab === 2 ? "The design notes and lore aren't written yet. Coming soon!" : "There's no before and after for this one yet. Coming soon!"));
+		else {
+			var pair = el("div", "ga-pair");
+			if (set.beside && finished(set)) { // Shellos: the whole showcase on the left
+				var whole = el("figure", "ga-beside"); whole.appendChild(picture(set, setName, false)); var c1 = el("figcaption"); c1.appendChild(el("span", "", "Showcase")); whole.appendChild(c1); pair.appendChild(whole);
+			}
+			has.forEach(function (k) { pair.appendChild(panel(set, setName.replace(/ line$/, ""), k[0], k[1])); });
+			view.appendChild(pair);
+		}
+		if (!view.open) view.showModal();
+		if (ditto) remixDitto();
+		view.scrollTop = 0;
+		history.replaceState(null, "", "#mon=" + encodeURIComponent(f.n));
+	}
+	view.addEventListener("click", function (e) { if (e.target === view) view.close(); });
+	view.addEventListener("close", function () { quiet(); history.replaceState(null, "", location.pathname); now = null; });
+	document.addEventListener("keydown", function (e) {
+		if (!now || !/^Arrow(Left|Right)$/.test(e.key)) return;
+		if (now.step) { now.step(e.key === "ArrowRight" ? 1 : -1); return; }
+		var list = now.sky ? data.sky : data.cells;
+		show(list[(list.indexOf(now) + (e.key === "ArrowRight" ? 1 : list.length - 1)) % list.length]);
+	});
+	function turnShiny() {
+		shiny = !shiny; press(document.getElementById("ga-shiny"), shiny); map.classList.toggle("ga-shiny", shiny);
+		cells.forEach(function (c) { if (c.near) paint(c); }); rows2.forEach(function (r) { r.turn(shiny); });
+	}
+	document.getElementById("ga-shiny").onclick = turnShiny;
+	function words(f) { return [f.n, f.sub].concat(f.s, f.a.map(function (a) { return a.m; })).map(plain); }
+	document.getElementById("ga-q").oninput = search;
+	function search() {
+		var q = plain(document.getElementById("ga-q").value), n = 0;
+		if (view2 === 2) {
+			pairs.forEach(function (b) { b.hidden = !!q && b.find.indexOf(q) < 0; if (!b.hidden) n++; });
+			[].forEach.call(old.querySelectorAll(".ga-line"), function (l) { l.hidden = !l.querySelector(".ga-duo:not([hidden])"); });
+			blocks.forEach(function (b) { b.hidden = !b.querySelector(".ga-duo:not([hidden])"); });
+			var more = old.querySelector(".ga-more"); if (more) { more.hidden = blocks[1].hidden; if (q && !more.hidden) more.open = true; }
+			// headings and buttons without anything below them go too
+			var tops = old.querySelectorAll(".ga-group");
+			if (tops[1]) { tops[0].hidden = blocks[0].hidden && blocks[1].hidden; tops[1].hidden = blocks.slice(2).every(function (b) { return b.hidden; }); }
+			msg.textContent = q ? n + " found" : ""; return;
+		}
+		if (view2) { rows2.forEach(function (r) { r.hidden = !!q && !r.find.some(function (w) { return w.indexOf(q) >= 0; }); if (!r.hidden) n++; }); [].forEach.call(list2.querySelectorAll(".ga-group"), function (h) { h.hidden = !rows2.some(function (r) { return r.group === h.group && !r.hidden; }); }); msg.textContent = q ? n + " found" : ""; return; }
+		cells.forEach(function (c) { c.hidden = !!q && !words(c.f).some(function (w) { return w.indexOf(q) >= 0; }); if (!c.hidden) n++; });
+		msg.textContent = q ? n + " found" : "";
+		pack();
+	}
+	function fromHash() {
+		var m = /^#mon=(.+)/.exec(location.hash), q = m && plain(decodeURIComponent(m[1]));
+		var f = q && data.cells.concat(data.sky).filter(function (c) { return words(c).indexOf(q) >= 0; })[0];
+		if (f) show(f);
+	}
+	window.addEventListener("hashchange", fromHash);
+
+	// back to the views and the search from anywhere on the page
+	var up = button("Back to top", "ga-up", function () { scrollTo({top: 0, behavior: "instant"}); document.getElementById("ga-q").focus({preventScroll: true}); });
+	up.hidden = true; document.getElementById("ga").appendChild(up);
+	window.addEventListener("scroll", function () { up.hidden = scrollY < 700; }, {passive: true});
+	fetch(DIR + "gallery.json", {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+		data = d; build(); measure(); width = map.clientWidth; zoom(start(), null, true); var saved = null; try { saved = localStorage.getItem("remixGalleryView"); } catch (e) {} mode(saved == null && PUB ? 1 : Math.max(0, SAVE.indexOf(saved || ""))); fromHash();
+		if (document.fonts && document.fonts.load) document.fonts.load("bold 20px Comfortaa").then(function () { measure(); if (!view2) pack(); });
+	}).catch(function (e) { msg.textContent = "The gallery didn't load. Reload the page to try again."; console.error(e); });
+})();

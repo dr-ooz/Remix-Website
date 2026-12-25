@@ -2,7 +2,8 @@
 // Live sections are links; the rest are greyed out until they're built (flip "live" when one is done).
 // blurb: a short line under the tab (empty for now; fill them in later).
 var REMIX_NAV = [
-	{label: "Art Gallery", tip: "Coming soon: showcase art and videos for every Doozian form", blurb: ""},
+	{label: "Art Gallery", href: "./gallery.html", live: true,
+		tip: "Every Doozian form with its before and after", blurb: ""},
 	{label: "PokéDex", href: "./pokedex.html", live: true, tip: "Every Pokémon change", blurb: ""},
 	{label: "MoveDex", href: "./moveguide.html", live: true, tip: "Every move change, by type and by category", blurb: ""},
 	{label: "AbilityDex", tip: "Coming soon", blurb: ""},
@@ -25,7 +26,7 @@ var REMIX_NAV = [
 				(t.ext ? " target='_blank' rel='noopener'" : "") + ">" + esc(t.label) + "</a>";
 			return "<div class='rx-tabcol'>" + tab + "<div class='rx-tab-blurb'>" + esc(t.blurb || "") + "</div></div>";
 		}).join("") + "</div>" +
-		"<a class='rx-nav-logo rx-nav-right' href='./' title='Pokémon Ultra Remix'><img src='./img/UltraRemixLogo.png' alt='Pokémon Ultra Remix'></a></div>";
+		"<button type='button' class='rx-nav-logo rx-nav-right' title='Pokémon Ultra Remix'><img src='./img/UltraRemixLogo.png' alt='Pokémon Ultra Remix'></button></div>";
 })();
 
 // The bar stays reachable: it slides away while you scroll down (reading) and comes back, slimmer, as soon as you scroll up.

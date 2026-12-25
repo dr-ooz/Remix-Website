@@ -8,3 +8,7 @@ npm-debug.log
 .history/
 # local: fingerprint of the last in-game text sync (tools/sync_game_text.py)
 remix-data/.game_text_stamp
+# unfinished art gallery showcases never go public (finished ones: git add -f, and a line in ArtCollage/showcases done.txt)
+src/gallery/showcases/
+dist/gallery/showcases/
+tools/__pycache__/

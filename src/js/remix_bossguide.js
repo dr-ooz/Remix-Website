@@ -4,7 +4,7 @@
 // Data: SETDEX_SM (trainer sets) + REMIX_TRAINER_INFO / REMIX_MOVE_BLURBS / REMIX_ITEM_DESCS...
 // from remix_guide_data.js (tools/build_remix_trainers.js).
 // Move BP shown = what the switch-in AI sees (REMIX_MOVE_AI_BP), with a * when hits/crit change it (no underline).
-// Art: img/art/<id>.webp (tools/import_art.py) -> PokemonDB dream-world ("vector") art -> minisprite.
+// Art: img/art/<id>.webp (tools/import_art.py) -> img/art/dream (tools/build_dream_art.py) -> PokemonDB dream-world ("vector") art -> minisprite.
 // Edit mode (only on localhost or with ?edit=1 in the URL): type in any cell, resize text/art/item icon,
 // Alt+drag any part to move it on every card, drag moves to reorder them. Edits are kept
 // in this browser (localStorage remixGuideEdits); "Save to file" downloads guide_edits.json -> put it in
@@ -123,8 +123,9 @@ var BG_ART_SLUG = {
 	// Kanto Grimer / Muk / Raichu are Grahamer / S'Muk / Gorochu; the plain names are the Alolan forms now
 	"grahamer": "grimer", "smuk": "muk", "gorochu": "raichu", "grimer": "grimer-alolan", "muk": "muk-alolan", "raichu": "raichu-alolan"
 };
-// ---- Player art: anyone can swap the art of their own team's Pokemon for an image from their computer.
-// Kept only in this browser (localStorage remixPlayerArt: species -> small data URL).
+// ---- Player art: on their own team anyone can shuffle through a Pokemon's original artworks (REMIX_DREAM), or
+// use an image from their computer. Kept only in this browser: remixPlayerArt = species -> small data URL,
+// remixPlayerTeam.artpick = species -> the artwork number shown ("" = the usual one).
 var bgSideNow = "p2", bgPlayerArt = {};
 try { bgPlayerArt = JSON.parse(localStorage.getItem("remixPlayerArt") || "{}") || {}; } catch (e) {}
 // the Poke Ball your Pokemon is in (imported from RemixHex), in the art's bottom left corner; the "Show Poké Balls" checkbox hides them
@@ -135,12 +136,39 @@ function plBallHtml(set) {
 }
 function bgArtSwapBtns(species) {
 	if (bgSideNow !== "p1") return "";
-	return "<button type='button' class='pl-artswap' data-sp='" + bgEsc(species) + "' title='Change this art (pick any image on your computer; only you see it)'>&#8644;</button>" +
-		(bgPlayerArt[species] ? "<button type='button' class='pl-artreset' data-sp='" + bgEsc(species) + "' title='Back to the normal art'>&#8634;</button>" : "");
+	var more = plArtStops(species).length > 1;
+	return "<button type='button' class='pl-artswap' data-sp='" + bgEsc(species) + "' title='" +
+		(more ? "Click: shuffle the art. Right click: use your own image" : "Click: use your own image") + " (only you see it)'>&#8644;</button>" +
+		(bgPlayerArt[species] || plGet("artpick", species, "") ? "<button type='button' class='pl-artreset' data-sp='" + bgEsc(species) + "' title='" +
+			(plArtShown(species) === "own" ? "Remove your image" : "Back to the normal art") + "'>&#8634;</button>" : "");
+}
+// what a click goes through: the usual art (""), the other artworks, then the player's own image if there is one
+function plArtStops(species) {
+	var d = bgDream(species), stops = [""].concat(d ? d.slice(2) : []);
+	if (bgPlayerArt[species]) stops.push("own");
+	return stops;
+}
+function plArtShown(species) {
+	var pick = plGet("artpick", species, null);
+	if (pick === null) pick = bgPlayerArt[species] ? "own" : "";
+	return plArtStops(species).indexOf(pick) === -1 ? "" : pick;
+}
+// a Pokemon's original artworks, [file, usual number, other numbers...]; never for one with its own Remix art
+function bgDream(species) {
+	return typeof REMIX_DREAM !== "undefined" && REMIX_DREAM[bgId(species.replace(/-Totem$/, ""))] || null;
 }
 $(document).on("click", "#bg-row .pl-artswap", function (ev) {
 	ev.stopPropagation(); ev.preventDefault();
-	var sp = this.getAttribute("data-sp");
+	var sp = this.getAttribute("data-sp"), stops = plArtStops(sp);
+	if (stops.length < 2) { plArtUpload(sp); return; }
+	plSet("artpick", sp, stops[(stops.indexOf(plArtShown(sp)) + 1) % stops.length]);
+	bgRenderSide("p1"); bgScaleAll();
+});
+$(document).on("contextmenu", "#bg-row .pl-artswap", function (ev) {
+	ev.stopPropagation(); ev.preventDefault();
+	plArtUpload(this.getAttribute("data-sp"));
+});
+function plArtUpload(sp) {
 	var input = $("<input type='file' accept='image/*' style='display:none'>").appendTo("body");
 	input.on("change", function () {
 		var file = this.files && this.files[0];
@@ -153,31 +181,36 @@ $(document).on("click", "#bg-row .pl-artswap", function (ev) {
 			cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
 			cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
 			URL.revokeObjectURL(url);
+			var before = bgPlayerArt[sp];
 			bgPlayerArt[sp] = cv.toDataURL("image/webp", 0.9);
-			try { localStorage.setItem("remixPlayerArt", JSON.stringify(bgPlayerArt)); }
-			catch (e) { delete bgPlayerArt[sp]; alert("That image is too big to keep in your browser. Try a smaller one."); }
+			try { localStorage.setItem("remixPlayerArt", JSON.stringify(bgPlayerArt)); plSet("artpick", sp, "own"); }
+			catch (e) { if (before) bgPlayerArt[sp] = before; else delete bgPlayerArt[sp]; alert("That image is too big to keep in your browser. Try a smaller one."); }
 			bgRenderSide("p1"); bgScaleAll();
 		};
 		img.src = url;
 	});
 	input[0].click();
-});
+}
 $(document).on("click", "#bg-row .pl-artreset", function (ev) {
 	ev.stopPropagation(); ev.preventDefault();
-	delete bgPlayerArt[this.getAttribute("data-sp")];
+	var sp = this.getAttribute("data-sp");
+	// removes the player's image only while it is the one shown; otherwise just goes back to the usual art
+	if (plArtShown(sp) === "own") delete bgPlayerArt[sp];
+	plSet("artpick", sp, "");
 	try { localStorage.setItem("remixPlayerArt", JSON.stringify(bgPlayerArt)); } catch (e) {}
 	bgRenderSide("p1"); bgScaleAll();
 });
 
 function bgArt(species) {
-	if (bgSideNow === "p1" && bgPlayerArt[species]) {
+	var shown = bgSideNow === "p1" ? plArtShown(species) : "";
+	if (shown === "own") {
 		var pe = bgEdit("art:" + species);
 		return "<img class='bg-art pl-custom-art' src='" + bgPlayerArt[species] + "' alt='' draggable='false'" +
 			(pe.fs ? " style='height:" + pe.fs + "px;max-height:none'" : "") + ">" + bgArtSwapBtns(species);
 	}
-	return bgArtStock(species) + bgArtSwapBtns(species);
+	return bgArtStock(species, shown) + bgArtSwapBtns(species);
 }
-function bgArtStock(species) {
+function bgArtStock(species, number) {
 	var id = bgId(species), list = typeof REMIX_ART !== "undefined" ? REMIX_ART : [];
 	var mini = "./img/pokesprite/" + remixSpriteFile(species) + ".png";
 	var slug = species.toLowerCase().normalize("NFD").replace(/[^a-z0-9 -]/g, "").replace(/ +/g, "-").replace(/-totem$/, "").replace(/-alola$/, "-alolan");
@@ -188,6 +221,7 @@ function bgArtStock(species) {
 	var old = typeof REMIX_OLD_NAME_SEARCH !== "undefined" && REMIX_OLD_NAME_SEARCH[species] ? bgId(REMIX_OLD_NAME_SEARCH[species]) : "";
 	if (list.indexOf(id) !== -1) urls.unshift("./img/art/" + id + ".webp");
 	else if (old && list.indexOf(old) !== -1) urls.unshift("./img/art/" + old + ".webp");
+	else { var d = bgDream(species); if (d) urls.unshift("./img/art/dream/" + d[0] + "-" + (number || d[1]) + ".webp"); }
 	var e = bgEdit("art:" + species);
 	return "<img class='bg-art' data-tk='bg-art' data-ek='art:" + bgEsc(species) + "' src='" + bgEsc(urls[0]) + "' data-fb='" +
 		bgEsc(urls.slice(1).join("|")) + "' onerror='bgArtFail(this)' alt='' draggable='false'" +
@@ -651,7 +685,8 @@ function plEd(tag, cls, group, key, text, placeholder) {
 function plBarHtml() {
 	return "<div class='pl-bar'><span class='pl-bar-label'>Layout:</span>" + PL_MODES.map(function (m) {
 		return "<button type='button' class='pl-mode" + (plMode() === m[0] ? " on" : "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
-	}).join("") + "<label class='pl-balls' title='Show the Poké Ball each Pokémon is in (from RemixHex) in the art&#39;s corner'><input type='checkbox'" + (plData.balls === false ? "" : " checked") + ">Show Poké Balls</label></div>";
+	}).join("") + "<label class='pl-balls' title='Show the Poké Ball each Pokémon is in (from RemixHex) in the art&#39;s corner'><input type='checkbox'" + (plData.balls === false ? "" : " checked") + ">Show Poké Balls</label></div>" +
+		"<div class='pl-arthint'><b class='pl-arthint-btn'>&#8644;</b> on a Pokémon's art: <b>click</b> to shuffle its art, <b>right click</b> to add your own, if you want to recolor or draw your team</div>";
 }
 function plHeader(t) {
 	return "<div class='bg-title pl-title'>" + plEd("span", "pl-tt", "top", "title", plGet("top", "title", "Player's Team"), "Player's Team") +
