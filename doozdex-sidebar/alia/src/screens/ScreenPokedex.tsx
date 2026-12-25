@@ -6,7 +6,7 @@ import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { hiddenAbilities, hiddenLearns, revealCount, speciesKey, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
 import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
-import { ITEM_ABILITIES, ANY_HOLDER_ITEMS, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
+import { ITEM_ABILITIES, ANY_HOLDER_ITEMS, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, ANIMATED_TEXTURES, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
 const ITEM_SUMMONS = {
@@ -279,6 +279,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const [itemPick, setItemPick] = createSignal("");
   // Mega: only Mega Evolutions, each under its base form (the base forms can be hidden)
   const [megaOnly, setMegaOnly] = createSignal(false);
+  const [animOnly, setAnimOnly] = createSignal(false); // designs with animated textures (type "animated" in the search box)
   // New Evo Lines: whole families (dex-order lines) that hold a new Pokemon (Dooz's "new" list)
   const [evoLines, setEvoLinesRaw] = createSignal(false);
   // New Evo Lines: clicking the "leaves only X" line lists those Pokemon instead of the lines
@@ -324,10 +325,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const setFiltersOpen = (v: boolean) => { setFiltersOpenRaw(v); try { localStorage.setItem("dzFiltersOpen", v ? "1" : "0"); } catch { /* private mode */ } };
   const activeCount = () =>
     typesFilter().filter(Boolean).length + abilityFilter().filter(Boolean).length + movesFilter().filter((m) => m[0]).length +
-    (sigState() ? 1 : 0) + (doozState() ? 1 : 0) + (tcState() ? 1 : 0) + (itemPick() ? 1 : 0) + (megaOnly() ? 1 : 0) + (evoLines() ? 1 : 0);
+    (sigState() ? 1 : 0) + (doozState() ? 1 : 0) + (tcState() ? 1 : 0) + (itemPick() ? 1 : 0) + (megaOnly() ? 1 : 0) + (animOnly() ? 1 : 0) + (evoLines() ? 1 : 0);
   const clearFilters = () => {
     setTypesFilter(["", ""]); setAbilityFilter(["", "", ""]); setMovesFilter([]);
-    setSigState(0); setDoozState(0); setTcState(0); setItemPick(""); setMegaOnly(false); setEvoLines(false);
+    setSigState(0); setDoozState(0); setTcState(0); setItemPick(""); setMegaOnly(false); setAnimOnly(false); setEvoLines(false);
   };
 
   // moves: any number, each [move, learns it?]
@@ -608,6 +609,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // (except items that ARE its Mega Stone: Treasure Chest on Persian)
       if ((sigState() === 1 || ip) && /-Mega(-[XY])?$/.test(p.name) &&
           !(MEGA_STONE_ITEMS[p.name] && (!ip || MEGA_STONE_ITEMS[p.name] === ip))) continue;
+      if (animOnly() && !ANIMATED_TEXTURES.has(p.name)) continue;
       if (megaOnly() && !/-Mega(-[XY])?$/.test(p.name)) continue;
       if (evoLines() && !(singles() ? STILL_SINGLE.includes(singleOf(p)) : evoNames().has(p.name))) continue;
 
@@ -925,7 +927,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         }
       });
       // public view: items none of whose Pokemon can be listed yet still show, with no rows under them
-      if (PUBLIC_VIEW && !sf && !tf.some(Boolean) && !doozState() && !tcState() && !megaOnly() && !evoLines())
+      if (PUBLIC_VIEW && !sf && !tf.some(Boolean) && !doozState() && !tcState() && !megaOnly() && !animOnly() && !evoLines())
         for (const it of Object.keys(info)) if (!groups.has(it) && itemMasked(it) && (!ip || it === ip)) groups.set(it, []);
       const firstAt = (it: string) => mons.indexOf(groups.get(it)![0]!);
       // how many separate evolution lines hold it (Megas count as their base)
@@ -1208,6 +1210,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     { label: "New Evo Families", tag: "Filter", kind: "filter", value: "evolines" },
     { label: "Type Changed", tag: "Filter", kind: "filter", value: "typeChanged" },
     { label: "Mega", tag: "Filter", kind: "filter", value: "mega" },
+    { label: "Animated Textures", tag: "Filter", kind: "filter", value: "animated" },
   ];
   const suggestions = createMemo(() => {
     const pd = pokedex();
@@ -1258,6 +1261,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     else if (s.value === "evolines") setEvoLines(true);
     else if (s.value === "typeChanged") setTcState(1);
     else if (s.value === "mega") setMegaOnly(true);
+    else if (s.value === "animated") setAnimOnly(true);
     setFiltersOpen(true);
   };
 
@@ -1322,6 +1326,11 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               </Button>
             )}
           </For>
+          <Show when={animOnly()}>
+            <Button class="dz-filter-on col-span-2 px-2 text-xs font-bold" title="Remove the Animated Textures filter" onclick={() => setAnimOnly(false)}>
+              Animated Textures ✕
+            </Button>
+          </Show>
           <Show when={megaOnly()}>
             <Button class="dz-filter-on col-span-2 px-2 text-xs font-bold" title="Remove the Mega filter" onclick={() => setMegaOnly(false)}>
               Mega ✕

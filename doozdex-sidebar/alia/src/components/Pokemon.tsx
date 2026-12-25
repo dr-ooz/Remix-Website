@@ -1,5 +1,6 @@
 import { useAbilityDescs } from "@/utils/calcData";
 import { isUnrevealed, inProgress, spriteFile } from "@/utils/reveals";
+import { ANIMATED_TEXTURES } from "@/utils/constants";
 // Edited copy of Alia's Pokemon row (calc sidebar version). Same look and size
 // as her original, plus:
 // - the sprite sits centred in its space and slides left as the text gets
@@ -193,6 +194,14 @@ const Name = (props: { data: PokemonData }) => (
         title="In progress: what's shown can still change"
       >
         WIP
+      </div>
+    </Show>
+    <Show when={ANIMATED_TEXTURES.has(props.data.name) && !isUnrevealed(props.data)}>
+      <div
+        class="ml-1 inline-block rounded-[3px] bg-sky-300 px-1 align-middle text-[9px] leading-[12px] font-bold text-black [text-shadow:none]"
+        title="Animated textures: this design moves in the game"
+      >
+        Animated
       </div>
     </Show>
   </div>
