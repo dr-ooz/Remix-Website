@@ -421,8 +421,8 @@
 	MODES.forEach(function (t, i) { if (i === 1 && !SCROLL) return; modes.appendChild(button(t, "", function () { mode(i); })).mode = i; });
 
 	// ---- video preview: the game's animations as small videos (Showcases/Animations/make_animations.py), idle first, the others on a click ----
-	// The videos are not part of this folder (about 0.7 GB): on Dooz' PC they come from the showcase server. Put the address of their own GitHub project in the other place.
-	var VIDEOS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8792/Showcases/Animations/videos/" : "", clips = null, backV = false;
+	// The videos are not part of this folder (about 0.7 GB): on Dooz' PC they come from the showcase server, online from their own GitHub project (Remix-Videos).
+	var VIDEOS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8792/Showcases/Animations/videos/" : "https://dr-ooz.github.io/Remix-Videos/videos/", clips = null, backV = false;
 	var MOVES = [["idle", "Idle"], ["attack", "Attack"], ["special", "Special attack"], ["faint", "Fainting"], ["happy", "Happy"], ["dislike", "Doesn't like it"], ["walk", "Walking"], ["run", "Running"]];
 	var LOOPS = {idle: 1, walk: 1, run: 1}, phone = matchMedia("(max-width: 820px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
 	function loadClips() {
@@ -483,7 +483,7 @@
 				else sides.forEach(function (s) { s.v[s.up].pause(); });
 			});
 			if (box.isConnected) away.observe(box);
-		}, function () { wait.textContent = "The videos didn't load. Is the showcase server running?"; });
+		}, function () { wait.textContent = "The videos didn't load. Try again in a moment."; });
 		return box;
 	}
 
