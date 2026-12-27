@@ -29,19 +29,21 @@ var REMIX_NAV = [
 		"<button type='button' class='rx-nav-logo rx-nav-right' title='Pokémon Ultra Remix'><img src='./img/UltraRemixLogo.png' alt='Pokémon Ultra Remix'></button></div>";
 })();
 
-// The bar stays reachable: it slides away while you scroll down (reading) and comes back, slimmer, as soon as you scroll up.
+// The bar is always there (Dooz 12-26): slimmer once you scroll. --rx-nav-h = its height, for whatever sticks below it.
 (function () {
 	var nav = document.getElementById("rx-nav");
 	if (!nav) return;
-	var lastY = window.scrollY, ticking = false;
+	var ticking = false, pinned = false;
+	function height() { nav.classList.toggle("rx-nav-small", nav.clientWidth < 1000); document.documentElement.style.setProperty("--rx-nav-h", nav.offsetHeight + "px"); }
 	function update() {
 		ticking = false;
-		var y = window.scrollY, past = y > nav.offsetHeight + 40;
-		document.body.classList.toggle("rx-nav-pinned", past);
-		if (!past) nav.classList.remove("rx-nav-away");
-		else if (y > lastY + 4) nav.classList.add("rx-nav-away");     // scrolling down: out of the way
-		else if (y < lastY - 4) nav.classList.remove("rx-nav-away");  // scrolling up: back
-		lastY = y;
+		var y = window.scrollY, now = pinned ? y > 30 : y > 130; // two limits, so it never flickers between its two sizes
+		if (now === pinned) return;
+		pinned = now;
+		document.body.classList.toggle("rx-nav-pinned", pinned);
+		height();
 	}
-	window.addEventListener("scroll", update, {passive: true}); // cheap: a couple of class toggles
+	window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, {passive: true});
+	if (window.ResizeObserver) new ResizeObserver(height).observe(nav);
+	height(); update();
 })();

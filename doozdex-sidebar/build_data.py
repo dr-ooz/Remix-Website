@@ -581,12 +581,16 @@ SEMI_SIGNATURE = FEATURED_FIRST
 semi_end = max([featured.index(i) for i in ("Cell Battery", "Shell Bell", "Spoiled Milk", "Black Sludge") if i in featured] or [-1])
 
 item_info = {}
+_by_mon = json.load(open(os.path.join(CALC, "remix-data", "item_by_mon.json"), encoding="utf8"))
 for name in sig_items:
     key = re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", name).lower())
     info = {"icon": icon_ids.get(key), "desc": item_descs.get(name, "")}
     info["order"] = featured.index(name) if name in featured else len(featured)
     # group 1 = semi-signature (works for any holder, more for certain Pokemon): everything up to Cell Battery in the
     # Featured order (Dooz, 2026-11-22 / 11-30); group 2 = items that only work for their own Pokemon
+    # the part of the text that works for every holder: underlined and italic (Dooz, 12-26)
+    _any = ((_by_mon.get(name) or {}).get("mons") or {}).get("*", "").rstrip(".")
+    if _any and info["desc"].startswith(_any): info["any"] = _any
     info["group"] = 1 if info["order"] <= semi_end else 2
     item_info[name] = info
 with open(os.path.join(OUT, "items.json"), "w", encoding="utf8") as f:
@@ -673,6 +677,10 @@ print(f"DoozDex sidebar data: {len(pokedex)} Pokemon, {len(moves)} moves, {sprit
 # type charts + effective move power from the calc's own engine (calc_data.json), so the sidebar matches the calc
 import subprocess
 subprocess.run(["node", os.path.join(CALC, "tools", "build_sidebar_calc.js")], check=False)
+# sprites placed by hand (Pokemon that have no entry yet, like Pebblix): the build empties the folder, so they come back from own_sprites/
+import shutil
+for f in os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "own_sprites")):
+    shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "own_sprites", f), os.path.join(SPRITES_OUT, f))
 missing = [p["name"] for k, p in pokedex.items() if not os.path.exists(os.path.join(SPRITES_OUT, k + ".png"))]
 if missing:
     print(f"No calc sprite for {len(missing)}: " + ", ".join(missing[:25]) + (" ..." if len(missing) > 25 else ""))

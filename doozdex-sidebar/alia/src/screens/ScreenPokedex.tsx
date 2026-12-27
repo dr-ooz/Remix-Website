@@ -5,7 +5,7 @@ import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { hiddenAbilities, hiddenLearns, revealCount, speciesKey, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
-import { useItemInfo, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
+import { useItemInfo, cutAny, itemIconUrl, useCalcData, useAbilityDescs } from "@/utils/calcData";
 import { ITEM_ABILITIES, ANY_HOLDER_ITEMS, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, ANIMATED_TEXTURES, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
@@ -1852,7 +1852,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   <Show when={(d as any).how}>
                     <div class="truncate text-[11px] leading-[1.2] italic">{(d as any).how}</div>
                   </Show>
-                  <div class="dz-itemdesc text-[11px] leading-[1.2] text-white/80" style={{ "text-wrap": descExtra(d.desc) ? "balance" : undefined }}><For each={hiddenNameParts(d.desc)}>{(x) => (x.name ? <b class="font-extrabold text-white">{x.t}</b> : x.t)}</For></div>
+                  <div class="dz-itemdesc text-[11px] leading-[1.2] text-white/80" style={{ "text-wrap": descExtra(d.desc) ? "balance" : undefined }}><span class="dz-any">{cutAny(d.name, d.desc)[0]}</span><For each={hiddenNameParts(cutAny(d.name, d.desc)[1])}>{(x) => (x.name ? <b class="font-extrabold text-white">{x.t}</b> : x.t)}</For></div>
                 </div>
               </div>
               </div>

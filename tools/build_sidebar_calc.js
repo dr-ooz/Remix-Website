@@ -113,7 +113,7 @@ for (const [id, m] of Object.entries(data.moves)) {
   const mh = gm && gm.multihit;
   const hits = Array.isArray(mh) ? (mh[1] >= 5 ? 3 : mh[1]) : mh || 1;
   const crit = gm && gm.willCrit ? 1.5 : 1;
-  const eff = Math.round(bp * hits * crit);
+  const eff = id === "acrobatics" ? bp * 2 : Math.round(bp * hits * crit); // Acrobatics counts without an item (110)
   if (eff !== bp) out.movePower[id] = eff;
 }
 

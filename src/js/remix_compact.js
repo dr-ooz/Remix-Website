@@ -115,7 +115,7 @@ $(function () {
 			var ai = $("<fieldset class='rf-ai'><legend align='center'>Trainer AI Guide</legend>" +
 				"<details class='rf-ai-more'><summary><span class='rf-ai-q'>?</span> Click to learn more about the Trainer AI</summary>" +
 				"<div class='rf-ai-body'>Coming soon: how trainers pick their moves, when they switch, and how they use items.</div></details></fieldset>");
-			$(".field-info").after(ai);
+			$(".field-info").before(ai);
 			$("#dai-open").insertAfter(ai.find("legend"));
 			// the guide is a pop-up (remix_ai_guide.js); without it (public view while it's a draft) the "Coming soon" line stays
 			if (window.remixOpenAiGuide) {

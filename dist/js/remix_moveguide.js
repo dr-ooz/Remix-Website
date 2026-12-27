@@ -643,10 +643,11 @@
 
 	// Move rows: one fixed height, at most two lines. A cell with two written lines never wraps further; a one-line
 	// cell may wrap to two. Anything that still doesn't fit shrinks (the whole cell, evenly) until it does.
-	var FIT = {};
+	var FIT = {}, FLOW = {};
+	function flow(inn) { inn.style.whiteSpace = ""; inn.innerHTML = inn.innerHTML.replace(/\s*<br\s*\/?>\s*/g, " "); } // only in the normal view: the editor keeps the written lines
 	function fitMoves(only) {
 		// batched: write all, then read all, then write all (measuring cell by cell made the page crawl)
-		var todo = [], colsKey = data.cols.join(",");
+		var todo = [], small = [], colsKey = data.cols.join(",");
 		(only ? only.filter(function (tr) { return tr.classList.contains("mg-mv"); }) : $$("#mg-guide tr.mg-mv")).forEach(function (tr) {
 			if (tr.style.display === "none") return;
 			var r = data.rows[+tr.getAttribute("data-i")];
@@ -658,7 +659,7 @@
 				inn.style.whiteSpace = lines >= 2 ? "nowrap" : "";
 				// a size you set yourself (the cell's size, or a size on part of its text) is kept: no auto-shrink
 				if (c && ((c[4] && c[4].st && c[4].st.fs) || /font-size/.test(c[3]))) { inn.style.zoom = 1; inn.setAttribute("data-fit", "1"); return; }
-				if (key && FIT[key] != null) { inn.style.zoom = FIT[key]; inn.setAttribute("data-fit", "1"); return; }
+				if (key && FIT[key] != null) { if (FLOW[key]) flow(inn); inn.style.zoom = FIT[key]; inn.setAttribute("data-fit", "1"); return; }
 				inn.style.zoom = 1;
 				todo.push({inn: inn, td: td, h: +tr.getAttribute("data-h") - 4, wrap: lines < 2, key: key});
 			});
@@ -669,13 +670,25 @@
 				var need = Math.min(t.h / (t.sh * t.z), t.w / (t.sw * t.z));
 				t.inn.setAttribute("data-fit", "1");
 				if (need >= 0.995) { if (t.key) FIT[t.key] = +t.inn.style.zoom || 1; return false; }
+				// written on two lines, but it would get much smaller than its neighbors: it wraps like the others instead
+				if (!t.wrap && need < 0.8 && !editing) { t.wrap = true; flow(t.inn); if (t.key) FLOW[t.key] = 1; return true; }
 				// a wrapping cell re-wraps when it shrinks, so it gets another look next round
 				var z = Math.max(0.45, Math.floor(t.z * need * (t.wrap ? Math.sqrt(need) : 1) * 100) / 100);
 				t.inn.style.zoom = z;
 				if (t.key) FIT[t.key] = z;
+				if (t.wrap && z < 0.8 && t.inn.textContent.length > 60) small.push(t);
 				return t.wrap && z > 0.45;
 			});
 		}
+		// the shrinking above is careful: the few long texts that ended up small get the biggest size that really fits
+		small.filter(function (t, i) { return small.indexOf(t) === i; }).slice(0, 60).forEach(function (t) {
+			for (var z = 0.92; z > (+t.inn.style.zoom || 1); z -= 0.04) {
+				var was = t.inn.style.zoom; t.inn.style.zoom = z;
+				if (t.inn.scrollHeight * z <= t.h && t.inn.scrollWidth * z <= t.td.clientWidth - 5) break;
+				t.inn.style.zoom = was;
+			}
+			if (t.key) FIT[t.key] = +t.inn.style.zoom || 1;
+		});
 	}
 
 	// ---- colors ----

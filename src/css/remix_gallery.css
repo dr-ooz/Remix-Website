@@ -78,19 +78,17 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 #ga .ga-open[hidden] { display: none; }
 #ga .ga-open { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: #0e0c12; }
 .ga-wide { display: block; width: 100%; height: auto; }
-.ga-slides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 1092px; margin: 0 auto; padding: 12px; }
+.ga-slides { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 1092px; margin: 0 auto; padding: 12px; }
+#ga .ga-slides > .ga-corner, #ga-view .ga-slides > .ga-corner { position: static; grid-column: 1 / -1; justify-self: end; }
 .ga-slides img { display: block; width: 100%; height: auto; border-radius: 6px; }
-.ga-slides img:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 6px); margin: 0 auto; }
-@media (max-width: 700px) { .ga-slides { grid-template-columns: 1fr; padding: 8px; } .ga-slides img:last-child:nth-child(odd) { width: 100%; } }
+.ga-slides img:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; width: calc(50% - 6px); margin: 0 auto; }
+@media (max-width: 700px) { .ga-slides { grid-template-columns: 1fr; padding: 8px; } .ga-slides img:last-of-type:nth-of-type(odd) { width: 100%; } }
 /* the heading of a group */
-.ga-group { display: flex; align-items: center; gap: 18px; box-sizing: border-box; width: 100%; margin: 0; font-size: clamp(20px, 2.2vw, 32px); line-height: 1.25; color: #b57bf2; white-space: nowrap; --ln: #f0308c; }
+.ga-group { display: flex; align-items: center; gap: 18px; box-sizing: border-box; width: 100%; margin: 0; font-size: clamp(20px, 2.2vw, 32px); line-height: 1.25; color: #fff; white-space: nowrap; --ln: #fff; }
 #ga-map .ga-group { position: absolute; left: 0; }
 .ga-group[hidden] { display: none; }
 .ga-group::before, .ga-group::after { content: ""; flex: 1; height: 3px; border-radius: 2px; background: var(--ln); }
 /* Master Ball: purple words and pink lines, every second one the other way round */
-.ga-group1, .ga-group3 { color: #ff6fb5; --ln: #8a4fd6; }
-.ga-group4 { color: #8fd0ff; --ln: currentColor; }
-.ga-group5 { color: #ffb27a; --ln: currentColor; }
 #ga-list .ga-group:not(:first-child) { margin-top: 34px; }
 @media (max-width: 820px) {
 	#ga .ga-toggle { padding: 6px 40px; }
@@ -129,6 +127,21 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 #ga .ga-framing .ga-duo { width: 590px; }
 .ga-framing .ga-duo2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .ga-framing .ga-duo2 img { width: 100%; height: auto; aspect-ratio: 5 / 3; box-sizing: border-box; border: 3px solid #fff; }
+.ga-when { font-weight: bold; font-size: 14px; color: #c4bdcf; text-align: center; }
+.ga-when + .ga-when { color: #ffd640; }
+.ga-foes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 0 0 16px; }
+.ga-foes span { font-weight: bold; }
+#ga .ga-foes button { padding: 7px 14px; }
+.ga-withfoes { flex-direction: column; align-items: center; }
+#ga .ga-foe1 { gap: 6px; margin: 0 0 12px; }
+#ga .ga-foe1 button { padding: 3px 12px; font-size: 13px; }
+.ga-framing > .ga-side { max-width: 760px; margin: 6px auto; text-wrap: balance; }
+.ga-framing > .ga-small { margin-bottom: 14px; font-size: 13px; font-style: italic; }
+#ga .ga-corner, #ga-view .ga-corner { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: #17141ccc; }
+#ga-view .ga-x, #ga-big .ga-x { width: 40px; height: 40px; padding: 0; font-size: 26px; line-height: 1; }
+@media (max-width: 820px) { .ga-top h2 { order: -2; } .ga-top .ga-x { order: -1; } #ga-view .ga-top h2, #ga-big .ga-top h2 { flex-basis: calc(100% - 52px); } }
+/* four big pairs: two by two */
+.ga-two .ga-wall { max-width: 820px; margin: 0 auto; }
 .ga-more > summary { margin: 0 auto; cursor: pointer; width: fit-content; padding: 9px 16px; border: 1px solid #4a4256; border-radius: 6px; background: #2e2837; font-weight: bold; font-size: 15px; }
 .ga-duobig { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
 .ga-duobig figure { flex: 1 1 260px; max-width: 600px; margin: 0; text-align: center; font-weight: bold; }
@@ -193,3 +206,19 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 .ga-row.ga-on .ga-openbox .ga-panel { background: none; }
 #ga-show.ga-one { display: none; }
 @media (max-width: 760px) { .ga-row.ga-on .ga-openbox { padding: 10px 6px; } }
+.ga-art img.ga-flip { transform: scaleX(-1); }
+/* directory on top of "Original Pokémon, fixed" */
+.ga-dir { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 2px; }
+.ga-dir button { padding: 7px 14px; }
+#ga-old .ga-group { scroll-margin-top: calc(var(--rx-nav-h, 60px) + 8px); }
+/* minisprites on the switch buttons */
+.ga-bminis { display: inline-flex; align-items: flex-end; vertical-align: middle; margin-right: 6px; }
+.ga-bminis img { height: 26px; width: auto; max-width: 40px; object-fit: contain; image-rendering: pixelated; }
+/* the full family card inside the window */
+.ga-family { margin: 0 0 14px; }
+.ga-family > summary { cursor: pointer; width: fit-content; padding: 7px 13px; border: 1px solid #4a4256; border-radius: 6px; background: #2e2837; font-weight: bold; }
+.ga-familycard { position: relative; width: min(100%, var(--most)); margin: 12px auto 0; }
+.ga-familycard img { position: absolute; }
+.ga-familycard img.ga-flip { transform: scaleX(-1); }
+
+.ga-note { padding: 28px 16px 20px; text-align: center; font-size: 13px; color: #a49bb2; }

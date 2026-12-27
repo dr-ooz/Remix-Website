@@ -180,7 +180,7 @@
   }
  },
  "Kaleidoscope": {
-  "desc": "Boosts Psychic moves by 20%. Bruxish & Lurantis line BOTH set Light Screen when hit. Bruxish: Refraction. Lurantis line: Scope Lens, Tangled Feet, & Tinted Lens. Totem Lurantis is also immune to Bug-type moves.",
+  "desc": "Boosts Psychic moves by 20%. Bruxish & Lurantis line BOTH set Light Screen when hit. Bruxish: Refraction. Lurantis line: Scope Lens, Tangled Feet, & Tinted Lens.",
   "mons": {
    "Bruxish": "Boosts Psychic moves by 20%. Bruxish sets Light Screen when hit & gains Refraction.",
    "Fomantis": "Boosts Psychic moves by 20%. Fomantis sets Light Screen when hit & gains Scope Lens, Tangled Feet, & Tinted Lens.",

@@ -140,3 +140,8 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 .pd-stub { flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
 .pd-stub .pd-minis { flex-wrap: wrap; justify-content: center; }
 .pd-stub .pd-title { text-align: center; font-size: clamp(17px, 2.2vw, 28px); }
+/* a family that opens into smaller windows, one per evolution */
+.pd-kids { padding: 14px 14px 2px; }
+.pd-kids .pd-head { min-height: 50px; }
+.pd-kids .pd-title { font-size: clamp(16px, 1.9vw, 25px); }
+.pd-any { font-style: italic; text-decoration: underline; text-underline-offset: 2px; }

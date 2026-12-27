@@ -176,8 +176,8 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 /* Save Set button beside your Pokemon search */
 .remix-saveset { font-size: 12px; padding: 2px 8px; margin-left: 4px; vertical-align: middle; width: auto; }
 #p1 .select2-container.set-selector { width: calc(100% - 86px) !important; display: inline-block; vertical-align: middle; }
-/* Trainer AI Guide cell under Field (same frame as the Field cell) */
-.rf-ai { box-sizing: border-box; float: left; clear: left; width: 280px; margin: 8px 2px 0; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+/* Trainer AI Guide cell above Field (same frame as the Field cell; Dooz 12-26) */
+.rf-ai { box-sizing: border-box; float: left; clear: left; width: 280px; margin: 0 2px 8px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
 .rf-ai .dai-open { align-self: stretch; white-space: normal; width: auto; max-width: 100%; }
 .rf-ai-more { font-size: 0.85em; text-align: left; }
 .rf-ai-more summary { cursor: pointer; text-align: center; opacity: 0.85; }

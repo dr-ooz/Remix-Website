@@ -204,3 +204,5 @@ select optgroup {
 
 /* an ability's description above the list when filtering by it */
 .dz-abil-card { border-color: color-mix(in srgb, var(--color-white) 30%, transparent); background: color-mix(in srgb, var(--color-white) 6%, transparent); }
+/* the part of an item that works for any Pokemon */
+.dz-any { font-style: italic; text-decoration: underline; text-underline-offset: 2px; }

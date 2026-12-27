@@ -245,6 +245,8 @@
 	function typeWords(text) {
 		return esc(text).replace(TYPE_WORD, function (w) { return "<span class='pd-ty' style='color:" + T[w[0].toUpperCase() + w.slice(1)] + "'>" + w + "</span>"; });
 	}
+	// what the item does for any Pokémon is underlined and italic, the rest is for its own holders
+	function anyFirst(it, text) { var by = window.REMIX_ITEM_BY_MON && REMIX_ITEM_BY_MON[it], a = by && (by["*"] || "").replace(/\.$/, ""); return a && text.indexOf(a) === 0 ? "<span class='pd-any'>" + typeWords(a) + "</span>" + typeWords(text.slice(a.length)) : typeWords(text); }
 	// "Matches user type" moves (Rapid Spin, Hyper Drill...) show as the Pokémon's own first type
 	var MATCHES = /match(?:es)? (?:the )?(?:user(?:'s)?(?: primary)? type|type of the user)/i;
 	function moveType(v, p) { return p && p.types && MATCHES.test(v.desc || "") ? p.types[0] : v.type; }
@@ -323,7 +325,7 @@
 		tm: ["TM moves", function (p, n, who) { return moveList(who, "tm", 2); }],
 		tutor: ["Tutor moves", function (p, n, who) { return moveList(who, "tutor", 1); }],
 		item: ["Signature item", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemhead'>" + itemIcon(it) + "<span><small>Signature Item</small>" + esc(it) + "</span></div>"; }).join(""); }],
-		itemdesc: ["Signature item's effect", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemdesc'>" + typeWords(RemixView.itemText(it, REMIX_ITEM_DESCS[it] || "")) + "</div>"; }).join(""); }]
+		itemdesc: ["Signature item's effect", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemdesc'>" + anyFirst(it, RemixView.itemText(it, REMIX_ITEM_DESCS[it] || "")) + "</div>"; }).join(""); }]
 	};
 	// a live block's html, the way the browser writes it back (so opening a cell without typing changes nothing)
 	var drawn = new WeakMap(), norm = document.createElement("template");
@@ -439,35 +441,59 @@
 	// ---- banners of the families without a window yet ----
 	// Every family of the sidebar's order (remix_dex_families.js) that isn't written yet gets a banner that opens to "Not revealed yet!", in the
 	// dev view too. They are only drawn, never saved. While editing only the real windows show, in their own order.
+	// Families that open into smaller windows, one per evolution (Dooz 12-26). Named after their first Pokémon; every list inside is one window.
+	var SPLIT = {
+		Eevee: [["Eevee"], ["Vaporeon"], ["Jolteon"], ["Flareon"], ["Umbreon"], ["Espeon"], ["Glaceon"], ["Leafeon"], ["Sylveon"], ["Raikou"], ["Entei"], ["Suicune"]],
+		Tyrogue: [["Tyrogue"], ["Hitmonlee"], ["Hitmonchan"], ["Hitmontop"]], Oddish: [["Oddish", "Gloom", "Vileplume"], ["Bellossom"]], Poliwag: [["Poliwag", "Poliwhirl", "Poliwrath"], ["Politoed"]],
+		Slowpoke: [["Slowpoke", "Slowbro", "Slowbro-Mega"], ["Slowking"]], Ralts: [["Ralts", "Kirlia", "Gardevoir", "Gardevoir-Mega"], ["Gallade", "Gallade-Mega"]],
+		Snorunt: [["Snorunt", "Glalie", "Glalie-Mega"], ["Froslass", "Froslass-Mega"]], Cosmog: [["Cosmog", "Cosmoem", "Solgaleo"], ["Lunala"], ["Necrozma"]]
+	};
+	// forms that get their own name on the banner; all others stand under their Pokémon
+	var NAMED = {"Kyurem-Black": "Black Kyurem", "Kyurem-White": "White Kyurem", "Hoopa-Unbound": "Hoopa Unbound"}, ONLY = {Zygarde: "Zygarde"};
 	function todo() {
 		var have = {}, out = [];
 		doc.families.forEach(function (f) { f.mons.forEach(function (n) { have[id(n)] = 1; }); });
 		(window.REMIX_DEX_FAMILIES || []).forEach(function (x, i) {
 			var left = x[1].filter(function (n) { return raw(n) && !have[id(n)]; }); if (!left.length) return;
-			// forms (Silvally-Fire, Rotom-Wash...) go under their Pokémon; Megas keep their minisprite
-			var bases = left.filter(function (n) { var b = n.split("-")[0]; return n === b || left.indexOf(b) < 0; });
-			var minis = left.filter(function (n) { return bases.indexOf(n) >= 0 || /-Mega/.test(n); });
-			out.push({id: "todo-" + id(left[0]), stub: 1, at: i, mons: left, minis: minis, title: x[0] && left.length === x[1].length ? x[0] : bases.map(function (n) { return n.replace(/^(.+)-Alola$/, "Alolan $1").replace(/-(?!o\b)/g, " "); }).join(" - ")});
+			var cut = SPLIT[x[1][0]];
+			if (cut) { cut.concat([x[1].filter(function (n) { return !cut.some(function (c) { return c.indexOf(n) >= 0; }); })]).forEach(function (c) { var l = c.filter(function (n) { return left.indexOf(n) >= 0; }); if (l.length) out.push(stub(i, l, "")); }); return; }
+			out.push(stub(i, left, x[0] && left.length === x[1].length ? x[0] : ""));
 		});
 		return out;
 	}
-	var stubs = [];
+	function stub(i, left, title) {
+			// forms (Silvally-Fire, Rotom-Wash...) go under their Pokémon; Megas keep their minisprite
+			var bases = left.filter(function (n) { var b = n.split("-")[0]; return n === b || NAMED[n] || left.indexOf(b) < 0; }), one = Object.keys(ONLY).filter(function (k) { return bases.length && bases.every(function (n) { return n.split("-")[0] === k; }); })[0];
+			var minis = left.filter(function (n) { return bases.indexOf(n) >= 0 || /-Mega/.test(n); });
+			return {id: "todo-" + id(left[0]), stub: 1, at: i, mons: left, minis: minis, title: title || ONLY[one] || bases.map(function (n) { return NAMED[n] || n.replace(/^(.+)-Alola$/, "Alolan $1").replace(/-(?!o\b)/g, " "); }).join(" - ")};
+	}
+	var stubs = [], groups = [];
 	function shown() {
-		stubs = editing ? [] : todo(); if (!stubs.length) return doc.families;
+		stubs = editing ? [] : todo(); groups = []; if (editing) return doc.families;
 		var pos = {}; REMIX_DEX_FAMILIES.forEach(function (x, i) { x[1].forEach(function (n) { pos[id(n)] = i; }); });
-		var at = function (f) { return f.stub ? f.at : pos[id(f.mons[f.mons.length - 1])] == null ? 1e4 : pos[id(f.mons[f.mons.length - 1])]; };
-		return doc.families.concat(stubs).map(function (f, i) { return [at(f), i, f]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+		var f, at = function (f) { return f.stub ? f.at : pos[id(f.mons[f.mons.length - 1])] == null ? 1e4 : pos[id(f.mons[f.mons.length - 1])]; };
+		var out = [];
+		doc.families.concat(stubs).map(function (f, i) { return [at(f), i, f]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (x) {
+			var F = REMIX_DEX_FAMILIES[x[0]], cut = F && SPLIT[F[1][0]], g; f = x[2]; if (!cut) { out.push(f); return; }
+			g = groups[groups.length - 1];
+			if (!g || g.at !== x[0]) { g = {id: "grp-" + id(F[1][0]), stub: 1, at: x[0], mons: F[1].filter(raw), kids: [], title: F[0] || F[1][0] + " family"}; g.minis = g.mons; groups.push(g); out.push(g); }
+			g.kids.push(f);
+		});
+		// inside a family: the order of its list above
+		groups.forEach(function (g) { var o = REMIX_DEX_FAMILIES[g.at][1]; g.kids.sort(function (a, b) { return o.indexOf(a.mons[0]) - o.indexOf(b.mons[0]); }); });
+		return out;
 	}
 
 	// ---- drawing ----
 	function famTypes(f) { var t = []; f.mons.forEach(function (n) { var p = mon(n); if (p) p.types.forEach(function (x) { if (t.indexOf(x) < 0) t.push(x); }); }); return t.length ? t : ["Normal"]; }
 	function shade(hex) { return remixMixHex(hex, "#000000", 0.55); }
 	function lockState(f) { return !PUB ? (f.stub ? "masked" : "") : f.stub && !f.mons.every(function (n) { return RemixView.secret(n); }) ? "masked" : f.mons.every(function (n) { return RemixView.secret(n); }) ? "secret" : f.mons.some(function (n) { return RemixView.masked(n); }) ? "masked" : ""; }
+	function rim(t) { t = t.length > 1 ? t : [t[0], t[0]]; return "linear-gradient(90deg," + t.map(function (x) { return T[x]; }).join(",") + ")"; } // the border: the real colors of the types
 	function headHtml(f) {
 		var lk = lockState(f), t = lk === "secret" ? ["Normal"] : famTypes(f), g = t.length > 1 ? t : [t[0], t[0]], mine = editing && cur === f.id;
 		var btn = function (act, label, tip) { return "<button type='button' class='mg-btn' data-act='" + act + "' title='" + tip + "'>" + label + "</button>"; };
 		var name = mine ? "<input class='pd-title-in' value=\"" + esc(f.title) + "\" title='The name of this window'>" : "<span class='pd-title'>" + (lk === "secret" ? "???" : esc(f.title)) + "</span>";
-		return "<div class='pd-head" + (f.stub ? " pd-stub" : "") + "' data-fam='" + f.id + "' style='background:linear-gradient(90deg," + g.map(function (x) { return shade(T[x]); }).join(",") + ");border-color:" + T[t[0]] + "'>" +
+		return "<div class='pd-head" + (f.stub ? " pd-stub" : "") + "' data-fam='" + f.id + "' style='background:linear-gradient(90deg," + g.map(function (x) { return shade(T[x]); }).join(",") + ") padding-box," + rim(g) + " border-box;border-color:transparent'>" +
 			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : (f.minis || f.mons).map(function (n) { return sprite(n, 1.7); }).join("")) + "</span>" + name +
 			"<span class='pd-tools'>" + (mine ? btn("up", "▲", "Move this window up") + btn("down", "▼", "Move this window down") + btn("remove", "🗑 Remove", "Remove this window") : editing ? btn("pick", "✏️ Edit this one", "Edit this window") : "") + "</span></div>";
 	}
@@ -491,20 +517,21 @@
 	function box(f) { return document.getElementById("fam-" + f.id); }
 	function drawFam(f) {
 		var el = f && box(f); if (!el) return;
-		var lk = lockState(f), main = lk === "secret" ? "Normal" : famTypes(f)[0], html = headHtml(f);
+		var lk = lockState(f), edge = rim(lk === "secret" ? ["Normal"] : famTypes(f)), kids = f.kids && lk !== "secret" && open[f.id] ? f.kids : null, html = headHtml(f);
+		if (kids && !f.seen) { f.seen = 1; kids.forEach(function (k) { open[k.id] = 1; }); } // everything inside starts open
 		if (open[f.id]) {
 			if (!lk) fillLive(f);
-			html += "<div class='pd-body' style='border-color:" + T[main] + "'>" +
-				(lk ? "<div class='pd-locked'>Not revealed yet!</div>" : "<style>" + RemixSheetEditor.css(f, "#fam-" + f.id) + "</style>" + tableHtml(f)) + "</div>";
+			html += "<div class='pd-body" + (kids ? " pd-kids" : "") + "' style='background:linear-gradient(#0c0a0e,#0c0a0e) padding-box," + edge + " border-box;border-color:transparent'>" +
+				(kids ? kids.map(function (k) { return "<div id='fam-" + k.id + "'></div>"; }).join("") : lk ? "<div class='pd-locked'>Not revealed yet!</div>" : "<style>" + RemixSheetEditor.css(f, "#fam-" + f.id) + "</style>" + tableHtml(f)) + "</div>";
 		}
 		el.className = "pd-fam" + (open[f.id] ? " pd-open" : "") + (editing && cur === f.id ? " pd-cur" : "");
-		el.innerHTML = html;
+		el.innerHTML = html; if (kids) { kids.forEach(drawFam); return; }
 		fit(); snug(f, el);
 		if (editor && editor.on && cur === f.id) editor.mark();
 	}
 	function allLabel() { var b = $(".pd-all"); if (b) b.textContent = doc.families.every(function (f) { return open[f.id]; }) ? "Close all" : "Open all"; }
 	function toggled(f) {
-		var el = box(f), body = $(".pd-body", el);
+		var el = box(f), body = el && $(".pd-body", el); if (!el) { allLabel(); return; } // inside a closed family
 		if (!body) { if (open[f.id]) drawFam(f); } else { el.classList.toggle("pd-open", !!open[f.id]); body.style.display = open[f.id] ? "" : "none"; fit(); }
 		allLabel();
 	}
@@ -543,13 +570,15 @@
 		});
 	}
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (doc) doc.families.forEach(function (f) { if (open[f.id] && box(f) && !(editor && editor.on)) snug(f, box(f)); }); });
-	function famById(i) { return doc.families.concat(stubs).filter(function (f) { return f.id === i; })[0]; }
+	function parentOf(f) { return groups.filter(function (g) { return g.kids.indexOf(f) >= 0; })[0]; }
+	function famById(i) { return doc.families.concat(stubs, groups).filter(function (f) { return f.id === i; })[0]; }
 	function curFam() { return famById(cur) || doc.families[0]; }
 
 	// ---- links ----
 	function famOf(name) { var i = id(name); return doc.families.concat(stubs).filter(function (f) { return f.mons.some(function (n) { return id(n) === i; }); })[0]; }
 	function jump(name) {
 		var f = doc && famOf(name); if (!f) return false;
+		var up = parentOf(f); if (up && !open[up.id]) { open[up.id] = 1; toggled(up); }
 		if (!open[f.id]) { open[f.id] = 1; toggled(f); }
 		var el = box(f), n = f.mons.map(id).indexOf(id(name)), at = $$("td.pd-hname", el)[n], glow = at || $(".pd-head", el);
 		((n > 0 && at) || el).scrollIntoView({behavior: "smooth", block: "start"});
@@ -749,6 +778,7 @@
 		if (act === "all") {
 			var any = doc.families.some(function (x) { return !open[x.id]; });
 			open = {}; if (any) doc.families.forEach(function (x) { open[x.id] = 1; }); else if (editing && cur) open[cur] = 1;
+			groups.forEach(function (g) { if (any && g.kids.some(function (k) { return !k.stub; })) open[g.id] = 1; toggled(g); });
 			doc.families.concat(stubs).forEach(toggled);
 		}
 		else if (act === "edit" || act === "preview") setEdit(act === "edit");

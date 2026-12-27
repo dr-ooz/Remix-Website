@@ -20,7 +20,7 @@ export const useCalcData = () => {
 };
 
 // items.json (build_data.py): signature item -> {icon (img/items/bitem_<id>.png), in-game description, semi rank}
-export type ItemInfo = { icon?: number; desc: string; order?: number; group?: number };
+export type ItemInfo = { icon?: number; desc: string; any?: string; order?: number; group?: number };
 const [itemInfo, setItemInfo] = createSignal<Record<string, ItemInfo> | null>(null);
 let itemsStarted = false;
 export const useItemInfo = () => {
@@ -40,6 +40,8 @@ export const useItemInfo = () => {
   }
   return itemInfo;
 };
+// an item's text cut in two: what works for any Pokemon (underlined, italic) and the rest
+export const cutAny = (item: string, text: string): [string, string] => { const a = itemInfo()?.[item]?.any; return a && text.startsWith(a) ? [a, text.slice(a.length)] : ["", text]; };
 // the site's item icon (the sidebar lives in doozdex-sidebar/, the icons in img/items/)
 export const itemIconUrl = (id?: number) => (id ? ((globalThis as any).__DZ_BASE ?? "") + "../img/items/bitem_" + id + ".png" : "");
 
