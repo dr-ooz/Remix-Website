@@ -1376,6 +1376,19 @@ body.rse-on #rx-nav { position: static; } /* the sheet editor's toolbar owns the
 .rx-nav-logo img { height: 66px; }
 .rx-nav-right img { height: 54px; }
 body.rx-nav-pinned .rx-nav-logo img { height: 34px; }
+/* one line, always (Dooz 12-27): the bar measures itself; with less room first the gaps and logos shrink, then the little "soon" goes (the dashed gray look stays) */
+@media (min-width: 701px) {
+	#rx-nav { container-type: inline-size; }
+	#rx-nav .rx-nav { align-items: center; }
+	#rx-nav .rx-nav-tabs { flex-wrap: nowrap; min-width: 0; gap: 8px clamp(3px, .45cqw, 10px); }
+	#rx-nav .rx-tab { padding-left: clamp(4px, .5cqw, 11px); padding-right: clamp(4px, .5cqw, 11px); font-size: clamp(10px, .82cqw + 1px, 14px); }
+	#rx-nav .rx-nav-left img { height: auto; width: clamp(80px, 10.5cqw, 212px); }
+	#rx-nav .rx-nav-right img { height: auto; width: clamp(90px, 13cqw, 290px); }
+	body.rx-nav-pinned #rx-nav .rx-nav-left img { width: auto; height: 34px; }
+	body.rx-nav-pinned #rx-nav .rx-nav-right img { width: auto; height: 34px; }
+	@container (max-width: 1650px) { #rx-nav .rx-tab-soon small { display: none; } }
+	@container (max-width: 1080px) { #rx-nav .rx-nav-logo { display: none; } }
+}
 /* not much room (phone, or the sidebar open in a small window): one slim row of tabs that slides sideways, so the bar never covers half the screen */
 body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav { flex-wrap: nowrap; }
 body.dz-open.rx-nav-pinned #rx-nav .rx-nav { padding-left: 30px; } /* the sidebar's close button */
