@@ -7,7 +7,7 @@
 // No examples or long move lists: they go out of date (Dooz 2026-12-18). No unrevealed items or Pokemon either.
 // *text* is bold. Keep the 20% in step with the game's switch rule.
 var REMIX_AI_GUIDE = {
-	draft: true,
+	draft: false,
 	biggest: [
 		{t: "It always goes for the KO if it sees one", go: "Its turn, step by step", n: ["*Never* a status or setup move instead."]},
 		{t: "It always uses its strongest attack, even if several would KO", go: "Specific moves", n: [

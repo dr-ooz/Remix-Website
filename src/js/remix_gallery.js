@@ -338,7 +338,7 @@
 
 	// ---- the third view: regular Pokémon, old beside new (ArtCollage/original_wall.py): Sky Battles on top, then the colour wall ----
 	var pairs = [], blocks = [], asked = false;
-	function oldPic(p, i, lazy) { var m = el("img"); m.alt = (i ? "New " : "Old ") + p.n; m.width = p.z[i * 2]; m.height = p.z[i * 2 + 1]; if (lazy) m.loading = "lazy"; m.src = DIR + "wall/" + p.k + (i ? "-b" : "-a") + ".webp?" + p.z[4]; return m; }
+	function oldPic(p, i, lazy) { var m = el("img"); m.alt = (i ? "New " : "Old ") + p.n; m.width = p.z[i * 2]; m.height = p.z[i * 2 + 1]; if (lazy) m.loading = "lazy"; m.src = DIR + (p.d || "wall/") + p.k + (i ? "-b" : "-a") + ".webp?" + p.z[4]; return m; }
 	function pairOf(p, open) {
 		var b = button(null, "ga-duo", function () { open(p); }), two = el("span", "ga-duo2");
 		two.appendChild(oldPic(p, 0, true)); two.appendChild(oldPic(p, 1, true)); b.appendChild(two); b.appendChild(el("span", "ga-duoname", p.n));
@@ -353,7 +353,9 @@
 	}
 	function loadOld() {
 		if (asked) return; asked = true;
-		fetch(DIR + "original.json", {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+		function json(f) { return fetch(DIR + f, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+		Promise.all([json("original.json"), json("framing.json").catch(function () { return null; })]).then(function (all2) {
+			var d = all2[0], fr = all2[1];
 			var NOTE = "Old on the left, new on the right";
 			function group(t, c) { var h = el("h2", "ga-group " + c); h.appendChild(el("span", "", t)); old.appendChild(h); return h; }
 			function put(sec, list, open) { var w = el("div", "ga-wall"); list.forEach(function (line) { var box = el("div", "ga-line"); line.forEach(function (p) { var b = pairOf(p, open); box.appendChild(b); pairs.push(b); }); w.appendChild(box); }); sec.appendChild(w); return w; }
@@ -364,6 +366,14 @@
 			var more = el("details", "ga-more"); more.appendChild(el("summary", "", "Doozian forms in Sky Battles")); old.appendChild(more);
 			var c = part(more, "Doozian forms", NOTE + ". You can also find these with the other Doozian forms.", true);
 			put(c, d.dooz.map(one), function (p) { var f = cellOf(data.cells, p.n); show(f, f.s.filter(function (n) { return data.sets[n].mem.indexOf(p.n) >= 0; })[0]); });
+			// battle framing: the camera behind your Pokémon (BattleCamera/to_site.py), biggest changes first
+			if (fr) {
+				group("Battle framing", "ga-group4").id = "ga-framing";
+				var frames = fr.drastic.concat(fr.less), look = function (p) { duo(frames, p); };
+				var f1 = part(old, "Drastic framing fixes", NOTE + ". The battle camera now shows your whole Pokémon better, without changing the opponent much."); f1.className += " ga-framing"; put(f1, fr.drastic.map(one), look);
+				var more2 = el("details", "ga-more"); more2.appendChild(el("summary", "", "Less drastic framing fixes")); old.appendChild(more2);
+				var f2 = part(more2, "Less drastic framing fixes", NOTE + "."); f2.className += " ga-framing"; put(f2, fr.less.map(one), look);
+			}
 			group("Resaturated", "ga-group5");
 			// one long wall in Pokédex order, no generations (Dooz 12-24); only the Megas and other forms have a part of their own
 			var all = [].concat.apply([], d.wall.map(function (w) { return [].concat.apply([], w.l); })), last = d.wall.length - 1;
@@ -517,10 +527,9 @@
 			pairs.forEach(function (b) { b.hidden = !!q && b.find.indexOf(q) < 0; if (!b.hidden) n++; });
 			[].forEach.call(old.querySelectorAll(".ga-line"), function (l) { l.hidden = !l.querySelector(".ga-duo:not([hidden])"); });
 			blocks.forEach(function (b) { b.hidden = !b.querySelector(".ga-duo:not([hidden])"); });
-			var more = old.querySelector(".ga-more"); if (more) { more.hidden = blocks[1].hidden; if (q && !more.hidden) more.open = true; }
+			[].forEach.call(old.querySelectorAll(".ga-more"), function (m) { m.hidden = !m.querySelector(".ga-part:not([hidden])"); if (q && !m.hidden) m.open = true; });
 			// headings and buttons without anything below them go too
-			var tops = old.querySelectorAll(".ga-group");
-			if (tops[1]) { tops[0].hidden = blocks[0].hidden && blocks[1].hidden; tops[1].hidden = blocks.slice(2).every(function (b) { return b.hidden; }); }
+			[].forEach.call(old.querySelectorAll(".ga-group"), function (h) { var any = false, e = h.nextElementSibling; for (; e && !e.classList.contains("ga-group"); e = e.nextElementSibling) if (!e.hidden) any = true; h.hidden = !any; });
 			msg.textContent = q ? n + " found" : ""; return;
 		}
 		if (view2) { rows2.forEach(function (r) { r.hidden = (show1 === 3 && !r.films) || (!!q && !r.find.some(function (w) { return w.indexOf(q) >= 0; })); if (!r.hidden) n++; }); [].forEach.call(list2.querySelectorAll(".ga-group"), function (h) { h.hidden = !rows2.some(function (r) { return r.group === h.group && !r.hidden; }); }); msg.textContent = q ? n + " found" : ""; return; }
