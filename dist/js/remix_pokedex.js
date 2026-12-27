@@ -227,6 +227,13 @@
 		var p = mon(name); if (!p) return "";
 		return "<span class='pd-sprite' style=\"width:" + (p.spriteW || 40) * scale + "px;height:" + 30 * scale + "px;background-image:url('./doozdex-sidebar/calcsprites/" + id(name) + ".png')\"></span>";
 	}
+	// who else belongs to this one, not told yet: a black minisprite with a pixel question mark, no name, only on the closed pill (Dooz 12-27)
+	var MYSTERY = {Blacephalon: "Mime Jr.", Stakataka: "Unown"};
+	function mystery(f) {
+		return f.mons.map(function (n) { return MYSTERY[n]; }).filter(Boolean).map(function (n) {
+			return "<span class='pd-mystery' aria-hidden='true'>" + sprite(n, 1.7) + "<svg viewBox='0 0 7 10' shape-rendering='crispEdges'><path fill='#000' d='M0 0h7v6H5v1H1V5h1V4H0zM1 6h5v4H1z'/><path fill='#fff' d='M2 1h3v1H2zM1 2h1v1H1zM5 2h1v2H5zM4 4h1v1H4zM3 5h1v1H3zM3 7h1v2H3z'/></svg></span>";
+		}).join("");
+	}
 	function art(name) {
 		var slug = name.toLowerCase().normalize("NFD").replace(/[^a-z0-9 -]/g, "").replace(/ +/g, "-"), i = id(name);
 		var urls = ["https://img.pokemondb.net/artwork/vector/large/" + slug + ".png", "https://img.pokemondb.net/artwork/vector/" + slug + ".png", "./doozdex-sidebar/calcsprites/" + i + ".png"];
@@ -494,7 +501,7 @@
 		var btn = function (act, label, tip) { return "<button type='button' class='mg-btn' data-act='" + act + "' title='" + tip + "'>" + label + "</button>"; };
 		var name = mine ? "<input class='pd-title-in' value=\"" + esc(f.title) + "\" title='The name of this window'>" : "<span class='pd-title'>" + (lk === "secret" ? "???" : esc(f.title)) + "</span>";
 		return "<div class='pd-head" + (f.stub ? " pd-stub" : "") + "' data-fam='" + f.id + "' style='background:linear-gradient(90deg," + g.map(function (x) { return shade(T[x]); }).join(",") + ") padding-box," + rim(g) + " border-box;border-color:transparent'>" +
-			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : (f.minis || f.mons).map(function (n) { return sprite(n, 1.7); }).join("")) + "</span>" + name +
+			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : (f.minis || f.mons).map(function (n) { return sprite(n, 1.7); }).join("") + mystery(f)) + "</span>" + name +
 			"<span class='pd-tools'>" + (mine ? btn("up", "▲", "Move this window up") + btn("down", "▼", "Move this window down") + btn("remove", "🗑 Remove", "Remove this window") : editing ? btn("pick", "✏️ Edit this one", "Edit this window") : "") + "</span></div>";
 	}
 	function cellStyle(c, f, i, x) {

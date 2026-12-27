@@ -145,3 +145,8 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 .pd-kids .pd-head { min-height: 50px; }
 .pd-kids .pd-title { font-size: clamp(16px, 1.9vw, 25px); }
 .pd-any { font-style: italic; text-decoration: underline; text-underline-offset: 2px; }
+/* a black minisprite with a question mark: who else belongs here, not told yet */
+.pd-mystery { position: relative; display: inline-block; }
+.pd-mystery .pd-sprite { filter: brightness(0) drop-shadow(0 0 1px #dcd8e2) drop-shadow(0 0 1px #dcd8e2); }
+.pd-mystery svg { position: absolute; left: 50%; top: 52%; height: 26px; transform: translate(-50%, -50%); }
+.pd-open .pd-mystery { display: none; }

@@ -136,10 +136,9 @@
 		if (hold && scrollY > 0) scrollBy(0, hold.getBoundingClientRect().top - y - (scale > low() * 3 ? Math.min(0, top) : top));
 		if (!keep) try { localStorage.setItem(K, scale / Math.sqrt(map.clientWidth)); } catch (e) {}
 	}
-	// at first the names and types are readable: a title is 15 pixels high
-	function start() { var s = 0; try { s = +localStorage.getItem(K) * Math.sqrt(map.clientWidth); } catch (e) {} return s || Math.max(.21, low() * 1.6); }
+	// the first visit starts at Dooz' own setting: rows about 220 pixels high on a wide window (12-27)
+	function start() { var s = 0; try { s = +localStorage.getItem(K) * Math.sqrt(map.clientWidth); } catch (e) {} return s || Math.max(.21, .0057 * Math.sqrt(map.clientWidth)); }
 	slider.oninput = function () { zoom(low() * Math.pow(high() / low(), slider.value / 100)); };
-	document.getElementById("ga-all").onclick = function () { zoom(low()); };
 	document.getElementById("ga-out").onclick = function () { zoom(scale / 1.25); };
 	document.getElementById("ga-in").onclick = function () { zoom(scale * 1.25); };
 	map.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); zoom(scale * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 300), e.clientY); }, {passive: false});
@@ -320,15 +319,18 @@
 	}
 	function mark1() { [].forEach.call(showBar.children, function (b) { press(b, b.v === show1); }); }
 	mark1();
-	var ABOUT = ["All the Doozdex art on one big wall. Click a family to see it up close.", "Pick what the bars show, then open one.", "Regular Pokémon I touched up, old beside new."];
-	var MODES = ["Gallery", "Showcases", "Original Pokémon, fixed"], SAVE = ["", "showcases", "original"], old = document.getElementById("ga-old");
+	var ABOUT = ["All the Doozdex art in one place. Click a family to see it up close.", "Pick what the bars show, then open one.", "Regular Pokémon I touched up, before and after. Click a category to open it."];
+	var MODES = ["Gallery view", "Showcase view", "Original Pokémon, fixed"], SAVE = ["", "showcases", "original"], old = document.getElementById("ga-old"), dirBar = document.getElementById("ga-dir");
+	// the bar with the views stays below the top bar: --ga-stick = its height, for jumps
+	var stick = document.querySelector(".ga-stick");
+	if (window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty("--ga-stick", stick.offsetHeight + "px"); }).observe(stick);
 	function mode(v) {
 		view2 = v; if (v === 1 && !rows2.length) { buildList(); anyClips(); if (shiny) rows2.forEach(function (r) { r.turn(true); });  label(); }
 		if (v === 2) loadOld();
 		if (v !== 1) quiet();
 		document.getElementById("ga-about").textContent = ABOUT[v];
 		map.hidden = v !== 0; list2.hidden = showBar.hidden = v !== 1; old.hidden = v !== 2;
-		document.querySelector(".ga-bar .ga-zoom").hidden = document.getElementById("ga-all").hidden = v !== 0; every.hidden = v !== 1; document.getElementById("ga-shiny").hidden = v === 2;
+		document.querySelector(".ga-bar .ga-zoom").hidden = v !== 0; dirBar.hidden = v !== 2; every.hidden = v !== 1; document.getElementById("ga-shiny").hidden = v === 2;
 		[].forEach.call(modes.children, function (b, i) { press(b, b.mode === v); });
 		if (!v) { pack(); cells.forEach(function (c) { if (c.near) paint(c); }); }
 		scrollTo(0, 0); search();
@@ -347,7 +349,7 @@
 		b.p = p; b.find = plain(p.n); return b;
 	}
 	// battle framing: the same pictures with another Pokémon in front (BattleCamera/web3.py), one choice for all of them
-	var FOES = [["p", "Small (Pikachu)"], ["s", "Mirror match"], ["t", "Large (Alolan Exeggutor)"]], foe = "s", framed = []; // foe = the choice for all, "" once single Pokémon have their own
+	var FOES = [["p", "Small", "pikachu", "Small (Pikachu)"], ["s", "Mirror", "", "Mirror match"], ["t", "Large", "exeggutoralola", "Large (Alolan Exeggutor)"]], foe = "p", framed = []; // foe = the choice for all, "" once single Pokémon have their own
 	// only = one Pokémon (Dooz 12-26): just its pictures change; without it all of them do
 	function against(f, only, done) {
 		(only ? [only] : framed).forEach(function (p) { p.foe = f; p.k = p.o + "-" + f; });
@@ -357,61 +359,68 @@
 		if (done) done();
 	}
 	function foes(only, done) {
-		var w = el("div", "ga-foes" + (only && !done ? " ga-foe1" : "")); w.setAttribute("role", "group"); w.setAttribute("aria-label", only ? "Pokémon in front of " + only.n : "Pokémon in front, for all pictures"); if (!only) w.appendChild(el("span", "", "All pictures:"));
-		FOES.forEach(function (f) { var b = button(only && !done ? f[1].replace(/ .*/, "") : f[1], "", function () { against(f[0], only, done); }); b.foe = f[0]; b.one = only; b.title = f[1]; press(b, (only ? only.foe : foe) === f[0]); w.appendChild(b); });
+		var w = el("div", "ga-foes" + (only && !done ? " ga-foe1" : "")); w.setAttribute("role", "group"); w.setAttribute("aria-label", only ? "Pokémon in front of " + only.n : "Pokémon in front, for all pictures"); if (!only) w.appendChild(el("span", "", "In front, for all pictures:"));
+		FOES.forEach(function (f) { var b = button(null, "ga-foe", function () { against(f[0], only, done); }), who = f[2] || (only && only.m); b.foe = f[0]; b.one = only; b.title = f[3]; b.setAttribute("aria-label", f[3]);
+			// a minisprite instead of the word; the big Mirror button stands for everybody, so it keeps its word
+			if (who) { var i = el("img"); i.alt = ""; i.src = "./doozdex-sidebar/calcsprites/" + who + ".png"; b.appendChild(i); } if (!only || !who) b.appendChild(el("span", "", f[1])); press(b, (only ? only.foe : foe) === f[0]); w.appendChild(b); });
 		return w;
+	}
+	function skyCard(p) {
+		var b = button(null, "ga-duo ga-skycard", function () { m.decode().then(function () { enlarge(drawn(), p.n); }, function () {}); }), head = el("span", "ga-skyhead"), m = el("img"), cut = p.c * 100 + "% 1fr";
+		head.style.gridTemplateColumns = cut; ["Before", "After"].forEach(function (t) { head.appendChild(el("span", "ga-when", t)); });
+		m.alt = p.n + " before and after, from the front and from behind"; m.width = p.z[0]; m.height = p.z[1]; m.loading = "lazy"; m.src = DIR + "wall/" + p.k + ".webp?" + p.z[2];
+		b.appendChild(el("span", "ga-duoname", p.n)); b.appendChild(head); b.appendChild(m); b.title = "Click to look closer"; b.p = p; b.find = plain(p.n);
+		function drawn() {
+			var c = document.createElement("canvas"), x = c.getContext("2d"), P = 40, T = 70; c.width = p.z[0] + P * 2; c.height = p.z[1] + P * 2 + T;
+			x.fillStyle = "#17141c"; x.fillRect(0, 0, c.width, c.height); x.font = "bold 38px Comfortaa, Arial, sans-serif"; x.textAlign = "center";
+			x.fillStyle = "#fff"; x.fillText("Before", P + p.z[0] * p.c / 2, P + 34); x.fillStyle = "#ffd640"; x.fillText("After", P + p.z[0] * (1 + p.c) / 2, P + 34); x.drawImage(m, P, P + T); return c;
+		}
+		return b;
 	}
 	function part(box, title, note, wide1) {
 		var s1 = el("section", "ga-part" + (wide1 ? " ga-big" : "")), h = el("h3", "", title); if (title) s1.appendChild(h);
-		s1.appendChild(el("p", "ga-side", note)); box.appendChild(s1); blocks.push(s1); return s1;
+		if (note) s1.appendChild(el("p", "ga-side", note)); box.appendChild(s1); blocks.push(s1); return s1;
 	}
 	function loadOld() {
 		if (asked) return; asked = true;
 		function json(f) { return fetch(DIR + f, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 		Promise.all([json("original.json"), json("framing.json").catch(function () { return null; })]).then(function (all2) {
 			var d = all2[0], fr = all2[1];
-			var NOTE = "Old on the left, new on the right";
-			function group(t, c) { var h = el("h2", "ga-group " + c); h.appendChild(el("span", "", t)); old.appendChild(h); return h; }
-			function put(sec, list, open) { var w = el("div", "ga-wall"); list.forEach(function (line) { var box = el("div", "ga-line"); line.forEach(function (p) { var b = pairOf(p, open); box.appendChild(b); if (p.o) { box.className += " ga-withfoes"; box.appendChild(foes(p)); } pairs.push(b); }); w.appendChild(box); }); sec.appendChild(w); return w; }
-			// small directory on top: jumps to every part
-			var dir = el("nav", "ga-dir"); dir.setAttribute("aria-label", "Parts of this page"); old.appendChild(dir);
-			function jump(t, h) { dir.appendChild(button(t, "", function () { h.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); })); }
-			var one = function (p) { return [p]; }, cellOf = function (list, n) { return list.filter(function (c) { return c.a.some(function (a) { return a.m === n; }); })[0]; };
-			var g1 = group("Sky Battles", "ga-group4"); g1.id = "ga-sky"; jump("Sky Battles", g1);
-			var a = part(old, "Regular Pokémon", NOTE + ". They stand on the ground now, so they can battle anywhere.", true);
-			put(a, d.sky.map(one), function (p) { show(cellOf(data.sky, p.n)); });
-			var more = el("details", "ga-more"); more.appendChild(el("summary", "", "Doozian forms in Sky Battles")); old.appendChild(more);
-			var c = part(more, "Doozian forms", NOTE + ". You can also find these with the other Doozian forms.", true); c.className += " ga-two";
-			put(c, d.dooz.map(one), function (p) { var f = cellOf(data.cells, p.n); show(f, f.s.filter(function (n) { return data.sets[n].mem.indexOf(p.n) >= 0; })[0]); });
-			if (d.megas) {
-				var g2 = group("Megas with fixed shading", "ga-group4"); jump("Megas", g2);
-				put(part(old, "", NOTE + ". Their light and shadow now match the rest of the game.", true), d.megas.map(one), function (p) { duo(d.megas, p); });
+			// every category opens and closes, its number comes from the list itself (Dooz 12-27)
+			function cat(title, count) {
+				var c = el("details", "ga-cat"), s = el("summary", "ga-group"), w = el("span"); w.appendChild(document.createTextNode(title + " ")); w.appendChild(el("small", "", count)); s.appendChild(w); c.appendChild(s); old.appendChild(c);
+				dirBar.appendChild(button(title, "", function () { c.open = true; s.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
+				return c;
 			}
-			// battle framing: the camera behind your Pokémon (BattleCamera/to_site.py), biggest changes first
+			function put(sec, list, open, make) { var w = el("div", "ga-wall"); list.forEach(function (line) { var box = el("div", "ga-line"); line.forEach(function (p) { var b = (make || pairOf)(p, open); box.appendChild(b); if (p.o) { box.className += " ga-withfoes"; box.appendChild(foes(p)); } pairs.push(b); }); w.appendChild(box); }); sec.appendChild(w); return w; }
+			var one = function (p) { return [p]; };
+			// battle framing: the camera behind your Pokémon (BattleCamera/to_site.py), families together
 			if (fr) {
-				var g3 = group("Battle framing", "ga-group4"); g3.id = "ga-framing"; jump("Battle framing", g3);
-				var frames = framed = fr.drastic.concat(fr.less); frames.forEach(function (p) { p.o = p.k; p.foe = foe; p.k += "-" + foe; });
-				var look = function (p) { duo(frames, p); };
-				var f1 = part(old, "Drastic framing fixes", "The battle camera bothered me quite a bit. So many Pokémon were framed badly from behind, so I went in and fixed a whole lot of them."); f1.className += " ga-framing";
-				["The camera also adjusts by itself when the opponent is especially tall: Alolan Exeggutor, Onix, Steelix, Mewlong, Mega Drampa, Mega Kingler and Ultra Necrozma.", "Pick who stands in front: a small Pokémon, a mirror match or a tall one. The buttons up here change every picture, the ones in a box only that Pokémon.", "These pictures were made automatically with a computer simulation of the battle camera, not captured in game. Outlines and lighting might look a little different from the real battles."].forEach(function (t, i) { f1.appendChild(el("p", "ga-side" + (i === 2 ? " ga-small" : ""), t)); });
-				f1.appendChild(foes()); put(f1, fr.drastic.map(one), look);
-				var more2 = el("details", "ga-more"); more2.appendChild(el("summary", "", "Less drastic framing fixes")); old.appendChild(more2);
-				var f2 = part(more2, "Less drastic framing fixes", "Before on the left, after on the right."); f2.className += " ga-framing"; f2.appendChild(foes()); put(f2, fr.less.map(one), look);
+				var c1 = cat("Battle framing", fr.drastic.length + fr.less.length), frames = framed = fr.drastic.concat(fr.less); frames.forEach(function (p) { p.o = p.k; p.foe = foe; p.k += "-" + foe; });
+				var look = function (p) { duo(frames, p); }, talk = el("div", "ga-talk"); c1.appendChild(talk);
+				["The battle camera bothered me quite a bit. So many Pokémon were framed badly from behind, so I went in and fixed a whole lot of them. The camera also adjusts by itself when the opponent is especially tall: Alolan Exeggutor, Onix, Steelix, Mewlong, Mega Drampa, Mega Kingler and Ultra Necrozma.", "Pick who stands in front: a small Pokémon, a mirror match or a tall one. The buttons up here change every picture, the ones in a box only that Pokémon.", "These pictures were made automatically with a computer simulation of the battle camera, not captured in game. Outlines and lighting might look a little different from the real battles."].forEach(function (t, i) { talk.appendChild(el("p", i === 2 ? "ga-small" : "", t)); });
+				c1.appendChild(foes());
+				var f1 = part(c1, "Drastic framing fixes (" + fr.drastic.length + ")"); f1.className += " ga-framing"; put(f1, fr.drastic.map(one), look);
+				var f2 = part(c1, "Less drastic framing fixes (" + fr.less.length + ")"); f2.className += " ga-framing"; put(f2, fr.less.map(one), look);
 			}
-			jump("Resaturated", group("Resaturated", "ga-group5"));
 			// one long wall in Pokédex order, no generations (Dooz 12-24); Megas and other forms stand beside the normal one (12-26)
-			var lines = [].concat.apply([], d.wall.map(function (w) { return w.l; })), all = [].concat.apply([], lines);
-			put(part(old, "", NOTE), lines, function (p) { duo(all, p); });
+			var lines = [].concat.apply([], d.wall.map(function (w) { return w.l; })), all = [].concat.apply([], lines), megas = d.megas || [];
+			var c2 = cat("Resaturated", all.length + megas.length);
+			put(part(c2, "", "Before on the left, after on the right"), lines, function (p) { duo(all, p); });
+			if (megas.length) put(part(c2, "", "These were touched up even further. Their light and shadow now match the rest of the game.", true), megas.map(one), function (p) { duo(megas, p); });
+			// simple cards, front and back in one picture; a click only brings it closer
+			var c3 = cat("Sky Battles", d.sky.length);
+			put(part(c3, "", "They stand on the ground now, so they can battle anywhere."), d.sky.map(one), null, skyCard);
 			if (view2 === 2) search();
-		}).catch(function (e) { asked = false; old.textContent = ""; pairs = []; blocks = []; msg.textContent = "This part didn't load. Reload the page to try again."; console.error(e); });
+		}).catch(function (e) { asked = false; old.textContent = dirBar.textContent = ""; pairs = []; blocks = []; msg.textContent = "This part didn't load. Reload the page to try again."; console.error(e); });
 	}
 	function duo(all, p) {
 		var at = all.indexOf(p), top = el("div", "ga-top"), h = el("h2", "", p.n), box = el("div", "ga-duobig");
-		view.textContent = ""; h.id = "ga-title"; top.appendChild(h);
+		view.textContent = ""; view.className = ""; h.id = "ga-title"; top.appendChild(h);
 		now = {step: function (d) { duo(all, all[(at + d + all.length) % all.length]); }};
 		top.appendChild(button("Previous", "", function () { now.step(-1); })); top.appendChild(button("Next", "", function () { now.step(1); })); top.appendChild(cross(view));
 		view.appendChild(top); if (p.o) view.appendChild(foes(p, function () { duo(all, p); }));
-		(p.o ? ["Before", "After"] : ["Old", "New"]).forEach(function (t, i) { var f = el("figure"); f.appendChild(closerImg(oldPic(p, i), p.n + ", " + t.toLowerCase())); f.appendChild(el("figcaption", "", t)); box.appendChild(f); });
+		["Before", "After"].forEach(function (t, i) { var f = el("figure"); f.appendChild(closerImg(oldPic(p, i), p.n + ", " + t.toLowerCase())); f.appendChild(el("figcaption", "", t)); box.appendChild(f); });
 		view.appendChild(box); if (p.x) view.appendChild(el("p", "ga-extra", p.x)); if (!view.open) view.showModal(); view.scrollTop = 0; if (p.n === "Ditto") remixDitto();
 	}
 	// closes everything as soon as something is open
@@ -422,13 +431,14 @@
 
 	// ---- video preview: the game's animations as small videos (Showcases/Animations/make_animations.py), idle first, the others on a click ----
 	// The videos are not part of this folder (about 0.7 GB): on Dooz' PC they come from the showcase server, online from their own GitHub project (Remix-Videos).
-	var VIDEOS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8792/Showcases/Animations/videos/" : "https://dr-ooz.github.io/Remix-Videos/videos/", clips = null, backV = false;
-	var MOVES = [["idle", "Idle"], ["attack", "Attack"], ["special", "Special attack"], ["faint", "Fainting"], ["happy", "Happy"], ["dislike", "Doesn't like it"], ["walk", "Walking"], ["run", "Running"]];
+	var ONLINE = "https://dr-ooz.github.io/Remix-Videos/videos/"; // on this PC: the local videos, or the online ones when the local server is off (12-27)
+	var VIDEOS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8792/Showcases/Animations/videos/" : ONLINE, clips = null, backV = false;
+	var MOVES = [["idle", "Idle"], ["happy", "Happy"], ["dislike", "Upset"], ["faint", "Fainting"], ["attack", "Physical attack"], ["special", "Special attack"], ["walk", "Walk"], ["run", "Run"]], RATES = [.25, .5, 1, 1.5, 2], rate = 1;
 	var LOOPS = {idle: 1, walk: 1, run: 1}, phone = matchMedia("(max-width: 820px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
 	function loadClips() {
 		if (!clips) clips = new Promise(function (ok, no) {
 			if (!VIDEOS) { ok({}); return; }
-			var s = el("script"); s.src = VIDEOS + "list.js?" + Date.now(); s.onload = function () { ok(window.remixVideos || {}); }; s.onerror = function () { s.remove(); clips = null; no(); }; document.head.appendChild(s);
+			var s = el("script"); s.src = VIDEOS + "list.js?" + Date.now(); s.onload = function () { ok(window.remixVideos || {}); }; s.onerror = function () { s.remove(); clips = null; if (VIDEOS === ONLINE) { no(); return; } VIDEOS = ONLINE; loadClips().then(ok, no); }; document.head.appendChild(s);
 		});
 		return clips;
 	}
@@ -443,13 +453,14 @@
 		f.a.forEach(function (a) { [{Mewtwo: "Mewtwo-Base", "Mewtwo-Mega": "Mewtwo"}[a.m] || a.m].concat(a.m === "Dragonite" ? ["Dragonite-Mega"] : []).forEach(function (n) { if (D[n] && D[n].front && D[n].back && have.indexOf(n) < 0 && (!only || only.indexOf(n) >= 0)) have.push(n); }); });
 		return have;
 	}
-	function videos(f, only) {
+	// first = the Pokémon somebody was looking at; without one it starts with the final evolution, the last of the family (Dooz 12-27)
+	function videos(f, only, first) {
 		var box = el("div", "ga-vid"), wait = box.appendChild(el("p", "ga-soon", "Loading the videos…"));
 		loadClips().then(function (D) {
 			var have = filmed(f, only, D);
 			if (!have.length) { wait.textContent = "The videos for this one aren't made yet. Coming soon!"; return; }
 			wait.remove();
-			var turnV = 0, who = el("div", "ga-sets"), two = el("div", "ga-vtwo"), acts = el("div", "ga-sets ga-vacts"), mon, act, SIDES = [["front", "Trainer's angle"], ["back", "Player's angle"]];
+			var turnV = 0, who = el("div", "ga-sets"), two = el("div", "ga-vtwo"), acts = el("div", "ga-sets ga-vacts"), mon, act, still = false, SIDES = [["front", "Trainer's angle"], ["back", "Player's angle"]];
 			var sides = SIDES.map(function (s) {
 				var fig = el("figure"), stage = el("div", "ga-stage"), v = [0, 1].map(function () { var e = el("video"); e.muted = true; e.playsInline = true; e.setAttribute("aria-label", s[1]); stage.appendChild(e); return e; });
 				fig.appendChild(stage); fig.appendChild(el("figcaption", "", s[1])); two.appendChild(fig); return {k: s[0], fig: fig, v: v, up: 0};
@@ -460,26 +471,33 @@
 			function look(e, b, z) { function c(a, d) { return Math.min(0, Math.max(1 - z, .5 - (a + d) / 2 * z)) * 100; } e.style.transform = "translate(" + c(b[0], b[2]) + "%," + c(b[1], b[3]) + "%) scale(" + z + ")"; }
 			function play(a, clicked) {
 				var me = ++turnV, d = D[mon], shown = sides.filter(function (s) { var on = !phone.matches || s.k === (backV ? "back" : "front"); s.fig.hidden = !on; if (!on) s.v.forEach(function (e) { e.pause(); e.onended = null; }); return on; });
+				if (clicked) hold(false);
 				act = a; [].forEach.call(acts.children, function (b) { press(b, b.a === a); }); [].forEach.call(who.children, function (b) { press(b, b.n === mon); });
 				Promise.all(shown.map(function (s) { return new Promise(function (ok, no) {
-					var e = s.v[1 - s.up]; e.onended = null; e.loop = !!LOOPS[a]; e.onloadeddata = ok; e.onerror = no; e.src = VIDEOS + encodeURIComponent(mon + "-" + s.k + "-" + a) + ".mp4?" + d[s.k].s[a]; e.load();
+					var e = s.v[1 - s.up]; e.onended = null; e.loop = !!LOOPS[a]; e.defaultPlaybackRate = e.playbackRate = rate; e.onloadeddata = ok; e.onerror = no; e.src = VIDEOS + encodeURIComponent(mon + "-" + s.k + "-" + a) + ".mp4?" + d[s.k].s[a]; e.load();
 				}); })).then(function () {
 					if (me !== turnV) return;
 					var z = Math.min(near(d.front.b[a]), near(d.back.b[a]));
-					shown.forEach(function (s) { var old = s.v[s.up], e = s.v[1 - s.up]; s.up = 1 - s.up; look(e, d[s.k].b[a], z); if (clicked || !calm.matches) e.play().catch(function () {}); e.className = "ga-vup"; old.className = ""; old.pause(); });
+					shown.forEach(function (s) { var old = s.v[s.up], e = s.v[1 - s.up]; s.up = 1 - s.up; look(e, d[s.k].b[a], z); if (!still && (clicked || !calm.matches)) e.play().catch(function () {}); e.className = "ga-vup"; old.className = ""; old.pause(); });
 					if (!LOOPS[a]) shown[0].v[shown[0].up].onended = function () { setTimeout(function () { if (me === turnV) play("idle", clicked); }, a === "faint" ? 900 : 0); };
 				}).catch(function () { if (me === turnV) note.textContent = "This video didn't load. Try again in a moment."; });
 				note.textContent = "";
 			}
+			// one pause button and one speed for both sides together
+			var ctl = el("div", "ga-sets ga-vctl"), stop1 = button("", "ga-vpause", function () { hold(!still); live(function (e) { if (still) e.pause(); else e.play().catch(function () {}); }); });
+			function live(fn) { sides.forEach(function (s) { var e = s.v[s.up]; if (!s.fig.hidden && e.src) fn(e); }); }
+			function hold(v) { still = v; stop1.textContent = still ? "Play" : "Pause"; }
+			hold(calm.matches); ctl.appendChild(stop1); ctl.appendChild(el("span", "", "Speed"));
+			RATES.forEach(function (r) { var b = button(r + "x", "", function () { rate = r; [].forEach.call(ctl.querySelectorAll(".ga-rate"), function (c) { press(c, c.r === r); }); sides.forEach(function (s) { s.v.forEach(function (e) { e.defaultPlaybackRate = e.playbackRate = r; }); }); }); b.className = "ga-rate"; b.r = r; press(b, r === rate); ctl.appendChild(b); });
 			function pick(n) { mon = n; acts.textContent = ""; MOVES.forEach(function (m) { if (!D[n].front.b[m[0]]) return; acts.appendChild(button(m[1], "", function () { play(m[0], true); })).a = m[0]; }); play("idle"); }
 			var note = el("p", "ga-vnote"); note.setAttribute("role", "status");
 			have.forEach(function (n) { minisOn(who.appendChild(button(called(n), "", function () { pick(n); })), keyOf(n)).n = n; });
-			box.appendChild(who); box.appendChild(two); box.appendChild(turn); box.appendChild(acts); box.appendChild(note);
+			box.appendChild(who); ["These videos were rendered in a simulation, so they're close to how it looks in game, but not 100% accurate.", "The outlines may vary slightly, and the quality is a bit less sharp."].forEach(function (t) { box.appendChild(el("p", "ga-vline", t)); }); box.appendChild(two); box.appendChild(turn); box.appendChild(ctl); box.appendChild(acts); box.appendChild(note);
 			box.stop = function () { turnV++; sides.forEach(function (s) { s.v.forEach(function (e) { e.onended = null; e.pause(); }); }); };
 			// starts once it is on screen, waits while it isn't: many can be open at the same time
 			var away = new IntersectionObserver(function (l) {
 				if (!box.isConnected) { away.disconnect(); return; }
-				if (l[l.length - 1].isIntersecting) { if (!mon) pick(have[0]); else if (!calm.matches) sides.forEach(function (s) { var e = s.v[s.up]; if (!s.fig.hidden && e.src && e.loop) e.play().catch(function () {}); }); }
+				if (l[l.length - 1].isIntersecting) { if (!mon) pick(have.indexOf(first) >= 0 ? first : have[have.length - 1]); else if (!still) sides.forEach(function (s) { var e = s.v[s.up]; if (!s.fig.hidden && e.src && e.loop) e.play().catch(function () {}); }); }
 				else sides.forEach(function (s) { s.v[s.up].pause(); });
 			});
 			if (box.isConnected) away.observe(box);
@@ -489,52 +507,61 @@
 
 	var SOON = ["There's no before and after for this one yet. Coming soon!", "This showcase isn't finished yet. Coming soon!", "The design notes and lore aren't written yet. Coming soon!"];
 	var TABS = ["Before and after", "Showcase", "Design notes and lore", "Video preview"];
-	// the whole cell of the big wall, large, above the before and afters (Dooz 12-26); stays open for the next ones
-	var family = false;
+	// the buttons beside an opened Pokémon: which part, its name there, its colour and its picture
+	var SIDE = [[0, "Before and after", "#ff6fb5", "<rect x='2' y='5' width='8' height='14' rx='1.5'/><rect x='14' y='5' width='8' height='14' rx='1.5' fill='currentColor'/><path d='M12 2v20'/>"],
+		[1, "Showcase", "#b57bf2", "<rect x='3' y='3' width='18' height='18' rx='2'/><circle cx='8.500' cy='8.500' r='1.800'/><path d='M21 16l-5-5-9 10'/>"],
+		[2, "Notes and lore", "#ffc861", "<path d='M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14'/>"],
+		[3, "Videos", "#62b8ff", "<circle cx='12' cy='12' r='9.500'/><path d='M10 8l6 4-6 4z' fill='currentColor'/>"],
+		[5, "Family card", "#7fdc8f", "<circle cx='12' cy='7' r='3.500'/><circle cx='5' cy='17' r='3'/><circle cx='19' cy='17' r='3'/><path d='M10 10l-3 4M14 10l3 4'/>"]];
+	// the whole cell of the big wall, large (Dooz 12-26)
 	function cardOf(f) {
-		var box = el("div", "ga-familycard"); box.style.aspectRatio = f.w + " / " + (f.h - STRIP); box.style.setProperty("--most", Math.round(f.w / (f.h - STRIP) * 62) + "vh");
+		var box = el("div", "ga-familycard"); box.style.aspectRatio = f.w + " / " + (f.h - STRIP); box.style.setProperty("--r", f.w / (f.h - STRIP));
 		function pic(p, src, cls) { var i = el("img", cls); i.alt = ""; i.src = DIR + "cells/" + encodeURIComponent(src); i.style.cssText = "left:" + pct(p[0] / f.w) + ";top:" + pct((p[1] - STRIP) / (f.h - STRIP)) + ";width:" + pct(p[2] / f.w) + ";height:" + pct(p[3] / (f.h - STRIP)); box.appendChild(i); }
 		f.a.forEach(function (a) { pic(a.p, shiny && a.s ? a.s : a.f, (a.wip ? "ga-wip" : "") + (a.x ? " ga-flip" : "")); }); f.t.forEach(function (t) { pic(t.slice(1), t[0]); });
 		return box;
 	}
+	// An opened family (Dooz' pick 12-26): buttons on the left, the pictures in the middle as big as the screen allows, close and shiny on the right.
+	// Three slides beside each other need the whole width: then the buttons go on top.
+	var one1 = ""; // the Pokémon a link asked for
 	function show(f, setName, tab) {
-		var list = f.sky ? data.sky : data.cells, at = list.indexOf(f);
+		var list = f.sky ? data.sky : data.cells, at = list.indexOf(f), picked = setName;
 		setName = setName || f.s[0]; tab = tab || 0;
 		var ditto = setName === "Ditto" && (!view.open || now !== f); // opened just now, not a switch between its own tabs
+		if (now && now !== f) one1 = "";
 		now = f;
 		quiet(); view.textContent = "";
-		var top = el("div", "ga-top"), h = el("h2", "", f.n + (f.sub ? " " + f.sub : "")); h.id = "ga-title";
-		top.appendChild(h);
-		top.appendChild(button("Previous", "", function () { show(list[(at + list.length - 1) % list.length]); }));
-		top.appendChild(button("Next", "", function () { show(list[(at + 1) % list.length]); }));
-		top.appendChild(cross(view));
-		// the same shiny switch as on the page, for everything in here
-		var gleam = button("Shiny art", "ga-gleam", function () {
-			turnShiny();
-			var y = view.scrollTop; show(f, setName, tab); view.scrollTop = y; view.querySelector(".ga-gleam").focus({preventScroll: true});
+		var set = data.sets[setName], has = set ? KINDS.filter(function (k) { return set.p[k[0]]; }) : [], n = tab === 1 && finished(set) && set.wd ? set.wd[0] : 0;
+		view.className = "ga-win" + (n === 3 || n > 4 ? " ga-wintop" : "");
+		var left = el("div", "ga-left"), mid = el("div", "ga-mid"), right = el("div", "ga-right"), h = el("h2", "", f.n + (f.sub ? " " + f.sub : "")); h.id = "ga-title"; left.appendChild(h);
+		function step(d) { show(list[(at + d + list.length) % list.length]); view.querySelector(d < 0 ? ".ga-prev" : ".ga-next").focus({preventScroll: true}); }
+		SIDE.forEach(function (s) {
+			var b = button(null, "ga-tab", function () { show(f, picked, s[0]); });
+			b.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + s[3] + "</svg>"; b.appendChild(el("span", "", s[1])); b.style.setProperty("--c", s[2]); press(b, s[0] === tab);
+			if (s[0] === 3 && tab !== 3) { b.hidden = true; loadClips().then(function (D) { b.hidden = !filmed(f, null, D).length; }, function () {}); }
+			left.appendChild(b);
 		});
-		press(gleam, shiny); if (tab !== 3) top.insertBefore(gleam, top.children[1]); // the videos only exist in the regular colours
-		view.appendChild(top);
-		var tabs = el("div", "ga-tabs");
-		TABS.forEach(function (t, i) { if (f.sky && (i === 1 || i === 2)) return; var b = button(t, "", function () { show(f, setName, i); }); press(b, i === tab); if (i === 3 && tab !== 3) { b.hidden = true; loadClips().then(function (D) { b.hidden = !filmed(f, null, D).length; }, function () {}); } tabs.appendChild(b); });
-		view.appendChild(tabs); // the sky battle ones have no showcase of their own
-		var set = data.sets[setName], has = set ? KINDS.filter(function (k) { return set.p[k[0]]; }) : [];
 		if (tab < 2 && f.s.length > 1) {
-			var sets = el("div", "ga-sets");
-			f.s.forEach(function (n) { var b = button(n.replace(/ line$/, ""), "", function () { show(f, n, tab); }); press(b, n === setName); minisOn(b, data.sets[n].k || []); sets.appendChild(b); });
-			view.appendChild(sets);
+			var sets = el("div", "ga-mons"); sets.setAttribute("role", "group"); sets.setAttribute("aria-label", "Which one");
+			f.s.forEach(function (n) { var b = button(n.replace(/ line$/, ""), "ga-mon", function () { one1 = ""; show(f, n, tab); }); press(b, n === setName); minisOn(b, data.sets[n].k || []); sets.appendChild(b); });
+			left.appendChild(sets);
 		}
-		if (tab === 0) { var card = el("details", "ga-family"); card.appendChild(el("summary", "", "Show the full family card")); card.open = family; card.addEventListener("toggle", function () { family = card.open; if (family && !card.pic) { card.pic = cardOf(f); card.appendChild(card.pic); } }); if (family) { card.pic = cardOf(f); card.appendChild(card.pic); } view.appendChild(card); }
-		if (tab === 3) view.appendChild(videos(f));
-		else if (tab === 1 && SCROLL && finished(set)) view.appendChild(picture(set, setName, shiny));
-		else if (tab || !has.length) view.appendChild(el("p", "ga-soon", SOON[tab]));
+		// the same shiny switch as on the page, for everything in here; the videos only exist in the regular colours
+		right.appendChild(cross(view));
+		var gleam = button(null, "ga-gleam", function () { turnShiny(); var y = mid.scrollTop; show(f, picked, tab); view.querySelector(".ga-mid").scrollTop = y; view.querySelector(".ga-gleam").focus({preventScroll: true}); });
+		gleam.innerHTML = sparkle(); gleam.title = "Shiny"; gleam.setAttribute("aria-label", "Shiny art"); press(gleam, shiny); if (tab !== 3 && tab !== 2) right.appendChild(gleam);
+		[["\u2039", "ga-prev", "Previous", -1], ["\u203a", "ga-next", "Next", 1]].forEach(function (g) { var b = button(g[0], "ga-go " + g[1], function () { step(g[3]); }); b.title = g[2]; b.setAttribute("aria-label", g[2]); view.appendChild(b); });
+		view.insertBefore(left, view.firstChild); view.insertBefore(mid, left.nextSibling); view.insertBefore(right, mid.nextSibling);
+		if (tab === 3) mid.appendChild(videos(f, null, one1 || (picked && set ? set.mem.filter(function (m) { return f.a.some(function (a) { return a.m === m; }); }).pop() : "")));
+		else if (tab === 5) mid.appendChild(cardOf(f));
+		else if (tab === 1 && SCROLL && finished(set)) { mid.appendChild(picture(set, setName, shiny)); mid.className += " ga-n" + (n === 3 || n > 4 ? 3 : 2); }
+		else if (tab || !has.length) mid.appendChild(el("p", "ga-soon", SOON[tab]));
 		else {
 			var pair = el("div", "ga-pair");
 			if (set.beside && finished(set)) { // Shellos: the whole showcase on the left
 				var whole = el("figure", "ga-beside"); whole.appendChild(picture(set, setName, false)); var c1 = el("figcaption"); c1.appendChild(el("span", "", "Showcase")); whole.appendChild(c1); pair.appendChild(whole);
 			}
 			has.forEach(function (k) { pair.appendChild(panel(set, setName.replace(/ line$/, ""), k[0], k[1])); });
-			view.appendChild(pair);
+			mid.appendChild(pair);
 		}
 		if (!view.open) view.showModal();
 		if (ditto) remixDitto();
@@ -542,7 +569,7 @@
 		history.replaceState(null, "", "#mon=" + encodeURIComponent(f.n));
 	}
 	view.addEventListener("click", function (e) { if (e.target === view) view.close(); });
-	view.addEventListener("close", function () { quiet(); history.replaceState(null, "", location.pathname); now = null; });
+	view.addEventListener("close", function () { quiet(); view.className = ""; history.replaceState(null, "", location.pathname); now = null; });
 	document.addEventListener("keydown", function (e) {
 		if (!now || big.open || !/^Arrow(Left|Right)$/.test(e.key)) return;
 		if (now.step) { now.step(e.key === "ArrowRight" ? 1 : -1); return; }
@@ -554,7 +581,7 @@
 		cells.forEach(function (c) { if (c.near) paint(c); }); rows2.forEach(function (r) { r.turn(shiny); });
 	}
 	document.getElementById("ga-shiny").onclick = turnShiny;
-	function words(f) { return [f.n, f.sub].concat(f.s, f.a.map(function (a) { return a.m; })).map(plain); }
+	function words(f) { return [f.n, f.sub].concat(f.n.split(/, | \+ | & | \/ /), f.s, f.a.map(function (a) { return a.m; })).map(plain); }
 	document.getElementById("ga-q").oninput = search;
 	function search() {
 		var q = plain(document.getElementById("ga-q").value), n = 0;
@@ -562,9 +589,8 @@
 			pairs.forEach(function (b) { b.hidden = !!q && b.find.indexOf(q) < 0; if (!b.hidden) n++; });
 			[].forEach.call(old.querySelectorAll(".ga-line"), function (l) { l.hidden = !l.querySelector(".ga-duo:not([hidden])"); });
 			blocks.forEach(function (b) { b.hidden = !b.querySelector(".ga-duo:not([hidden])"); });
-			[].forEach.call(old.querySelectorAll(".ga-more"), function (m) { m.hidden = !m.querySelector(".ga-part:not([hidden])"); if (q && !m.hidden) m.open = true; });
-			// headings and buttons without anything below them go too
-			[].forEach.call(old.querySelectorAll(".ga-group"), function (h) { var any = false, e = h.nextElementSibling; for (; e && !e.classList.contains("ga-group"); e = e.nextElementSibling) if (!e.hidden) any = true; h.hidden = !any; });
+			// a search opens the categories that have something, and closes them again when it is empty
+			[].forEach.call(old.querySelectorAll(".ga-cat"), function (m) { m.hidden = !m.querySelector(".ga-part:not([hidden])"); if (q && !m.hidden && !m.open) m.open = m.byQ = true; else if (!q && m.byQ) m.open = m.byQ = false; });
 			msg.textContent = q ? n + " found" : ""; return;
 		}
 		if (view2) { rows2.forEach(function (r) { r.hidden = (show1 === 3 && !r.films) || (!!q && !r.find.some(function (w) { return w.indexOf(q) >= 0; })); if (!r.hidden) n++; }); [].forEach.call(list2.querySelectorAll(".ga-group"), function (h) { h.hidden = !rows2.some(function (r) { return r.group === h.group && !r.hidden; }); }); msg.textContent = q ? n + " found" : ""; return; }
@@ -575,7 +601,8 @@
 	function fromHash() {
 		var m = /^#mon=(.+)/.exec(location.hash), q = m && plain(decodeURIComponent(m[1]));
 		var f = q && data.cells.concat(data.sky).filter(function (c) { return words(c).indexOf(q) >= 0; })[0];
-		if (f) show(f);
+		one1 = f && !f.sky ? f.a.map(function (a) { return a.m; }).filter(function (m) { return plain(m) === q; })[0] || "" : "";
+		if (f && f.sky) { mode(2); document.getElementById("ga-q").value = f.n; search(); } else if (f) show(f, one1 && f.s.filter(function (n) { return data.sets[n].mem.indexOf(one1) >= 0; })[0]);
 	}
 	window.addEventListener("hashchange", fromHash);
 
