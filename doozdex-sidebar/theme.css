@@ -1,7 +1,6 @@
 /* Sidebar theme, matched to the calc. Her UI is built from Tailwind's black and
    white, so swapping those two colors re-themes it. */
-:root,
-:root[data-theme="dark"] {
+:root {
   --color-black: #17141c; /* calc dark background */
   --color-white: #ffffff;
   --dz-line: #3a3344; /* calc dark borders */
@@ -10,17 +9,6 @@
   --dz-desc-mix: 52%;
   --dz-scroll: #5c4f6e;
   color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  --color-black: #ffffff;
-  --color-white: #17141c;
-  --dz-line: #cfc8d8;
-  --dz-mix-base: #fff;
-  --dz-info-mix: 45%;
-  --dz-desc-mix: 25%;
-  --dz-scroll: #b3aabd;
-  color-scheme: light;
 }
 
 /* Lines default to the theme's line color instead of bright white. */
@@ -46,13 +34,6 @@ select optgroup {
   color: var(--color-white);
 }
 
-
-/* Light mode: thin black outline around each colored stat number so the
-   yellows/greens stay readable on white. Dark mode keeps its soft shadow. */
-:root[data-theme="light"] .dz-stat {
-  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000,
-    0 -1px 0 #000, 0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000;
-}
 
 /* Themed name suggestions under the Moves search (components/Input.tsx) */
 .dz-suggest {
@@ -201,6 +182,8 @@ select optgroup {
 .dz-tab-on { border-color: #7fa6d9; background: #121a2a; color: #ffffff; box-shadow: 0 0 6px #7fa6d955; cursor: default; }
 .dz-tab-off { border-color: #ffffff40; background: #ffffff0d; color: #ffffff8c; }
 .dz-tab-off:hover { background: #ffffff1a; color: #ffffffcc; }
+
+ /* the white move class icon */
 
 /* an ability's description above the list when filtering by it */
 .dz-abil-card { border-color: color-mix(in srgb, var(--color-white) 30%, transparent); background: color-mix(in srgb, var(--color-white) 6%, transparent); }

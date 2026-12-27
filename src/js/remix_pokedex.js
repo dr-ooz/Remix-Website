@@ -449,8 +449,12 @@
 	// Every family of the sidebar's order (remix_dex_families.js) that isn't written yet gets a banner that opens to "Not revealed yet!", in the
 	// dev view too. They are only drawn, never saved. While editing only the real windows show, in their own order.
 	// Families that open into smaller windows, one per evolution (Dooz 12-26). Named after their first Pokémon; every list inside is one window.
+	// the beasts share the Eevee family in the sidebar, here they get their own pill (12-27)
+	var FAMS = [].concat.apply([], (window.REMIX_DEX_FAMILIES || []).map(function (x) {
+		var i = x[1][0] === "Eevee" ? x[1].indexOf("Raikou") : -1; return i < 0 ? [x] : [[x[0], x[1].slice(0, i)], ["", x[1].slice(i)]];
+	}));
 	var SPLIT = {
-		Eevee: [["Eevee"], ["Vaporeon"], ["Jolteon"], ["Flareon"], ["Umbreon"], ["Espeon"], ["Glaceon"], ["Leafeon"], ["Sylveon"], ["Raikou"], ["Entei"], ["Suicune"]],
+		Eevee: [["Eevee"], ["Vaporeon"], ["Jolteon"], ["Flareon"], ["Umbreon"], ["Espeon"], ["Glaceon"], ["Leafeon"], ["Sylveon"]], Raikou: [["Raikou"], ["Entei"], ["Suicune"]],
 		Tyrogue: [["Tyrogue"], ["Hitmonlee"], ["Hitmonchan"], ["Hitmontop"]], Oddish: [["Oddish", "Gloom", "Vileplume"], ["Bellossom"]], Poliwag: [["Poliwag", "Poliwhirl", "Poliwrath"], ["Politoed"]],
 		Slowpoke: [["Slowpoke", "Slowbro", "Slowbro-Mega"], ["Slowking"]], Ralts: [["Ralts", "Kirlia", "Gardevoir", "Gardevoir-Mega"], ["Gallade", "Gallade-Mega"]],
 		Snorunt: [["Snorunt", "Glalie", "Glalie-Mega"], ["Froslass", "Froslass-Mega"]], Cosmog: [["Cosmog", "Cosmoem", "Solgaleo"], ["Lunala"], ["Necrozma"]]
@@ -460,7 +464,7 @@
 	function todo() {
 		var have = {}, out = [];
 		doc.families.forEach(function (f) { f.mons.forEach(function (n) { have[id(n)] = 1; }); });
-		(window.REMIX_DEX_FAMILIES || []).forEach(function (x, i) {
+		(FAMS || []).forEach(function (x, i) {
 			var left = x[1].filter(function (n) { return raw(n) && !have[id(n)]; }); if (!left.length) return;
 			var cut = SPLIT[x[1][0]];
 			if (cut) { cut.concat([x[1].filter(function (n) { return !cut.some(function (c) { return c.indexOf(n) >= 0; }); })]).forEach(function (c) { var l = c.filter(function (n) { return left.indexOf(n) >= 0; }); if (l.length) out.push(stub(i, l, "")); }); return; }
@@ -468,26 +472,35 @@
 		});
 		return out;
 	}
+	// the names on a pill; several forms of one Pokémon are named once (Regiflow, Meloetta...)
+	function namesOf(list) {
+		var base = function (n) { return /-(o|Alola|Mega.*)$/.test(n) || NAMED[n] ? n : n.split("-")[0]; }, out = [];
+		list.forEach(function (n) {
+			var many = list.filter(function (m) { return base(m) === base(n); }).length > 1;
+			var s = NAMED[n] || (many ? base(n) : n).replace(/^(.+)-Alola$/, "Alolan $1").replace(/-(?!o\b)/g, " "); if (out.indexOf(s) < 0) out.push(s);
+		});
+		return out.join(" - ");
+	}
 	function stub(i, left, title) {
 			// forms (Silvally-Fire, Rotom-Wash...) go under their Pokémon; Megas keep their minisprite
 			var bases = left.filter(function (n) { var b = n.split("-")[0]; return n === b || NAMED[n] || left.indexOf(b) < 0; }), one = Object.keys(ONLY).filter(function (k) { return bases.length && bases.every(function (n) { return n.split("-")[0] === k; }); })[0];
 			var minis = left.filter(function (n) { return bases.indexOf(n) >= 0 || /-Mega/.test(n); });
-			return {id: "todo-" + id(left[0]), stub: 1, at: i, mons: left, minis: minis, title: title || ONLY[one] || bases.map(function (n) { return NAMED[n] || n.replace(/^(.+)-Alola$/, "Alolan $1").replace(/-(?!o\b)/g, " "); }).join(" - ")};
+			return {id: "todo-" + id(left[0]), stub: 1, at: i, mons: left, minis: minis, title: title || ONLY[one] || namesOf(bases)};
 	}
-	var stubs = [], groups = [];
+	var stubs = [], groups = [], isBase = function (n) { return raw(n) && !/-Mega/.test(n); };
 	function shown() {
 		stubs = editing ? [] : todo(); groups = []; if (editing) return doc.families;
-		var pos = {}; REMIX_DEX_FAMILIES.forEach(function (x, i) { x[1].forEach(function (n) { pos[id(n)] = i; }); });
+		var pos = {}; FAMS.forEach(function (x, i) { x[1].forEach(function (n) { pos[id(n)] = i; }); });
 		var f, at = function (f) { return f.stub ? f.at : pos[id(f.mons[f.mons.length - 1])] == null ? 1e4 : pos[id(f.mons[f.mons.length - 1])]; };
 		var out = [];
 		doc.families.concat(stubs).map(function (f, i) { return [at(f), i, f]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (x) {
-			var F = REMIX_DEX_FAMILIES[x[0]], cut = F && SPLIT[F[1][0]], g; f = x[2]; if (!cut) { out.push(f); return; }
+			var F = FAMS[x[0]], cut = F && SPLIT[F[1][0]], g; f = x[2]; if (!cut) { out.push(f); return; }
 			g = groups[groups.length - 1];
-			if (!g || g.at !== x[0]) { g = {id: "grp-" + id(F[1][0]), stub: 1, at: x[0], mons: F[1].filter(raw), kids: [], title: F[0] || F[1][0] + " family"}; g.minis = g.mons; groups.push(g); out.push(g); }
+			if (!g || g.at !== x[0]) { g = {id: "grp-" + id(F[1][0]), stub: 1, at: x[0], mons: F[1].filter(raw), kids: [], title: F[0] || namesOf(F[1].filter(isBase))}; g.minis = g.mons; groups.push(g); out.push(g); }
 			g.kids.push(f);
 		});
 		// inside a family: the order of its list above
-		groups.forEach(function (g) { var o = REMIX_DEX_FAMILIES[g.at][1]; g.kids.sort(function (a, b) { return o.indexOf(a.mons[0]) - o.indexOf(b.mons[0]); }); });
+		groups.forEach(function (g) { var o = FAMS[g.at][1]; g.kids.sort(function (a, b) { return o.indexOf(a.mons[0]) - o.indexOf(b.mons[0]); }); });
 		return out;
 	}
 

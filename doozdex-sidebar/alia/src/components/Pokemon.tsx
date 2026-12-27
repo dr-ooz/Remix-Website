@@ -74,6 +74,9 @@ const openWindow = (name: string) => {
   top.location.href = new URL("pokedex.html#mon=" + encodeURIComponent(name), top.location.href).href;
 };
 
+// the minisprite and the name always go to that Pokémon on the Pokémon Changes page (Dooz 12-27)
+const goTo = (data: PokemonData) => (e: MouseEvent) => { e.stopPropagation(); openWindow(data.name); };
+
 export const Pokemon = (props: { data: PokemonData; datasetId: string; sheetId: string; noLine?: boolean; onAbility?: (a: string) => void }) => {
   const hasWindow = () => windowed().has(nameToId(props.data.name)) && !isUnrevealed(props.data);
   return (
@@ -161,7 +164,7 @@ const Sprite = (props: { data: PokemonData; datasetId: string }) => {
   const shift = () => SPRITE_SHIFT[pokemonId()] ?? 0;
 
   return (
-    <div class="relative h-full min-w-0 flex-[1000_1_0%]" style={{ "max-width": `${SPRITE_AREA_MAX}px` }}>
+    <div class="relative h-full min-w-0 flex-[1000_1_0%] cursor-pointer hover:brightness-125" style={{ "max-width": `${SPRITE_AREA_MAX}px` }} title="See its changes" onclick={goTo(props.data)}>
       <div
         class={cn("dz-sprite absolute -scale-x-100", statBars() ? "z-[35]" : shift() ? "z-20" : "z-0")}
         style={{
@@ -181,7 +184,7 @@ const Sprite = (props: { data: PokemonData; datasetId: string }) => {
 };
 
 const Name = (props: { data: PokemonData }) => (
-  <div class="max-w-full flex-3 overflow-hidden bg-black/50 px-0.5 whitespace-nowrap">
+  <div class="max-w-full flex-3 cursor-pointer overflow-hidden bg-black/50 px-0.5 whitespace-nowrap hover:underline" title="See its changes" onclick={goTo(props.data)}>
     <div class={cn("inline text-xl font-bold", props.data.unusable && "text-red-400")}>
       {props.data.baseSpecies ?? props.data.name}
     </div>

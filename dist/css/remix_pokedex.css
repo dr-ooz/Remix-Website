@@ -150,3 +150,5 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 .pd-mystery .pd-sprite { filter: brightness(0) drop-shadow(0 0 1px #dcd8e2) drop-shadow(0 0 1px #dcd8e2); }
 .pd-mystery svg { position: absolute; left: 50%; top: 52%; height: 26px; transform: translate(-50%, -50%); }
 .pd-open .pd-mystery { display: none; }
+/* closed pills far off the screen are not drawn and their pictures not loaded until you get near (12-27) */
+.pd-fam:not(.pd-open) { content-visibility: auto; contain-intrinsic-size: auto 76px; }

@@ -35,7 +35,10 @@
 		"#dz-reopen:hover{background:#ff3d93}body:not(.dz-open) #dz-reopen{display:block}" +
 		// mobile version: the panel is the whole page; the rest of the site is hidden until "View the full website"
 		"body.dz-mobile{margin:0!important;overflow:hidden}" +
-		"body.dz-mobile>*:not(#dz-panel){display:none!important}" +
+		"body.dz-mobile:not(.dz-calc)>*:not(#dz-panel){display:none!important}" +
+		// the calc as a second tab of the mobile version (Dooz 12-27): the panel shrinks to its bar, the page below scrolls
+		"body.dz-mobile.dz-calc{overflow:auto;padding-top:46px}body.dz-mobile.dz-calc #dz-panel{height:auto}body.dz-mobile.dz-calc #dz-panel iframe{display:none}" +
+		"#dz-mobilebar .dz-tab{border-color:#8a5ab8;background:#2e2837}#dz-mobilebar .dz-tab[aria-pressed=true]{background:#6b3fa0}" +
 		"body.dz-mobile #dz-panel{display:flex!important;flex-direction:column;width:100vw;height:100dvh;border:0;box-shadow:none;background:#17141c}" +
 		"body.dz-mobile #dz-panel iframe{flex:1 1 auto;height:auto;min-height:0}" +
 		"body.dz-mobile #dz-grip,body.dz-mobile #dz-close,body.dz-mobile #dz-reopen{display:none!important}" +
@@ -78,6 +81,15 @@
 		bar.innerHTML = "<span><b>Mobile version</b> only shows the search features by default for ease of viewing.</span>" +
 			"<span class='dz-full'><button type='button'>View the full website</button><small>Unoptimized for mobile</small></span>";
 		bar.querySelector("button").onclick = function () { save(KEY_DESKTOP, "1"); location.reload(); };
+		if (MOBILE && document.querySelector(".poke-info")) {
+			var tabs = [["DoozDex", false], ["Damage calc", true]].map(function (t) {
+				var b = document.createElement("button"); b.type = "button"; b.className = "dz-tab"; b.textContent = t[0]; b.setAttribute("aria-pressed", t[1] ? "false" : "true");
+				b.onclick = function () { document.body.classList.toggle("dz-calc", t[1]); tabs.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); window.scrollTo(0, 0); window.dispatchEvent(new Event("resize")); };
+				return b;
+			});
+			bar.querySelector("span").textContent = ""; tabs.reverse().forEach(function (b) { bar.insertBefore(b, bar.firstChild); }); tabs.reverse();
+			bar.querySelector(".dz-full button").textContent = "Full website"; bar.querySelector(".dz-full small").remove();
+		}
 		panel.insertBefore(bar, panel.firstChild);
 		if (PHONE && !MOBILE) {
 			var back = document.createElement("button");

@@ -1,7 +1,7 @@
 // Clicking any of Ditto's art first opens the glitching Ditto in its wormhole; close it and what you wanted is there (Dooz 12-24)
 (function () {
 	"use strict";
-	var box = null, close, later, SRC = "./gallery/ditto-wormhole.gif";
+	var box = null, close, later, SRC = "./gallery/ditto-wormhole.webp";
 	var CSS = `
 #ditto-pop{border:0;padding:0;margin:auto;width:min(920px,94vw,92vh);max-width:none;max-height:none;background:none;overflow:visible}
 #ditto-pop::backdrop{background:rgba(0,0,0,.72)}

@@ -10,8 +10,8 @@
     <meta charset="UTF-8" />
     <title>Remix DoozDex: Battle HQ</title>
     <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?389a8f2f" />
-    <link type="text/css" rel="stylesheet" href="./css/remix_guide.css?b004020e" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?7e9fa7bb" />
+    <link type="text/css" rel="stylesheet" href="./css/remix_guide.css?002fa39f" />
     <!--<link type="text/css" rel="stylesheet" href="./css/dynamic.css?5a1643ef" /> -->
     <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css" />
     <!-- Global site tag (gtag.js) - Google Analytics -->
@@ -30,27 +30,14 @@
     </script>
 </head>
 
-<body>
-<script>
-// Theme: dark by default; remembers the viewer's choice.
-(function () {
-    var light = false;
-    try { light = localStorage.getItem('remixTheme') === 'light'; } catch (e) {}
-    if (!light) document.body.classList.add('dark');
-})();
-function toggleTheme() {
-    var dark = document.body.classList.toggle('dark');
-    try { localStorage.setItem('remixTheme', dark ? 'dark' : 'light'); } catch (e) {}
-    document.getElementById('theme-toggle').innerHTML = dark ? '&#128161; Light mode' : '&#127769; Dark mode';
-}
-</script>
+<body class="dark">
 
 <script src="./js/remix_reveals.js?5fad6310"></script>
 <script src="./js/remix_item_reveal.js?ab73c691"></script>
 <script src="./js/remix_view.js?3cc3dbf3"></script>
 <nav id="rx-nav"></nav>
-<script src="./js/remix_nav.js?cafef9e1"></script>
-<script src="./js/remix_ditto.js?d4dba4ec"></script>
+<script src="./js/remix_nav.js?aa6116c4"></script>
+<script src="./js/remix_ditto.js?a5920457"></script>
 <div class="wrapper">
 
     
@@ -72,7 +59,9 @@ function toggleTheme() {
 			   <input class="gen visually-hidden" type="radio" name="gen" value="8" id="gen8" />
             <input class="gen visually-hidden" type="radio" name="gen" value="9" id="gen9" />
         </span>
-        <span class="settings-row">
+        <span class="rx-display">
+        <button type="button" class="btn" id="rx-display-btn" aria-expanded="false" aria-controls="rx-display-panel"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg> Display</button>
+        <span class="settings-row" id="rx-display-panel" hidden>
         <span class="setting-group">
             <span class="setting-label" id="selectNotationInstruction">Damage display</span>
             <span class="notationSelection" aria-labelledby="selectNotationInstruction" role="radiogroup" title="Damage as HP-bar pixels (out of 48) or as a percentage.">
@@ -81,14 +70,25 @@ function toggleTheme() {
             </span>
         </span>
         <span class="ui-toggles">
-        <button type="button" class="btn" id="theme-toggle" onclick="toggleTheme()">&#128161; Light mode</button>
         <button type="button" class="btn" id="move-colors-toggle" onclick="remixToggleResultColors()">&#127912; Move colors: On</button>
         <button type="button" class="btn" id="ko-text-toggle" onclick="remixToggleKOText()" title="Show or hide the KO chance text (e.g. &quot;guaranteed 2HKO&quot;) at the end of the result">&#127919; KO text: Shown</button>
         <button type="button" class="btn" id="hp-memory-toggle" onclick="remixToggleHPMemory()" title="On: each Pok&eacute;mon keeps the HP you set when you switch away and back. Off: every Pok&eacute;mon you switch to starts at full HP">&#10084;&#65039; Dynamic HP: On</button>
         <button type="button" class="btn" id="sprites-toggle" onclick="remixToggleMainSprites()" title="Show or hide the big Pok&eacute;mon and item sprites in the panels (team sprites always stay)">&#128444;&#65039; Sprites: Shown</button>
         </span>
         </span>
-        <script>if (!document.body.classList.contains('dark')) document.getElementById('theme-toggle').innerHTML = '&#127769; Dark mode';</script>
+        </span>
+        <script>// the display settings sit behind one button, every one with a switch (Dooz 12-27: no rows of plain buttons)
+        (function () {
+            var b = document.getElementById('rx-display-btn'), p = document.getElementById('rx-display-panel');
+            function open(v) { p.hidden = !v; b.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+            b.onclick = function () { open(p.hidden); };
+            document.addEventListener('click', function (e) { if (!p.hidden && !e.target.closest('.rx-display')) open(false); });
+            p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { open(false); b.focus(); } });
+            [].forEach.call(p.querySelectorAll('.ui-toggles .btn'), function (t) {
+                function state() { t.classList.toggle('rx-on', !/(Off|Hidden)\s*$/.test(t.textContent)); }
+                state(); new MutationObserver(state).observe(t, {childList: true, characterData: true, subtree: true});
+            });
+        })();</script>
         <span class="modeSelection" style="display:none" aria-labelledby="selectModeInstruction" role="radiogroup" title="Select the calculator's mode of function.">
             <span class="visually-hidden" id="selectModeInstruction">Select the calculator's mode of function.</span>
             <input class="mode visually-hidden" type="radio" name="mode" id="one-vs-one" checked="checked" /><label class="btn btn-left" for="one-vs-one">One vs One</label>
@@ -1707,14 +1707,14 @@ function toggleTheme() {
     <script type="text/javascript" src="./js/remix_statbars.js?05db94d2"></script>
     <script type="text/javascript" src="./js/remix_dex_order.js?be7bfa27"></script>
     <script type="text/javascript" src="./js/remix_color_editor.js?0b08b859"></script>
-    <script type="text/javascript" src="./js/remix_guide_data.js?92c6cc4e"></script>
+    <script type="text/javascript" src="./js/remix_guide_data.js?5fed55f5"></script>
     <script type="text/javascript" src="./js/remix_signature_items.js?e4a4880b"></script>
-    <script type="text/javascript" src="./js/remix_bossguide.js?95d6e54d"></script>
+    <script type="text/javascript" src="./js/remix_bossguide.js?1786cbd0"></script>
     <script type="text/javascript" src="./js/remix_ai_guide_data.js?da458938"></script>
     <script type="text/javascript" src="./js/remix_ai_guide.js?c09f6352"></script>
     <script type="text/javascript" src="./js/remix_compact.js?3c1ad757"></script>
     <script type="text/javascript" src="./js/remix_sections.js?139b1464"></script>
-    <script type="text/javascript" src="./js/remix_doozdex_sidebar.js?6a1fc8de"></script>
+    <script type="text/javascript" src="./js/remix_doozdex_sidebar.js?ac119fd0"></script>
 </div>
 
 <div class="credits"><b>Ultra Remix Calc edits by Dooz.</b> <i><a href="https://calc.pokemonshowdown.com/" target="_blank" rel="noopener">Base Damage Calc</a> mechanics created by Honko and maintained by Austin and Kris.</i></div>

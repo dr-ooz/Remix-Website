@@ -17,14 +17,7 @@
     <link type="text/css" rel="stylesheet" href="./css/remix_pokedex.css?" />
 </head>
 
-<body>
-<script>
-(function () {
-    var light = false;
-    try { light = localStorage.getItem('remixTheme') === 'light'; } catch (e) {}
-    if (!light) document.body.classList.add('dark');
-})();
-</script>
+<body class="dark">
 <script src="./js/remix_reveals.js?"></script>
 <script src="./js/remix_item_reveal.js?"></script>
 <script src="./js/remix_view.js?"></script>

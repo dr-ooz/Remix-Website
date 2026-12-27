@@ -683,9 +683,9 @@ function plEd(tag, cls, group, key, text, placeholder) {
 
 // the layout buttons sit under the big Import button at the bottom of the Player Team Layout
 function plBarHtml() {
-	return "<div class='pl-bar'><span class='pl-bar-label'>Layout:</span>" + PL_MODES.map(function (m) {
+	return "<div class='pl-bar'><span class='pl-bar-label'>Layout:</span><span class='pl-modes'>" + PL_MODES.map(function (m) {
 		return "<button type='button' class='pl-mode" + (plMode() === m[0] ? " on" : "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
-	}).join("") + "<label class='pl-balls' title='Show the Poké Ball each Pokémon is in (from RemixHex) in the art&#39;s corner'><input type='checkbox'" + (plData.balls === false ? "" : " checked") + ">Show Poké Balls</label></div>" +
+	}).join("") + "</span><label class='pl-balls' title='Show the Poké Ball each Pokémon is in (from RemixHex) in the art&#39;s corner'><input type='checkbox'" + (plData.balls === false ? "" : " checked") + ">Show Poké Balls</label></div>" +
 		"<div class='pl-arthint'><b class='pl-arthint-btn'>&#8644;</b> on a Pokémon's art: <b>click</b> to shuffle its art, <b>right click</b> to add your own, if you want to recolor or draw your team</div>";
 }
 function plHeader(t) {
@@ -844,9 +844,10 @@ function remixRenderBossGuide() {
 // Fixed design width, scaled to the space available (zoom keeps clicks/editing working)
 function bgScaleAll() {
 	$("#bg-row .bg-scale").each(function () {
-		var w = this.parentNode.clientWidth - 8;
-		this.style.width = BG_DESIGN_W + "px";
-		this.style.zoom = w > 0 ? Math.min(1, w / BG_DESIGN_W) : 1;
+		var w = this.parentNode.clientWidth - 8, phone = document.body.classList.contains("dz-calc");
+		var design = phone ? BG_DESIGN_W / 3 : BG_DESIGN_W; // phones: one card below the other
+		this.style.width = design + "px";
+		this.style.zoom = w > 0 ? Math.min(1, w / design) : 1;
 	});
 	bgFitAll("#bg-row");
 }

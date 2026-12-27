@@ -841,7 +841,7 @@ fieldset.poke-info { position: relative; }
 .tc-cell { display: flex; flex-direction: column; align-items: stretch; border-radius: 5px; overflow: hidden; border: 1px solid rgba(0,0,0,0.5); }
 .tc-tile { color: #fff; font-weight: bold; font-size: 0.75em; text-align: center; padding: 2px 0; text-shadow: 0 0 2px rgba(0,0,0,0.9), 0 1px 1px rgba(0,0,0,0.9); }
 .tc-val { font-size: 0.75em; text-align: center; padding: 1px 0; background: rgba(255,255,255,0.08); min-height: 14px; }
-body:not(.dark) .tc-val { background: rgba(0,0,0,0.06); }
+
 .poke-info .type-chart span { display: block; width: auto; }
 .tc-grid { gap: 2px 4px; }
 .tc-tile { padding: 1px 0; }
@@ -864,20 +864,11 @@ body.dark .visually-hidden:not(:checked) + label[for=electric] { color: #f6e27e;
 body.dark .visually-hidden:not(:checked) + label[for=grassy] { color: #a8e597; }
 body.dark .visually-hidden:not(:checked) + label[for=misty] { color: #f4b6e9; }
 body.dark .visually-hidden:not(:checked) + label[for=psychic] { color: #ee9cc4; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=sun] { color: #b86a00; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=rain] { color: #1f63b5; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=sand] { color: #8c6d2e; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=hail] { color: #2b8fb0; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=harsh-sunshine] { color: #c2410c; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=heavy-rain] { color: #1e40af; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=electric] { color: #a07800; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=grassy] { color: #3d7f22; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=misty] { color: #b0479c; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=psychic] { color: #b8326f; }
+
 .field .battery-row { display: none !important; }
 .field-info .btn-third { width: 7.94em; white-space: nowrap; }
 body.dark .visually-hidden:not(:checked) + label[for=strong-winds] { color: #aab9f3; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=strong-winds] { color: #4256b8; }
+
 .field .foresight-row { display: none !important; }
 /* Type box changed from the Pokemon's normal type: red dashed outline + italic */
 .poke-info select.type-changed { font-style: italic; outline: 2px dashed #ff4d4d; outline-offset: 1px; }
@@ -893,7 +884,7 @@ table.field .btn:not([for^="spikes"]):not([for^="gscSpikes"]) { width: 126px; }
 .field-info .btn-spikes { width: calc(4.6em + 10px); }
 table.field td:first-child { border-right: 1px solid rgba(160, 140, 190, 0.35); }
 body.dark .visually-hidden:not(:checked) + label[for=mudslide] { color: #d9b48a; }
-body:not(.dark) .visually-hidden:not(:checked) + label[for=mudslide] { color: #8a5a2b; }
+
 .field-info .rooms-row .btn-quarter { font-size: 0.7em; letter-spacing: -0.3px; }
 .field-info .rooms-row label[for=mudslide], .field-info .rooms-row label[for=gravity] { font-size: 0.8em; letter-spacing: normal; }
 .field-info .rooms-row .btn-quarter { box-sizing: border-box; width: 64px; min-width: 64px; max-width: 64px; }
@@ -1089,7 +1080,6 @@ body.tc-hidden .type-chart .tc-title, body.tc-hidden .type-chart .tc-grid { disp
 .tc-cell { border-color: #000 !important; }
 .tc-val { border-top-color: #000; }
 
-body:not(.dark) .tc-val:not([class*="tc-w"]):not([class*="tc-r"]):not(.tc-immune) { color: inherit; text-shadow: none; }
 .tc-title { opacity: 1; }
 /* greens: true greens (a bit off Grass's yellow-green); reds: clear red getting darker */
 .tc-val.tc-w1 { background: #3daa4c !important; color: #fff; }
@@ -1109,8 +1099,7 @@ body.dark .select2-container .select2-choice, body.dark .select2-chosen { color:
 .tc-val.tc-r2 { background: rgba(190, 35, 35, 0.42) !important; }
 .tc-val.tc-r3 { background: rgba(150, 20, 20, 0.58) !important; }
 .tc-val.tc-r4 { background: rgba(100, 8, 8, 0.75) !important; }
-/* light mode: tints are pale, so dark text reads better there */
-body:not(.dark) .tc-val[class*="tc-w"], body:not(.dark) .tc-val[class*="tc-r"] { color: #1d1a22; text-shadow: none; }
+
 /* Type / Forme / Nature / Level: boxes closer to their labels (more room for the sprite) */
 .poke-info .info-group.top label { width: 4.3em; }
 /* Singles / Doubles: as wide as the Reflect / Light Screen columns, bigger text */
@@ -1135,8 +1124,6 @@ body.item-sprites-hidden .poke-info .remix-item-big, body.main-sprites-hidden .p
 .tc-val.tc-r2 { background: rgba(170, 20, 20, 0.62) !important; }
 .tc-val.tc-r3 { background: rgba(115, 5, 5, 0.85) !important; }
 .tc-val.tc-r4 { background: rgba(60, 0, 0, 0.97) !important; }
-body:not(.dark) .tc-val.tc-w2, body:not(.dark) .tc-val.tc-w3, body:not(.dark) .tc-val.tc-r2,
-body:not(.dark) .tc-val.tc-r3, body:not(.dark) .tc-val.tc-r4 { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.45); }
 
 /* ---- Doubles AI panel ---- */
 .dai-panel { display: block; clear: both; box-sizing: border-box; width: min(900px, 100%); margin: 14px auto 10px; border-radius: 10px; padding: 8px 14px 12px; }
@@ -1157,7 +1144,7 @@ body:not(.dark) .tc-val.tc-r3, body:not(.dark) .tc-val.tc-r4 { color: #fff; text
 .dai-arrow-status { stroke-dasharray: 3 5; stroke: #9a7ae0; }
 .dai-arrowhead { fill: #e05a5a; }
 .dai-label { font-size: 12px; font-weight: bold; fill: #fff; paint-order: stroke; stroke: #17141c; stroke-width: 3px; }
-body:not(.dark) .dai-label { fill: #1d1a22; stroke: #fff; }
+
 .dai-result { margin-top: 8px; font-size: 0.95em; }
 .dai-line { padding: 3px 0; }
 .dai-note { font-size: 0.8em; opacity: 0.75; margin-left: 12px; }
@@ -1181,8 +1168,7 @@ body:not(.dark) .dai-label { fill: #1d1a22; stroke: #fff; }
 	font-size: 1.05em; background: #2b2435; color: #fff; border: 1px solid #6e5a88; }
 .dai-open:hover { background: #3a3046; }
 .dai-open.on { background: #4a3a66; border-color: #c9a6ef; }
-body:not(.dark) .dai-open { background: #efe6fb; color: #2b2533; border-color: #b9a2d8; }
-body:not(.dark) .dai-open.on { background: #dccbf5; }
+
 .dai-sure { font-size: 0.8em; font-weight: bold; color: #5fd07a; margin-left: 4px; }
 /* Doubles AI: "Show the AI's math" dropdown */
 .dai-details summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
@@ -1203,8 +1189,7 @@ body:not(.dark) .dai-open.on { background: #dccbf5; }
 .remix-residual .rr-label { opacity: 0.8; }
 .remix-residual .rr-heal { color: #5fd07a; }
 .remix-residual .rr-chip { color: #ff7b7b; }
-body:not(.dark) .remix-residual .rr-heal { color: #1e8a3a; }
-body:not(.dark) .remix-residual .rr-chip { color: #c02a2a; }
+
 .remix-residual .rr-steps { opacity: 0.9; }
 .remix-residual .rr-end { opacity: 0.8; }
 .remix-residual .rr-faint { color: #ff5a5a; font-weight: bold; }
@@ -1236,7 +1221,7 @@ body:not(.dark) .remix-residual .rr-chip { color: #c02a2a; }
 	font-size: 0.8em; opacity: 0.95; margin: 0; padding: 6px 10px; border-radius: 6px; background: rgba(128,128,128,0.1); white-space: nowrap; }
 .dai-panel .dai-legend span { display: inline; }
 .dai-t-red { color: #e05a5a; } .dai-t-orange { color: #ee8f2a; } .dai-t-yellow { color: #f2d13a; } .dai-t-purple { color: #a98ae6; }
-body:not(.dark) .dai-t-yellow { color: #b8960a; }
+
 .dai-result { margin-top: 0; }
 .dai-sure, .dai-unsure { font-size: 0.8em; margin-left: 12px; }
 .dai-sure { color: #5fd07a; font-weight: bold; }
@@ -1258,7 +1243,7 @@ body:not(.dark) .dai-t-yellow { color: #b8960a; }
 .remix-apply.heals { border-color: #3f9a5a; }
 body.dark .remix-apply.heals { border-color: #4fb56b; color: #c9f3d4; }
 /* type chart: neutral (1x) cells show the panel's own background instead of a dark tint */
-.tc-val:not([class*="tc-w"]):not([class*="tc-r"]):not(.tc-immune), body:not(.dark) .tc-val:not([class*="tc-w"]):not([class*="tc-r"]):not(.tc-immune) { background: transparent; }
+.tc-val:not([class*="tc-w"]):not([class*="tc-r"]):not(.tc-immune) { background: transparent; }
 
 /* ---- Pokemon Ultra Remix: page title + section headers with Hide buttons (js/remix_sections.js) ---- */
 .rx-hero { text-align: center; margin: 4px 0 10px; }
@@ -1298,9 +1283,9 @@ body.dark .remix-apply.heals { border-color: #4fb56b; color: #c9f3d4; }
 .ag-main ol { margin: 0; padding-left: 24px; } .ag-main ol li { margin: 0 0 10px; }
 .ag-big { margin: 10px 0 0; padding-left: 20px; } .ag-big li { margin: 0 0 0.75em; } .ag-big li:last-child { margin: 0; } .ag-go { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.13em; font-weight: bold; text-align: left; cursor: pointer; }
 .ag-go::after { content: " \203A"; color: #c9a6ef; } .ag-go:hover { color: #c9a6ef; text-decoration: underline; }
-body:not(.dark) .ag-go:hover, body:not(.dark) .ag-go::after { color: #7a3fb0; }
+
  .ag-big p { margin-top: 2px; color: #d6d0de; } .ag-big p b { color: #fff; }
-body:not(.dark) .ag-big p { color: #4a4356; } body:not(.dark) .ag-big p b { color: #17141c; }
+
 .ag-main .ag-doubles { width: auto; padding: 6px 18px; font-weight: bold; }
 .ag-item + .ag-item { border-top: 1px solid #3a3246; }
 .ag-item summary { display: flex; align-items: baseline; gap: 8px; padding: 9px 4px; cursor: pointer; list-style: none; border-radius: 4px; }
@@ -1318,10 +1303,6 @@ body:not(.dark) .ag-big p { color: #4a4356; } body:not(.dark) .ag-big p b { colo
 	.ag-nav button { padding: 4px 8px; font-size: 13px; }
 	.ag-main { padding: 12px; }
 }
-body:not(.dark) #ai-guide { color-scheme: light; background: #fff; color: #17141c; }
-body:not(.dark) .ag-head, body:not(.dark) .ag-nav, body:not(.dark) .ag-item + .ag-item { border-color: #d8cfe2; }
-body:not(.dark) .ag-nav button:hover, body:not(.dark) .ag-nav button.ag-cur, body:not(.dark) .ag-close:hover, body:not(.dark) .ag-item summary:hover { background: #f0e9f6; }
-body:not(.dark) .ag-v { color: #6f6780; } body:not(.dark) .ag-r, body:not(.dark) .ag-item summary::before { color: #7a3fb0; }
 
 /* the calc box's button that opens the guide: the box's main thing, with the Doubles AI calc small under it */
 .rf-ai .ag-open { display: block; width: 100%; box-sizing: border-box; padding: 14px 10px; border: 2px solid #d9a8ff; border-radius: 12px; cursor: pointer; color: #fff;
@@ -1348,9 +1329,7 @@ body:not(.dark) .ag-v { color: #6f6780; } body:not(.dark) .ag-r, body:not(.dark)
 .rx-tab-soon { color: #6f6779 !important; background: #221e28; border-style: dashed; cursor: default; }
 .rx-tab-soon:hover { background: #221e28; border-color: #4a4256; }
 .rx-tab-soon small { font-size: 9px; font-weight: normal; text-transform: uppercase; letter-spacing: .5px; color: #5b5464; }
-body:not(.dark) #rx-nav { background: #f4eff8; border-bottom-color: #d8cfe2; }
-body:not(.dark) .rx-tab { background: #fff; border-color: #cfc4dc; }
-body:not(.dark) .rx-tab-soon { background: #ece8f0; color: #a49cae !important; }
+
 @media (max-width: 700px) { .rx-nav { flex-wrap: wrap; justify-content: space-between; } .rx-nav-tabs { order: 3; flex-basis: 100%; } .rx-nav-logo img { height: 36px; } }
 body:not(.dz-open) .rx-nav { padding-left: 104px; } /* room for the fixed "Open DoozDex Sidebar" tab */
 /* top bar: logos pushed to the far edges, tabs (with a blurb line under each) in the middle */
@@ -1416,3 +1395,61 @@ body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs > * { flex: 0 0 auto; }
 .poke-info .rx-ivcol { display: none !important; }
 .poke-info td.rx-totcell { position: relative; }
 .poke-info td.rx-totcell .totalMod { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: auto; white-space: nowrap; }
+
+/* display settings behind one button, each with a switch (12-27) */
+.rx-display { position: relative; display: inline-block; text-align: left; }
+#rx-display-btn { width: auto; min-width: 0; padding: 4px 14px; display: inline-flex; align-items: center; gap: 7px; }
+#rx-display-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#rx-display-panel { position: absolute; left: 0; top: calc(100% + 6px); z-index: 60; display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 270px; max-width: 86vw; box-sizing: border-box; margin: 0; padding: 14px; border: 1px solid #8a5ab8; border-radius: 10px; background: #fff; box-shadow: 0 8px 28px #0008; }
+#rx-display-panel[hidden] { display: none; }
+body.dark #rx-display-panel { background: #221d2a; }
+#rx-display-panel .setting-group { display: flex; flex-direction: column; align-items: center; }
+#rx-display-panel .ui-toggles { display: flex; flex-direction: column; gap: 6px; }
+#rx-display-panel .ui-toggles .btn { position: relative; width: 100%; box-sizing: border-box; padding: 8px 56px 8px 12px; text-align: left; border-radius: 8px; }
+#rx-display-panel .ui-toggles .btn::before { content: ""; position: absolute; right: 12px; top: 50%; width: 32px; height: 18px; margin-top: -9px; border-radius: 9px; background: #6d6678; transition: background .15s; }
+#rx-display-panel .ui-toggles .btn::after { content: ""; position: absolute; right: 28px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #fff; transition: right .15s; }
+#rx-display-panel .ui-toggles .rx-on::before { background: #8a4fd0; } #rx-display-panel .ui-toggles .rx-on::after { right: 14px; }
+#rx-display-panel .ui-toggles .rx-plain::before, #rx-display-panel .ui-toggles .rx-plain::after { display: none; }
+
+/* the calc as a tab of the phone version: your Pokemon, field and enemy below each other (12-27) */
+@media (max-width: 820px) {
+	body.dz-calc #rx-nav, body.dz-calc .rx-hero, body.dz-calc .rx-sec-blurb { display: none !important; }
+	body.dz-calc .wrapper { width: auto; min-width: 0; margin: 0; padding: 6px; box-sizing: border-box; }
+	body.dz-calc .move-result-group { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+	body.dz-calc .move-result-subgroup, body.dz-calc .panel { float: none; display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; margin: 0 0 12px; }
+	body.dz-calc fieldset { min-width: 0; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; }
+	body.dz-calc fieldset.poke-info { overflow-x: auto; padding-right: 8px; }
+	body.dz-calc .big-text { font-size: 16px; }
+}
+@media (max-width: 820px) {
+	body.dz-mobile.dz-calc { min-width: 0 !important; width: 100% !important; box-sizing: border-box; overflow-x: hidden; }
+	body.dz-calc .panel > fieldset { float: none; width: auto; position: relative; }
+	body.dz-calc .panel::after { content: ""; display: block; clear: both; }
+	body.dz-calc .poke-info .type-chart { position: static; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: auto; height: auto; margin: 12px 0 0; }
+	body.dz-calc .poke-info .type-chart > :not([class*="cell"]):first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 820px) {
+	html:has(body.dz-calc) { min-width: 0; }
+	body.dz-calc .rx-sec { flex-wrap: wrap; }
+	body.dz-calc #bg-row { max-width: 100%; overflow-x: auto; }
+}
+@media (max-width: 820px) { body.dz-calc fieldset.poke-info { padding-left: 4px; padding-right: 4px; margin: 0; } body.dz-calc .panel { padding-left: 0; padding-right: 0; } }
+@media (max-width: 820px) { body.dz-calc .poke-info .move1, body.dz-calc .poke-info .move2, body.dz-calc .poke-info .move3, body.dz-calc .poke-info .move4 { width: auto; min-width: 0; max-width: 100%; margin-right: 0; column-gap: 3px; } }
+@media (max-width: 820px) {
+	body.dz-calc .move-result-group { margin-bottom: 14px; }
+	body.dz-calc .poke-info .type-chart { display: block; }
+	body.dz-calc .type-chart .tc-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+	body.dz-calc .field-info, body.dz-calc .rf-ai { float: none; width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 820px) { body.dz-calc .visually-hidden { left: 0; top: 0; max-width: 1px; } }
+
+/* the top bar keeps one size, at the top of the page and while scrolling; short captions under the tabs (12-27) */
+@media (min-width: 701px) {
+	#rx-nav .rx-nav, body.rx-nav-pinned #rx-nav .rx-nav { height: 56px; box-sizing: border-box; padding-top: 3px; padding-bottom: 3px; align-items: center; }
+	#rx-nav .rx-nav-left img, #rx-nav .rx-nav-right img, body.rx-nav-pinned #rx-nav .rx-nav-left img, body.rx-nav-pinned #rx-nav .rx-nav-right img { width: auto; height: auto; max-height: 46px; max-width: clamp(80px, 12cqw, 230px); }
+	#rx-nav .rx-tab, body.rx-nav-pinned #rx-nav .rx-tab { padding-top: 4px; padding-bottom: 4px; font-size: clamp(10px, .82cqw + 1px, 14px); }
+	#rx-nav .rx-nav-tabs { align-items: flex-start; }
+	#rx-nav .rx-tab-blurb, body.rx-nav-pinned #rx-nav .rx-tab-blurb { display: block; min-height: 12px; margin-top: 2px; white-space: nowrap; }
+	@container (max-width: 1060px) { #rx-nav .rx-tab-blurb, body.rx-nav-pinned #rx-nav .rx-tab-blurb { display: none; } }
+}
+.field-info .rooms-row label[for="wonderroom"].btn-quarter, .field-info .rooms-row label[for="magicroom"].btn-quarter { font-size: 0.64em; }

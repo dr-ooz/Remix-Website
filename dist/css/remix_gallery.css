@@ -173,7 +173,8 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 .ga-vtwo figure { flex: 0 1 340px; /* smaller than the videos really are once they are zoomed in: stays sharp */ margin: 0; text-align: center; }
 .ga-vtwo figure[hidden] { display: none; }
 .ga-vtwo figcaption { margin-top: 6px; font-weight: bold; }
-.ga-stage { position: relative; aspect-ratio: 10/9; overflow: hidden; border: 1.5px solid #8a5ab8; border-radius: 8px; background: #1d1828; }
+.ga-stage { position: relative; aspect-ratio: 10/9; overflow: hidden; border: 1.5px solid #8a5ab8; border-radius: 8px; background: #1a1922; }      /* = the background of the videos */
+.ga-stage .ga-vlogo { position: absolute; right: 2.5%; bottom: 2.5%; width: 12%; height: auto; opacity: .5; pointer-events: none; }
 .ga-stage video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: 0 0; }
 .ga-stage video.ga-vup { opacity: 1; }
 .ga-vacts { justify-content: center; margin: 12px 0 0; }
@@ -181,7 +182,6 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 .ga-vline + .ga-vline { margin-bottom: 10px !important; }
 .ga-vline { margin: 0; text-align: center; color: #d9cdea; font-size: 14px; line-height: 1.5; }
 .ga-vid .ga-sets { justify-content: center; }
-.ga-vctl { align-items: center; margin: 12px 0 0; } .ga-vctl span { margin-left: 10px; color: #c4bdcf; font-size: 14px; } .ga-vpause { min-width: 78px; }
 .ga-vnote { min-height: 1.4em; margin: 8px 0 0; text-align: center; color: #d9cdea; }
 @media (max-width: 820px) {
 	#ga-view .ga-vturn, #ga .ga-vturn { display: block; margin: 10px auto 0; }
@@ -226,6 +226,8 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 /* a category: its heading is the button that opens it */
 .ga-cat { margin: 0 0 18px; }
 .ga-cat > summary { cursor: pointer; list-style: none; padding: 6px 0; border-radius: 8px; }
+.ga-cat[open] > summary { position: sticky; top: calc(var(--rx-nav-h, 60px) + var(--ga-stick, 60px) - 2px); z-index: 30; pointer-events: none; background: #17141cf2; border-radius: 0; }
+.ga-cat > summary > span { pointer-events: auto; }
 .ga-cat > summary::-webkit-details-marker { display: none; }
 .ga-cat > summary > span { display: inline-flex; align-items: center; gap: 12px; padding: 6px 24px; border: 2px solid #8a5ab8; border-radius: 999px; background: #2e2837; }
 .ga-cat > summary > span::before { content: ""; border: 8px solid transparent; border-left: 12px solid #fff; border-right: 0; }
@@ -247,6 +249,9 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 .ga-familycard { position: relative; margin: auto; }
 .ga-familycard img { position: absolute; }
 .ga-familycard img.ga-flip { transform: scaleX(-1); }
+.ga-familycard .ga-stamp { height: auto; }
+@media (max-width: 820px) { .ga-familycard.ga-room { margin-top: 44px; } }
+.ga-familycard .ga-stampout { right: 0; bottom: 100%; width: 13%; margin-bottom: 6px; }
 
 .ga-note { padding: 28px 16px 20px; text-align: center; font-size: 13px; color: #a49bb2; }
 
@@ -275,7 +280,6 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 .ga-win .ga-pair figure { flex: 0 1 calc((var(--h) - 70px) * .8); max-width: none; min-width: 0; }
 .ga-win .ga-pair .ga-beside { flex: 1 1 50%; align-self: center; }
 .ga-win .ga-pair figcaption { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.ga-win .ga-two button { padding: 6px 9px; font-size: 13px; }
 .ga-win .ga-slides { position: static; padding: 0; gap: 10px; max-width: calc((var(--h) - 20px) * 1.6 + 10px); }
 .ga-win .ga-n3 .ga-slides { max-width: calc((var(--h) - 90px) * 2.4 + 20px); }
 #ga-view .ga-slides > .ga-corner { display: none; } /* the star on the right does it in here */
@@ -299,3 +303,84 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 	.ga-win .ga-pair { flex-wrap: wrap; } .ga-win .ga-pair figure, .ga-win .ga-pair .ga-beside { flex: 1 1 100%; }
 	#ga-view .ga-go { position: fixed; top: auto; bottom: 14px; transform: none; width: 64px; height: 48px; border-color: #8a5ab8; } .ga-prev { left: 16px; } .ga-next { right: 16px; }
 }
+
+/* battle framing: Before, the name and After on one line, the minisprites close below (Dooz 12-27) */
+#ga .ga-framing .ga-duo { padding-bottom: 2px; }
+.ga-framing .ga-duo2 { row-gap: 4px; }
+.ga-framing .ga-when { height: 24px; line-height: 24px; }
+.ga-framing .ga-duoname { margin-top: -28px; height: 24px; line-height: 24px; font-size: 17px; pointer-events: none; }
+#ga .ga-framing .ga-foe1 { margin: 2px 0 8px; }
+@media (max-width: 820px) { .ga-framing .ga-when { justify-self: start; } .ga-framing .ga-when:last-child { justify-self: end; } .ga-framing .ga-duoname { font-size: 14px; } }
+
+/* 12-27: small hint instead of the copy and save buttons, folded texts, video controls like a real player, icons on the animations */
+.ga-hint { font-weight: normal; font-size: 12px; color: #a49bb2; }
+.ga-panel:focus-visible { outline: 3px solid #b57bf2; outline-offset: 2px; }
+.ga-fold > summary { display: none; }
+@media (max-width: 820px) {
+	.ga-fold > summary { display: block; width: fit-content; margin: 4px auto 8px; padding: 6px 4px; cursor: pointer; color: #c9a4ff; font-size: 14px; font-weight: bold; list-style: none; border-bottom: 1px dotted #8a5ab8; }
+	.ga-fold > summary::-webkit-details-marker { display: none; }
+	.ga-fold > summary::after { content: " +"; } .ga-fold[open] > summary::after { content: " \2212"; }
+}
+.ga-stage { cursor: pointer; }
+#ga .ga-stage button, #ga-view .ga-stage button { position: absolute; bottom: 8px; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #0d0a14b8; opacity: 0; transition: opacity .15s; }
+#ga .ga-stage .ga-vpause, #ga-view .ga-stage .ga-vpause { left: 8px; } #ga .ga-stage .ga-vgear, #ga-view .ga-stage .ga-vgear { right: 8px; }
+#ga .ga-stage button:hover, #ga-view .ga-stage button:hover { background: #6b3fa0; }
+#ga .ga-stage:hover button, #ga-view .ga-stage:hover button, #ga .ga-stage button:focus-visible, #ga-view .ga-stage button:focus-visible, #ga .ga-still .ga-stage button, #ga-view .ga-still .ga-stage button { opacity: 1; }
+@media (hover: none) { #ga .ga-stage button, #ga-view .ga-stage button { opacity: .85; } }
+.ga-stage svg { width: 20px; height: 20px; fill: #fff; } .ga-vpause .ga-i1, .ga-still .ga-vpause .ga-i2 { display: none; } .ga-still .ga-vpause .ga-i1 { display: block; }
+.ga-vbig { position: absolute; left: 50%; top: 50%; z-index: 1; display: none; place-items: center; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: #0d0a14a8; pointer-events: none; } .ga-vbig svg { width: 40px; height: 40px; } .ga-still .ga-vbig { display: grid; }
+.ga-vspeed { position: absolute; right: 8px; bottom: 54px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 999px; background: #0d0a14e6; font-size: 13px; cursor: default; } .ga-vspeed[hidden] { display: none; }
+.ga-vspeed input { width: 110px; accent-color: #b57bf2; } .ga-vspeed b { min-width: 40px; text-align: right; }
+#ga .ga-vacts button, #ga-view .ga-vacts button { display: inline-flex; align-items: center; gap: 7px; }
+.ga-acticon { display: inline-flex; height: 20px; } span.ga-acticon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 12-27: everything of a Pokémon on one long page, about one screen for each part */
+.ga-mid > .ga-piece { display: flex; flex-direction: column; justify-content: center; flex: none; box-sizing: border-box; min-height: calc(var(--h) - 20px); margin: 0; padding: 10px 0; }
+.ga-mid > .ga-piece[hidden] { display: none; }
+.ga-mid > .ga-piece > * { width: 100%; margin-left: auto; margin-right: auto; }
+.ga-mid > .ga-piece + .ga-piece { border-top: 1px solid #3a3246; }
+.ga-mid > .ga-short { min-height: 200px; }
+.ga-piecename { display: none; margin: 0 0 12px; font-size: 18px; text-align: center; }
+@media (max-width: 820px) {
+	.ga-mid > .ga-piece { min-height: 0; padding: 16px 0 22px; justify-content: flex-start; } .ga-mid > .ga-empty { min-height: 60vh; }
+	.ga-piecename { display: block; }
+}
+
+/* zoom buttons on the picture, arrows beside the before and after (12-27) */
+.ga-lens { position: absolute; right: 28px; bottom: 52px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+#ga-big { position: fixed; } #ga-big .ga-lens button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; background: #0d0a14d0; } #ga-big .ga-lens button:hover { background: #6b3fa0; }
+.ga-lens svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ga-duobig { align-items: center; flex-wrap: nowrap; } .ga-duobig figure { min-width: 0; }
+#ga-view .ga-side1 { flex: none; width: 40px; height: 110px; padding: 0; font-size: 30px; }
+@media (max-width: 820px) { .ga-duobig { flex-wrap: wrap; } .ga-duobig figure { flex-basis: 100%; order: 1; } #ga-view .ga-side1 { flex: 1; height: 44px; order: 2; } }
+
+/* names across the top, scroll line under the family card, bigger Pokemon buttons on the videos (12-27) */
+#ga-view.ga-win { --h: calc(100vh - 78px); }
+#ga-view.ga-win[open] { grid-template-rows: auto minmax(0, 1fr); }
+.ga-names { grid-column: 1 / 3; grid-row: 1; margin: 0; padding: 12px 18px; min-height: 58px; box-sizing: border-box; font-size: 24px; line-height: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #3a3246; }
+.ga-win .ga-left { grid-row: 2; grid-column: 1; } .ga-win .ga-mid { grid-row: 2; grid-column: 2; } .ga-win .ga-right { grid-row: 1 / 3; grid-column: 3; }
+.ga-win .ga-familycard { max-width: calc((var(--h) - 120px) * var(--r)); }
+#ga-view .ga-more { display: flex; flex-direction: column; align-items: center; gap: 3px; width: fit-content; margin: 14px auto 0; padding: 6px 18px; border: 0; background: none; color: #d9cdea; font-size: 14px; }
+#ga-view .ga-more[hidden] { display: none; } .ga-more b { font-size: 16px; color: #fff; } #ga-view .ga-more:hover b { color: #c9a4ff; }
+.ga-more svg { width: 26px; height: 26px; fill: none; stroke: #c9a4ff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; animation: ga-nod 1.8s ease-in-out infinite; }
+@keyframes ga-nod { 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .ga-more svg { animation: none; } }
+.ga-vwho { gap: 10px; }
+#ga .ga-vwho button, #ga-view .ga-vwho button { display: inline-flex; align-items: center; min-height: 54px; padding: 6px 18px 6px 12px; font-size: 17px; }
+.ga-vwho .ga-bminis { margin-right: 10px; } .ga-vwho .ga-bminis img { height: 40px; max-width: 60px; }
+@media (max-width: 820px) {
+	.ga-names { min-height: 56px; padding: 11px 112px 9px 12px; font-size: 20px; line-height: 1.3; white-space: normal; }
+	#ga .ga-vwho button, #ga-view .ga-vwho button { min-height: 50px; padding: 5px 14px 5px 8px; font-size: 16px; }
+}
+/* minisprite buttons: one row on a computer (6 or more may wrap); phone: up to 3 in one row, more go 2 by 2 (12-27) */
+@media (min-width: 821px) { .ga-vwho:not(:has(> button:nth-of-type(6))) { flex-wrap: nowrap; } }
+@media (max-width: 820px) {
+	.ga-vid .ga-vwho { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+	.ga-vid .ga-vwho:not(:has(> button:nth-of-type(4))) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+	#ga .ga-vwho button, #ga-view .ga-vwho button { flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 6px 4px; font-size: 14px; line-height: 1.15; overflow-wrap: anywhere; }
+	.ga-vwho .ga-bminis { margin-right: 0; }
+}
+.ga-lore { max-width: 760px; font-size: 17px; line-height: 1.6; } .ga-lore p { margin: 0 0 14px; }
+.ga-crybox { text-align: center; } .ga-crybox:not(:empty) { margin-top: 10px; }
+#ga-view button.ga-cry { display: inline-flex; align-items: center; gap: 6px; padding: 4px 13px 4px 9px; margin: 0 4px; border: 1px solid #62b8ff; border-radius: 999px; background: #18283a; color: #dcefff; font-size: 14px; }
+#ga-view button.ga-cry:hover, #ga-view button.ga-cry.ga-on { background: #24507a; color: #fff; } .ga-cry svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }

@@ -177,25 +177,13 @@
 				return c;
 		}
 		function ready() { return Promise.all([base, imgs[0], imgs[1]].map(function (i) { return i.decode(); })); }
-		function save() {
-			ready().then(function () {
-				drawn().toBlob(function (blob) {
-					var a = el("a"); a.href = URL.createObjectURL(blob); a.download = name + " " + label.toLowerCase() + ".png"; a.click();
-					setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-				}, "image/png");
-			}).catch(function () { cap.firstChild.textContent = label + ": the picture didn't load, try again"; });
-		}
 		function closer() { ready().then(function () { enlarge(drawn(), name + ", " + label); }, function () {}); }
 		box.addEventListener("click", function (e) { if (!e.target.closest("button")) closer(); }); box.title = "Click to look closer";
 		var cap = el("figcaption");
 		cap.appendChild(el("span", "", label));
-		var both = el("span", "ga-two"); both.appendChild(button("Look closer", "", closer)); var copy = button("Copy picture", "", function () {
-			var said = function (t) { copy.textContent = t; clearTimeout(copy.t); copy.t = setTimeout(function () { copy.textContent = "Copy picture"; }, 2000); };
-			// the promise goes in as it is: browsers only allow copying right at the click
-			var png = ready().then(function () { return new Promise(function (ok, no) { drawn().toBlob(function (b) { b ? ok(b) : no(); }, "image/png"); }); });
-			try { navigator.clipboard.write([new ClipboardItem({"image/png": png})]).then(function () { said("Copied"); }, function () { said("Didn't work"); }); } catch (e) { said("Didn't work"); }
-		});
-		both.appendChild(copy); both.appendChild(button("Save picture", "", save)); cap.appendChild(both);
+		// no buttons for it: a click on the picture zooms, copying and saving work with the right mouse button (Dooz 12-27)
+		cap.appendChild(el("small", "ga-hint", phone.matches ? "Tap to zoom in" : "Click to zoom in. You can copy or save the picture too."));
+		box.tabIndex = 0; box.setAttribute("role", "group"); box.setAttribute("aria-label", name + ", " + label + ", Enter zooms in"); box.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target === box) closer(); });
 		// the panel is three see-through pictures on top of each other: for the right-click menu ("Copy image") one whole picture lies over them
 		box.addEventListener("pointerdown", function (e) {
 			var old = box.querySelector("canvas"); if (old) old.remove();
@@ -233,7 +221,9 @@
 		fingers[e.pointerId] = p;
 	});
 	["pointerup", "pointercancel"].forEach(function (t) { frame.addEventListener(t, function (e) { delete fingers[e.pointerId]; }); });
-	[["Zoom in", function () { zoomBy(1.4); }], ["Zoom out", function () { zoomBy(1 / 1.4); }], ["Whole picture", whole]].forEach(function (b) { big.querySelector(".ga-top").appendChild(button(b[0], "", b[1])); }); big.querySelector(".ga-top").appendChild(cross(big));
+	// small round buttons on the picture itself, in its right corner (Dooz 12-27)
+	var lens = el("div", "ga-lens"); big.appendChild(lens);
+	[["Zoom in", function () { zoomBy(1.4); }, "M12 5v14M5 12h14"], ["Zoom out", function () { zoomBy(1 / 1.4); }, "M5 12h14"], ["Whole picture", whole, "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"]].forEach(function (b) { var k = lens.appendChild(button(null, "", b[1])); k.title = b[0]; k.setAttribute("aria-label", b[0]); k.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='" + b[2] + "'/></svg>"; }); big.querySelector(".ga-top").appendChild(cross(big));
 	big.addEventListener("click", function (e) { if (e.target === big) big.close(); });
 	big.addEventListener("keydown", function (e) {
 		var m = {ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80]}[e.key];
@@ -243,11 +233,11 @@
 
 	// ---- the second view: every showcase below each other, in the order of the cells (a test: false hides it again) ----
 	var SCROLL = true, list2 = document.getElementById("ga-list"), modes = document.getElementById("ga-modes"), rows2 = [], view2 = 0; // 0 cells, 1 showcases, 2 original Pokémon
-	function wide1(set, on) { return DIR + "showcases/" + set.i + (on && set.w[2] ? "-shiny" : "") + ".webp?" + set.w[on && set.w[2] ? 2 : 1]; }
+	function wide1(set, on) { return DIR + "showcases/" + (set.si || set.i) + (on && set.w[2] ? "-shiny" : "") + ".webp?" + set.w[on && set.w[2] ? 2 : 1]; }
 	// the tall slides (set.wd; his saved ones or the ready ones) stand two beside each other, on phones below each other. No landscape showcases any more (Dooz 12-26), only Shellos' old one
 	function picture(set, name, on) {
 		if (!set.wd) { var w = picture1(set, name, on); w.turn = function (v) { w.src = wide1(set, v); }; return w; }
-		var box = el("span", "ga-slides"), k = set.wd[2], list = [], src = function (j, v) { return DIR + "showcases/" + set.i + "-" + (j + 1) + (v && k ? "-shiny" : "") + ".webp?" + (v && k ? k : set.wd[1]); };
+		var box = el("span", "ga-slides"), k = set.wd[2], list = [], src = function (j, v) { return DIR + "showcases/" + (set.si || set.i) + "-" + (j + 1) + (v && k ? "-shiny" : "") + ".webp?" + (v && k ? k : set.wd[1]); };
 		for (var j = 0; j < set.wd[0]; j++) { var i = el("img"); i.alt = name + " showcase, slide " + (j + 1); i.width = 1080; i.height = 1350; i.loading = "lazy"; i.src = src(j, on); closerImg(i); list.push(i); box.appendChild(i); }
 		var star = k ? button(null, "ga-star2 ga-corner", function () { box.turn(!on); }) : null;
 		box.turn = function (v) { on = v; if (star) press(star, !!on); list.forEach(function (i, q) { i.src = src(q, v); }); };
@@ -377,6 +367,8 @@
 		}
 		return b;
 	}
+	// long texts: open on a big screen, one small line to tap on a phone (Dooz 12-27)
+	function fold(title, cls) { var d = el("details", "ga-fold " + cls), s = el("summary", "", title); d.open = !phone.matches; d.appendChild(s); return d; }
 	function part(box, title, note, wide1) {
 		var s1 = el("section", "ga-part" + (wide1 ? " ga-big" : "")), h = el("h3", "", title); if (title) s1.appendChild(h);
 		if (note) s1.appendChild(el("p", "ga-side", note)); box.appendChild(s1); blocks.push(s1); return s1;
@@ -389,6 +381,8 @@
 			// every category opens and closes, its number comes from the list itself (Dooz 12-27)
 			function cat(title, count) {
 				var c = el("details", "ga-cat"), s = el("summary", "ga-group"), w = el("span"); w.appendChild(document.createTextNode(title + " ")); w.appendChild(el("small", "", count)); s.appendChild(w); c.appendChild(s); old.appendChild(c);
+				// the heading stays in sight while you scroll; closing from deep inside brings you back to it (Dooz 12-27)
+				c.addEventListener("toggle", function () { var y = parseFloat(getComputedStyle(s).top) || 0; if (!c.open && c.getBoundingClientRect().top < y) scrollBy({top: c.getBoundingClientRect().top - y - 8, behavior: "instant"}); });
 				dirBar.appendChild(button(title, "", function () { c.open = true; s.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
 				return c;
 			}
@@ -397,7 +391,7 @@
 			// battle framing: the camera behind your Pokémon (BattleCamera/to_site.py), families together
 			if (fr) {
 				var c1 = cat("Battle framing", fr.drastic.length + fr.less.length), frames = framed = fr.drastic.concat(fr.less); frames.forEach(function (p) { p.o = p.k; p.foe = foe; p.k += "-" + foe; });
-				var look = function (p) { duo(frames, p); }, talk = el("div", "ga-talk"); c1.appendChild(talk);
+				var look = function (p) { duo(frames, p); }, talk = fold("About the battle framing", "ga-talk"); c1.appendChild(talk);
 				["The battle camera bothered me quite a bit. So many Pokémon were framed badly from behind, so I went in and fixed a whole lot of them. The camera also adjusts by itself when the opponent is especially tall: Alolan Exeggutor, Onix, Steelix, Mewlong, Mega Drampa, Mega Kingler and Ultra Necrozma.", "Pick who stands in front: a small Pokémon, a mirror match or a tall one. The buttons up here change every picture, the ones in a box only that Pokémon.", "These pictures were made automatically with a computer simulation of the battle camera, not captured in game. Outlines and lighting might look a little different from the real battles."].forEach(function (t, i) { talk.appendChild(el("p", i === 2 ? "ga-small" : "", t)); });
 				c1.appendChild(foes());
 				var f1 = part(c1, "Drastic framing fixes (" + fr.drastic.length + ")"); f1.className += " ga-framing"; put(f1, fr.drastic.map(one), look);
@@ -406,8 +400,8 @@
 			// one long wall in Pokédex order, no generations (Dooz 12-24); Megas and other forms stand beside the normal one (12-26)
 			var lines = [].concat.apply([], d.wall.map(function (w) { return w.l; })), all = [].concat.apply([], lines), megas = d.megas || [];
 			var c2 = cat("Resaturated", all.length + megas.length);
+			if (megas.length) put(part(c2, "Touched up and resaturated", "These were touched up even further. Their light and shadow now match the rest of the game.", true), megas.map(one), function (p) { duo(megas, p); });
 			put(part(c2, "", "Before on the left, after on the right"), lines, function (p) { duo(all, p); });
-			if (megas.length) put(part(c2, "", "These were touched up even further. Their light and shadow now match the rest of the game.", true), megas.map(one), function (p) { duo(megas, p); });
 			// simple cards, front and back in one picture; a click only brings it closer
 			var c3 = cat("Sky Battles", d.sky.length);
 			put(part(c3, "", "They stand on the ground now, so they can battle anywhere."), d.sky.map(one), null, skyCard);
@@ -418,9 +412,10 @@
 		var at = all.indexOf(p), top = el("div", "ga-top"), h = el("h2", "", p.n), box = el("div", "ga-duobig");
 		view.textContent = ""; view.className = ""; h.id = "ga-title"; top.appendChild(h);
 		now = {step: function (d) { duo(all, all[(at + d + all.length) % all.length]); }};
-		top.appendChild(button("Previous", "", function () { now.step(-1); })); top.appendChild(button("Next", "", function () { now.step(1); })); top.appendChild(cross(view));
+		top.appendChild(cross(view));
 		view.appendChild(top); if (p.o) view.appendChild(foes(p, function () { duo(all, p); }));
 		["Before", "After"].forEach(function (t, i) { var f = el("figure"); f.appendChild(closerImg(oldPic(p, i), p.n + ", " + t.toLowerCase())); f.appendChild(el("figcaption", "", t)); box.appendChild(f); });
+		[["\u2039", "Previous", -1], ["\u203a", "Next", 1]].forEach(function (g) { var b = button(g[0], "ga-side1", function () { now.step(g[2]); }); b.title = g[1]; b.setAttribute("aria-label", g[1]); if (g[2] < 0) box.insertBefore(b, box.firstChild); else box.appendChild(b); });
 		view.appendChild(box); if (p.x) view.appendChild(el("p", "ga-extra", p.x)); if (!view.open) view.showModal(); view.scrollTop = 0; if (p.n === "Ditto") remixDitto();
 	}
 	// closes everything as soon as something is open
@@ -432,8 +427,9 @@
 	// ---- video preview: the game's animations as small videos (Showcases/Animations/make_animations.py), idle first, the others on a click ----
 	// The videos are not part of this folder (about 0.7 GB): on Dooz' PC they come from the showcase server, online from their own GitHub project (Remix-Videos).
 	var ONLINE = "https://dr-ooz.github.io/Remix-Videos/videos/"; // on this PC: the local videos, or the online ones when the local server is off (12-27)
+	var LOGO_H = 312 / 871;      // height by width of the logo
 	var VIDEOS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8792/Showcases/Animations/videos/" : ONLINE, clips = null, backV = false;
-	var MOVES = [["idle", "Idle"], ["happy", "Happy"], ["dislike", "Upset"], ["faint", "Fainting"], ["attack", "Physical attack"], ["special", "Special attack"], ["walk", "Walk"], ["run", "Run"]], RATES = [.25, .5, 1, 1.5, 2], rate = 1;
+	var MOVES = [["idle", "Idle"], ["happy", "Happy"], ["dislike", "Upset"], ["faint", "Fainting"], ["attack", "Physical attack"], ["special", "Special attack"], ["walk", "Walk"], ["run", "Run"]], rate = 1;
 	var LOOPS = {idle: 1, walk: 1, run: 1}, phone = matchMedia("(max-width: 820px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
 	function loadClips() {
 		if (!clips) clips = new Promise(function (ok, no) {
@@ -448,27 +444,66 @@
 	// the minisprites in front of a name on a switch button: one showcase (all its Pokémon) or one Pokémon
 	function minisOn(b, keys) { var s = el("span", "ga-bminis"); keys.forEach(function (k) { var i = el("img"); i.alt = ""; i.src = shiny && k[1] ? DIR + "minis/" + k[0] + ".png?" + k[1] : "./doozdex-sidebar/calcsprites/" + k[0] + ".png"; i.onerror = function () { i.remove(); }; s.appendChild(i); }); b.insertBefore(s, b.firstChild); return b; }
 	function keyOf(n) { for (var s in data.sets) { var q = data.sets[s], i = q.mem.indexOf(n); if (i >= 0 && q.k && q.k.length === q.mem.length) return [[q.k[i][0], 0]]; } return []; }
+	// custom cries (Dooz 12-27): made by tools/cries.py; only Pokémon with a changed cry get the button and "Videos and cries"
+	var CRY = {}, cries = null, crying = null;
+	function loadCries() { return cries = cries || fetch(DIR + "cries.json?" + Date.now()).then(function (r) { return r.json(); }).then(function (c) { CRY = c; }, function () {}); }
+	function loud(f) { return f.a.reduce(function (l, a) { return l.concat(CRY[a.m] ? a.m : [], a.m === "Dragonite" && CRY["Dragonite-Mega"] ? "Dragonite-Mega" : []); }, []); }
+	function cryButton(n, named) {
+		var b = button(null, "ga-cry", function () {
+			if (crying) crying.pause();
+			crying = new Audio(DIR + "cries/" + encodeURIComponent(n) + ".wav?" + CRY[n]); crying.volume = .6; b.classList.add("ga-on"); crying.onended = crying.onpause = function () { b.classList.remove("ga-on"); };
+			crying.play().catch(function () { b.classList.remove("ga-on"); });
+		});
+		b.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z' fill='currentColor'/><path d='M15 9c1.700 1.700 1.700 4.300 0 6M17.500 6.500c3 3 3 8 0 11'/></svg>"; b.appendChild(el("span", "", named ? called(n) : "Cry")); b.title = "Play " + called(n) + "'s cry"; b.setAttribute("aria-label", b.title); return b;
+	}
 	function filmed(f, only, D) {
 		var have = [];
 		f.a.forEach(function (a) { [{Mewtwo: "Mewtwo-Base", "Mewtwo-Mega": "Mewtwo"}[a.m] || a.m].concat(a.m === "Dragonite" ? ["Dragonite-Mega"] : []).forEach(function (n) { if (D[n] && D[n].front && D[n].back && have.indexOf(n) < 0 && (!only || only.indexOf(n) >= 0)) have.push(n); }); });
 		return have;
+	}
+	// the pictures on the video buttons: his wish 12-27; the two attacks have the game's own icons
+	var FACE = "<circle cx='12' cy='12' r='9.500'/><circle cx='8.700' cy='10' r='.9' fill='currentColor'/><circle cx='15.300' cy='10' r='.9' fill='currentColor'/>";
+	var ACTS = {happy: FACE + "<path d='M7.500 14c1.200 2.200 2.700 3 4.500 3s3.300-.8 4.500-3'/>", dislike: FACE + "<path d='M7.800 17c1.100-1.900 2.500-2.600 4.200-2.600s3.100.7 4.200 2.600'/>",
+		faint: "<path d='M12 2.500c-5 0-8.500 3.300-8.500 8 0 2.800 1.200 4.700 3.200 5.900V20h10.600v-3.600c2-1.200 3.200-3.100 3.200-5.900 0-4.700-3.500-8-8.500-8z'/><circle cx='8.500' cy='11' r='1.900' fill='currentColor'/><circle cx='15.500' cy='11' r='1.900' fill='currentColor'/><path d='M10.200 20v-2.500M13.800 20v-2.500'/>",
+		walk: "<circle cx='13' cy='4' r='1.900' fill='currentColor'/><path d='M12.500 8l-1 6 3 3 1 4.500M11.500 14l-1.500 4-2.500 3.500M12.500 8l-3.500 2-.8 3M12.500 8l2 3 3 1'/>",
+		run: "<circle cx='15.500' cy='4' r='1.900' fill='currentColor'/><path d='M13.500 8l-3 5.500 4 2.500-1 5M10.500 13.500l-2.500 3.500H3.500M13.500 8L9 7.500 6.500 10.500M13.500 8l2.500 3.500 4-.5'/>"};
+	function actIcon(b, a) {
+		if (a === "attack" || a === "special") { var i = el("img", "ga-acticon"); i.alt = ""; i.src = "./doozdex-sidebar/icons/" + (a === "attack" ? "Physical" : "Special") + ".webp"; b.insertBefore(i, b.firstChild); }
+		else if (ACTS[a]) { var s = el("span", "ga-acticon"); s.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + ACTS[a] + "</svg>"; b.insertBefore(s, b.firstChild); }
+		return b;
 	}
 	// first = the Pokémon somebody was looking at; without one it starts with the final evolution, the last of the family (Dooz 12-27)
 	function videos(f, only, first) {
 		var box = el("div", "ga-vid"), wait = box.appendChild(el("p", "ga-soon", "Loading the videos…"));
 		loadClips().then(function (D) {
 			var have = filmed(f, only, D);
-			if (!have.length) { wait.textContent = "The videos for this one aren't made yet. Coming soon!"; return; }
+			if (!have.length) { wait.textContent = "The videos for this one aren't made yet. Coming soon!"; loud(f).forEach(function (n) { box.appendChild(cryButton(n, true)); }); return; }
 			wait.remove();
-			var turnV = 0, who = el("div", "ga-sets"), two = el("div", "ga-vtwo"), acts = el("div", "ga-sets ga-vacts"), mon, act, still = false, SIDES = [["front", "Trainer's angle"], ["back", "Player's angle"]];
+			var turnV = 0, who = el("div", "ga-sets ga-vwho"), two = el("div", "ga-vtwo"), acts = el("div", "ga-sets ga-vacts"), mon, act, still = false, SIDES = [["front", "Trainer's angle"], ["back", "Player's angle"]];
 			var sides = SIDES.map(function (s) {
 				var fig = el("figure"), stage = el("div", "ga-stage"), v = [0, 1].map(function () { var e = el("video"); e.muted = true; e.playsInline = true; e.setAttribute("aria-label", s[1]); stage.appendChild(e); return e; });
-				fig.appendChild(stage); fig.appendChild(el("figcaption", "", s[1])); two.appendChild(fig); return {k: s[0], fig: fig, v: v, up: 0};
+				var mark = stage.appendChild(el("img", "ga-vlogo")); mark.alt = ""; mark.src = "./img/logo-row.png"; mark.hidden = true; fig.appendChild(stage); tools(stage); fig.appendChild(el("figcaption", "", s[1])); two.appendChild(fig); return {k: s[0], fig: fig, v: v, up: 0, mark: mark};
 			});
 			var turn = button("Turn around", "ga-vturn", function () { backV = !backV; play(act, true); });
-			function near(b) { return Math.min(1.9, Math.max(1, .94 / Math.max(b[2] - b[0], b[3] - b[1]))); }
-			// both angles equally close, as close as the whole animation allows
-			function look(e, b, z) { function c(a, d) { return Math.min(0, Math.max(1 - z, .5 - (a + d) / 2 * z)) * 100; } e.style.transform = "translate(" + c(b[0], b[2]) + "%," + c(b[1], b[3]) + "%) scale(" + z + ")"; }
+			function near0(b) { return Math.min(1.9, Math.max(1, .94 / Math.max(b[2] - b[0], b[3] - b[1]))); }
+			function near(b) { return Math.min(3.6, Math.max(1, .97 / Math.max(b[2] - b[0], b[3] - b[1]))); }
+			// the small logo is part of every video, placed in the corner of the first, wider zoom (Showcases/Animations/add_logo.py: same numbers). Closer up it would be cut, so that spot is
+			// cut out where no Pokémon is, and the page puts the logo in the corner itself
+			function oldLogo(b, z) { var W = 640, H = 576, w = .12 * W / z, h = w * LOGO_H, c = function (p, q) { return Math.min(0, Math.max(1 - z, .5 - (p + q) / 2 * z)); }, x = (1 - c(b[0], b[2]) - .025) / z * W - w, y = (1 - c(b[1], b[3])) / z * H - .025 * W / z - h; return [x / W - .008, y / H - .008, (x + w) / W + .008, (y + h) / H + .008]; }
+			function logo(s, e, b, z0, z) {
+				var l = oldLogo(b, z0), over = l[0] < b[2] && l[2] > b[0] && l[1] < b[3] && l[3] > b[1], same = Math.abs(z - z0) < .02, v = shift(b, z), gone = l[2] <= v[0] || l[0] >= v[0] + 1 / z || l[3] <= v[1] || l[1] >= v[1] + 1 / z, P = function (x, y) { return pct(x) + " " + pct(y); };
+				e.style.clipPath = same || over || gone ? "" : "polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, " + [P(l[0], l[1]), P(l[2], l[1]), P(l[2], l[3]), P(l[0], l[3]), P(l[0], l[1])].join(", ") + ")"; s.mark.hidden = same || over && !gone;
+			}
+			// where the Pokémon can reach that corner nothing is cut out: a hair further away instead, until the whole logo is in the picture (never below 78 % filled)
+			function fit(b, z0) {
+				var z = near(b), l = oldLogo(b, z0), low = Math.max(z0, .78 / Math.max(b[2] - b[0], b[3] - b[1])), q = z, part = function (z) { var v = shift(b, z), x = v[0] + 1 / z, y = v[1] + 1 / z; return l[0] < x && l[1] < y && (l[2] - .008 > x || l[3] - .008 > y); };
+				if (!(l[0] < b[2] && l[2] > b[0] && l[1] < b[3] && l[3] > b[1])) return z;
+				while (q > low && part(q)) q -= .01;
+				return part(q) ? z : q;
+			}
+			// each angle on its own, as close as its whole animation allows: a few pixels from the edges (Dooz 12-27)
+			function shift(b, z) { return [0, 1].map(function (i) { return -Math.min(0, Math.max(1 - z, .5 - (b[i] + b[i + 2]) / 2 * z)) / z; }); }      // left and top edge of what is visible, 0 to 1
+			function look(e, b, z) { var v = shift(b, z); e.style.transform = "translate(" + -v[0] * z * 100 + "%," + -v[1] * z * 100 + "%) scale(" + z + ")"; }
 			function play(a, clicked) {
 				var me = ++turnV, d = D[mon], shown = sides.filter(function (s) { var on = !phone.matches || s.k === (backV ? "back" : "front"); s.fig.hidden = !on; if (!on) s.v.forEach(function (e) { e.pause(); e.onended = null; }); return on; });
 				if (clicked) hold(false);
@@ -477,29 +512,41 @@
 					var e = s.v[1 - s.up]; e.onended = null; e.loop = !!LOOPS[a]; e.defaultPlaybackRate = e.playbackRate = rate; e.onloadeddata = ok; e.onerror = no; e.src = VIDEOS + encodeURIComponent(mon + "-" + s.k + "-" + a) + ".mp4?" + d[s.k].s[a]; e.load();
 				}); })).then(function () {
 					if (me !== turnV) return;
-					var z = Math.min(near(d.front.b[a]), near(d.back.b[a]));
-					shown.forEach(function (s) { var old = s.v[s.up], e = s.v[1 - s.up]; s.up = 1 - s.up; look(e, d[s.k].b[a], z); if (!still && (clicked || !calm.matches)) e.play().catch(function () {}); e.className = "ga-vup"; old.className = ""; old.pause(); });
+					shown.forEach(function (s) { var old = s.v[s.up], e = s.v[1 - s.up]; s.up = 1 - s.up; var b = d[s.k].b[a], z0 = Math.min(near0(d.front.b[a]), near0(d.back.b[a])), z = fit(b, z0); look(e, b, z); logo(s, e, b, z0, z); if (!still && (clicked || !calm.matches)) e.play().catch(function () {}); e.className = "ga-vup"; old.className = ""; old.pause(); });
 					if (!LOOPS[a]) shown[0].v[shown[0].up].onended = function () { setTimeout(function () { if (me === turnV) play("idle", clicked); }, a === "faint" ? 900 : 0); };
 				}).catch(function () { if (me === turnV) note.textContent = "This video didn't load. Try again in a moment."; });
 				note.textContent = "";
 			}
-			// one pause button and one speed for both sides together
-			var ctl = el("div", "ga-sets ga-vctl"), stop1 = button("", "ga-vpause", function () { hold(!still); live(function (e) { if (still) e.pause(); else e.play().catch(function () {}); }); });
+			// like a real player: press the picture or the button in its left corner to pause, the speed is behind the gear in the right corner; both sides go together
+			function toggle() { hold(!still); live(function (e) { if (still) e.pause(); else e.play().catch(function () {}); }); }
+			function tools(stage) {
+				var b = button(null, "ga-vpause", toggle), g = button(null, "ga-vgear", function () { p.hidden = !p.hidden; g.setAttribute("aria-expanded", p.hidden ? "false" : "true"); if (!p.hidden) r.focus({preventScroll: true}); }), p = el("label", "ga-vspeed"), t = el("span", "", "Speed"), r = el("input"), n = el("b"), mid = el("span", "ga-vbig");
+				b.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path class='ga-i2' d='M7 5h3.500v14H7zM13.500 5H17v14h-3.500z'/><path class='ga-i1' d='M7 4.500l12 7.500-12 7.500z'/></svg>"; mid.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 4.500l12 7.500-12 7.500z'/></svg>";
+				g.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path fill-rule='evenodd' d='M10 2h4l.6 2.700 1.900.8 2.400-1.500 2.800 2.800-1.500 2.400.8 1.900 2.700.6v4l-2.700.6-.8 1.900 1.500 2.400-2.800 2.800-2.400-1.500-1.900.8L14 25.400h-4l-.6-2.700-1.900-.8-2.400 1.500-2.800-2.800 1.500-2.400-.8-1.900L.3 15.700v-4l2.700-.6.8-1.900-1.500-2.400 2.800-2.800 2.400 1.500 1.900-.8zM12 9.700a4 4 0 100 8 4 4 0 000-8z' transform='translate(1 0) scale(.92 .88)'/></svg>";
+				g.title = "Speed"; g.setAttribute("aria-label", "Speed"); g.setAttribute("aria-expanded", "false"); r.type = "range"; r.min = .25; r.max = 2; r.step = .25; r.setAttribute("aria-label", "Speed"); r.className = "ga-rate";
+				r.oninput = function () { rate = +r.value; pace(); sides.forEach(function (s) { s.v.forEach(function (e) { e.defaultPlaybackRate = e.playbackRate = rate; }); }); };
+				r.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); g.click(); g.focus(); } });
+				p.hidden = true; p.appendChild(t); p.appendChild(r); p.appendChild(n); stage.appendChild(mid); stage.appendChild(b); stage.appendChild(g); stage.appendChild(p);
+				stage.addEventListener("click", function (e) { if (e.target.closest("button, label")) return; if (!p.hidden) g.click(); else toggle(); });
+			}
+			function pace() { [].forEach.call(two.querySelectorAll(".ga-vspeed"), function (p) { p.querySelector("input").value = rate; p.querySelector("b").textContent = rate + "x"; }); }
 			function live(fn) { sides.forEach(function (s) { var e = s.v[s.up]; if (!s.fig.hidden && e.src) fn(e); }); }
-			function hold(v) { still = v; stop1.textContent = still ? "Play" : "Pause"; }
-			hold(calm.matches); ctl.appendChild(stop1); ctl.appendChild(el("span", "", "Speed"));
-			RATES.forEach(function (r) { var b = button(r + "x", "", function () { rate = r; [].forEach.call(ctl.querySelectorAll(".ga-rate"), function (c) { press(c, c.r === r); }); sides.forEach(function (s) { s.v.forEach(function (e) { e.defaultPlaybackRate = e.playbackRate = r; }); }); }); b.className = "ga-rate"; b.r = r; press(b, r === rate); ctl.appendChild(b); });
-			function pick(n) { mon = n; acts.textContent = ""; MOVES.forEach(function (m) { if (!D[n].front.b[m[0]]) return; acts.appendChild(button(m[1], "", function () { play(m[0], true); })).a = m[0]; }); play("idle"); }
-			var note = el("p", "ga-vnote"); note.setAttribute("role", "status");
+			function hold(v) { still = v; two.classList.toggle("ga-still", still); [].forEach.call(two.querySelectorAll(".ga-vpause"), function (b) { b.title = still ? "Play" : "Pause"; b.setAttribute("aria-label", b.title); }); }
+			hold(calm.matches); pace();
+			function pick(n) { mon = n; cry.textContent = ""; if (CRY[n]) cry.appendChild(cryButton(n)); acts.textContent = ""; MOVES.forEach(function (m) { if (!D[n].front.b[m[0]]) return; actIcon(acts.appendChild(button(m[1], "", function () { play(m[0], true); })), m[0]).a = m[0]; }); play("idle"); }
+			var note = el("p", "ga-vnote"), cry = el("div", "ga-crybox"); note.setAttribute("role", "status");
 			have.forEach(function (n) { minisOn(who.appendChild(button(called(n), "", function () { pick(n); })), keyOf(n)).n = n; });
-			box.appendChild(who); ["These videos were rendered in a simulation, so they're close to how it looks in game, but not 100% accurate.", "The outlines may vary slightly, and the quality is a bit less sharp."].forEach(function (t) { box.appendChild(el("p", "ga-vline", t)); }); box.appendChild(two); box.appendChild(turn); box.appendChild(ctl); box.appendChild(acts); box.appendChild(note);
+			box.appendChild(who); var about = box.appendChild(fold("About these videos", "ga-vabout")); ["These videos were rendered in a simulation, so they're close to how it looks in game, but not 100% accurate.", "The outlines may vary slightly, and the quality is a bit less sharp."].forEach(function (t) { about.appendChild(el("p", "ga-vline", t)); }); box.appendChild(two); box.appendChild(turn); box.appendChild(cry); box.appendChild(acts); box.appendChild(note);
 			box.stop = function () { turnV++; sides.forEach(function (s) { s.v.forEach(function (e) { e.onended = null; e.pause(); }); }); };
 			// starts once it is on screen, waits while it isn't: many can be open at the same time
 			var away = new IntersectionObserver(function (l) {
 				if (!box.isConnected) { away.disconnect(); return; }
-				if (l[l.length - 1].isIntersecting) { if (!mon) pick(have.indexOf(first) >= 0 ? first : have[have.length - 1]); else if (!still) sides.forEach(function (s) { var e = s.v[s.up]; if (!s.fig.hidden && e.src && e.loop) e.play().catch(function () {}); }); }
+				box.here = l[l.length - 1].isIntersecting;
+				if (box.here) { if (!mon) pick(have.indexOf(first) >= 0 ? first : have[have.length - 1]); else if (!still) sides.forEach(function (s) { var e = s.v[s.up]; if (!s.fig.hidden && e.src && !e.ended) e.play().catch(function () {}); }); }
 				else sides.forEach(function (s) { s.v[s.up].pause(); });
 			});
+			// one that finishes loading after you scrolled away does not start (12-27)
+			sides.forEach(function (s) { s.v.forEach(function (e) { e.addEventListener("play", function () { if (!box.here) e.pause(); }); }); });
 			if (box.isConnected) away.observe(box);
 		}, function () { wait.textContent = "The videos didn't load. Try again in a moment."; });
 		return box;
@@ -508,7 +555,7 @@
 	var SOON = ["There's no before and after for this one yet. Coming soon!", "This showcase isn't finished yet. Coming soon!", "The design notes and lore aren't written yet. Coming soon!"];
 	var TABS = ["Before and after", "Showcase", "Design notes and lore", "Video preview"];
 	// the buttons beside an opened Pokémon: which part, its name there, its colour and its picture
-	var SIDE = [[0, "Before and after", "#ff6fb5", "<rect x='2' y='5' width='8' height='14' rx='1.5'/><rect x='14' y='5' width='8' height='14' rx='1.5' fill='currentColor'/><path d='M12 2v20'/>"],
+	var SIDE = [[0, "Before and after", "#ff6fb5", "<rect x='1.200' y='6' width='6.600' height='12' rx='1.500'/><rect x='16.200' y='6' width='6.600' height='12' rx='1.500' fill='currentColor'/><path d='M12 3v18' stroke-dasharray='2.500 2.500'/>"],
 		[1, "Showcase", "#b57bf2", "<rect x='3' y='3' width='18' height='18' rx='2'/><circle cx='8.500' cy='8.500' r='1.800'/><path d='M21 16l-5-5-9 10'/>"],
 		[2, "Notes and lore", "#ffc861", "<path d='M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14'/>"],
 		[3, "Videos", "#62b8ff", "<circle cx='12' cy='12' r='9.500'/><path d='M10 8l6 4-6 4z' fill='currentColor'/>"],
@@ -518,58 +565,91 @@
 		var box = el("div", "ga-familycard"); box.style.aspectRatio = f.w + " / " + (f.h - STRIP); box.style.setProperty("--r", f.w / (f.h - STRIP));
 		function pic(p, src, cls) { var i = el("img", cls); i.alt = ""; i.src = DIR + "cells/" + encodeURIComponent(src); i.style.cssText = "left:" + pct(p[0] / f.w) + ";top:" + pct((p[1] - STRIP) / (f.h - STRIP)) + ";width:" + pct(p[2] / f.w) + ";height:" + pct(p[3] / (f.h - STRIP)); box.appendChild(i); }
 		f.a.forEach(function (a) { pic(a.p, shiny && a.s ? a.s : a.f, (a.wip ? "ga-wip" : "") + (a.x ? " ga-flip" : "")); }); f.t.forEach(function (t) { pic(t.slice(1), t[0]); });
+		// his logo, only here and not on the big wall: in the first corner that covers no art and no types (Dooz 12-27)
+		var lw = f.w * .13, lh = lw * 88 / 211, gap = f.w * .015, H = f.h - STRIP, all = f.a.map(function (a) { return a.p; }).concat(f.t.map(function (t) { return t.slice(1); }));
+		var spots = [[gap, gap], [f.w - lw - gap, gap], [f.w - lw - gap, H - lh - gap], [gap, H - lh - gap]], free = function (c) { return !all.some(function (p) { var y = p[1] - STRIP; return p[0] < c[0] + lw && p[0] + p[2] > c[0] && y < c[1] + lh && y + p[3] > c[1]; }); };
+		var at = spots.filter(free)[0], logo = el("img", "ga-stamp" + (at ? "" : " ga-stampout")); logo.src = "./img/Dooz.png"; logo.alt = "Dooz";
+		if (!at) box.className += " ga-room";
+		if (at) logo.style.cssText = "left:" + pct(at[0] / f.w) + ";top:" + pct(at[1] / H) + ";width:" + pct(lw / f.w);
+		box.appendChild(logo);
 		return box;
 	}
-	// An opened family (Dooz' pick 12-26): buttons on the left, the pictures in the middle as big as the screen allows, close and shiny on the right.
-	// Three slides beside each other need the whole width: then the buttons go on top.
+	// An opened family: buttons on the left, close and shiny on the right, and in the middle one long page with everything (Dooz 12-27):
+	// family card, before and after, showcase, videos, notes. A part is only made when you come near it, and videos only run while you see them.
+	var ORDER = [5, 0, 1, 3, 2], leave = null;
 	var one1 = ""; // the Pokémon a link asked for
 	function show(f, setName, tab) {
 		var list = f.sky ? data.sky : data.cells, at = list.indexOf(f), picked = setName;
-		setName = setName || f.s[0]; tab = tab || 0;
+		setName = setName || f.s[0]; if (tab == null) tab = ORDER[0]; if (leave) leave();
 		var ditto = setName === "Ditto" && (!view.open || now !== f); // opened just now, not a switch between its own tabs
 		if (now && now !== f) one1 = "";
 		now = f;
 		quiet(); view.textContent = "";
-		var set = data.sets[setName], has = set ? KINDS.filter(function (k) { return set.p[k[0]]; }) : [], n = tab === 1 && finished(set) && set.wd ? set.wd[0] : 0;
-		view.className = "ga-win" + (n === 3 || n > 4 ? " ga-wintop" : "");
-		var left = el("div", "ga-left"), mid = el("div", "ga-mid"), right = el("div", "ga-right"), h = el("h2", "", f.n + (f.sub ? " " + f.sub : "")); h.id = "ga-title"; left.appendChild(h);
+		var set = data.sets[setName], has = set ? KINDS.filter(function (k) { return set.p[k[0]]; }) : [], n = finished(set) && set.wd ? set.wd[0] : 0;
+		view.className = "ga-win";
+		var left = el("div", "ga-left"), mid = el("div", "ga-mid"), right = el("div", "ga-right"), h = el("h2", "", f.n + (f.sub ? " " + f.sub : "")); h.id = "ga-title"; h.className = "ga-names"; // across the whole top (Dooz 12-27)
 		function step(d) { show(list[(at + d + list.length) % list.length]); view.querySelector(d < 0 ? ".ga-prev" : ".ga-next").focus({preventScroll: true}); }
-		SIDE.forEach(function (s) {
-			var b = button(null, "ga-tab", function () { show(f, picked, s[0]); });
+		ORDER.map(function (o) { return SIDE.filter(function (s) { return s[0] === o; })[0]; }).forEach(function (s) {
+			var b = button(null, "ga-tab", function () { go(s[0], !calm.matches); }); b.which = s[0];
 			b.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + s[3] + "</svg>"; b.appendChild(el("span", "", s[1])); b.style.setProperty("--c", s[2]); press(b, s[0] === tab);
-			if (s[0] === 3 && tab !== 3) { b.hidden = true; loadClips().then(function (D) { b.hidden = !filmed(f, null, D).length; }, function () {}); }
+			if (s[0] === 3) { b.hidden = true; Promise.all([loadClips().catch(function () { return {}; }), loadCries()]).then(function (R) { b.hidden = parts[3].hidden = !filmed(f, null, R[0]).length && !loud(f).length; if (loud(f).length) { b.lastChild.textContent = "Videos and cries"; parts[3].firstChild.textContent = "Videos and cries"; parts[3].setAttribute("aria-label", "Videos and cries"); } tell(); }); }
 			left.appendChild(b);
 		});
-		if (tab < 2 && f.s.length > 1) {
+		if (f.s.length > 1) {
 			var sets = el("div", "ga-mons"); sets.setAttribute("role", "group"); sets.setAttribute("aria-label", "Which one");
-			f.s.forEach(function (n) { var b = button(n.replace(/ line$/, ""), "ga-mon", function () { one1 = ""; show(f, n, tab); }); press(b, n === setName); minisOn(b, data.sets[n].k || []); sets.appendChild(b); });
+			f.s.forEach(function (n) { var b = button(n.replace(/ line$/, ""), "ga-mon", function () { one1 = ""; var t = seen(); show(f, n, t === 0 || t === 1 ? t : 0); }); press(b, n === setName); minisOn(b, data.sets[n].k || []); sets.appendChild(b); });
 			left.appendChild(sets);
 		}
 		// the same shiny switch as on the page, for everything in here; the videos only exist in the regular colours
 		right.appendChild(cross(view));
-		var gleam = button(null, "ga-gleam", function () { turnShiny(); var y = mid.scrollTop; show(f, picked, tab); view.querySelector(".ga-mid").scrollTop = y; view.querySelector(".ga-gleam").focus({preventScroll: true}); });
-		gleam.innerHTML = sparkle(); gleam.title = "Shiny"; gleam.setAttribute("aria-label", "Shiny art"); press(gleam, shiny); if (tab !== 3 && tab !== 2) right.appendChild(gleam);
+		var gleam = button(null, "ga-gleam", function () { turnShiny(); var t = seen(), y = root().scrollTop; show(f, picked, t); root().scrollTop = y; view.querySelector(".ga-gleam").focus({preventScroll: true}); });
+		gleam.innerHTML = sparkle(); gleam.title = "Shiny"; gleam.setAttribute("aria-label", "Shiny art"); press(gleam, shiny); right.appendChild(gleam);
 		[["\u2039", "ga-prev", "Previous", -1], ["\u203a", "ga-next", "Next", 1]].forEach(function (g) { var b = button(g[0], "ga-go " + g[1], function () { step(g[3]); }); b.title = g[2]; b.setAttribute("aria-label", g[2]); view.appendChild(b); });
-		view.insertBefore(left, view.firstChild); view.insertBefore(mid, left.nextSibling); view.insertBefore(right, mid.nextSibling);
-		if (tab === 3) mid.appendChild(videos(f, null, one1 || (picked && set ? set.mem.filter(function (m) { return f.a.some(function (a) { return a.m === m; }); }).pop() : "")));
-		else if (tab === 5) mid.appendChild(cardOf(f));
-		else if (tab === 1 && SCROLL && finished(set)) { mid.appendChild(picture(set, setName, shiny)); mid.className += " ga-n" + (n === 3 || n > 4 ? 3 : 2); }
-		else if (tab || !has.length) mid.appendChild(el("p", "ga-soon", SOON[tab]));
-		else {
-			var pair = el("div", "ga-pair");
-			if (set.beside && finished(set)) { // Shellos: the whole showcase on the left
-				var whole = el("figure", "ga-beside"); whole.appendChild(picture(set, setName, false)); var c1 = el("figcaption"); c1.appendChild(el("span", "", "Showcase")); whole.appendChild(c1); pair.appendChild(whole);
+		view.insertBefore(h, view.firstChild); view.insertBefore(left, h.nextSibling); view.insertBefore(mid, left.nextSibling); view.insertBefore(right, mid.nextSibling);
+		var parts = {}, fills = {
+			5: function (b) { b.appendChild(cardOf(f)); b.appendChild(more); },
+			3: function (b) { b.appendChild(videos(f, null, one1 || (picked && set ? set.mem.filter(function (m) { return f.a.some(function (a) { return a.m === m; }); }).pop() : ""))); },
+			1: function (b) { if (!SCROLL || !finished(set)) return soon(b, 1); b.appendChild(picture(set, setName, shiny)); b.className += " ga-n" + (n === 3 || n > 4 ? 3 : 2); },
+			2: function (b) { var n = notesOf(f); if (!n) return soon(b, 2); var d = el("div", "ga-lore"); n.forEach(function (x) { d.appendChild(el("p", "", x)); }); b.appendChild(d); },
+			0: function (b) {
+				if (!has.length) return soon(b, 0);
+				var pair = el("div", "ga-pair");
+				if (set.beside && finished(set)) { // Shellos: the whole showcase on the left
+					var whole = el("figure", "ga-beside"); whole.appendChild(picture(set, setName, false)); var c1 = el("figcaption"); c1.appendChild(el("span", "", "Showcase")); whole.appendChild(c1); pair.appendChild(whole);
+				}
+				has.forEach(function (k) { pair.appendChild(panel(set, setName.replace(/ line$/, ""), k[0], k[1])); });
+				b.appendChild(pair);
 			}
-			has.forEach(function (k) { pair.appendChild(panel(set, setName.replace(/ line$/, ""), k[0], k[1])); });
-			mid.appendChild(pair);
+		};
+		// below the family card: that there is more, and what (Dooz 12-27); a click goes there
+		var more = button(null, "ga-more", function () { go(has.length ? 0 : finished(set) ? 1 : 3, !calm.matches); });
+		function notesOf(f) { var n = (window.REMIX_GALLERY_NOTES || {})[f.n]; return n && n.length ? [].concat(n) : null; } // family name -> paragraphs; as soon as they exist the line below says so
+		function tell() {
+			var l = []; if (has.length) l.push("before and after"); if (finished(set)) l.push("showcase"); if (parts[3] && !parts[3].hidden) l.push(loud(f).length ? "videos and cries" : "videos"); if (notesOf(f)) l.push("notes and lore");
+			more.hidden = !l.length; more.textContent = ""; more.appendChild(el("b", "", "Scroll down to see more")); more.appendChild(el("span", "", l.join("  \u00b7  ").replace(/^./, function (c) { return c.toUpperCase(); })));
+			more.insertAdjacentHTML("beforeend", "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M5 9l7 7 7-7'/></svg>");
 		}
+		function soon(b, i) { b.className += " ga-short"; b.appendChild(el("p", "ga-soon", SOON[i])); }
+		function fill(o) { var b = parts[o]; if (b.full) return; b.full = true; b.classList.remove("ga-empty"); fills[o](b); }
+		ORDER.forEach(function (o) { var b = parts[o] = el("section", "ga-piece ga-empty"), t = SIDE.filter(function (s) { return s[0] === o; })[0][1]; b.setAttribute("aria-label", t); b.appendChild(el("h3", "ga-piecename", t)); b.which = o; if (o === 3) b.hidden = true; mid.appendChild(b); }); tell();
+		// on phones the whole window scrolls, else only the middle
+		function root() { return phone.matches ? view : view.querySelector(".ga-mid"); }
+		function seen() { var r = root(), top = r.getBoundingClientRect().top, line = top + r.clientHeight * .4, now1 = ORDER[0]; ORDER.forEach(function (o) { if (!parts[o].hidden && parts[o].getBoundingClientRect().top <= line) now1 = o; }); if (r.scrollTop > 0 && r.scrollTop + r.clientHeight >= r.scrollHeight - 4) now1 = ORDER[ORDER.length - 1]; return now1; }
+		function go(o, soft) {
+			for (var i = 0; i <= ORDER.indexOf(o); i++) if (!parts[ORDER[i]].hidden) fill(ORDER[i]);
+			var r = root(), y = o === ORDER[0] ? 0 : r.scrollTop + parts[o].getBoundingClientRect().top - r.getBoundingClientRect().top - (phone.matches ? 8 : 0); r.scrollTo({top: y, behavior: soft ? "smooth" : "instant"});
+		}
+		function mark() { var s = seen(); [].forEach.call(left.querySelectorAll(".ga-tab"), function (b) { press(b, b.which === s); }); }
 		if (!view.open) view.showModal();
 		if (ditto) remixDitto();
-		view.scrollTop = 0;
+		view.scrollTop = 0; go(tab); mark();
+		var near = new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); fill(e.target.which); } }); }, {root: root(), rootMargin: "50% 0px"}), from = root();
+		ORDER.forEach(function (o) { near.observe(parts[o]); }); from.addEventListener("scroll", mark, {passive: true});
+		leave = function () { near.disconnect(); from.removeEventListener("scroll", mark); leave = null; };
 		history.replaceState(null, "", "#mon=" + encodeURIComponent(f.n));
 	}
 	view.addEventListener("click", function (e) { if (e.target === view) view.close(); });
-	view.addEventListener("close", function () { quiet(); view.className = ""; history.replaceState(null, "", location.pathname); now = null; });
+	view.addEventListener("close", function () { if (leave) leave(); quiet(); view.className = ""; history.replaceState(null, "", location.pathname); now = null; });
 	document.addEventListener("keydown", function (e) {
 		if (!now || big.open || !/^Arrow(Left|Right)$/.test(e.key)) return;
 		if (now.step) { now.step(e.key === "ArrowRight" ? 1 : -1); return; }

@@ -122,6 +122,7 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 /* ===== Your Team: player layouts ===== */
 .pl-bar { display: flex; gap: 6px; align-items: center; justify-content: center; margin-bottom: 4px; font-size: 16px; }
 .pl-bar-label { color: #aaa; }
+
 .pl-mode { font: inherit; font-size: 16px; padding: 2px 12px; border-radius: 6px; border: 1px solid #555; background: #222; color: #ddd; cursor: pointer; }
 .pl-mode.on { background: #3a2f55; border-color: #9d86ff; color: #fff; font-weight: bold; }
 .pl-ed { outline: none; cursor: text; }
@@ -226,3 +227,16 @@ body.rx-noresult .remix-apply { visibility: hidden; }
 .pl-balls { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 0 18px; padding: 2px 14px 2px 9px; border-radius: 999px; border: 2px solid #d9534a; background: #3a1715; color: #fff; font-weight: bold; white-space: nowrap; cursor: pointer; }
 .pl-balls:hover { background: #55211d; }
 .pl-balls input { width: 18px; height: 18px; margin: 0; accent-color: #e8473c; cursor: pointer; }
+
+/* phones (calc tab): one card per row, layout buttons as one joined block (12-27) */
+body.dz-calc .bg-grid { grid-template-columns: minmax(0, 1fr); }
+body.dz-calc .bg-title { font-size: 34px; }
+body.dz-calc .pl-bar { flex-wrap: wrap; font-size: 14px; }
+body.dz-calc .pl-bar-label { flex: 1 0 100%; text-align: center; }
+body.dz-calc .pl-bottom, body.dz-calc .pl-bar-slot { width: 100%; max-width: 100%; }
+/* the layouts are one joined block instead of a row of loose buttons (12-27) */
+.pl-modes { display: inline-flex; border: 1px solid #6a5a86; border-radius: 9px; overflow: hidden; background: #1e1a24; }
+.pl-modes .pl-mode { border: 0; border-radius: 0; background: none; padding: 5px 13px; } .pl-modes .pl-mode + .pl-mode { border-left: 1px solid #3f3650; }
+.pl-modes .pl-mode:hover { background: #2e2740; } .pl-modes .pl-mode.on { background: #5b3a8c; }
+body.dz-calc .pl-modes { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+body.dz-calc .pl-modes .pl-mode { border: 1px solid #3f3650; margin: -1px 0 0 -1px; padding: 9px 3px; font-size: 13px; white-space: normal; }

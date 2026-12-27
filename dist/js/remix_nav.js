@@ -1,17 +1,17 @@
 // Top bar shared by every page: DoozDex logo (far left), the site's sections, Ultra Remix logo (far right).
 // Live sections are links; the rest are greyed out until they're built (flip "live" when one is done).
-// blurb: a short line under the tab (empty for now; fill them in later).
+// blurb: a short line under the tab (drafts from 12-27, Dooz rewords them).
 var REMIX_NAV = [
 	{label: "Art Gallery", href: "./gallery.html", live: true,
-		tip: "Every Doozian form with its before and after", blurb: ""},
-	{label: "PokéDex", href: "./pokedex.html", live: true, tip: "Every Pokémon change", blurb: ""},
-	{label: "MoveDex", href: "./moveguide.html", live: true, tip: "Every move change, by type and by category", blurb: ""},
+		tip: "Every Doozian form with its before and after", blurb: "Before and after"},
+	{label: "PokéDex", href: "./pokedex.html", live: true, tip: "Every Pokémon change", blurb: "Pokémon changes"},
+	{label: "MoveDex", href: "./moveguide.html", live: true, tip: "Every move change, by type and by category", blurb: "Move changes"},
 	{label: "AbilityDex", tip: "Coming soon", blurb: ""},
 	{label: "ItemDex", tip: "Coming soon", blurb: ""},
-	{label: "Battle HQ", href: "./", live: true, tip: "Damage calc, Trainer Rosters (boss guide), Trainer AI guides and player team layouts", blurb: ""},
+	{label: "Battle HQ", href: "./", live: true, tip: "Damage calc, Trainer Rosters (boss guide), Trainer AI guides and player team layouts", blurb: "Calc and trainers"},
 	{label: "Adventure HQ", tip: "Coming soon: walkthrough, progression, level caps, TM and item locations", blurb: ""},
 	{label: "Features & QoL", tip: "Coming soon", blurb: ""},
-	{label: "Discord", href: "https://discord.com/invite/Wz9UYFFZhn", live: true, ext: true, tip: "Discord server", blurb: ""}
+	{label: "Discord", href: "https://discord.com/invite/Wz9UYFFZhn", live: true, ext: true, tip: "Discord server", blurb: "Come say hi"}
 ];
 (function () {
 	var nav = document.getElementById("rx-nav");

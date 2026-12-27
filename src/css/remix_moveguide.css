@@ -1,6 +1,6 @@
 /* Move Guide page (src/js/remix_moveguide.js). The cells' own looks come from the sheet (move_guide.json css). */
 html, body { background: #000; min-width: 0; } /* the page fits beside the sidebar at any width */
-body:not(.dark) { background: #000; }
+
 .mg-page { max-width: 1800px; margin: 0 auto; padding: 8px 10px 40px; font-family: Comfortaa, Arial, sans-serif; color: #fff; }
 .mg-bar { position: sticky; top: var(--rx-nav-h, 0px); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; background: #000; }
 .mg-btn { font: bold 13px Comfortaa, Arial, sans-serif; color: #fff; background: #2e2837; border: 1px solid #4a4256; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
@@ -490,3 +490,4 @@ table.mg td.mg-toctitle { position: relative; }
 #rse-bar .rse-split { display: inline-flex; border-radius: 4px; }
 #rse-bar .rse-split:hover { background: #eef0f3; }
 #rse-bar .rse-split .rse-dd { min-width: 14px; padding: 0 3px; }
+.tocx-lbl { padding-right: .16em; } /* slanted letters: the last one was cut at its edge */
