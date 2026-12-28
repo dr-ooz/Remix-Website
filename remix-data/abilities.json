@@ -220,8 +220,8 @@
   "Boosts Attack by 50%, but physical moves lose 20% accuracy. Priority, pivot, and more never miss (see DoozDex). Wide Lens stops all misses."
  ],
  [
-  "Steel Wool",
-  "It halves contact damage but takes 2x from Fire. Attackers that make contact lose 1/8 of their max HP."
+  "Abrasive Coat",
+  "It halves damage from contact moves. Attackers that make contact lose 1/8 of their max HP."
  ],
  [
   "Plus",

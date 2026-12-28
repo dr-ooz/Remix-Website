@@ -245,7 +245,7 @@ const sameAbility = (a: string) => ABILITY_CLONES.find((g) => g.includes(a)) ?? 
 const REL_LINK = "cursor-pointer font-bold underline decoration-white/40 underline-offset-2 hover:decoration-white";
 const RelHint = (props: { short?: boolean }) => <span class="dz-relhint float-right text-[9px] leading-[16px] font-normal tracking-tighter text-white/50 italic">{props.short ? "click" : "click to view"}</span>;
 // old names people still search for (Energy Shield is in Shadow Shield's slot in game)
-const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield", "Prism Armor": "Resilient", "Rock Head": "Headstrong", "Shell Armor": "Oblivious", "Defeatist": "Infected" };
+const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield", "Prism Armor": "Resilient", "Rock Head": "Headstrong", "Shell Armor": "Oblivious", "Defeatist": "Infected", "Steel Wool": "Abrasive Coat" };
 // the names signature items use for an ability (or a clone of it): Resilient -> Prism Armor
 const itemNamesFor = (a: string) => Object.entries(ABILITY_OLD_NAMES).filter(([, now]) => sameAbility(a).includes(now) || CRIT_TWIN[a] === now).map(([old]) => old);
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them

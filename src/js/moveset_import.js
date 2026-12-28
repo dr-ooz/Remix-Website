@@ -132,7 +132,7 @@ function serialize(array, separator) {
 }
 
 function getAbility(row) {
-	var ability = row[1] ? row[1].trim() : "";
+	var ability = row[1] ? row[1].trim().replace(/^Steel Wool$/, "Abrasive Coat") : ""; // Remix: its name until 12-26, RemixHex still writes it
 	if (calc.ABILITIES[7].indexOf(ability) !== -1) return ability;
 }
 

@@ -878,7 +878,7 @@ Serious Nature
 === [gen7] Pokémon Breeder Ikue (#41) ===
 
 Cleffa (M) @ Oran Berry
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 12
 Serious Nature
 - Encore
@@ -908,7 +908,7 @@ Serious Nature
 - Gust
 
 Skitty (M) @ Oran Berry
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 12
 Serious Nature
 - Pixie Dust
@@ -1047,7 +1047,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 - Cotton Spore
 
 Minccino (M) @ Petaya Berry
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 13
 EVs: 252 Atk / 252 SpA
 Hasty Nature
@@ -4157,7 +4157,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 - Cotton Spore
 
 Minccino (M) @ Petaya Berry
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 13
 EVs: 252 Atk / 252 SpA
 Hasty Nature
@@ -4226,7 +4226,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 - Cotton Spore
 
 Minccino (M) @ Petaya Berry
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 13
 EVs: 252 Atk / 252 SpA
 Hasty Nature
@@ -5605,7 +5605,7 @@ Adamant Nature
 === [gen7] Preschooler Nancy (#266) ===
 
 Cryptfable @ Sitrus Berry
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 31
 Serious Nature
 - Yawn
@@ -7455,7 +7455,7 @@ IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
 === [gen7] Sylveon User Kira (#369) ===
 
 Sylveon
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 54
 Serious Nature
 IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
@@ -11176,7 +11176,7 @@ Hasty Nature
 - Parting Shot
 
 Cinccino (M) @ Life Orb
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 66
 EVs: 252 Atk / 252 Spe
 Hasty Nature
@@ -11871,7 +11871,7 @@ Serious Nature
 === [gen7] Office Worker Jen (#529) ===
 
 Jigglypuff @ Sitrus Berry
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 21
 Serious Nature
 - Disable
@@ -13425,7 +13425,7 @@ Timid Nature
 - Protect
 
 Sylveon (F) @ Focus Sash
-Ability: Steel Wool
+Ability: Abrasive Coat
 Level: 100
 EVs: 252 SpA / 252 Spe
 Timid Nature

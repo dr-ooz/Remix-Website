@@ -1768,7 +1768,7 @@ function calculateFinalModsSMSSSV(gen, attacker, defender, move, field, desc, is
         finalMods.push(2048);
         desc.defenderAbility = defender.ability;
     }
-    if (defender.hasAbility("Fluffy", "Steel Wool") &&
+    if (defender.hasAbility("Fluffy", "Abrasive Coat") &&
         move.flags.contact &&
         !attacker.hasAbility("Long Reach")) {
         finalMods.push(2048);
@@ -1788,7 +1788,7 @@ function calculateFinalModsSMSSSV(gen, attacker, defender, move, field, desc, is
         finalMods.push(3072);
         desc.isFriendGuard = true;
     }
-    if (defender.hasAbility("Fluffy", "Steel Wool") && move.hasType("Fire")) {
+    if (defender.hasAbility("Fluffy") && move.hasType("Fire")) {
         finalMods.push(8192);
         desc.defenderAbility = defender.ability;
     }

@@ -613,7 +613,7 @@ $(".set-selector").change(function () {
 				setSelectValueIfValid(abilityObj, randset.abilities && randset.abilities[0], abilityFallback);
 				setSelectValueIfValid(itemObj, randset.items && randset.items[0], "");
 			} else {
-				setSelectValueIfValid(abilityObj, set.ability, abilityFallback);
+				setSelectValueIfValid(abilityObj, set.ability === "Steel Wool" ? "Abrasive Coat" : set.ability, abilityFallback); // (sets saved before 12-26)
 				setSelectValueIfValid(itemObj, set.item, "");
 			}
 			var setMoves = set.moves;

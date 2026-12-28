@@ -2250,7 +2250,7 @@ export function calculateFinalModsSMSSSV(
   }
 
   if (
-    defender.hasAbility("Fluffy", "Steel Wool") &&
+    defender.hasAbility("Fluffy", "Abrasive Coat") &&
     move.flags.contact &&
     !attacker.hasAbility("Long Reach")
   ) {
@@ -2277,7 +2277,7 @@ export function calculateFinalModsSMSSSV(
     desc.isFriendGuard = true;
   }
 
-  if (defender.hasAbility("Fluffy", "Steel Wool") && move.hasType("Fire")) {
+  if (defender.hasAbility("Fluffy") && move.hasType("Fire")) { // Remix: not Abrasive Coat (the old Steel Wool)
     finalMods.push(8192);
     desc.defenderAbility = defender.ability;
   }
