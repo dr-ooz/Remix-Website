@@ -1387,12 +1387,37 @@ body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs > * { flex: 0 0 auto; }
 /* base stats as bars, like RemixHex (js/remix_statbars.js): short names, the Base box is the bar with its number on it */
 .poke-info tr.rx-statrow th label { width: 2.4em; }
 /* "Remaining EVs" spills over the empty Base cell instead of keeping the name column wide */
+/* version A (Dooz 12-27): frames from purple to teal (--c), an icon each, the hover text in a bubble */
+#rx-nav .rx-tab { position: relative; height: 34px; box-sizing: border-box; gap: 6px; border: 1px solid rgba(var(--c), .75); background: rgba(var(--c), .2); color: #fff !important; box-shadow: none; }
+#rx-nav .rx-tab:hover { background: rgba(var(--c), .42); }
+#rx-nav .rx-tab-cur, #rx-nav .rx-tab-cur:hover { background: rgb(var(--c)); }
+#rx-nav .rx-tab-soon, #rx-nav .rx-tab-soon:hover { border-style: dashed; border-color: rgba(var(--c), .4); background: rgba(var(--c), .06); color: #948da0 !important; }
+.rx-ti { width: 18px; height: 18px; flex: none; color: rgb(var(--c)); } .rx-tab-cur .rx-ti { color: #fff; }
+.rx-ti2 { height: 14px; width: auto; flex: none; } .rx-ti2 + .rx-ti2 { margin-left: -3px; }
+.rx-tab-soon .rx-ti { opacity: .55; }
+@media (hover: hover) {
+	#rx-nav .rx-tab::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); width: max-content; max-width: 300px; box-sizing: border-box; padding: 9px 14px; border: 1px solid rgb(var(--c)); border-radius: 10px;
+		background: #0d0a14; color: #fff; font: 14px/1.4 Verdana, sans-serif; text-align: center; white-space: normal; opacity: 0; visibility: hidden; transition: opacity .12s .15s, visibility 0s .15s; pointer-events: none; }
+	#rx-nav .rx-tab:hover::after, #rx-nav .rx-tab:focus-visible::after { opacity: 1; visibility: visible; }
+}
+/* the icons need room: smaller logos first, then the right logo goes, then both (the id twice: also while scrolling, where a later rule made the logos big again) */
+@media (min-width: 701px) {
+	@container (max-width: 1750px) { #rx-nav#rx-nav .rx-nav .rx-nav-left img { max-width: 6.6cqw; } #rx-nav#rx-nav .rx-nav .rx-nav-right img { max-width: 8.4cqw; } #rx-nav#rx-nav .rx-nav .rx-tab { gap: 5px; font-size: clamp(10px, .76cqw + .3px, 14px); } }
+	@container (max-width: 1420px) { #rx-nav .rx-nav-right { display: none; } #rx-nav .rx-ti { width: 16px; height: 16px; } #rx-nav .rx-ti2 { height: 12px; } }
+	@container (max-width: 1240px) { #rx-nav .rx-nav-logo { display: none; } }
+	@container (max-width: 1120px) { #rx-nav#rx-nav .rx-nav .rx-tab { gap: 3px; padding-left: 4px; padding-right: 4px; } #rx-nav .rx-ti { width: 14px; height: 14px; } #rx-nav .rx-nav-tabs { gap: 3px; } }
+	@container (max-width: 920px) { #rx-nav#rx-nav .rx-nav .rx-nav-tabs { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } #rx-nav .rx-nav-tabs > * { flex: 0 0 auto; } }
+}
 .poke-info tr.totalevs th { width: 2.4em; max-width: 2.4em; overflow: visible; white-space: nowrap; text-align: left; }
 .poke-info tr.totalevs th label { width: auto; position: relative; z-index: 1; }
 .poke-info input.rx-barinput { width: 160px; box-sizing: border-box; padding: 0 0 0 5px; border-radius: 5px; background-color: #2b2533; background-repeat: no-repeat;
 	color: #fff; font-weight: bold; text-align: left; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 /* no IV column: every IV is 31 in Remix. The boxes stay in the page, hidden, so trainers with lower IVs still calculate right */
 .poke-info .rx-ivcol { display: none !important; }
+@media (max-width: 700px) {
+	body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-left { display: block; } body.rx-nav-pinned #rx-nav .rx-nav-left img { height: 24px; }
+	body.rx-nav-pinned:not(.dz-open) #rx-nav .rx-nav { padding: 6px 8px; } body.rx-nav-pinned #rx-nav .rx-tab { padding: 6px 10px; }
+}
 .poke-info td.rx-totcell { position: relative; }
 .poke-info td.rx-totcell .totalMod { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: auto; white-space: nowrap; }
 

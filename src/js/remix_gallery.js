@@ -164,11 +164,11 @@
 			star.title = "Shiny"; star.setAttribute("aria-label", "Shiny " + label); star.innerHTML = sparkle(); press(star, on[0] || on[1]); box.appendChild(star);
 		}
 		// the saved picture has no switches; a side that is shiny gets the star beside its logo
-		function drawn() {
-				var c = document.createElement("canvas"), x = c.getContext("2d"), all = [base, imgs[0], imgs[1]];
-				c.width = base.naturalWidth; c.height = base.naturalHeight;
+		function drawn(fresh) {
+				var c = document.createElement("canvas"), x = c.getContext("2d"), all = fresh || [base, imgs[0], imgs[1]];
+				c.width = 1250; c.height = 1563; // every layer has this size; never ask the browser (Dooz 12-28: on his phone the shiny ones came out bigger than the types)
 				x.fillStyle = "#17141c"; x.fillRect(0, 0, c.width, c.height);
-				all.forEach(function (i) { x.drawImage(i, 0, 0); });
+				all.forEach(function (i) { x.drawImage(i, 0, 0, c.width, c.height); });
 				p.m.forEach(function (m) {
 					if (!on[m[0]]) return;
 					var z = c.width * 0.036 / 24;
@@ -176,8 +176,10 @@
 				});
 				return c;
 		}
-		function ready() { return Promise.all([base, imgs[0], imgs[1]].map(function (i) { return i.decode(); })); }
-		function closer() { ready().then(function () { enlarge(drawn(), name + ", " + label); }, function () {}); }
+		function closer() {
+			var fresh = [base, imgs[0], imgs[1]].map(function (i) { var c = new Image(); c.src = i.src; return c; });
+			Promise.all(fresh.map(function (i) { return i.decode(); })).then(function () { enlarge(drawn(fresh), name + ", " + label); }, function () {});
+		}
 		box.addEventListener("click", function (e) { if (!e.target.closest("button")) closer(); }); box.title = "Click to look closer";
 		var cap = el("figcaption");
 		cap.appendChild(el("span", "", label));
@@ -244,6 +246,15 @@
 		if (star) { star.innerHTML = sparkle(); star.title = "Shiny"; star.setAttribute("aria-label", "Shiny showcase"); press(star, !!on); box.insertBefore(star, box.firstChild); }
 		return box;
 	}
+	// a little extra below a showcase: his picture of Miltank and the professor (Dooz 12-28), behind the small Miltank
+	var BONUS = {"miltank-line": ["miltank", "Bonus"]};
+	function bonus(set, box) {
+		var x = BONUS[set.i]; if (!x) return;
+		var w = el("div", "ga-bonus"), b = button(null, "ga-bonusb", function () { i.hidden = !i.hidden; press(b, !i.hidden); if (!i.hidden) i.scrollIntoView({block: "nearest"}); }), i = el("img"), m = el("img");
+		m.alt = ""; m.src = "./doozdex-sidebar/calcsprites/" + x[0] + ".png"; b.appendChild(m); b.title = x[1]; b.setAttribute("aria-label", x[1]); press(b, false);
+		i.alt = "Miltank squirting a professor in the face"; i.width = 540; i.height = 329; i.hidden = true; i.loading = "lazy"; i.src = DIR + "showcases/" + set.i + "-bonus.webp"; closerImg(i, x[1]);
+		w.appendChild(b); w.appendChild(i); box.appendChild(w);
+	}
 	function picture1(set, name, on) { var i = el("img", "ga-wide"); i.alt = name + " showcase"; i.width = 2500; i.height = set.w[0]; i.loading = "lazy"; i.src = wide1(set, on); return closerImg(i); }
 	function buildList() {
 		var used = {}, last = -1;
@@ -272,7 +283,7 @@
 				}
 				function piece(t) {
 					if (t === 3) open.appendChild(videos(f, set.mem));
-					else if (t === 1 && finished(set)) open.appendChild(picture(set, h.textContent, on));
+					else if (t === 1 && finished(set)) { open.appendChild(picture(set, h.textContent, on)); bonus(set, open); }
 					else if (t || !has.length) open.appendChild(el("p", "ga-soon", SOON[t]));
 					else { var pair = el("div", "ga-pair ga-openpair"); has.forEach(function (k) { pair.appendChild(panel(set, n.replace(/ line$/, ""), k[0], k[1], on)); }); open.appendChild(pair); }
 				}
@@ -310,17 +321,21 @@
 	function mark1() { [].forEach.call(showBar.children, function (b) { press(b, b.v === show1); }); }
 	mark1();
 	var ABOUT = ["All the Doozdex art in one place. Click a family to see it up close.", "Pick what the bars show, then open one.", "Regular Pokémon I touched up, before and after. Click a category to open it."];
-	var MODES = ["Gallery view", "Showcase view", "Original Pokémon, fixed"], SAVE = ["", "showcases", "original"], old = document.getElementById("ga-old"), dirBar = document.getElementById("ga-dir");
+	var MODES = ["Gallery view", "Showcase view", "Pokémon touch-ups"], SAVE = ["", "showcases", "original"], old = document.getElementById("ga-old"), dirBar = document.getElementById("ga-dir");
 	// the bar with the views stays below the top bar: --ga-stick = its height, for jumps
 	var stick = document.querySelector(".ga-stick");
 	if (window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty("--ga-stick", stick.offsetHeight + "px"); }).observe(stick);
+	// the short links to the categories repeat the headings, so they only show once a category is open (Dooz 12-27: fewer button rows)
+	function dirShow() { dirBar.hidden = view2 !== 2 || !old.querySelector(".ga-cat[open]"); }
+	function icon(d) { return "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='" + d + "'/></svg>"; }
+	var CATS = {"Battle framing": "M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5", "Resaturated": "M12 3.5c3.5 4.2 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.8 5.5-10zM12 16.5a3 3 0 0 0 3-3", "Sky Battles": "M12 20V5M6 11l6-6 6 6M5 20h14"};
 	function mode(v) {
 		view2 = v; if (v === 1 && !rows2.length) { buildList(); anyClips(); if (shiny) rows2.forEach(function (r) { r.turn(true); });  label(); }
 		if (v === 2) loadOld();
 		if (v !== 1) quiet();
 		document.getElementById("ga-about").textContent = ABOUT[v];
 		map.hidden = v !== 0; list2.hidden = showBar.hidden = v !== 1; old.hidden = v !== 2;
-		document.querySelector(".ga-bar .ga-zoom").hidden = v !== 0; dirBar.hidden = v !== 2; every.hidden = v !== 1; document.getElementById("ga-shiny").hidden = v === 2;
+		document.querySelector(".ga-bar .ga-zoom").hidden = v !== 0; dirShow(); every.hidden = v !== 1; document.getElementById("ga-shiny").hidden = v === 2;
 		[].forEach.call(modes.children, function (b, i) { press(b, b.mode === v); });
 		if (!v) { pack(); cells.forEach(function (c) { if (c.near) paint(c); }); }
 		scrollTo(0, 0); search();
@@ -382,8 +397,9 @@
 			function cat(title, count) {
 				var c = el("details", "ga-cat"), s = el("summary", "ga-group"), w = el("span"); w.appendChild(document.createTextNode(title + " ")); w.appendChild(el("small", "", count)); s.appendChild(w); c.appendChild(s); old.appendChild(c);
 				// the heading stays in sight while you scroll; closing from deep inside brings you back to it (Dooz 12-27)
-				c.addEventListener("toggle", function () { var y = parseFloat(getComputedStyle(s).top) || 0; if (!c.open && c.getBoundingClientRect().top < y) scrollBy({top: c.getBoundingClientRect().top - y - 8, behavior: "instant"}); });
-				dirBar.appendChild(button(title, "", function () { c.open = true; s.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
+				c.addEventListener("toggle", function () { dirShow(); var y = parseFloat(getComputedStyle(s).top) || 0; if (!c.open && c.getBoundingClientRect().top < y) scrollBy({top: c.getBoundingClientRect().top - y - 8, behavior: "instant"}); });
+				var go1 = dirBar.appendChild(button(null, "ga-jump", function () { c.open = true; s.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"}); }));
+				go1.innerHTML = icon(CATS[title] || ""); go1.appendChild(el("span", "", title));
 				return c;
 			}
 			function put(sec, list, open, make) { var w = el("div", "ga-wall"); list.forEach(function (line) { var box = el("div", "ga-line"); line.forEach(function (p) { var b = (make || pairOf)(p, open); box.appendChild(b); if (p.o) { box.className += " ga-withfoes"; box.appendChild(foes(p)); } pairs.push(b); }); w.appendChild(box); }); sec.appendChild(w); return w; }
@@ -420,7 +436,7 @@
 	}
 	// closes everything as soon as something is open
 	var every = document.getElementById("ga-every"), busy = false;
-	function label() { if (!busy) every.textContent = rows2.some(function (r) { return r.open; }) ? "Close all" : "Open all"; }
+	function label() { if (busy) return; var o = rows2.some(function (r) { return r.open; }); every.innerHTML = icon(o ? "M6 11l6-6 6 6M6 19l6-6 6 6" : "M6 5l6 6 6-6M6 13l6 6 6-6"); every.appendChild(el("span", "", o ? "Close all" : "Open all")); }
 	every.onclick = function () { var v = !rows2.some(function (r) { return r.open; }); busy = true; rows2.forEach(function (r) { if ((!v || !r.hidden) && !!r.open !== v) r.expand(v); }); busy = false; label(); };
 	MODES.forEach(function (t, i) { if (i === 1 && !SCROLL) return; modes.appendChild(button(t, "", function () { mode(i); })).mode = i; });
 
@@ -517,19 +533,54 @@
 				}).catch(function () { if (me === turnV) note.textContent = "This video didn't load. Try again in a moment."; });
 				note.textContent = "";
 			}
-			// like a real player: press the picture or the button in its left corner to pause, the speed is behind the gear in the right corner; both sides go together
+			// like a real player: press the picture or the button in its left corner to pause, the speed is behind the arrows in the right corner (they show the speed; the slider closes by itself after you let go); both sides go together
 			function toggle() { hold(!still); live(function (e) { if (still) e.pause(); else e.play().catch(function () {}); }); }
 			function tools(stage) {
-				var b = button(null, "ga-vpause", toggle), g = button(null, "ga-vgear", function () { p.hidden = !p.hidden; g.setAttribute("aria-expanded", p.hidden ? "false" : "true"); if (!p.hidden) r.focus({preventScroll: true}); }), p = el("label", "ga-vspeed"), t = el("span", "", "Speed"), r = el("input"), n = el("b"), mid = el("span", "ga-vbig");
+				var b = button(null, "ga-vpause", toggle), g = button(null, "ga-vgear", function () { slider(p.hidden); if (!p.hidden) r.focus({preventScroll: true}); }), p = el("label", "ga-vspeed"), t = el("span", "", "Playback speed"), r = el("input"), n = el("b"), mid = el("span", "ga-vbig");
 				b.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path class='ga-i2' d='M7 5h3.500v14H7zM13.500 5H17v14h-3.500z'/><path class='ga-i1' d='M7 4.500l12 7.500-12 7.500z'/></svg>"; mid.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 4.500l12 7.500-12 7.500z'/></svg>";
-				g.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path fill-rule='evenodd' d='M10 2h4l.6 2.700 1.900.8 2.400-1.500 2.800 2.800-1.500 2.400.8 1.900 2.700.6v4l-2.700.6-.8 1.900 1.500 2.400-2.800 2.800-2.400-1.500-1.900.8L14 25.400h-4l-.6-2.700-1.900-.8-2.400 1.500-2.800-2.800 1.500-2.400-.8-1.900L.3 15.700v-4l2.700-.6.8-1.900-1.500-2.400 2.800-2.800 2.400 1.500 1.900-.8zM12 9.700a4 4 0 100 8 4 4 0 000-8z' transform='translate(1 0) scale(.92 .88)'/></svg>";
-				g.title = "Speed"; g.setAttribute("aria-label", "Speed"); g.setAttribute("aria-expanded", "false"); r.type = "range"; r.min = .25; r.max = 2; r.step = .25; r.setAttribute("aria-label", "Speed"); r.className = "ga-rate";
+				g.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 5l8 7-8 7zM12 5l8 7-8 7z'/></svg><b></b>";
+				var later; function slider(v) { clearTimeout(later); p.hidden = !v; g.setAttribute("aria-expanded", v ? "true" : "false"); }
+				function soon() { clearTimeout(later); later = setTimeout(function () { slider(false); }, 700); }
+				["pointerup", "pointercancel"].forEach(function (k) { r.addEventListener(k, soon); }); r.addEventListener("pointerdown", function () { clearTimeout(later); });
+				p.addEventListener("focusout", soon); p.addEventListener("focusin", function () { clearTimeout(later); });
+				g.title = "Playback speed"; g.setAttribute("aria-label", "Playback speed"); g.setAttribute("aria-expanded", "false"); r.type = "range"; r.min = .25; r.max = 2; r.step = .25; r.setAttribute("aria-label", "Playback speed"); r.className = "ga-rate";
 				r.oninput = function () { rate = +r.value; pace(); sides.forEach(function (s) { s.v.forEach(function (e) { e.defaultPlaybackRate = e.playbackRate = rate; }); }); };
 				r.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); g.click(); g.focus(); } });
 				p.hidden = true; p.appendChild(t); p.appendChild(r); p.appendChild(n); stage.appendChild(mid); stage.appendChild(b); stage.appendChild(g); stage.appendChild(p);
-				stage.addEventListener("click", function (e) { if (e.target.closest("button, label")) return; if (!p.hidden) g.click(); else toggle(); });
+				keep(stage);
+				stage.addEventListener("click", function (e) { if (stage.held) { stage.held = false; return; } if (e.target.closest("button, label, .ga-keep")) return; if (!p.hidden) g.click(); else toggle(); });
 			}
-			function pace() { [].forEach.call(two.querySelectorAll(".ga-vspeed"), function (p) { p.querySelector("input").value = rate; p.querySelector("b").textContent = rate + "x"; }); }
+			// phones: hold the video to save it, share it or copy its link (Dooz 12-28). A computer has the right mouse button for that
+			function keep(stage) {
+				var timer, from, sheet, touch = false, ICONS = [["Save", "M12 4v11M7 11l5 5 5-5M5 20h14"], ["Share", "M12 15V3M8 7l4-4 4 4M6 11H5v9h14v-9h-1"], ["Copy link", "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"]];
+				function shut() { if (sheet) sheet.remove(); sheet = null; document.removeEventListener("pointerdown", away1, true); }
+				function away1(e) { if (sheet && !sheet.contains(e.target)) { if (stage.contains(e.target)) stage.held = true; shut(); setTimeout(function () { stage.held = false; }, 600); } }
+				function open() {
+					var s = sides.filter(function (s) { return s.fig.contains(stage); })[0], v = s && s.v[s.up]; if (!v || !v.src) return;
+					shut(); var name = decodeURIComponent(v.src.split("/").pop().split("?")[0]), link = ONLINE + encodeURIComponent(name), file = null, words = called(mon);
+					// fetched at once: the phone only lets a tap share something that is already there
+					var got = fetch(v.src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return file = new File([b], name, {type: "video/mp4"}); });
+					got.catch(function () {});
+					sheet = el("div", "ga-keep"); sheet.setAttribute("role", "group"); sheet.setAttribute("aria-label", words + " video"); var say = el("p", "ga-keepsay"); say.setAttribute("role", "status");
+					function save() { got.then(function (f) { var a = el("a"), u = URL.createObjectURL(f); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); say.textContent = "Saved to your downloads"; }).catch(function () { say.textContent = "The video didn't load. Try again."; }); }
+					function share() {
+						var d = file && navigator.canShare && navigator.canShare({files: [file]}) ? {files: [file], title: words} : {url: link, title: words};
+						navigator.share(d).catch(function (e) { if (e && e.name !== "AbortError") say.textContent = "Sharing didn't work. Copy the link instead."; });
+					}
+					function copy() { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { say.textContent = "Link copied"; }, function () { say.textContent = "Copying didn't work"; }); }
+					[save, share, copy].forEach(function (fn, i) { if (i === 1 && !navigator.share) return; var b = button(null, "", fn); b.innerHTML = icon(ICONS[i][1]) + "<span>" + ICONS[i][0] + "</span>"; sheet.appendChild(b); });
+					sheet.appendChild(say); stage.appendChild(sheet); document.addEventListener("pointerdown", away1, true);
+				}
+				function stop() { clearTimeout(timer); timer = 0; }
+				stage.addEventListener("pointerdown", function (e) {
+					touch = e.pointerType === "touch"; stop(); if (!touch || !e.isPrimary || e.target.closest("button, label, .ga-keep")) return;
+					from = [e.clientX, e.clientY]; timer = setTimeout(function () { timer = 0; stage.held = true; if (navigator.vibrate) navigator.vibrate(15); open(); }, 480);
+				});
+				stage.addEventListener("pointermove", function (e) { if (timer && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) stop(); });
+				["pointerup", "pointercancel", "pointerleave"].forEach(function (k) { stage.addEventListener(k, function () { stop(); if (stage.held) setTimeout(function () { stage.held = false; }, 400); }); });
+				stage.addEventListener("contextmenu", function (e) { if (touch) e.preventDefault(); }); // our own menu instead of the browser's
+			}
+			function pace() { [].forEach.call(two.querySelectorAll(".ga-vspeed"), function (p) { p.querySelector("input").value = rate; p.querySelector("b").textContent = rate + "x"; }); [].forEach.call(two.querySelectorAll(".ga-vgear b"), function (b) { b.textContent = rate + "x"; }); }
 			function live(fn) { sides.forEach(function (s) { var e = s.v[s.up]; if (!s.fig.hidden && e.src) fn(e); }); }
 			function hold(v) { still = v; two.classList.toggle("ga-still", still); [].forEach.call(two.querySelectorAll(".ga-vpause"), function (b) { b.title = still ? "Play" : "Pause"; b.setAttribute("aria-label", b.title); }); }
 			hold(calm.matches); pace();
@@ -578,9 +629,11 @@
 	// family card, before and after, showcase, videos, notes. A part is only made when you come near it, and videos only run while you see them.
 	var ORDER = [5, 0, 1, 3, 2], leave = null;
 	var one1 = ""; // the Pokémon a link asked for
+	// without a choice the whole window is about the last one of the card: Stantler, not Unown (Dooz 12-28)
+	function startOf(f) { for (var i = f.a.length - 1; i >= 0; i--) { var n = f.s.filter(function (s) { return data.sets[s].mem.indexOf(f.a[i].m) >= 0; })[0]; if (n) return n; } return f.s[0]; }
 	function show(f, setName, tab) {
 		var list = f.sky ? data.sky : data.cells, at = list.indexOf(f), picked = setName;
-		setName = setName || f.s[0]; if (tab == null) tab = ORDER[0]; if (leave) leave();
+		setName = setName || startOf(f); if (tab == null) tab = ORDER[0]; if (leave) leave();
 		var ditto = setName === "Ditto" && (!view.open || now !== f); // opened just now, not a switch between its own tabs
 		if (now && now !== f) one1 = "";
 		now = f;
@@ -608,11 +661,11 @@
 		view.insertBefore(h, view.firstChild); view.insertBefore(left, h.nextSibling); view.insertBefore(mid, left.nextSibling); view.insertBefore(right, mid.nextSibling);
 		var parts = {}, fills = {
 			5: function (b) { b.appendChild(cardOf(f)); b.appendChild(more); },
-			3: function (b) { b.appendChild(videos(f, null, one1 || (picked && set ? set.mem.filter(function (m) { return f.a.some(function (a) { return a.m === m; }); }).pop() : ""))); },
-			1: function (b) { if (!SCROLL || !finished(set)) return soon(b, 1); b.appendChild(picture(set, setName, shiny)); b.className += " ga-n" + (n === 3 || n > 4 ? 3 : 2); },
+			3: function (b) { b.appendChild(videos(f, null, one1 || (set ? f.a.map(function (a) { return a.m; }).filter(function (m) { return set.mem.indexOf(m) >= 0; }).pop() : ""))); },
+			1: function (b) { family(b, 1); if (!SCROLL || !finished(set)) return soon(b, 1); b.appendChild(picture(set, setName, shiny)); bonus(set, b); b.className += " ga-n" + (n === 3 || n > 4 ? 3 : 2); },
 			2: function (b) { var n = notesOf(f); if (!n) return soon(b, 2); var d = el("div", "ga-lore"); n.forEach(function (x) { d.appendChild(el("p", "", x)); }); b.appendChild(d); },
 			0: function (b) {
-				if (!has.length) return soon(b, 0);
+				family(b, 0); if (!has.length) return soon(b, 0);
 				var pair = el("div", "ga-pair");
 				if (set.beside && finished(set)) { // Shellos: the whole showcase on the left
 					var whole = el("figure", "ga-beside"); whole.appendChild(picture(set, setName, false)); var c1 = el("figcaption"); c1.appendChild(el("span", "", "Showcase")); whole.appendChild(c1); pair.appendChild(whole);
@@ -621,6 +674,17 @@
 				b.appendChild(pair);
 			}
 		};
+		// minisprites under the heading: the others of the family that have their own before and after or showcase (Dooz 12-28); the videos have their own row
+		function family(b, o) {
+			var l = f.s.filter(function (n, i) { var q = data.sets[n], file = function (n) { return data.sets[n].si || data.sets[n].i; }; return o ? finished(q) && f.s.map(file).indexOf(file(n)) === i : KINDS.some(function (k) { return q.p[k[0]]; }); });
+			if (l.length < 2) return;
+			var row = el("div", "ga-kin"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Which one");
+			l.forEach(function (n) {
+				var q = data.sets[n], on = n === setName || (o && (q.si || q.i) === (set.si || set.i)), w = (q.n || [n]).join(", "), k = button(null, "ga-kin1", function () { one1 = ""; show(f, n, o); });
+				k.title = w; k.setAttribute("aria-label", w); press(k, on); minisOn(k, q.k || []); row.appendChild(k);
+			});
+			b.appendChild(row);
+		}
 		// below the family card: that there is more, and what (Dooz 12-27); a click goes there
 		var more = button(null, "ga-more", function () { go(has.length ? 0 : finished(set) ? 1 : 3, !calm.matches); });
 		function notesOf(f) { var n = (window.REMIX_GALLERY_NOTES || {})[f.n]; return n && n.length ? [].concat(n) : null; } // family name -> paragraphs; as soon as they exist the line below says so
@@ -656,11 +720,22 @@
 		var list = now.sky ? data.sky : data.cells;
 		show(list[(list.indexOf(now) + (e.key === "ArrowRight" ? 1 : list.length - 1)) % list.length]);
 	});
+	function shinyWord() { var b = document.getElementById("ga-shiny"); b.title = shiny ? "Make all regular" : "Make all shiny"; b.setAttribute("aria-label", "Make all shiny"); }
+	document.getElementById("ga-shiny").innerHTML = sparkle() + "<span>All shiny</span>"; shinyWord();
 	function turnShiny() {
-		shiny = !shiny; press(document.getElementById("ga-shiny"), shiny); document.getElementById("ga-shiny").textContent = shiny ? "Make all regular" : "Make all shiny"; map.classList.toggle("ga-shiny", shiny);
+		shiny = !shiny; press(document.getElementById("ga-shiny"), shiny); shinyWord(); map.classList.toggle("ga-shiny", shiny);
 		cells.forEach(function (c) { if (c.near) paint(c); }); rows2.forEach(function (r) { r.turn(shiny); });
 	}
 	document.getElementById("ga-shiny").onclick = turnShiny;
+	// the top row looks like the site's tabs: a frame and an icon in its own colour, purple on the left to teal on the right (Dooz 12-27: version A, no rows of plain buttons)
+	(function () {
+		function tint(e, i, n) { if (e && window.remixBlend) e.style.setProperty("--c", remixBlend(i, n)); }
+		var GRID = "<rect x='3.500' y='3.500' width='7' height='7' rx='1.500'/><rect x='13.500' y='3.500' width='7' height='7' rx='1.500'/><rect x='3.500' y='13.500' width='7' height='7' rx='1.500'/><rect x='13.500' y='13.500' width='7' height='7' rx='1.500'/>";
+		function put(b, d) { b.classList.add("ga-tint"); b.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" + d + "</svg><span>" + b.textContent + "</span>"; }
+		[GRID, SIDE[1][3], "<path d='M4 20L15 9M13 5.500l1-2.500 1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1zM19 11l.7 1.800 1.800.7-1.800.7L19 16l-.7-1.800-1.800-.7 1.800-.7z'/>"].forEach(function (d, i) { var b = modes.children[i]; if (b) { put(b, d); tint(b, i, 7); } });
+		[SIDE[0][3], SIDE[1][3], SIDE[3][3], GRID].forEach(function (d, i) { var b = showBar.children[i]; if (b) { put(b, d); tint(b, i, 7); } });
+		[["ga-q", 3], ["ga-shiny", 4], ["ga-every", 5], ["ga-dir", 5]].forEach(function (x) { tint(document.getElementById(x[0]), x[1], 7); }); tint(document.querySelector(".ga-zoom"), 5.5, 7);
+	})();
 	function words(f) { return [f.n, f.sub].concat(f.n.split(/, | \+ | & | \/ /), f.s, f.a.map(function (a) { return a.m; })).map(plain); }
 	document.getElementById("ga-q").oninput = search;
 	function search() {

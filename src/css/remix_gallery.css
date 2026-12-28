@@ -384,3 +384,66 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 .ga-crybox { text-align: center; } .ga-crybox:not(:empty) { margin-top: 10px; }
 #ga-view button.ga-cry { display: inline-flex; align-items: center; gap: 6px; padding: 4px 13px 4px 9px; margin: 0 4px; border: 1px solid #62b8ff; border-radius: 999px; background: #18283a; color: #dcefff; font-size: 14px; }
 #ga-view button.ga-cry:hover, #ga-view button.ga-cry.ga-on { background: #24507a; color: #fff; } .ga-cry svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* fewer boxes in the bar: icon + word without a frame (Dooz 12-27: no rows of buttons that all look the same) */
+#ga #ga-shiny, #ga #ga-every, #ga .ga-jump { display: inline-flex; align-items: center; gap: 6px; background: transparent; border-color: transparent; padding: 6px 8px; color: #d9cdea; }
+#ga #ga-shiny:hover, #ga #ga-every:hover, #ga .ga-jump:hover { background: #2e2837; color: #fff; }
+#ga-shiny svg { width: 22px; height: 22px; fill: #8d8699; transition: fill .15s; }
+#ga-shiny[aria-pressed=true] svg { fill: #ffe066; }
+#ga #ga-shiny[aria-pressed=true] { color: #ffe066; }
+#ga-every svg, .ga-jump svg { width: 20px; height: 20px; fill: none; stroke: #b98ae6; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ga .ga-zoom button { width: 30px; height: 30px; padding: 0; border-radius: 50%; background: transparent; border-color: transparent; font-size: 20px; line-height: 1; color: #d9cdea; }
+#ga .ga-zoom button:hover { background: #2e2837; color: #fff; }
+@media (max-width: 820px) { #ga-shiny span { display: none; } #ga #ga-shiny { padding: 6px; } .ga-bar input[type=search] { flex: 1 1 118px; } #ga .ga-zoom button { width: 34px; height: 34px; } }
+/* two videos lie on top of each other: only the one you see can be clicked, so a right click saves the right Pokémon (Dooz 12-27) */
+.ga-stage video:not(.ga-vup) { pointer-events: none; }
+#ga .ga-stage .ga-vgear, #ga-view .ga-stage .ga-vgear { width: auto; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+.ga-vgear b { font: bold 14px Comfortaa, Arial, sans-serif; color: #fff; }
+.ga-vspeed span { white-space: nowrap; }
+/* speed beside pause, so the small logo in the right corner stays free */
+#ga .ga-stage .ga-vgear, #ga-view .ga-stage .ga-vgear { right: auto; left: 54px; }
+.ga-stage .ga-vspeed { right: auto; left: 8px; max-width: calc(100% - 16px); box-sizing: border-box; } .ga-stage .ga-vspeed input { flex: 1 1 60px; min-width: 40px; }
+@media (max-width: 820px) { #ga-dir { flex-wrap: nowrap; gap: 0; width: 100%; justify-content: space-between; } #ga #ga-dir .ga-jump { padding: 6px 3px; font-size: 12px; gap: 4px; white-space: nowrap; } #ga-dir .ga-jump svg { width: 17px; height: 17px; } }
+/* the top row in the look of the site's tabs (version A, Dooz 12-27); --c comes from remix_gallery.js */
+#ga #ga-modes button, #ga #ga-show button, #ga #ga-shiny, #ga #ga-every, #ga .ga-jump { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid rgba(var(--c), .75); border-radius: 6px; background: rgba(var(--c), .2); color: #fff; box-shadow: none; margin: 0; }
+#ga #ga-show [hidden], #ga #ga-every[hidden], #ga #ga-shiny[hidden] { display: none; }
+#ga #ga-modes button { padding: 8px 16px; font-size: 16px; }
+#ga #ga-show { gap: 6px; } #ga #ga-show button { padding: 5px 11px; }
+#ga #ga-shiny, #ga #ga-every, #ga .ga-jump { padding: 6px 11px; }
+#ga #ga-modes button:hover, #ga #ga-show button:hover, #ga #ga-shiny:hover, #ga #ga-every:hover, #ga .ga-jump:hover { background: rgba(var(--c), .42); color: #fff; }
+#ga #ga-modes button[aria-pressed=true], #ga #ga-show button[aria-pressed=true] { background: rgb(var(--c)); box-shadow: none; }
+#ga .ga-tint svg { width: 19px; height: 19px; flex: none; fill: none; stroke: rgb(var(--c)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: rgb(var(--c)); }
+#ga .ga-tint[aria-pressed=true] svg { stroke: #fff; color: #fff; }
+#ga #ga-every svg, #ga .ga-jump svg { stroke: rgb(var(--c)); } #ga #ga-shiny svg { fill: rgb(var(--c)); }
+#ga #ga-shiny[aria-pressed=true] { color: #ffe066; border-color: #ffe066; } #ga #ga-shiny[aria-pressed=true] svg { fill: #ffe066; }
+#ga #ga-q { border-color: rgba(var(--c), .6); } #ga .ga-zoom input { accent-color: rgb(var(--c)); }
+@media (max-width: 820px) {
+	#ga #ga-modes button { padding: 6px 7px; font-size: 13px; gap: 5px; } #ga #ga-modes svg { width: 17px; height: 17px; }
+	#ga #ga-show { gap: 4px; } #ga #ga-show button { flex: 1 1 auto; padding: 5px 6px; font-size: 12px; gap: 4px; } #ga #ga-show svg { width: 15px; height: 15px; }
+	#ga #ga-dir { gap: 5px; } #ga #ga-dir .ga-jump { flex: 1 1 auto; padding: 5px 5px; } #ga #ga-shiny { padding: 6px 8px; }
+}
+/* arrangement 2 (Dooz 12-27): search left, the views in the middle, All shiny + zoom / Open all right; a narrow window wraps, a phone keeps its own rows */
+.ga-barright { display: inline-flex; align-items: center; gap: 12px; }
+@media (max-width: 820px) { .ga-barright { display: contents; } }
+@media (min-width: 1240px) {
+	.ga-stick { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px 14px; padding: 9px 16px; }
+	.ga-stick .ga-bar { display: contents; }
+	#ga #ga-q { grid-column: 1; grid-row: 1; justify-self: start; width: min(100%, 250px); box-sizing: border-box; }
+	#ga-modes { grid-column: 2; grid-row: 1; } .ga-barright { grid-column: 3; grid-row: 1; justify-self: end; }
+	#ga-show, #ga-dir { grid-column: 1 / 4; grid-row: 2; justify-self: center; } #ga-msg { grid-column: 1 / 4; grid-row: 3; justify-self: center; } #ga-msg:empty { display: none; }
+}
+@media (min-width: 821px) and (max-width: 1239px) { .ga-stick { justify-content: center; } #ga-show, #ga-dir { justify-content: center; flex-basis: 100%; } }
+@media (min-width: 1240px) and (max-width: 1450px) { .ga-barright { gap: 6px; } .ga-barright .ga-zoom { white-space: nowrap; } #ga .ga-barright .ga-zoom input { width: 90px; } }
+/* 12-28: the family as minisprites under a heading, a held video on phones, the bonus below Miltank's showcase */
+.ga-kin { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 0 auto 12px; }
+#ga-view .ga-kin1 { display: inline-flex; align-items: center; min-width: 52px; min-height: 48px; padding: 2px 4px 4px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; opacity: .72; transition: opacity .15s; }
+#ga-view .ga-kin1:hover { opacity: 1; } #ga-view .ga-kin1[aria-pressed=true] { opacity: 1; background: none; border-color: #c9a4ff; }
+.ga-kin1 .ga-bminis { margin: 0; } .ga-kin1 .ga-bminis img { height: 40px; width: auto; max-width: 60px; }
+@media (min-width: 821px) { #ga-view.ga-win .ga-kin ~ .ga-pair figure { flex-basis: calc((var(--h) - 136px) * .8); } #ga-view.ga-win .ga-kin ~ .ga-slides { max-width: calc((var(--h) - 90px) * 1.6 + 10px); } }
+@media (hover: none) { .ga-stage { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
+.ga-keep { position: absolute; inset: 0; z-index: 5; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px 26px; background: #0d0a14c9; cursor: default; }
+#ga .ga-stage .ga-keep button, #ga-view .ga-stage .ga-keep button { position: static; display: flex; flex-direction: column; align-items: center; gap: 6px; width: auto; height: auto; padding: 6px; border-radius: 8px; background: none; opacity: 1; color: #fff; font-size: 13px; }
+.ga-keep svg { width: 34px; height: 34px; fill: none; stroke: #c9a4ff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ga-keepsay { flex: 0 0 100%; min-height: 1.4em; margin: 0; text-align: center; font-size: 13px; color: #ffe066; }
+.ga-bonus { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; }
+#ga .ga-bonusb, #ga-view .ga-bonusb { padding: 2px; border: 0; background: none; opacity: .35; transition: opacity .15s; } #ga .ga-bonusb:hover, #ga-view .ga-bonusb:hover, #ga .ga-bonusb[aria-pressed=true], #ga-view .ga-bonusb[aria-pressed=true] { opacity: 1; background: none; }
+.ga-bonusb img { display: block; height: 40px; } .ga-bonus > img { max-width: min(540px, 100%); height: auto; border-radius: 8px; } .ga-bonus > img[hidden] { display: none; }
