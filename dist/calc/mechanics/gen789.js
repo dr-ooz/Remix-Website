@@ -1641,7 +1641,7 @@ function calculateDfModsSMSSSV(gen, attacker, defender, move, field, desc, isCri
     else if (defender.hasAbility("Grass Pelt", "Grassy Guard") &&
         field.hasTerrain("Grassy") &&
         hitsPhysical) {
-        dfMods.push(6144);
+        dfMods.push(defender.hasAbility("Grassy Guard") ? 8192 : 6144);
         desc.defenderAbility = defender.ability;
     }
     else if (defender.hasAbility("Fur Coat") && hitsPhysical) {

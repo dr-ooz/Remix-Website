@@ -217,6 +217,8 @@ export class Pokemon implements State.Pokemon {
     case 'Plague': return this.name === 'Raticate-Plague' ? ['Infectious', 'Poisonous', 'Innards Out'] : ['Infectious', 'Poisonous'];
     case 'Masterpiece': return ['Versatility', 'Technician', 'Skill Link'];
     case 'Hibernation': return ['Soporific', 'Permafrost', 'Snow Warning'];
+    // Remix: Estivation (Mega Snorlax, the old Aura Break slot); it also slacks off every other turn for 50% HP
+    case 'Estivation': return ['Seed Sower', 'Grassy Guard', 'Thick Fat', 'Oblivious', 'Overgrow'];
     case 'Scribble': return ['Prankster'];
     case 'Appetite': return ['Ripen'];
     case 'Disgusted': return ['Klutz'];

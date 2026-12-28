@@ -2079,7 +2079,7 @@ export function calculateDfModsSMSSSV(
     field.hasTerrain("Grassy") &&
     hitsPhysical
   ) {
-    dfMods.push(6144);
+    dfMods.push(defender.hasAbility("Grassy Guard") ? 8192 : 6144); // Remix: Grassy Guard doubles Defense (game code: 0x2000)
     desc.defenderAbility = defender.ability;
   } else if (defender.hasAbility("Fur Coat") && hitsPhysical) {
     dfMods.push(8192);

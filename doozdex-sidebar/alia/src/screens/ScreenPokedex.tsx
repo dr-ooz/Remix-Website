@@ -17,6 +17,21 @@ const ITEM_SUMMONS = {
 
 type Order = "num" | "a-z" | "hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst";
 
+// the look of the site's top tabs: purple to teal, left to right (Dooz 12-27)
+const tint = (k: number) => ({ "--c": [[146, 34], [84, 201], [232, 176]].map(([a, b]) => Math.round(a + (b - a) * k)).join(",") });
+const FICONS: Record<string, string> = {
+  fresh: "M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z",
+  item: "M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2",
+  swap: "M4 8h13l-3-3M20 16H7l3 3",
+  evo: "M8.300 11l7.400-4M8.300 13l7.400 4M3.500 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M15.500 6a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0M15.500 18a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0",
+  type: "M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11z",
+  ability: "M13 3L5 14h6l-1 7 8-11h-6z",
+  move: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+};
+const FIcon = (props: { k: string }) => (
+  <svg class="dz-fi" viewBox="0 0 24 24" aria-hidden="true"><path d={FICONS[props.k]} /></svg>
+);
+
 const ORDERS: Option<Order>[] = [
   { label: "#", value: "num" },
   { label: "A-Z", value: "a-z" },
@@ -217,7 +232,8 @@ const CRIT_TWIN: Record<string, string> = { "Battle Armor": "Oblivious", Oblivio
 const ABILITY_VARIANT: Record<string, string> = { Intimidate: "Unnerve", Unnerve: "Intimidate" };
 // the same weather, used differently (Dooz: neither is the stronger one): Sweltering Sun / Stormy Seas last while their user
 // stays in and give an immunity; Drought / Drizzle stay up for the team. Searching one lists the other's Pokemon at the bottom
-const ABILITY_COUNTERPART: Record<string, string> = { Drought: "Sweltering Sun", "Sweltering Sun": "Drought", Drizzle: "Stormy Seas", "Stormy Seas": "Drizzle" };
+// (Hibernation / Estivation: the winter and summer sleep, signature abilities of Slaking and Mega Snorlax, Dooz 12-28)
+const ABILITY_COUNTERPART: Record<string, string> = { Drought: "Sweltering Sun", "Sweltering Sun": "Drought", Drizzle: "Stormy Seas", "Stormy Seas": "Drizzle", Hibernation: "Estivation", Estivation: "Hibernation" };
 const CRIT_ABILITIES = ["Battle Armor", "Oblivious", "Good Fortune", "Shell Armor"];
 // same effect under another name: searching one lists the others' Pokemon after it
 const ABILITY_CLONES: string[][] = [["Adaptability", "Titan's Core"], ["Huge Power", "Pure Power"],
@@ -1311,17 +1327,19 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         <Show when={filtersOpen()}>
         <div class="grid grid-cols-2 gap-1">
           <For each={[
-            { on: "New Pokémon", off: "Not New / Doozian", third: "Unchanged", v: doozState, set: setDoozState },
-            { on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
-            { on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
-            { on: "New Evo Families", toggle: true, v: () => (evoLines() ? 1 : 0), set: (v: number) => setEvoLines(!!v) },
+            { icon: "fresh", k: 0, on: "New Pokémon", off: "Not New / Doozian", third: "Unchanged", v: doozState, set: setDoozState },
+            { icon: "item", k: 0.33, on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
+            { icon: "swap", k: 0.1, on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
+            { icon: "evo", k: 0.45, on: "New Evo Families", toggle: true, v: () => (evoLines() ? 1 : 0), set: (v: number) => setEvoLines(!!v) },
           ]}>
             {(f) => (
               <Button
-                class={cn("flex-1 py-1 text-[13px] leading-tight", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
+                style={tint(f.k)}
+                class={cn("dz-tint flex-1 py-1 text-[13px] leading-tight", f.v() === 1 && "dz-filter-on font-bold", f.v() === -1 && "dz-filter-not font-bold", f.v() === 2 && "dz-filter-third font-bold")}
                 title={(f as any).toggle ? "Whole evolution lines that gained a new Pokémon (click again: off)" : (f as any).third ? "Click: new Pokémon + Doozian forms · again: the rest · again: unchanged designs · again: off" : "Click: only these · again: only the ones without · again: off"}
                 onclick={() => (f as any).set((f as any).toggle ? (f.v() ? 0 : 1) : (f as any).third ? (f.v() === 0 ? 1 : f.v() === 1 ? -1 : f.v() === -1 ? 2 : 0) : cycle(f.v()))}
               >
+                <FIcon k={f.icon} />
                 {f.v() === 2 ? (f as any).third : f.v() === -1 ? (f as any).off : f.on}
               </Button>
             )}
@@ -1349,7 +1367,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             )}
           </For>
           <Show when={typesFilter().filter(Boolean).length < 2}>
-            <div class="dz-box relative flex-1">
+            <div class="dz-box dz-tint-box relative flex-1" style={tint(0.55)}>
               <Select
                 ref={(el) => boxes.add(el)}
                 class="dz-box dz-box-blank w-full"
@@ -1364,7 +1382,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   setTypesFilter((prev) => v.startsWith("pure:") ? [v.slice(5), v.slice(5)] : packTwo([...prev.filter(Boolean), v]));
                 }}
               />
-              <span class="dz-box-label">Type <i>{typesFilter().filter(Boolean).length ? `(${typesFilter().filter(Boolean).length}/2)` : "(Up to 2)"}</i></span>
+              <span class="dz-box-label"><FIcon k="type" />Type <i>{typesFilter().filter(Boolean).length ? `(${typesFilter().filter(Boolean).length}/2)` : "(Up to 2)"}</i></span>
             </div>
           </Show>
         </div>
@@ -1379,7 +1397,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             )}
           </For>
           <Show when={abilityFilter().filter(Boolean).length < 3}>
-            <div class="dz-box relative flex-1">
+            <div class="dz-box dz-tint-box relative flex-1" style={tint(0.75)}>
               <Select
                 ref={(el) => boxes.add(el)}
                 class="dz-box dz-box-blank w-full"
@@ -1391,7 +1409,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   if (v) setAbilityFilter((prev) => packThree([...prev.filter(Boolean), v]));
                 }}
               />
-              <span class="dz-box-label">Abilities <i>{abilityFilter().filter(Boolean).length ? `(${abilityFilter().filter(Boolean).length}/3)` : "(Up to 3)"}</i></span>
+              <span class="dz-box-label"><FIcon k="ability" />Abilities <i>{abilityFilter().filter(Boolean).length ? `(${abilityFilter().filter(Boolean).length}/3)` : "(Up to 3)"}</i></span>
             </div>
           </Show>
         </div>
@@ -1409,7 +1427,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               </span>
             )}
           </For>
-          <div class="dz-box relative flex-1">
+          <div class="dz-box dz-tint-box relative flex-1" style={tint(1)}>
             <Select
               ref={(el) => boxes.add(el)}
               class="dz-box dz-box-blank w-full"
@@ -1421,7 +1439,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 if (v) setMovesFilter((prev) => [...prev, [v, true] as [string, boolean]]);
               }}
             />
-            <span class="dz-box-label">Moves <i>{"(Unlimited)"}</i></span>
+            <span class="dz-box-label"><FIcon k="move" />Moves <i>{"(Unlimited)"}</i></span>
           </div>
         </div>
 
@@ -1435,9 +1453,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
 
         <div class="flex gap-1">
           <For each={ORDERS}>
-            {(o) => (
+            {(o, i) => (
               <Button
-                class={cn("flex-1 text-sm", order() === o.value && "dz-filter-on font-bold")}
+                style={tint(i() / 8)}
+                class={cn("dz-tint flex-1 text-sm", order() === o.value && "dz-filter-on font-bold")}
                 onclick={() =>
                   order() === o.value ? setReversed((prev) => !prev) : setOrder(o.value)
                 }

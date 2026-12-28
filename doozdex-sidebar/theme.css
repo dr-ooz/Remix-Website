@@ -189,3 +189,16 @@ select optgroup {
 .dz-abil-card { border-color: color-mix(in srgb, var(--color-white) 30%, transparent); background: color-mix(in srgb, var(--color-white) 6%, transparent); }
 /* the part of an item that works for any Pokemon */
 .dz-any { font-style: italic; text-decoration: underline; text-underline-offset: 2px; }
+
+/* the filter and sort buttons in the style of the site's top tabs: a purple to teal frame, a tint, an icon (Dooz 12-27) */
+.dz-tint { border-color: rgba(var(--c), .75); }
+.dz-tint:not(.dz-filter-on, .dz-filter-not, .dz-filter-third) { background: rgba(var(--c), .17); }
+.dz-tint:not(.dz-filter-on, .dz-filter-not, .dz-filter-third):hover { background: rgba(var(--c), .32); }
+.dz-tint.dz-filter-on { background: color-mix(in srgb, rgb(var(--c)) 80%, #16121d); border-color: rgb(var(--c)); outline: none; color: #fff; }
+.dz-tint.dz-filter-not { border-color: #ff7a7a; } .dz-tint.dz-filter-third { border-color: #7ab0ff; }
+/* the tint sits on top of the select: a see-through select would give its open list a white background */
+.dz-tint-box > select { border-color: rgba(var(--c), .75) !important; }
+.dz-tint-box::after { content: ""; position: absolute; inset: 0; border-radius: 4px; background: rgba(var(--c), .17); pointer-events: none; }
+.dz-tint-box:hover::after { background: rgba(var(--c), .3); }
+.dz-fi { flex: none; width: 15px; height: 15px; margin-right: 5px; fill: none; stroke: rgb(var(--c)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dz-filter-on .dz-fi, .dz-filter-not .dz-fi, .dz-filter-third .dz-fi { stroke: currentColor; }
