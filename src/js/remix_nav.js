@@ -11,7 +11,7 @@ var REMIX_NAV = [
 	{label: "Battle HQ", href: "./", live: true, tip: "Your one-stop shop for battles: damage calculator, trainer rosters and boss fights, team layout maker and the trainer AI guide"},
 	{label: "Adventure HQ", tip: "Coming soon: walkthrough, progression, level caps, TM and item locations"},
 	{label: "Features & QoL", tip: "Coming soon"},
-	{label: "Discord", href: "https://discord.com/invite/Wz9UYFFZhn", live: true, ext: true, tip: "Discord server"}
+	{label: "Discord", href: "https://discord.com/invite/Wz9UYFFZhn", live: true, ext: true, tip: "Wanna see what I'm working on? Best place to see is here - I post a lot of stuff like updates, patch notes, streams, reveals and more. It's a chill community and I'd love for more people to join!"}
 ];
 // one icon per tab, in the order above
 var REMIX_NAV_ICONS = [

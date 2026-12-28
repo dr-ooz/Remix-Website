@@ -1398,6 +1398,7 @@ body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs > * { flex: 0 0 auto; }
 @media (hover: hover) {
 	#rx-nav .rx-tab::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); width: max-content; max-width: 300px; box-sizing: border-box; padding: 9px 14px; border: 1px solid rgb(var(--c)); border-radius: 10px;
 		background: #0d0a14; color: #fff; font: 14px/1.4 Verdana, sans-serif; text-align: center; white-space: normal; opacity: 0; visibility: hidden; transition: opacity .12s .15s, visibility 0s .15s; pointer-events: none; }
+	#rx-nav .rx-tabcol:last-child .rx-tab::after { left: auto; right: 0; transform: none; } /* the last one never sticks out of the page */
 	#rx-nav .rx-tab:hover::after, #rx-nav .rx-tab:focus-visible::after { opacity: 1; visibility: visible; }
 }
 /* the icons need room: smaller logos first, then the right logo goes, then both (the id twice: also while scrolling, where a later rule made the logos big again) */
