@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+    <!-- the bare site address opens the PokéDex (Dooz 12-28); index.html is Battle HQ, and an address with ?... or #... stays here. The mobile version stays too: it already opens on the Pokémon list, and only here has the Damage calc button (same phone test as remix_doozdex_sidebar.js) -->
+    <script>if(/\/$/.test(location.pathname)&&!location.search&&!location.hash)(function(){var m=false;try{m=matchMedia("(hover: none) and (pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=820&&localStorage.getItem("remixForceDesktop")!=="1"}catch(e){}if(!m){window.stop();location.replace("./pokedex.html")}})();</script>
     <!-- phones (touch-only, small screen) get the mobile version (remix_doozdex_sidebar.js); its viewport has to be set before layout -->
     <script>(function(){try{if(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=820&&localStorage.getItem("remixForceDesktop")!=="1")document.write('<meta name="viewport" content="width=device-width, initial-scale=1">')}catch(e){}})();</script>
     <link rel="icon" href="./img/favicon.ico" sizes="any">
@@ -10,8 +12,8 @@
     <meta charset="UTF-8" />
     <title>Remix DoozDex: Battle HQ</title>
     <link type="text/css" rel="stylesheet" href="./js/vendor/select2/select2.css" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?541f0cd4" />
-    <link type="text/css" rel="stylesheet" href="./css/remix_guide.css?002fa39f" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?02ae9b22" />
+    <link type="text/css" rel="stylesheet" href="./css/remix_guide.css?34403a3f" />
     <!--<link type="text/css" rel="stylesheet" href="./css/dynamic.css?5a1643ef" /> -->
     <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css" />
     <!-- Global site tag (gtag.js) - Google Analytics -->
@@ -34,9 +36,9 @@
 
 <script src="./js/remix_reveals.js?5fad6310"></script>
 <script src="./js/remix_item_reveal.js?ab73c691"></script>
-<script src="./js/remix_view.js?3cc3dbf3"></script>
+<script src="./js/remix_view.js?b03a9ca6"></script>
 <nav id="rx-nav"></nav>
-<script src="./js/remix_nav.js?25e98134"></script>
+<script src="./js/remix_nav.js?1caa20ba"></script>
 <script src="./js/remix_ditto.js?a5920457"></script>
 <div class="wrapper">
 
@@ -163,9 +165,9 @@
             <input type="text" class="set-selector calc-trigger" />
             <span id="importedSetsOptions" style="width:auto; display:none">
                 <div class="imported-sets-row">
-                    <span style="width: auto;"><input type="checkbox" id="importedSets" /> Only show imported sets</span>
-                    <button class="pranks-buttons" id="clearThisSet" style="margin-left: auto;">Delete this Set</button>
-                    <button class="pranks-buttons" id="clearSets">Delete ALL Sets</button>
+                    <span style="width: auto;"><input type="checkbox" id="importedSets" /> Only imported sets</span>
+                    <button type="button" class="pranks-buttons rx-trash" id="clearThisSet" style="margin-left: -4px;" ><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span class="rx-w" aria-live="polite">Delete this set</span></button>
+                    <button type="button" class="pranks-buttons rx-trash" id="clearSets" ><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span class="rx-w" aria-live="polite">Delete all</span></button>
                 </div>
             </span>
             <div class="info-group top">
@@ -1643,7 +1645,7 @@
     <script type="text/javascript" src="./calc/data/species.js?c7ecd7ca"></script>
 	 <script type="text/javascript" src="./js/data/sets/gen9.js?609860b3"></script>
     <script type="text/javascript" src="./js/data/sets/gen8.js?3961cb8c"></script>
-    <script type="text/javascript" src="./js/data/sets/gen7.js?f9fc4d24"></script>
+    <script type="text/javascript" src="./js/data/sets/gen7.js?13323734"></script>
     <script type="text/javascript" src="./js/data/sets/gen6.js?ece70b22"></script>
     <script type="text/javascript" src="./js/data/sets/gen5.js?2f75d6f5"></script>
     <script type="text/javascript" src="./js/data/sets/gen4.js?0f7df916"></script>
@@ -1652,19 +1654,19 @@
     <script type="text/javascript" src="./js/data/sets/gen1.js?b97f521d"></script>
     <script type="text/javascript" src="./calc/data/types.js?35449ca5"></script>
     <script type="text/javascript" src="./calc/data/natures.js?04f00dc5"></script>
-    <script type="text/javascript" src="./calc/data/remix_abilities.js?884ac19e"></script>
+    <script type="text/javascript" src="./calc/data/remix_abilities.js?c5d85871"></script>
     <script type="text/javascript" src="./calc/data/abilities.js?88012c81"></script>
     <script type="text/javascript" src="./calc/data/remix_moves.js?384f379b"></script>
     <script type="text/javascript" src="./calc/data/moves.js?26490301"></script>
-    <script type="text/javascript" src="./calc/data/remix_items.js?74519312"></script>
-    <script type="text/javascript" src="./calc/data/items.js?a17eeb28"></script>
+    <script type="text/javascript" src="./calc/data/remix_items.js?49c8146e"></script>
+    <script type="text/javascript" src="./calc/data/items.js?b14f7bb3"></script>
     <script type="text/javascript" src="./calc/data/index.js?083d2bc9"></script>
     <script type="text/javascript" src="./calc/move.js?d52a78c2"></script>
-    <script type="text/javascript" src="./calc/pokemon.js?2a82ecc6"></script>
+    <script type="text/javascript" src="./calc/pokemon.js?0390bf15"></script>
     <script type="text/javascript" src="./calc/field.js?0a8c6a3e"></script>
     <script type="text/javascript" src="./calc/items.js?47646e68"></script>
     <script type="text/javascript" src="./calc/mechanics/util.js?393d7d60"></script>
-    <script type="text/javascript" src="./calc/mechanics/gen789.js?bb82c229"></script>
+    <script type="text/javascript" src="./calc/mechanics/gen789.js?0110ecb8"></script>
     <script type="text/javascript" src="./calc/mechanics/gen56.js?326e578d"></script>
     <script type="text/javascript" src="./calc/mechanics/gen4.js?a7626c4b"></script>
     <script type="text/javascript" src="./calc/mechanics/gen3.js?070ab0fe"></script>
@@ -1674,24 +1676,24 @@
     <script type="text/javascript" src="./calc/result.js?d5c7552b"></script>
     <script type="text/javascript" src="./calc/adaptable.js?afeb3759"></script>
     <script type="text/javascript" src="./calc/index.js?2377cbc8"></script>
-    <script type="text/javascript" src="./js/remix_species_data.js?b0ae451d"></script>
+    <script type="text/javascript" src="./js/remix_species_data.js?a905d266"></script>
     <script type="text/javascript" src="./js/remix_hidden.js?ec8378c3"></script>
     <script type="text/javascript" src="./js/remix_view_calc.js?c4665817"></script>
-    <script type="text/javascript" src="./js/shared_controls.js?bb9952b7"></script>
+    <script type="text/javascript" src="./js/shared_controls.js?78a40bdb"></script>
     <script type="text/javascript" src="./js/index_randoms_controls.js?8138e575"></script>
-    <script type="text/javascript" src="./js/moveset_import.js?aa0d918a"></script>
+    <script type="text/javascript" src="./js/moveset_import.js?46258b8d"></script>
     <script type="text/javascript" src="./js/showdown_hooks.js?dacef996"></script>
     <script type="text/javascript" src="./js/sprite_version.js?f6c501c2"></script>
     <script type="text/javascript" src="./js/sprite_colors.js?5ce0a56b"></script>
-    <script type="text/javascript" src="./js/remix_item_icons.js?6cef0919"></script>
+    <script type="text/javascript" src="./js/remix_item_icons.js?b7e5d6e3"></script>
     <script type="text/javascript" src="./js/remix_minisprite.js?a46d1d2f"></script>
     <script type="text/javascript" src="./js/remix_forms.js?abd9f4b9"></script>
-    <script type="text/javascript" src="./js/remix_teamzoom.js?dc74c75e"></script>
+    <script type="text/javascript" src="./js/remix_teamzoom.js?a6296c6b"></script>
     <script type="text/javascript" src="./js/remix_type_colors.js?b98ab375"></script>
     <script type="text/javascript" src="./js/remix_typecolors.js?6af26a24"></script>
     <script type="text/javascript" src="./js/remix_layout.js?413b0578"></script>
     <script type="text/javascript" src="./js/remix_kotext.js?34d1df64"></script>
-    <script type="text/javascript" src="./js/remix_applydamage.js?340b7eed"></script>
+    <script type="text/javascript" src="./js/remix_applydamage.js?1de645bc"></script>
     <script type="text/javascript" src="./js/remix_faint.js?864a9d08"></script>
     <script type="text/javascript" src="./js/remix_hpmemory.js?419d112d"></script>
     <script type="text/javascript" src="./js/remix_setsave.js?b98ce7f0"></script>
@@ -1707,14 +1709,18 @@
     <script type="text/javascript" src="./js/remix_statbars.js?05db94d2"></script>
     <script type="text/javascript" src="./js/remix_dex_order.js?be7bfa27"></script>
     <script type="text/javascript" src="./js/remix_color_editor.js?0b08b859"></script>
-    <script type="text/javascript" src="./js/remix_guide_data.js?2402fb76"></script>
+    <script type="text/javascript" src="./js/remix_guide_data.js?20aa76cf"></script>
     <script type="text/javascript" src="./js/remix_signature_items.js?e4a4880b"></script>
-    <script type="text/javascript" src="./js/remix_bossguide.js?1786cbd0"></script>
+    <script type="text/javascript" src="./js/remix_bossguide.js?bfbcb3df"></script>
+    <script type="text/javascript" src="./js/remix_trainer_art.js?352df8ca"></script>
+    <script type="text/javascript" src="./js/remix_trainer_banner.js?b6c7d5eb"></script>
+    <script type="text/javascript" src="./js/remix_boss_notes.js?9011a8ba"></script>
+    <script type="text/javascript" src="./js/remix_team_builder.js?057fcf75"></script>
     <script type="text/javascript" src="./js/remix_ai_guide_data.js?298f9ae0"></script>
     <script type="text/javascript" src="./js/remix_ai_guide.js?1bb95477"></script>
     <script type="text/javascript" src="./js/remix_compact.js?3c1ad757"></script>
     <script type="text/javascript" src="./js/remix_sections.js?139b1464"></script>
-    <script type="text/javascript" src="./js/remix_doozdex_sidebar.js?ac119fd0"></script>
+    <script type="text/javascript" src="./js/remix_doozdex_sidebar.js?4796bb8d"></script>
 </div>
 
 <div class="credits"><b>Ultra Remix Calc edits by Dooz.</b> <i><a href="https://calc.pokemonshowdown.com/" target="_blank" rel="noopener">Base Damage Calc</a> mechanics created by Honko and maintained by Austin and Kris.</i></div>

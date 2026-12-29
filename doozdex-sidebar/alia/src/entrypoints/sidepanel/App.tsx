@@ -14,6 +14,15 @@ const HelpPanel = (props: { onClose: () => void }) => {
         <b class="text-sm text-[#c9a6ef]">How to use the DoozDex sidebar</b>
         <button class="cursor-pointer px-1 text-[#a59cb3]" onClick={() => props.onClose()}>✕</button>
       </div>
+      {/* the short version; everything else is in the drop-down (Dooz) */}
+      <ul class="ml-4 mt-1 list-disc">
+        <li><b>Search anything</b>: Pokémon, types, abilities, moves, items.</li>
+        <li><b>Click a Pokémon</b> to see all its changes.</li>
+        <li><b>The buttons</b> filter the list. Click one again for the opposite.</li>
+        <li><b>Moves & Type Chart</b>: what hits a Pokémon, and every move.</li>
+      </ul>
+      <details class="mt-2">
+      <summary class="cursor-pointer select-none rounded border border-[#8a5ab8] bg-[#17141c] px-2 py-1 font-bold text-[#c9a6ef]">All the details</summary>
       <H t="Pokémon, Abilities & Items tab" />
       <ul class="ml-4 list-disc">
         <li><b>Search anything</b>: a Pokémon, type, ability, move, item or filter. Picking a type / ability / move from the suggestions adds it as a filter.</li>
@@ -22,16 +31,19 @@ const HelpPanel = (props: { onClose: () => void }) => {
         <li><b>New Pokémon</b>: click once for Dooz's new Pokémon and Doozian forms (you can choose which section comes first), again for the ones that aren't, again for unchanged designs, again to turn it off.</li>
         <li><b>Signature Item</b> and <b>Type Changed</b>: click for only those, again for only the ones without, again to turn off.</li>
         <li><b>New Evo Families</b>: whole evolution families that gained a new Pokémon.</li>
+        <li><b>All Items</b> and <b>Buffed Items</b>: browse items. Type to search their names and effects, and click the arrow of a signature item to see its Pokémon.</li>
+        <li><b>Search an ability</b> to see what it does and every move it affects.</li>
         <li><b>Sort</b> by dex order, A-Z or a stat (click again to reverse). Forms like Minior, Rotom or Castform fold into one row: click it to open them.</li>
         <li><b>Clear Filters</b> resets everything; <b>Hide Filters</b> folds the filter area away.</li>
       </ul>
       <H t="Moves & Type Chart tab" />
       <ul class="ml-4 list-disc">
-        <li><b>Type Chart</b>: pick a Pokémon (and an ability / item) to see what hits it; abilities that change the chart can be shown together. ⇅ Swap puts the Move Search on top.</li>
+        <li><b>Type Chart</b>: pick a Pokémon (and an ability / item) to see what hits it; the button under it lists what Remix changed in the chart; abilities that change the chart can be shown together. ⇅ Swap puts the Move Search on top.</li>
         <li><b>Move Search</b>: type a type, an effect (Recoil, Priority, Setup...) or a move name; a Pokémon's full name lists its learnset.</li>
         <li>Click a move for options, double-click to open it in the MoveDex (again to jump to its next spot), the corner pins it, right-click shows who learns it.</li>
         <li><b>Effect</b> sorts by the MoveDex categories; <b>Rarity</b> by how many Pokémon learn a move (tiers can be hidden).</li>
       </ul>
+      </details>
       <div class="mt-3 border-t border-[#8a5ab8]/50 pt-2 text-center [text-wrap:balance]">
         The basic sidebar functionality is built off of{" "}
         <a href="https://alicedcodes.github.io" target="_blank" rel="noopener" class="font-bold text-[#c9a6ef] underline">Alia</a>

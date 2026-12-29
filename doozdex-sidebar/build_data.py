@@ -677,6 +677,9 @@ print(f"DoozDex sidebar data: {len(pokedex)} Pokemon, {len(moves)} moves, {sprit
 # type charts + effective move power from the calc's own engine (calc_data.json), so the sidebar matches the calc
 import subprocess
 subprocess.run(["node", os.path.join(CALC, "tools", "build_sidebar_calc.js")], check=False)
+import sys
+sys.stdout.flush()
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "extra_data.py")], check=False)  # moves per ability, other items, type chart changes
 # sprites placed by hand (Pokemon that have no entry yet, like Pebblix): the build empties the folder, so they come back from own_sprites/
 import shutil
 for f in os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "own_sprites")):

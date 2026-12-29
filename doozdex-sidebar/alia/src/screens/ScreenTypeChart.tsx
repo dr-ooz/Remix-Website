@@ -1,4 +1,5 @@
-import { CHART_TYPES, useCalcData } from "@/utils/calcData";
+import { CHART_TYPES, useCalcData, useTypeChanges } from "@/utils/calcData";
+import { PUBLIC_VIEW } from "@/utils/reveals";
 const COLOURS = {
   8: "#4adaff",
   4: "#73D216",
@@ -27,6 +28,10 @@ export const ScreenTypeChart = () => {
     return DATASET_IDS.find((d) => d.value === id);
   });
   const pokedex = usePokedex();
+
+  // what Remix changed in the type chart (remix-data/type_chart_changes.json, with Dooz's reasons)
+  const typeChanges = useTypeChanges();
+  const [changesOpen, setChangesOpen] = createSignal(false);
 
   const [opt] = useOPT()!;
 
@@ -61,7 +66,9 @@ export const ScreenTypeChart = () => {
   const monItems = createMemo(() => {
     const c = charts();
     const names = [...new Set((((mon() as any)?.typeItems ?? []) as { name: string }[]).map((i) => i.name))];
-    return c ? names.filter((n) => Object.keys(c).some((k) => k.split("|")[1] === n)).map((name) => ({ name })) : [];
+    // an item only counts when it changes something the same ability (or none) does not already do, like in the calc
+    const row = (k: string) => String(c?.[k] ?? c?.["|"]);
+    return c ? names.filter((n) => ["", ...mon()!.abilities].some((a) => (a + "|" + n) in c && row(a + "|" + n) !== row(a + "|"))).map((name) => ({ name })) : [];
   });
   // an ability changes the chart when it differs from the same item without it (not just because of the item)
   const changesChart = (a: string) => {
@@ -218,6 +225,42 @@ export const ScreenTypeChart = () => {
             }}
           </For>
         </div>
+
+        <Show when={typeChanges()?.changes.length}>
+          <button type="button" class="cursor-pointer rounded border border-[#8a5ab8] bg-[#221d2a] px-1 py-0.5 text-[12px] leading-tight font-bold text-[#c9a6ef] hover:bg-[#2d2538]" onClick={() => setChangesOpen(!changesOpen())}>
+            {changesOpen() ? "▾ Hide the type chart changes" : `▸ See the ${typeChanges()!.changes.length} type chart changes`}
+          </button>
+          <Show when={changesOpen()}>
+            <div class="flex max-h-[42vh] flex-col overflow-y-auto rounded border border-[#8a5ab8]">
+              <For each={typeChanges()!.changes}>
+                {(c) => (
+                  <div class="border-b px-1.5 py-1 last:border-b-0">
+                    <div class="flex items-center gap-1.5 text-[13px] leading-tight">
+                      <For each={[c.attack, c.defend]}>
+                        {(t, i) => (
+                          <>
+                            {i() ? <span class="text-[11px] text-white/60">against</span> : null}
+                            <span class="w-[62px] flex-none rounded-xs border text-center text-[12px] font-bold" style={{ background: `color-mix(in srgb, ${TYPE_COLOURS[t] ?? "#999"} var(--dz-info-mix), var(--dz-mix-base))` }}>{t}</span>
+                          </>
+                        )}
+                      </For>
+                      <span class="ml-auto whitespace-nowrap"><span class="text-white/50 line-through">{c.was}x</span> <span class="text-white/60">→</span> <b class="text-[14px]">{c.now}x</b></span>
+                    </div>
+                    <Show when={c.why || !PUBLIC_VIEW}>
+                      <div class={cn("mt-0.5 text-[11.5px] leading-snug", c.why ? "text-white/80" : "text-white/40 italic")}>{c.why || "Why: waiting for your note (only you see this)"}</div>
+                    </Show>
+                    <Show when={!PUBLIC_VIEW && c.inGame === false}>
+                      <div class="text-[11px] leading-snug text-amber-200">Not in the game's files yet (only you see this)</div>
+                    </Show>
+                  </div>
+                )}
+              </For>
+              <Show when={!PUBLIC_VIEW && typeChanges()!.onlyInGame.length}>
+                <div class="px-1.5 py-1 text-[11px] leading-snug text-amber-200">In the game's files, but not on the site: {typeChanges()!.onlyInGame.map((c) => `${c.attack} against ${c.defend} ${c.now}x`).join(", ")} (only you see this)</div>
+              </Show>
+            </div>
+          </Show>
+        </Show>
       </div>
     </>
   );

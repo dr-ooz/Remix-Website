@@ -73,3 +73,28 @@ export const useAbilityDescs = () => {
   }
   return abilityDescs;
 };
+
+// the small files of extra_data.py, each fetched the first time something uses it
+const lazy = <T,>(file: string) => {
+  const [data, setData] = createSignal<T | null>(null);
+  let begun = false;
+  return () => {
+    if (!begun) {
+      begun = true;
+      fetch(((globalThis as any).__DZ_BASE ?? "") + file, { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d && setData(() => d))
+        .catch(() => { /* that part just stays away */ });
+    }
+    return data;
+  };
+};
+// ability -> the moves it affects (tbd: Dooz hasn't picked the moves in the game yet)
+export type AbilityMoves = { does: string; rule: string; moves?: string[]; tbd?: 1 };
+export const useAbilityMoves = lazy<Record<string, AbilityMoves[]>>("ability_moves.json");
+// every item that isn't a signature item (mon: its new text names a Pokemon, so the public view leaves it out)
+export type OtherItem = { icon?: number; desc: string; buffed?: 1; mon?: 1 };
+export const useOtherItems = lazy<Record<string, OtherItem>>("other_items.json");
+export const useItemLocations = lazy<Record<string, string>>("item_locations.json");
+export type TypeChange = { attack: string; defend: string; was: number; now: number; why?: string; inGame?: boolean };
+export const useTypeChanges = lazy<{ changes: TypeChange[]; onlyInGame: TypeChange[] }>("type_changes.json");

@@ -432,11 +432,11 @@ var BG_SIG_MEGA = {"Treasure Chest": "Persian", "Frosty Spoon": "Alakazam", "Dra
 function bgMegaForm(species, item) {
 	if (!item || /-Mega/.test(species)) return null;
 	var form = species + "-Mega", xy = / ([XY])$/.exec(item);
-	if (item === "Mega Stone I" || item === "Mega Stone II") {
-		// I: under 575 BST, II: 575 and up
+	if (item === "Mega Shard" || item === "Mega Prism") {
+		// Shard: under 575 BST, Prism: 575 and up
 		var bs = (pokedex[species] || {}).bs, bst = 0;
 		BG_STATS.forEach(function (st) { bst += bs && bs[st[0]] || 0; });
-		if ((bst >= 575) !== (item === "Mega Stone II")) return null;
+		if ((bst >= 575) !== (item === "Mega Prism")) return null;
 	} else if (BG_SIG_MEGA[item] !== species && ((calc.MEGA_STONES || {})[item] !== species)) return null;
 	if (xy && pokedex[form + "-" + xy[1]]) return form + "-" + xy[1];
 	return pokedex[form] && !(xy && xy[1] === "X") ? form : null;
@@ -606,7 +606,7 @@ function bgCard(n, species, label, set, info) {
 
 function bgToolbar() {
 	if (!BG_CAN_EDIT) return "";
-	return "<div class='bg-tools'><button type='button' class='btn bg-edit-btn'>" + (bgEditing ? "&#10003; Done editing" : "&#9998;&#65039; Edit layout") + "</button>" +
+	return "<div class='bg-tools'><button type='button' class='btn bg-edit-btn'>" + (bgEditing ? "&#10003; Done editing" : "&#9998;&#65039; Edit layout") + "</button>" + (typeof remixTeamBuilder !== "undefined" ? remixTeamBuilder.button : "") +
 		(bgEditing ? "<span class='bg-tool-help'>Click a cell to type. A&minus;/A+ or Ctrl+wheel resizes text, art and the item icon. " +
 			"Alt+drag moves a part on every card. Drag &#10303; to reorder moves.</span>" +
 			"<button type='button' class='btn bg-size' data-d='-1'>A&minus;</button><button type='button' class='btn bg-size' data-d='1'>A+</button>" +
@@ -811,15 +811,19 @@ function bgRenderSide(side) {
 		h += "</div>";
 		if (t.info.notes || bgEditing || bgEdit("tn:" + t.key).t) h += bgEd("div", "bg-notes", "tn:" + t.key, t.info.notes || "", false);
 	}
+	// the banner (picture, name, Where and When, the two notes) stands above the team; while editing the layout the plain title is back
+	var banner = side === "p2" && typeof remixTrainerBanner !== "undefined" && !bgEditing && !t.empty;
+	if (banner) h = h.slice(h.indexOf("<div class='bg-grid'>"));
 	box.find(".bg-scale").html(h);
 	box.find(".bg-ed").attr("contenteditable", bgEditing ? "true" : null);
+	if (side === "p2" && typeof remixBossNotes !== "undefined") remixBossNotes.show(t); // the notes under the fight
 }
 
 function remixRenderBossGuide() {
 	var row = $("#bg-row");
 	if (!remixDetailed) { row.hide(); return; }
 	if (!row.length) {
-		row = $("<div id='bg-row'><div class='rx-sec' data-sec='boss'><span class='rx-sec-title'>Trainer Rosters</span><span class='rx-sec-blurb'>" + (BG_PUB ? "Coming later: every trainer's full team." : "Every trainer's full team: sets, items, abilities, natures, EVs and what each move does. Pick a trainer from the title.") + "</span>" +
+		row = $("<div id='bg-row'><div class='rx-sec' data-sec='boss'><span class='rx-sec-title'>Trainer Rosters</span><span class='rx-sec-blurb'>" + (BG_PUB ? "Coming later: every trainer's full team." : "Every trainer's full team: sets, items, abilities, natures, EVs and what each move does. Pick a trainer from the title.") + "</span>" + (typeof remixTrainerBanner !== "undefined" ? remixTrainerBanner.toggle() : "") +
 			"<button type='button' class='rx-sec-hide'>Hide</button></div><div class='bg-toolbar-slot'></div>" +
 			"<div id='boss-guide' class='bg-panel' data-side='p2'><div class='bg-scale'></div></div>" +
 			"<div class='rx-sec bg-mine-bar'><span class='rx-sec-title'>Player Team Layout</span><span class='rx-sec-blurb'>Your own team as a shareable layout: import it from PkHex, add nicknames, notes and your own art, then save it as an image.</span><button type='button' class='rx-sec-hide bg-mine-toggle'></button></div>" +
@@ -949,15 +953,39 @@ function remixToggleDetailed() {
 function bgFindKey(s) { return String(s || "").normalize("NFD").toLowerCase().replace(/[^a-z0-9#]+/g, " "); }
 function bgTrainerList(q) {
 	if (typeof REMIX_TRAINER_INFO === "undefined") return [];
-	var words = bgFindKey(q).split(" ").filter(Boolean);
-	return Object.keys(REMIX_TRAINER_INFO).sort(function (a, b) { return REMIX_TRAINER_INFO[a].id - REMIX_TRAINER_INFO[b].id; })
+	var words = bgFindKey(q).split(" ").filter(Boolean), hit = function (t) { var k = bgFindKey(t); return words.every(function (w) { return k.indexOf(w) !== -1; }); };
+	if (typeof REMIX_TRAINER_ART !== "undefined" && REMIX_TRAINER_ART.fights) { // remix-data/boss_fights.txt: story order, "Gladion 3 (Mount Lanakila)"
+		var by = {}, used = {}, out = [], head = null;
+		Object.keys(REMIX_TRAINER_INFO).forEach(function (l) { by[REMIX_TRAINER_INFO[l].id] = l; });
+		var add = function (o) { if (head) { out.push({head: head}); head = null; } out.push(o); };
+		REMIX_TRAINER_ART.fights.forEach(function (f) {
+			if (f.group) { head = f.group; return; }
+			f.ids.forEach(function (i) { used[i] = 1; });
+			if (!f.show.length) { if (hit(f.name)) add({text: f.name, soon: true}); return; }
+			f.show.forEach(function (s) { var l = by[s[0]]; if (l && hit(f.name + " " + s[1] + " " + REMIX_TRAINER_INFO[l].title + " #" + s[0])) add({label: l, text: f.name, extra: s[1]}); });
+		});
+		// everyone else with EVs; the many Rainbow Rocket Grunts only when you search for them
+		head = "Others with EVs, no level cap";
+		Object.keys(by).forEach(function (i) {
+			var l = by[i], inf = REMIX_TRAINER_INFO[l];
+			if (used[i] || !inf.evs || /[\u0000-\u001f\u25cf]/.test(inf.title) || (!words.length && /Grunt$/.test(inf.title))) return;
+			var p = REMIX_TRAINER_ART.places[i], t = inf.title + (p ? " (" + p[0] + ")" : "");
+			var same = t + JSON.stringify(inf.team); if (used[same]) return; used[same] = 1; // the same team twice
+			if (hit(t + " #" + i)) add({label: l, text: t, extra: "#" + i});
+		});
+		return out;
+	}
+	return Object.keys(REMIX_TRAINER_INFO).filter(function (l) { return !/[\u0000-\u001f\u25cf]/.test(REMIX_TRAINER_INFO[l].title); }) // the game's empty trainer slots
+		.sort(function (a, b) { return REMIX_TRAINER_INFO[a].id - REMIX_TRAINER_INFO[b].id; })
 		.map(function (l) { var inf = REMIX_TRAINER_INFO[l]; return { label: l, text: (bgEdit("tt:" + l).t || inf.title) + " (#" + inf.id + ")" }; })
 		.filter(function (o) { var k = bgFindKey(o.text + " " + o.label); return words.every(function (w) { return k.indexOf(w) !== -1; }); });
 }
 function bgFindRender(box, q) {
-	var list = bgTrainerList(q).slice(0, 60);
+	var list = bgTrainerList(q), first = list.map(function (o) { return !!o.label; }).indexOf(true);
 	box.find(".bg-tfind-list").html(list.length ? list.map(function (o, i) {
-		return "<div class='bg-tfind-opt" + (i === 0 ? " on" : "") + "' data-label='" + bgEsc(o.label) + "'>" + bgEsc(o.text) + "</div>";
+		if (o.head) return "<div class='bg-tfind-head'>" + bgEsc(o.head) + "</div>";
+		if (o.soon) return "<div class='bg-tfind-soon' title='In your boss plan, but not in the game with a team yet'>" + bgEsc(o.text) + "<small>no team yet</small></div>";
+		return "<div class='bg-tfind-opt" + (i === first ? " on" : "") + "' data-label='" + bgEsc(o.label) + "'>" + bgEsc(o.text) + (o.extra ? "<small>" + bgEsc(o.extra) + "</small>" : "") + "</div>";
 	}).join("") : "<div class='bg-tfind-none'>No trainer matches</div>");
 }
 $(document).on("click", "#bg-row .bg-tpick", function (e) {

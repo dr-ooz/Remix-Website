@@ -1,14 +1,13 @@
 // Top bar shared by every page: DoozDex logo (far left), the site's sections, Ultra Remix logo (far right).
 // Live sections are links; the rest are greyed out until they're built (flip "live" when one is done).
 // tip: what you read when you hover over the tab, no small text below it (Dooz 12-27; drafts, he rewords them).
+// (abilities and items are searched in the DoozDex sidebar, so they have no tab: Dooz 12-28)
 var REMIX_NAV = [
 	{label: "Art Gallery", href: "./gallery.html", live: true,
 		tip: "Every Doozian and new form: before and after, showcases, design notes, inspirations, videos and more"},
 	{label: "PokéDex", href: "./pokedex.html", live: true, tip: "Every Pokémon change"},
 	{label: "MoveDex", href: "./moveguide.html", live: true, tip: "Every move change, by type and by category"},
-	{label: "AbilityDex", tip: "Coming soon"},
-	{label: "ItemDex", tip: "Coming soon"},
-	{label: "Battle HQ", href: "./", live: true, tip: "Your one-stop shop for battles: damage calculator, trainer rosters and boss fights, team layout maker and the trainer AI guide"},
+	{label: "Battle HQ", href: "./index.html", live: true, tip: "Your one-stop shop for battles: damage calculator, trainer rosters and boss fights, team layout maker and the trainer AI guide"},
 	{label: "Adventure HQ", tip: "Coming soon: walkthrough, progression, level caps, TM and item locations"},
 	{label: "Features & QoL", tip: "Coming soon"},
 	{label: "Discord", href: "https://discord.com/invite/Wz9UYFFZhn", live: true, ext: true, tip: "Wanna see what I'm working on? Best place to see is here - I post a lot of stuff like updates, patch notes, streams, reveals and more. It's a chill community and I'd love for more people to join!"}
@@ -18,8 +17,6 @@ var REMIX_NAV_ICONS = [
 	"<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><circle cx='8.5' cy='9.5' r='1.6'/><path d='M21 16l-5-5-8.500 9'/></g></svg>",
 	"<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M3 12h5.500M15.500 12H21'/><circle cx='12' cy='12' r='3.300'/></g></svg>",
 	"<img class='rx-ti2' alt='' src='./doozdex-sidebar/icons/Physical.webp'><img class='rx-ti2' alt='' src='./doozdex-sidebar/icons/Special.webp'>",
-	"<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><path fill='currentColor' d='M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z'/></svg>",
-	"<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2M9 13.500h6'/></g></svg>",
 	"<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4l11.500 11.500M4 4v3.500l9.500 9.500M4 4h3.500l9.500 9.500M20 4l-7 7M20 4v3.500l-5.500 5.500M20 4h-3.500l-5.500 5.500M9.500 11.500L7 17M13 18.500l5.500-5.500M5.500 13l5.500 5.500M17 16.500l3 3M7 16.500l-3 3'/></g></svg>",
 	"<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'/></g></svg>",
 	"<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14.500 6.500a4.500 4.500 0 0 1 5.800-1.300l-3 3 .5 2 2 .5 1.200-1.200a4.500 4.500 0 0 1-6.200 4.300L8 20.500a2.100 2.100 0 0 1-3-3l6.700-6.800a4.500 4.500 0 0 1 2.800-4.200z' transform='translate(-.5 -.5)'/></g></svg>",

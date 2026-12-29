@@ -1,0 +1,116 @@
+# The boss guide's list, in story order (Boss plan.txt). Line: Trainer numbers | who | place
+# The number behind a name ("Gladion 3") counts by itself, in this order, double battles too. Someone with one fight gets no number.
+# No Trainer numbers = planned, not in the game with a team yet (gray in the list). Several numbers = the same fight for other starters or versions.
+# Three numbers or more = one fight in several copies (the game picks one by your starter). Dooz 12-28: same team in all of them, only Hau's first
+# fight in Iki Town may differ. So the guide shows the first number, and the team builder saves a team into every copy.
+# After a change: python tools/trainer_banners.py
+== Melemele
+9-11 | Hau | Iki Town
+485-487 | Kukui | Trainers' School
+47 | Skull miniboss | Hau'oli City
+52, 215, 216 | Ilima | Hau'oli City
+167 | Mina | Route 2
+ | Acerola | Hau'oli Cemetery
+19, 523 | Cray + Niam | Big Wave Beach
+649 | Dulse | Seaward Cave
+12-14 | Hau | Route 3
+166 | Kahili | Ten Carat Hill
+23 | Hala | Iki Town
+ | Cynthia | Hau'oli Community Center
+== Akala
+75 | Sina | Heahea City
+74 | Dexio | Heahea City
+76-78 | Hau | Paniola Town
+79 | Gladion | Route 5
+143 | Lana | Brooklet Hill
+652 | Dulse | Route 6
+482 | Hapu | Route 6
+527, 546 | Sophocles + Molayne | Battle Royal Dome
+133 | Kiawe | Wela Volcano Park
+386 | Wally | Dividing Peak Tunnel
+483 | Colress | Route 8
+151 | Mallow | Konikoni City
+ | Ilima + Mina | Akala
+88 | Faba | Memorial Hill
+89 | Plumeria | Akala Outskirts
+90 | Olivia | Ruins of Life
+163 | Grimsley | Hano Grand Resort
+== Ula'ula
+217-219 | Hau | Malie City
+ | Lusamine | Malie Garden
+ | Acerola + Nanu | Malie City
+165 | Molayne | Mount Hokulani
+138 | Guzma | Malie City
+ | Hala | Route 12
+ | Dexio + Sina | Route 12
+575 | Cynthia | Tapu Village
+238 | Plumeria | Route 15
+395 | Wally | Ula'ula Meadow
+227 | Ryuki | Route 17
+235 | Guzma | Po Town
+ | Anabel | Rocket Gym
+ | Blue | Hano Grand Resort
+ | Red | Hano Grand Resort
+555 | Dooz | Rocket Gym
+ | Giovanni | Rocket Gym
+239 | Gladion | Aether House
+154 | Nanu | Malie City
+== Aether Paradise
+175 | Colress | Docks
+132 | Faba | Aether Paradise
+241, 442 | Faba + Colress | Aether Paradise
+500 | Dulse | Aether Paradise
+236 | Guzma | Aether Paradise
+131 | Lusamine | Aether Paradise
+== Poni
+ | Wally | Poni Wilds
+ | Cynthia | Poni Breaker Coast
+501 | Dulse | Vast Poni Canyon
+145 | Plumeria | Vast Poni Canyon
+ | Sina | Vast Poni Canyon
+ | Dexio | Vast Poni Canyon
+ | Kukui | Vast Poni Canyon
+507 | Mina | Seafolk Village
+502 | Ilima | Mina's trial
+505 | Mallow | Mina's trial
+503 | Lana | Mina's trial
+504 | Kiawe | Mina's trial
+506 | Sophocles | Mina's trial
+497 | Hapu | Exeggutor Island
+== League
+240, 415, 416 | Gladion | Mount Lanakila
+ | Lillie | Mount Lanakila
+489 | Molayne | Elite Four
+153 | Olivia | Elite Four
+156 | Kahili | Elite Four
+149 | Acerola | Elite Four
+494-496 | Hau | Champion
+== After the story
+# Numbers go on from the story here
+490 | Molayne | Elite Four again
+351 | Olivia | Elite Four again
+352 | Kahili | Elite Four again
+350 | Acerola | Elite Four again
+356-358 | Hau | title challenger
+417-419 | Gladion | title challenger
+477-479 | Kukui | title challenger
+359 | Hapu | title challenger
+401 | Plumeria | title challenger
+405 | Sophocles | title challenger
+409 | Ryuki | title challenger
+644 | Lusamine | title challenger
+647 | Guzma | title challenger
+396 | Ilima | Ilima's house
+144 | Lana | Lana's house
+146 | Mallow | Mallow's restaurant
+398 | Kiawe | Royal Avenue
+650 | Hala | Iki Town
+412 | Dexio | Battle Tree
+623 | Dexio | Aether Base
+159 | Red | Battle Tree
+160 | Blue | Battle Tree
+578, 557 | Morimoto + Iwao | GAME FREAK office
+583 | Ryuki | Rocket Gym
+556 | Dooz | Rocket Gym
+561 | Faba | Team Rocket's Castle
+562, 645 | Giovanni | Team Rocket's Castle

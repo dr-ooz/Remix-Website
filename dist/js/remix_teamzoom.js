@@ -115,15 +115,24 @@ $(function () {
 
 // Delete buttons: two-click confirm on the page (browser pop-up dialogs can be blocked),
 // and the team box updates right away.
+// the words on a trash can button (null = back to how it was); a plain button just gets the text
+function remixSay(btn, text, label) {
+	var w = btn.children(".rx-w");
+	if (!w.length) { btn.text(text || label); return; }
+	if (w.data("home") === undefined) w.data("home", w.text());
+	w.text(text || w.data("home"));
+	btn.toggleClass("say", !!text);
+}
+
 function remixConfirmClick(btn, label, action) {
 	if (btn.data("armed")) {
 		clearTimeout(btn.data("armed"));
-		btn.data("armed", null).text(label);
+		btn.data("armed", null); remixSay(btn, null, label);
 		action();
 		return;
 	}
-	btn.text("Click again to confirm");
-	btn.data("armed", setTimeout(function () { btn.data("armed", null).text(label); }, 3000));
+	remixSay(btn, "Click again to confirm", label);
+	btn.data("armed", setTimeout(function () { btn.data("armed", null); remixSay(btn, null, label); }, 3000));
 }
 
 function remixRemoveAllImportedSets() {
@@ -146,8 +155,8 @@ $(function () {
 	thisBtn.off("click").on("click", function () {
 		var chosen = $("#p1 .select2-chosen").first().text();
 		if (chosen.indexOf("(") === -1 || chosen.indexOf("Blank Set") !== -1) {
-			thisBtn.text("Pick an imported set first");
-			setTimeout(function () { thisBtn.text("Delete this Set"); }, 2000);
+			remixSay(thisBtn, "Pick an imported set first");
+			setTimeout(function () { remixSay(thisBtn, null, "Delete this Set"); }, 2000);
 			return;
 		}
 		remixConfirmClick(thisBtn, "Delete this Set", function () { remixRemoveImportedSet(chosen); });

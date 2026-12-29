@@ -10,16 +10,26 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const read = (f, d) => { const p = path.join(ROOT, "remix-data", f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : d; };
 const trainers = read("trainers.json", []);
+// game forms the site has under another name (Alolan Raticate is not on the site, see species_renames.json "remove")
+const SITE_NAME = {"Minior": "Minior-Meteor", "Raticate-Alola": "Raticate"};
+for (const t of trainers) for (const m of t.team) m.species = SITE_NAME[m.species] || m.species;
 const cfg = read("trainer_notes.json", {});
 const notes = cfg.trainers || {};
+// the boss guide's own list (remix-data/boss_fights.txt): its Trainers are always in, and so is everyone with EVs
+const listed = new Set();
+for (const l of fs.readFileSync(path.join(ROOT, "remix-data", "boss_fights.txt"), "utf8").split(/\r?\n/)) {
+	if (/^(#|==)/.test(l) || !l.includes("|")) continue;
+	for (const p of l.split("|")[0].split(",")) { const [a, b] = p.trim().split("-").map(Number); if (a) for (let i = a; i <= (b || a); i++) listed.add(i); }
+}
+const important = (t) => t.boss || listed.has(t.id) || t.team.some((m) => Object.values(m.evs).some(Boolean));
 const setdex = {}, info = {};
 let skipped = 0, count = 0;
 for (const t of trainers) {
 	const n = notes[t.id] || {};
-	if (n.hide || (!t.boss && !cfg.includeRegularTrainers && !n.label)) continue;
+	if (n.hide || (!important(t) && !cfg.includeRegularTrainers && !n.label)) continue;
 	const label = n.label || (t.name + " #" + t.id);
 	info[label] = {id: t.id, cls: t.class, title: n.title || (t.class + " " + t.name), notes: n.notes || "",
-		mons: n.mons || {}, doubles: !!t.doubles, boss: t.boss, team: t.team.map(m => m.species)};
+		mons: n.mons || {}, doubles: !!t.doubles, boss: t.boss, evs: t.team.some((m) => Object.values(m.evs).some(Boolean)), team: t.team.map(m => m.species)};
 	t.team.forEach((m, i) => {
 		setdex[m.species] = setdex[m.species] || {};
 		if (setdex[m.species][label]) { skipped++; return; } // same species twice on one team

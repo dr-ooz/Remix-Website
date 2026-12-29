@@ -1,0 +1,140 @@
+"""Small data files for the sidebar, next to build_data.py (which runs this at its end):
+  ability_moves.json  ability -> the moves it affects [{does, rule, moves}] or [{does, rule, tbd}] while the game's flag isn't set
+  other_items.json    every item that isn't a signature item: {icon, desc, buffed, mon (its changed text names a Pokemon)}
+  item_locations.json, type_changes.json   from remix-data
+Only reads the game (type table, original item texts). Run alone:  python doozdex-sidebar/extra_data.py
+"""
+import json, os, re, sys, unicodedata
+HERE = os.path.dirname(os.path.abspath(__file__))
+CALC = os.path.join(HERE, "..")
+RD = os.path.join(CALC, "remix-data")
+OUT = os.path.join(CALC, "src", "doozdex-sidebar")
+GAME = "D:/3ds Hacking Stuff/PackEnglishV9/PackEnglishV9/"
+sys.path.insert(0, os.path.join(CALC, "tools"))
+read = lambda p: json.load(open(p, encoding="utf8"))
+key = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", s).lower())
+def write(name, d):
+    with open(os.path.join(OUT, name), "w", encoding="utf8") as f:
+        json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+
+# ---- moves per ability ----
+ts = open(os.path.join(CALC, "calc", "src", "data", "remix_moves.ts"), encoding="utf8").read()
+table = json.loads(ts[ts.index("= {") + 2:].rstrip().rstrip(";"))
+side = {m["name"]: m for m in read(os.path.join(OUT, "data.json"))["moves"].values()}
+MOVES = {n: t for n, t in table.items() if n in side and not t.get("isZ") and side[n].get("desc") != "Doesn't exist."
+         and not n.startswith("OLD ") and n != "Struggle" and not 622 <= side[n]["num"] <= 658}
+for n, t in MOVES.items(): t["acc"] = side[n]["acc"]
+hits = lambda f: sorted(n for n, t in MOVES.items() if f(t))
+att = lambda t: t["category"] != "Status"
+of = lambda *ty: (lambda t: att(t) and t["type"] in ty)
+flag = lambda *k: (lambda t: any(t.get(x) or (t.get("remix") or {}).get(x) for x in k))
+prio = lambda t: att(t) and t.get("priority", 0) > 0
+drain = lambda t: bool(t.get("drain"))
+T = {}
+def rule(names, does, text, f, tbd=False):
+    for n in names.split(","):
+        T.setdefault(n, []).append((does, text, f, tbd))
+for a, ty in (("Overgrow", "Grass"), ("Blaze", "Fire"), ("Torrent", "Water"), ("Flash Fire", "Fire"), ("Levitate", "Flying"),
+              ("Liquid Veil", "Water"), ("Seaweed", "Grass"), ("Corrosion", "Poison"), ("Toxic Boost", "Poison"), ("Star Power", "Flying")):
+    rule(a, "Boosts", f"{ty} attacks", of(ty))
+rule("Titanic", "Boosts", "Ice, Rock and Steel attacks", of("Ice", "Rock", "Steel"))
+rule("Steelworker", "Boosts", "Steel and Fire attacks", of("Steel", "Fire"))
+rule("Lunar Aura", "Boosts", "Fairy, Dark, Ghost and Psychic attacks, Surf and Draco Meteor", of("Fairy", "Dark", "Ghost", "Psychic"))
+rule("Neurotoxin", "Super effective on Psychic", "Poison attacks", of("Poison"))
+rule("Ectoplasm", "Turns into Ghost", "Poison attacks", of("Poison"))
+for a, ty in (("Refrigerate", "Ice"), ("Pixilate", "Fairy"), ("Aerilate", "Flying"), ("Galvanize", "Electric"), ("Incinerate", "Fire"),
+              ("Dragonize", "Dragon"), ("Petrify", "Rock"), ("RKS System", "its Memory's type"), ("Trifecta", "Fire, Ice or Electric")):
+    rule(a, f"Turns into {ty}", "Normal attacks", of("Normal"))
+# never miss (accuracy 101 in the game): priority, pivot and more
+rule("Hustle", "Never miss, even with Hustle", "physical attacks", lambda t: t["category"] == "Physical" and t["acc"] > 100)
+rule("Technician", "Boosts", "attacks with 60 power or less", lambda t: att(t) and 0 < t["bp"] <= 60)
+rule("Tough Claws", "Boosts", "contact moves", flag("makesContact"))
+rule("Reckless", "Boosts", "recoil moves", lambda t: bool(t.get("recoil")) or t.get("hasCrashDamage"))
+rule("Sheer Force", "Boosts", "attacks with an extra effect", lambda t: att(t) and bool(t.get("secondaries")))
+rule("Skill Link", "Always the most hits", "moves that hit 2 to 5 times", lambda t: isinstance(t.get("multihit"), list))
+rule("Prankster", "+1 priority", "status moves", lambda t: not att(t))
+rule("Gale Wings", "+1 priority", "Flying moves", lambda t: t["type"] == "Flying")
+rule("Dazzling,Swiftness,Elegance", "Blocks", "priority attacks", prio)
+rule("Liquid Ooze", "Hurts the user", "draining moves", drain)
+# lists that come from move flags Dooz sets in the game: TBD until there are some (they fill in by themselves)
+rule("Iron Fist", "Boosts", "punching moves", flag("isPunch"), True)
+rule("Strong Jaw,Bloodbath", "Boosts", "biting moves", flag("isBite"), True)
+rule("Bloodbath", "Boosts", "Water attacks", of("Water"))
+rule("Sharpness", "Boosts", "slicing and piercing moves", flag("isSlicing"), True)
+rule("Mega Launcher", "Boosts", "projectile moves", flag("isPulse"), True)
+rule("Showstopper", "Boosts", "elegant, flashy, dance and light moves", flag("showstopper"), True)
+rule("Amplifier", "Boosts", "sound moves", flag("isSound"), True)
+rule("Wind Rider", "Boosts and is immune to", "wind moves", flag("isWind"), True)
+rule("Soundproof", "Blocks", "sound moves", flag("isSound"), True)
+rule("Bulletproof", "Blocks", "bomb, bullet, ball and blast moves", flag("isBullet"), True)
+rule("Dancer", "Copies", "dance moves", flag("dance"), True)
+rule("Rapid Fire", "+3 priority", "moves that hit 3+ times, explosions and more", flag("rapidfire"), True)
+# abilities whose list only shows moves that some Pokemon with the ability can learn. Dooz: add "Hustle" once it is final
+# who gets the ability and which moves they learn.
+ONLY_LEARNABLE = set()
+def learnable(ability):
+    return {m[0] for p in read(os.path.join(OUT, "data.json"))["pokedex"].values() if ability in p["abilities"] for m in p["learntMoves"]}
+known = read(os.path.join(OUT, "abilities.json"))
+out = {}
+for a, rules in T.items():
+    if a not in known: print("  no such ability in Remix, left out:", a); continue
+    for does, text, f, tbd in rules:
+        names = hits(f)
+        if a == "Lunar Aura": names = sorted(set(names) | {n for n in ("Surf", "Draco Meteor") if n in MOVES})
+        if a in ONLY_LEARNABLE:
+            can = learnable(a)
+            names = [n for n in names if key(n) in can]
+        e = {"does": does, "rule": text}
+        if tbd and len(names) < 3: e["tbd"] = 1
+        else: e["moves"] = names
+        out.setdefault(a, []).append(e)
+write("ability_moves.json", out)
+
+# ---- every other item ----
+descs, sig = read(os.path.join(RD, "item_descs.json")), read(os.path.join(RD, "signature_items.json"))
+js = open(os.path.join(CALC, "src", "js", "remix_item_icons.js"), encoding="utf8").read()
+icons = json.loads(re.search(r"REMIX_ITEM_ICON_IDS = (\{.*?\});", js).group(1))
+from refresh_ability_names import garc_files, text_lines, clean
+was = {}
+try:
+    g, h = garc_files(GAME + "Vanilla USun/romfs/a/0/3/2"), garc_files(GAME + "!Remix Files/romfs/a/0/3/2")
+    for n, a, b in zip(text_lines(h[40]), text_lines(g[39]), text_lines(h[39])):
+        was.setdefault(clean(n).strip(), key(clean(a)) == key(clean(b)))
+except OSError as e: print("  original item texts not found, every text that names a Pokemon counts as new:", e)
+mons = sorted({p["name"].split("-")[0] for p in read(os.path.join(OUT, "data.json"))["pokedex"].values()} - {"Type"}, key=len, reverse=True)
+mon_re = re.compile(r"\b(" + "|".join(map(re.escape, mons)) + r")(?![a-z])")
+buffed = [l.strip() for l in open(os.path.join(RD, "buffed_items.txt"), encoding="utf8") if l.strip() and l[0] != "#"]
+items = {}
+for n, d in descs.items():
+    if n in sig or n == "None" or n.startswith(("OLD ", "???")) or re.match(r"(TM|HM)\d", n) or not re.search(r"[A-Za-z]{3}", d): continue
+    items[n] = {"icon": icons.get(key(n)), "desc": d}
+    if n in buffed: items[n]["buffed"] = 1
+    if not was.get(n) and mon_re.search(n + " " + d): items[n]["mon"] = 1
+for n in buffed:
+    if n not in items: print("  buffed_items.txt:", n, "is a signature item already" if n in sig else "is not an item in the game")
+write("other_items.json", items)
+write("item_locations.json", {k: v for k, v in read(os.path.join(RD, "item_locations.json")).items() if k[0] != "_"})
+
+# ---- type chart changes: against the calc's rules and the game's own table (code.bin) ----
+ch = read(os.path.join(RD, "type_chart_changes.json"))["changes"]
+src = open(os.path.join(CALC, "calc", "src", "data", "types.ts"), encoding="utf8").read()
+block = re.search(r"const SM = extend\(true, \{\}, XY, \{(.*?)\n\}\);", src, re.S).group(1)
+calc = {(a, d): float(v) for a, body in re.findall(r"(\w+): \{(.*?)\}", block, re.S) for d, v in re.findall(r"(\w+): ([\d.]+)", body)}
+if calc != {(c["attack"], c["defend"]): float(c["now"]) for c in ch}: print("  WARNING type_chart_changes.json doesn't match the calc's chart (calc/src/data/types.ts):", calc)
+G = ["Normal", "Fighting", "Flying", "Poison", "Ground", "Rock", "Bug", "Ghost", "Steel", "Fire", "Water", "Grass", "Electric", "Psychic", "Ice", "Dragon", "Dark", "Fairy"]
+start = bytes([4] * 5 + [2, 4, 0, 2] + [4] * 9)
+def chart(p):
+    b = open(GAME + p + "/ExtractedExeFS/.code.bin", "rb").read(); i = b.find(start)
+    return {(G[k // 18], G[k % 18]): b[i + k] / 4 for k in range(324)} if i >= 0 else {}
+extra = []
+try:
+    new, old = chart("!Remix Files"), chart("Vanilla USun")
+    if new and old:
+        for c in ch: c["inGame"] = new[c["attack"], c["defend"]] == c["now"]
+        extra = [{"attack": a, "defend": d, "was": old[a, d], "now": v} for (a, d), v in new.items() if v != old[a, d] and (a, d) not in calc]
+except OSError as e: print("  game type table not read:", e)
+write("type_changes.json", {"changes": ch, "onlyInGame": extra})
+print("extra_data:", len(out), "abilities,", len(items), "other items,", sum("buffed" in i for i in items.values()), "buffed,", len(ch), "type changes")
+if __name__ == "__main__" and "-v" in sys.argv:
+    for a, r in out.items(): print(a, [(e["does"], e["rule"], len(e.get("moves", [])) or "TBD", e.get("moves", [])[:5]) for e in r])
+    print([n for n, i in items.items() if "mon" in i]); print([n for n, i in items.items() if not i["icon"]][:60]); print(ch, extra)

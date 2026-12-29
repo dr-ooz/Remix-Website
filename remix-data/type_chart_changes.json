@@ -1,0 +1,11 @@
+{
+ "_readme": "The sidebar's list of type chart changes. attack / defend / was / now. why = Dooz's reason, shown to everyone once written (empty: only the dev view shows that it is missing). extra_data.py checks this list against the calc's chart and the game's own table.",
+ "changes": [
+  {"attack": "Poison", "defend": "Water", "was": 1, "now": 2, "why": ""},
+  {"attack": "Bug", "defend": "Fighting", "was": 0.5, "now": 1, "why": ""},
+  {"attack": "Bug", "defend": "Ghost", "was": 0.5, "now": 1, "why": ""},
+  {"attack": "Bug", "defend": "Fairy", "was": 0.5, "now": 1, "why": ""},
+  {"attack": "Bug", "defend": "Rock", "was": 1, "now": 0.5, "why": ""},
+  {"attack": "Ice", "defend": "Ice", "was": 0.5, "now": 0, "why": ""}
+ ]
+}

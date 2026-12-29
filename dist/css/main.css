@@ -670,12 +670,12 @@ table.field {
   margin: 2px;
 }
 
-#clearThisSet {
+#clearThisSet:not(.rx-trash) {
   color: #d00000;
   border: 1px solid #c00000;
 }
 
-#clearSets {
+#clearSets:not(.rx-trash) {
   color: #b00000;
   border: 2px solid #a00000;
 }
@@ -779,12 +779,19 @@ img.trainer-pok { image-rendering: pixelated; }
 #p2 .trainer-poks .trainer-pok { width: calc(100% / 3 - 10px); margin: 5px; }
 /* Pokemon 1's team faces right, toward Pokemon 2 */
 #p1 .player-poks img.trainer-pok { transform: scaleX(-1); }
-.imported-sets-row { display: flex !important; align-items: center; gap: 4px; }
+.imported-sets-row { display: flex !important; align-items: center; gap: 2px; }
 .imported-sets-row .pranks-buttons { margin: 0; }
 /* Type pills: pure white text (the dark theme's grey text was winning) */
 select.type-pill, body.dark select.type-pill { color: #fff; text-shadow: 0 0 2px rgba(0,0,0,0.9), 0 1px 1px rgba(0,0,0,0.9); }
 .imported-sets-row, .imported-sets-row * { white-space: nowrap; }
 .imported-sets-row .pranks-buttons { font-size: 0.8em; padding: 1px 6px; line-height: 1.3; }
+.imported-sets-row .rx-trash { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 3px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: #ff8a94; font-weight: bold; cursor: pointer; }
+.imported-sets-row .rx-trash:hover, .imported-sets-row .rx-trash:focus-visible { border-color: #a04450; background: #3a1f27; }
+.imported-sets-row .rx-trash.say { background: #6b1d1d; border-color: #ff6b6b; color: #fff; }
+.imported-sets-row:has(.say) .rx-trash:not(.say) { display: none; }
+.rx-trash .rx-w { width: auto; min-width: 0; display: inline; }
+.rx-trash .rx-w:empty { display: none; }
+.rx-trash svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Same spacing under the moves on both sides */
 #p1 .player-poks { margin-top: 0; }
 /* Active Pokemon sprite: right of the Forme box, same size as the team previews */
@@ -899,8 +906,20 @@ body.dark .visually-hidden:not(:checked) + label[for=mudslide] { color: #d9b48a;
 .poke-info .health-label { margin-top: 8px; }
 
 /* ---- Remix: apply damage / heal ---- */
-.remix-apply { border: 1px solid #b9b0c6; background: #f4f0f8; color: #5b4a73; border-radius: 5px; padding: 0 7px; margin-left: 6px; font-size: 11px; font-weight: bold; line-height: 16px; white-space: nowrap; cursor: pointer; transition: background .15s, transform .15s; vertical-align: middle; }
-.remix-apply:hover, .remix-apply.active { background: #e4d9f2; transform: scale(1.04); }
+.remix-apply { display: inline-flex; align-items: center; height: 21px; box-sizing: border-box; border: 1px solid transparent; background: transparent; color: #5b4a73; border-radius: 10px; padding: 0 4px; margin-left: 4px; font-size: 11px; font-weight: bold; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s; vertical-align: middle; }
+.remix-apply.none { visibility: hidden; }
+.remix-apply svg { flex: none; width: 25px; height: 17px; overflow: hidden; }
+.remix-apply.heals svg { width: 32px; }
+.remix-apply .ra-box { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .75; }
+.remix-apply .ra-hp { fill: #4fc36b; }
+.remix-apply .ra-hit { stroke: #ff5d6c; stroke-width: 4; stroke-dasharray: 1.6 1.2; fill: none; }
+.remix-apply .ra-plus { stroke: #4fc36b; stroke-width: 2; fill: none; display: none; }
+.remix-apply.heals .ra-plus { display: inline; }
+.remix-apply span { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .18s, opacity .18s, margin .18s; }
+.remix-apply:hover span, .remix-apply:focus-visible span, .remix-apply.active span { max-width: 140px; opacity: 1; margin: 0 4px; }
+@media (pointer: coarse) { .remix-apply { min-width: 40px; height: 26px; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .remix-apply, .remix-apply span { transition: none; } }
+.remix-apply:hover, .remix-apply.active { background: #e4d9f2; border-color: #b9b0c6; }
 .remix-heal { border: 1px solid #9cc7a4; background: #eef8f0; color: #2f7a3d; border-radius: 6px; padding: 0 7px; margin-left: 6px; font-size: 11px; line-height: 18px; cursor: pointer; transition: background .15s, transform .15s; }
 .remix-heal:hover { background: #d9f0de; transform: scale(1.06); }
 .remix-dmg-picker { position: absolute; z-index: 1000; min-width: 230px; max-width: 340px; background: #fff; color: #2a2433; border: 1px solid #c9c0d6; border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); opacity: 0; transform: translateY(-6px) scale(.98); transition: opacity .15s ease, transform .15s ease; font-size: 12px; }
@@ -920,8 +939,8 @@ body.dark .visually-hidden:not(:checked) + label[for=mudslide] { color: #d9b48a;
 .remix-hp-float.heal { color: #2f9a45; }
 .remix-hp-float.go { transform: translateY(-22px); opacity: 0; }
 .hpbar { transition: background .4s ease; }
-body.dark .remix-apply { background: #2b2435; border-color: #4a4058; color: #fff; }
-body.dark .remix-apply:hover, body.dark .remix-apply.active { background: #3a3048; }
+body.dark .remix-apply { color: #fff; }
+body.dark .remix-apply:hover, body.dark .remix-apply.active { background: #3a3048; border-color: #4a4058; }
 body.dark .remix-heal { background: #1f3326; border-color: #3d6b4a; color: #9fe0ad; }
 body.dark .remix-heal:hover { background: #29452f; }
 body.dark .remix-dmg-picker { background: #241e2d; color: #fff; border-color: #4a4058; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
@@ -1240,8 +1259,8 @@ body.item-sprites-hidden .poke-info .remix-item-big, body.main-sprites-hidden .p
 .dai-ln-purple { border-color: #a98ae6; } .dai-ln-solid { border-color: currentColor; }
 .dai-ln-dotted { border-top-style: dotted; border-color: currentColor; }
 .dai-left { flex: 0 0 auto; min-width: 0; }
-.remix-apply.heals { border-color: #3f9a5a; }
-body.dark .remix-apply.heals { border-color: #4fb56b; color: #c9f3d4; }
+.remix-apply.heals:hover, .remix-apply.heals.active { border-color: #3f9a5a; }
+body.dark .remix-apply.heals:hover, body.dark .remix-apply.heals.active { border-color: #4fb56b; }
 /* type chart: neutral (1x) cells show the panel's own background instead of a dark tint */
 .tc-val:not([class*="tc-w"]):not([class*="tc-r"]):not(.tc-immune) { background: transparent; }
 
@@ -1371,25 +1390,6 @@ body.rx-nav-pinned .rx-nav-logo img { height: 34px; }
 	@container (max-width: 1650px) { #rx-nav .rx-tab-soon small { display: none; } }
 	@container (max-width: 1080px) { #rx-nav .rx-nav-logo { display: none; } }
 }
-/* not much room (phone, or the sidebar open in a small window): one slim row of tabs that slides sideways, so the bar never covers half the screen */
-body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav { flex-wrap: nowrap; }
-body.dz-open.rx-nav-pinned #rx-nav .rx-nav { padding-left: 30px; } /* the sidebar's close button */
-body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-logo { display: none; }
-body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs > * { flex: 0 0 auto; }
-
-/* a matchup changed by the ability / item: a thin gold outline + a gold star (same as the DoozDex sidebar) */
-.tc-cell.tc-cell-from { box-shadow: 0 0 0 1.5px #e9c46a; border-radius: 3px; }
-.tc-val.tc-from::after { color: #f2cd6b; opacity: 1; }
-
-/* EV / IV / base number boxes: dark up/down arrows (the browser's own control follows color-scheme), with a little
-   room before them so "252" isn't cut off (sizing the arrows themselves made them disappear) */
-.poke-info input[type="number"] { color-scheme: dark; padding-right: 1px; }
-.poke-info input[type="number"]::-webkit-inner-spin-button { margin-left: 2px; cursor: pointer; opacity: 1; } /* always shown, not just on hover */
-
-/* base stats as bars, like RemixHex (js/remix_statbars.js): short names, the Base box is the bar with its number on it */
-.poke-info tr.rx-statrow th label { width: 2.4em; }
-/* "Remaining EVs" spills over the empty Base cell instead of keeping the name column wide */
 /* version A (Dooz 12-27): frames from purple to teal (--c), an icon each, the hover text in a bubble */
 #rx-nav .rx-tab { position: relative; height: 34px; box-sizing: border-box; gap: 6px; border: 1px solid rgba(var(--c), .75); background: rgba(var(--c), .2); color: #fff !important; box-shadow: none; }
 #rx-nav .rx-tab:hover { background: rgba(var(--c), .42); }
@@ -1412,16 +1412,35 @@ body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs > * { flex: 0 0 auto; }
 	@container (max-width: 1120px) { #rx-nav#rx-nav .rx-nav .rx-tab { gap: 3px; padding-left: 4px; padding-right: 4px; } #rx-nav .rx-ti { width: 14px; height: 14px; } #rx-nav .rx-nav-tabs { gap: 3px; } }
 	@container (max-width: 920px) { #rx-nav#rx-nav .rx-nav .rx-nav-tabs { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } #rx-nav .rx-nav-tabs > * { flex: 0 0 auto; } }
 }
+/* not much room (phone, or the sidebar open in a small window): one slim row of tabs that slides sideways, so the bar never covers half the screen */
+body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav { flex-wrap: nowrap; }
+body.dz-open.rx-nav-pinned #rx-nav .rx-nav { padding-left: 30px; } /* the sidebar's close button */
+body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-logo { display: none; }
+body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-tabs > * { flex: 0 0 auto; }
+@media (max-width: 700px) {
+	body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-left { display: block; } body.rx-nav-pinned #rx-nav .rx-nav-left img { height: 24px; }
+	body.rx-nav-pinned:not(.dz-open) #rx-nav .rx-nav { padding: 6px 8px; } body.rx-nav-pinned #rx-nav .rx-tab { padding: 6px 10px; }
+}
+
+/* a matchup changed by the ability / item: a thin gold outline + a gold star (same as the DoozDex sidebar) */
+.tc-cell.tc-cell-from { box-shadow: 0 0 0 1.5px #e9c46a; border-radius: 3px; }
+.tc-val.tc-from::after { color: #f2cd6b; opacity: 1; }
+
+/* EV / IV / base number boxes: dark up/down arrows (the browser's own control follows color-scheme), with a little
+   room before them so "252" isn't cut off (sizing the arrows themselves made them disappear) */
+.poke-info input[type="number"] { color-scheme: dark; padding-right: 1px; }
+.poke-info input[type="number"]::-webkit-inner-spin-button { margin-left: 2px; cursor: pointer; opacity: 1; } /* always shown, not just on hover */
+
+/* base stats as bars, like RemixHex (js/remix_statbars.js): short names, the Base box is the bar with its number on it */
+.poke-info tr.rx-statrow th label { width: 2.4em; }
+/* "Remaining EVs" spills over the empty Base cell instead of keeping the name column wide */
 .poke-info tr.totalevs th { width: 2.4em; max-width: 2.4em; overflow: visible; white-space: nowrap; text-align: left; }
 .poke-info tr.totalevs th label { width: auto; position: relative; z-index: 1; }
 .poke-info input.rx-barinput { width: 160px; box-sizing: border-box; padding: 0 0 0 5px; border-radius: 5px; background-color: #2b2533; background-repeat: no-repeat;
 	color: #fff; font-weight: bold; text-align: left; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 /* no IV column: every IV is 31 in Remix. The boxes stay in the page, hidden, so trainers with lower IVs still calculate right */
 .poke-info .rx-ivcol { display: none !important; }
-@media (max-width: 700px) {
-	body.rx-nav-pinned #rx-nav.rx-nav-small .rx-nav-left { display: block; } body.rx-nav-pinned #rx-nav .rx-nav-left img { height: 24px; }
-	body.rx-nav-pinned:not(.dz-open) #rx-nav .rx-nav { padding: 6px 8px; } body.rx-nav-pinned #rx-nav .rx-tab { padding: 6px 10px; }
-}
 .poke-info td.rx-totcell { position: relative; }
 .poke-info td.rx-totcell .totalMod { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: auto; white-space: nowrap; }
 

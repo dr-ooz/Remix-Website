@@ -6,6 +6,7 @@
 var RemixView = (function () {
 	var KEY = "remixPublicPreview";
 	var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), preview = false;
+	try { if (local && /^#(edit|build)\b/.test(location.hash)) localStorage.removeItem(KEY); } catch (e) {} // the editor shortcuts: always the dev view
 	try { preview = localStorage.getItem(KEY) === "1"; } catch (e) {}
 	var pub = !local || preview;
 	var data = typeof REMIX_REVEALS === "object" && REMIX_REVEALS || {};

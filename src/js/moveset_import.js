@@ -218,7 +218,7 @@ function getStats(currentPoke, rows, offset) {
 
 function getItem(currentRow, j) {
 	for (; j < currentRow.length; j++) {
-		var item = currentRow[j].trim();
+		var item = remixItemName(currentRow[j].trim());
 		// Current gen's list first: Remix items (e.g. Petrified Wood) are only in the Gen 7 list.
 		var genItems = calc.ITEMS[typeof gen !== "undefined" ? gen : 9] || calc.ITEMS[9];
 		if (genItems.indexOf(item) != -1 || calc.ITEMS[9].indexOf(item) != -1) {

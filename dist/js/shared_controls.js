@@ -614,7 +614,7 @@ $(".set-selector").change(function () {
 				setSelectValueIfValid(itemObj, randset.items && randset.items[0], "");
 			} else {
 				setSelectValueIfValid(abilityObj, set.ability === "Steel Wool" ? "Abrasive Coat" : set.ability, abilityFallback); // (sets saved before 12-26)
-				setSelectValueIfValid(itemObj, set.item, "");
+				setSelectValueIfValid(itemObj, remixItemName(set.item), "");
 			}
 			var setMoves = set.moves;
 			if (randset) {
@@ -1634,3 +1634,8 @@ function remixAutoSide(pokeInfo, ability, i) {
 $(".forme").change(function () {
 	$(this).closest(".poke-info").find(".ability").trigger("change");
 });
+
+// Remix: item names until 12-29; saved sets and RemixHex can still have them
+function remixItemName(name) {
+	return {"Mega Stone I": "Mega Shard", "Mega Stone II": "Mega Prism", "Cherish Ball": "Shiny Ball"}[name] || name;
+}

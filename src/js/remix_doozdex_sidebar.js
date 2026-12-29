@@ -28,6 +28,8 @@
 		"border-radius:0 4px 4px 0;background:#fff;color:#17141c;font:bold 14px/24px sans-serif;cursor:pointer;padding:0}" +
 		"body.dark #dz-close{background:#221d2a;color:#fff;border-color:#3a3344}" +
 		"body.dz-resizing iframe{pointer-events:none}body.dz-resizing{cursor:ew-resize;user-select:none}" +
+		// a narrow screen (a phone on the full website): over the page instead of beside it, with room for its close button
+		"@media (max-width:767px){body.dz-open{margin-left:0}#dz-panel{width:min(var(--dz-w," + DEFAULT_W + "px),calc(100vw - 34px))}}" +
 		// closed: a small tab on the left edge opens it again (the settings-row toggle is gone)
 		"#dz-reopen{position:fixed;top:8px;left:0;z-index:2000;border:2px solid #ff6fb1;border-left:0;border-radius:0 10px 10px 0;" +
 		"background:#ef1c7b;color:#fff;font:bold 15px/1.15 sans-serif;padding:9px 12px 9px 10px;cursor:pointer;display:none;text-align:left;" +
@@ -171,6 +173,12 @@
 			var open = load(KEY_OPEN);
 			window.remixToggleDoozdex(true);
 			if (open !== null) save(KEY_OPEN, open); // the desktop's open/closed choice stays as it was
+			return;
+		}
+		if (window.innerWidth < 768) { // it would cover the page: starts closed there, and the usual choice stays as it was
+			var was = load(KEY_OPEN);
+			window.remixToggleDoozdex(false);
+			if (was === null) { try { localStorage.removeItem(KEY_OPEN); } catch (e) {} } else save(KEY_OPEN, was);
 			return;
 		}
 		window.remixToggleDoozdex(load(KEY_OPEN) !== "0"); // open by default; closing it is remembered

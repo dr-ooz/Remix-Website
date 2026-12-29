@@ -18,6 +18,75 @@ SAVABLE = {"moveguide/move_guide.json": ("", ""), "pokedex/pokemon_changes.json"
 # the Pokémon Changes page's "Send to game" / "Get from game": one job at a time, the page asks how far it is
 JOB = {"done": True, "ok": True, "step": "", "message": ""}
 LOCK = threading.Lock()
+# the notes under the boss fights: outside the repo, so they can't go online by accident
+NOTES = os.path.join(ROOT, "..", "Boss notes", "boss_notes.json")
+
+
+# Dooz's yes / no list for the move flags (http://localhost:8765/move-flags), also outside the repo
+FLAGS = os.path.join(ROOT, "..", "..", "Notes 12-26", "Move flags")
+
+
+def move_flags(body=None):
+    """body None: the suggestions and Dooz's answers. Else {answers, lists}: saves them, and writes the lists as text."""
+    import time, shutil
+    with LOCK:
+        mine = os.path.join(FLAGS, "answers.json")
+        with open(os.path.join(FLAGS, "suggestions.json"), encoding="utf8") as f:
+            data = json.load(f)
+        if body is None:
+            answers = {}
+            if os.path.exists(mine):
+                with open(mine, encoding="utf8") as f:
+                    answers = json.load(f)
+            return {"data": data, "answers": answers}
+        answers, lists = body["answers"], body["lists"]
+        if not isinstance(answers, dict) or not isinstance(lists, dict):
+            raise ValueError("not a flag list")
+        if os.path.exists(mine):  # how the file was at the start of each day
+            old = os.path.join(FLAGS, "Older copies", "answers %s.json" % time.strftime("%Y-%m-%d"))
+            if not os.path.exists(old):
+                os.makedirs(os.path.dirname(old), exist_ok=True)
+                shutil.copyfile(mine, old)
+        with open(mine + ".tmp", "w", encoding="utf8") as f:
+            json.dump(answers, f, ensure_ascii=False, indent=1)
+        os.replace(mine + ".tmp", mine)
+        text = ["MOVE FLAGS, as they stand on the page right now", ""]
+        for x in data["flags"]:
+            now = lists.get(x["id"], {})
+            text += ["== %s (flag %d in pk3DS): %d moves" % (x["name"].upper(), x["bit"], len(now.get("yes", []))), ", ".join(sorted(now.get("yes", [])))]
+            text += ["Not decided yet: " + ", ".join(sorted(now["open"]))] if now.get("open") else []
+            note = str(answers.get(x["id"], {}).get("note", "")).strip()
+            text += (["Your notes: " + note] if note else []) + [""]
+        with open(os.path.join(FLAGS, "Move flags, final lists.txt"), "w", encoding="utf-8-sig") as f:
+            f.write("\n".join(text))
+        return {"ok": True}
+
+
+def boss_notes(body=None):
+    """body None: all notes. Else {ids, note}: writes one fight's note, the others stay as they are in the file."""
+    import time, shutil
+    with LOCK:
+        notes = {}
+        if os.path.exists(NOTES):
+            with open(NOTES, encoding="utf8") as f:
+                notes = json.load(f)
+        if body is None:
+            return notes
+        ids, note = [str(int(i)) for i in body["ids"]], body["note"]
+        if not ids or not isinstance(note, dict):
+            raise ValueError("not a note")
+        os.makedirs(os.path.dirname(NOTES), exist_ok=True)
+        if os.path.exists(NOTES):  # how the file was at the start of each day
+            old = os.path.join(os.path.dirname(NOTES), "Older copies", "boss_notes %s.json" % time.strftime("%Y-%m-%d"))
+            if not os.path.exists(old):
+                os.makedirs(os.path.dirname(old), exist_ok=True)
+                shutil.copyfile(NOTES, old)
+        for i in ids:
+            notes[i] = note
+        with open(NOTES + ".tmp", "w", encoding="utf8") as f:
+            json.dump(notes, f, ensure_ascii=False, indent=1)
+        os.replace(NOTES + ".tmp", NOTES)
+        return {"ok": True}
 
 
 def start_job(work):
@@ -83,9 +152,38 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
+    def reply(self, data):
+        out = json.dumps(data).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
+    def do_GET(self):
+        if self.path.split("?")[0] == "/__boss_notes" and self.client_address[0] in ("127.0.0.1", "::1"):
+            try:
+                return self.reply(boss_notes())
+            except Exception as e:  # noqa
+                return self.send_error(500, str(e))
+        if self.path.split("?")[0] in ("/move-flags", "/__move_flags") and self.client_address[0] in ("127.0.0.1", "::1"):
+            try:
+                if self.path.startswith("/__"):
+                    return self.reply(move_flags())
+                with open(os.path.join(FLAGS, "page.html"), "rb") as f:
+                    out = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                return self.wfile.write(out)
+            except Exception as e:  # noqa
+                return self.send_error(500, str(e))
+        return super().do_GET()
+
     def do_POST(self):
         route = self.path.split("?")[0]
-        if route not in ("/__save", "/__backup", "/__game") or self.client_address[0] not in ("127.0.0.1", "::1"):
+        if route not in ("/__save", "/__backup", "/__game", "/__boss_notes", "/__trainer", "/__move_flags") or self.client_address[0] not in ("127.0.0.1", "::1"):
             return self.send_error(404)
         # only this site's own pages: another website open in the browser can't write files through this server
         port = self.server.server_address[1]
@@ -93,6 +191,15 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(403, "not from this site")
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf8"))
+            if route == "/__boss_notes":
+                return self.reply(boss_notes(body))
+            if route == "/__move_flags":
+                return self.reply(move_flags(body))
+            if route == "/__trainer":  # the boss team builder: writes the game's Trainer files, see tools/trainer_team.py
+                import importlib
+                if os.path.join(ROOT, "tools") not in sys.path:
+                    sys.path.insert(0, os.path.join(ROOT, "tools"))
+                return self.reply(importlib.import_module("trainer_team").request(body))
             if route == "/__game":
                 out = json.dumps(game_request(body)).encode()
                 self.send_response(200)
@@ -141,5 +248,9 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8769
+    lib = os.path.normpath(os.path.join(ROOT, "..", "pylib"))   # Pillow for Dooz's own shortcuts, which can't see the one Claude uses
+    os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, [os.environ.get("PYTHONPATH"), lib]))
+    sys.path.append(lib)
     print("Remix DoozDex dev server: http://localhost:%d  (serving %s)" % (port, DIST))
+    ThreadingHTTPServer.request_queue_size = 256  # a page asks for ~100 files at once; the default of 5 refused some of them (12-28)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

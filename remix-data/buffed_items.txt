@@ -1,0 +1,35 @@
+# The "Buffed Items" button in the DoozDex sidebar. One item per line, by its in-game name.
+# Every signature and semi-signature item counts by itself, so only the OTHER items go here.
+# After an edit: python doozdex-sidebar/extra_data.py
+Wide Lens
+Quick Claw
+Big Root
+Leftovers
+Lagging Tail
+Loaded Dice
+Covert Cloak
+Clear Amulet
+Eject Pack
+Rusty Anchor
+Griseous Orb
+Normal Gem
+HP Up
+Protein
+Iron
+Calcium
+Zinc
+Carbos
+Supplement Jar
+HP Berry
+Attack Berry
+Defense Berry
+Sp. Atk Berry
+Sp. Def Berry
+Speed Berry
+Health Wing
+Muscle Wing
+Resist Wing
+Genius Wing
+Clever Wing
+Swift Wing
+Restore Wing

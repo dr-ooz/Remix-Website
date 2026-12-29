@@ -163,7 +163,7 @@ const DPP = ADV.concat([
   'Big Root',
   'Black Sludge',
   'Charti Berry',
-  'Cherish Ball',
+  'Shiny Ball',
   'Chilan Berry',
   'Choice Scarf',
   'Choice Specs',
@@ -431,8 +431,8 @@ const SM = XY.filter(i => i !== 'Old Amber').concat([
   'Ultranecrozium Z',
   'Water Memory',
   'Waterium Z',
-  'Mega Stone I',
-  'Mega Stone II',
+  'Mega Shard',
+  'Mega Prism',
   'Dark Stone'
 ]);
 

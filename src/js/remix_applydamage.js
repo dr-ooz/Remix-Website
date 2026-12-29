@@ -25,7 +25,7 @@ function remixDrainHeal(result, dealt) {
 	} catch (e) { return 0; }
 }
 
-// The move's button says "Apply damage + heal" when the hit would heal its user.
+// The button is a small HP bar; its words show on hover or focus. Hidden while the move does no damage, a green plus when the hit heals its user.
 function remixUpdateApplyLabels() {
 	if (typeof damageResults === "undefined" || !damageResults) return;
 	["L", "R"].forEach(function (s, side) {
@@ -34,8 +34,10 @@ function remixUpdateApplyLabels() {
 			var res = damageResults[side] && damageResults[side][i];
 			var rolls = res ? remixDamageRolls(res) : [];
 			var heals = rolls.length && remixDrainHeal(res, rolls[rolls.length - 1]) > 0;
-			btn.text(heals ? "Apply damage + heal" : "Apply damage").toggleClass("heals", !!heals)
+			var none = !rolls.length || rolls[rolls.length - 1] <= 0, word = heals ? "Apply damage + heal" : "Apply damage";
+			btn.toggleClass("heals", !!heals).toggleClass("none", none).prop("disabled", none).attr("aria-label", word)
 				.attr("title", heals ? "Apply this damage to the target and heal the user by what the move drains" : "Apply this damage to the target");
+			btn.children("span").text(word);
 		}
 	});
 }
@@ -137,7 +139,8 @@ $(function () {
 		for (var i = 1; i <= 4; i++) {
 			(function (moveIndex) {
 				var span = $("#resultDamage" + s + (moveIndex + 1));
-				$("<button type='button' class='remix-apply' title='Apply this damage to the target'>Apply damage</button>")
+				$("<button type='button' class='remix-apply none' disabled title='Apply this damage to the target' aria-label='Apply damage'>" +
+					"<svg viewBox='0 0 26 14' width='32' height='17' preserveAspectRatio='xMinYMid slice' aria-hidden='true'><rect class='ra-box' x='1' y='3.5' width='18' height='7' rx='3.5'/><rect class='ra-hp' x='2.5' y='5' width='8' height='4' rx='2'/><path class='ra-hit' d='M12.5 7h5'/><path class='ra-plus' d='M23 4.5v5M20.5 7h5'/></svg><span>Apply damage</span></button>")
 					.insertAfter(span)
 					.on("click", function (e) {
 						e.preventDefault(); e.stopPropagation();

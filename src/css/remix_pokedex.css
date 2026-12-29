@@ -61,7 +61,10 @@ table.mg.pd td.pd-hs { padding: 0; white-space: nowrap; font-size: 10.5pt; font-
 .pd-st > span { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 0; white-space: nowrap; font: 15.5pt/1 Verdana, Tahoma, sans-serif; border-bottom: 1px dashed #fff; }
 .pd-st > span:last-child { border-bottom: 0; }
 .pd-sb > span { justify-content: flex-start; border: 0; padding: 0 8px 0 9px; }
-.pd-sb i { box-sizing: border-box; height: 66%; border-radius: 3px; padding: 0 0 0 9px; color: #000; font: bold 18pt/1 Verdana, Tahoma, sans-serif; display: flex; align-items: center; }
+.pd-sb i { box-sizing: border-box; height: 66%; border-radius: 3px; padding: 0 0 0 9px; color: #000;
+	/* 18pt while there is room; in low rows just small enough that 2px of the bar stay free above and below the digits (they are .727em high) */
+	font: bold min(18pt, calc(((var(--h) - 2px) / 6 * .66 - 4px) / .727))/1 Verdana, Tahoma, sans-serif; display: flex; align-items: center; }
+.pd-sb b { display: block; text-box: trim-both cap alphabetic; } /* centered by the digits themselves */
 .pd-diff { font-style: normal; font-size: 12.5pt; color: #fff; }
 .pd-diff u { text-decoration: none; }
 .pd-tot, .pd-bst { white-space: nowrap; }
@@ -115,8 +118,13 @@ table.mg.pd td.pd-hs { padding: 0; white-space: nowrap; font-size: 10.5pt; font-
 .pd-flash { animation: pd-flash 2.6s ease-out; }
 
 /* editing */
-.pd-addbox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; margin-bottom: 90px; border: 2px dashed #4a4256; border-radius: 14px; }
+.pd-addbox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; margin: 12px 0 0; border: 2px dashed #4a4256; border-radius: 14px; }
 .pd-addbox input { flex: 1; max-width: 520px; font: 14px Comfortaa, Arial, sans-serif; background: #17141c; color: #fff; border: 1px solid #4a4256; border-radius: 6px; padding: 6px 9px; }
+.pd-addbox select { max-width: 260px; font: 14px Comfortaa, Arial, sans-serif; background: #17141c; color: #fff; border: 1px solid #4a4256; border-radius: 6px; padding: 6px; }
+.pd-addbox label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .pd-addbox .pd-each { flex: none; }
+.pd-inbox { margin: 0; border-radius: 0; background: #221d2a; }
+.mg-editing #pd-list { padding-bottom: 90px; }
+.mg-editing .pd-head { flex-wrap: wrap; } .mg-editing .pd-tools { position: static; } .mg-editing .pd-head .pd-title-in { width: min(38%, 520px); font-size: 22px; }
 .pd-adderr { color: #ff8f8f; }
 .pd-page .mg-btn.sure { background: #6b1f1f; border-color: #ff6b6b; }
 #rse-bar .pd-blkmon { flex: 1; }
@@ -141,9 +149,14 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 .pd-stub .pd-minis { flex-wrap: wrap; justify-content: center; }
 .pd-stub .pd-title { text-align: center; font-size: clamp(17px, 2.2vw, 28px); }
 /* a family that opens into smaller windows, one per evolution */
-.pd-kids { padding: 14px 14px 2px; }
-.pd-kids .pd-head { min-height: 50px; }
-.pd-kids .pd-title { font-size: clamp(16px, 1.9vw, 25px); }
+/* its drop-downs are plain header rows like in a sheet: edge to edge, no pills, no gaps (Dooz 12-28) */
+.pd-kids > .pd-fam { margin: 0; }
+.pd-kids > .pd-fam > .pd-head { min-height: 42px; padding-top: 2px; padding-bottom: 2px; border-width: 2px 0 0; border-radius: 0; }
+.pd-kids > .pd-fam:first-child > .pd-head { border-top-width: 0; }
+.pd-kids > .pd-fam > .pd-body { border: 0; border-radius: 0; }
+.pd-kids > .pd-fam:not(.pd-open) > .pd-head { border-bottom: 0 !important; }
+.pd-kids > .pd-fam:not(.pd-open) > .pd-head .pd-arrow { transform: translateY(-50%); }
+.pd-kids .pd-title { font-size: clamp(16px, 1.7vw, 24px); }
 .pd-any { font-style: italic; text-decoration: underline; text-underline-offset: 2px; }
 /* a black minisprite with a question mark: who else belongs here, not told yet */
 .pd-mystery { position: relative; display: inline-block; }
@@ -152,3 +165,8 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 .pd-open .pd-mystery { display: none; }
 /* closed pills far off the screen are not drawn and their pictures not loaded until you get near (12-27) */
 .pd-fam:not(.pd-open) { content-visibility: auto; contain-intrinsic-size: auto 76px; }
+/* phones: the sheet keeps a readable size and slides sideways inside its window (it was cut off on the right) */
+@media (max-width: 767px) {
+	.pd-body:not(.pd-kids) { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+	.pd-head { padding-left: 40px; padding-right: 14px; } .pd-arrow { left: 14px; } .pd-title { font-size: 20px; }
+}

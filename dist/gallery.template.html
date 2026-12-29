@@ -8,47 +8,47 @@
     <link rel="icon" type="image/png" sizes="256x256" href="./img/favicon.png">
     <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
     <meta charset="UTF-8" />
+    <meta name="robots" content="noai, noimageai" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Remix DoozDex: Art Gallery</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" />
-    <link type="text/css" rel="stylesheet" href="./css/main.css?b341ca2e" />
-    <link type="text/css" rel="stylesheet" href="./css/remix_gallery.css?dd0a36f7" />
+    <link type="text/css" rel="stylesheet" href="./css/main.css?" />
+    <link type="text/css" rel="stylesheet" href="./css/remix_gallery.css?" />
 </head>
 
-<body>
-<script>
-(function () {
-    var light = false;
-    try { light = localStorage.getItem('remixTheme') === 'light'; } catch (e) {}
-    if (!light) document.body.classList.add('dark');
-})();
-</script>
-<script src="./js/remix_reveals.js?5fad6310"></script>
-<script src="./js/remix_item_reveal.js?ab73c691"></script>
-<script src="./js/remix_view.js?3cc3dbf3"></script>
+<body class="dark">
+<script src="./js/remix_reveals.js?"></script>
+<script src="./js/remix_item_reveal.js?"></script>
+<script src="./js/remix_view.js?"></script>
 <nav id="rx-nav"></nav>
-<script src="./js/remix_nav.js?8cc753ae"></script>
+<script src="./js/remix_nav.js?"></script>
 
 <main id="ga">
+    <div class="ga-stick">
+    <span id="ga-modes" role="group" aria-label="View"></span>
     <div class="ga-bar">
-        <span id="ga-modes" role="group" aria-label="View"></span>
         <input id="ga-q" type="search" placeholder="Find a Pokémon" aria-label="Find a Pokémon">
+        <span class="ga-barright">
         <button id="ga-shiny" type="button" aria-pressed="false">Make all shiny</button>
         <span class="ga-zoom"><button id="ga-out" type="button" aria-label="Zoom out">−</button><input id="ga-zoom" type="range" min="0" max="100" step="any" aria-label="Zoom"><button id="ga-in" type="button" aria-label="Zoom in">+</button></span>
-        <button id="ga-all" type="button">See everything</button>
         <button id="ga-every" type="button" hidden>Open all</button>
+        </span>
         <span id="ga-msg" role="status"></span>
     </div>
-    <div id="ga-sub"><span id="ga-show" role="group" aria-label="What every bar shows" hidden></span><p id="ga-about"></p></div>
+    <span id="ga-show" role="group" aria-label="What every bar shows" hidden></span>
+    <nav id="ga-dir" aria-label="Parts of this page" hidden></nav>
+    </div>
+    <p id="ga-about"></p>
     <div id="ga-map"></div>
     <div id="ga-list" hidden></div>
     <div id="ga-old" hidden></div>
 </main>
+<footer class="ga-note">All art made by me. Please don't use it to train or make AI images. ~ Dooz</footer>
 <dialog id="ga-view" aria-labelledby="ga-title"></dialog>
 <dialog id="ga-big" aria-labelledby="ga-bigname"><div class="ga-top"><h2 id="ga-bigname"></h2></div><div class="ga-bigstage"></div><p>Scroll or pinch to zoom, drag to move around.</p></dialog>
 
-<script src="./js/remix_ditto.js?a5920457"></script>
-<script src="./js/remix_gallery.js?9384ec06"></script>
+<script src="./js/remix_ditto.js?"></script>
+<script src="./js/remix_gallery.js?"></script>
 </body>
 </html>

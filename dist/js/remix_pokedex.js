@@ -304,7 +304,7 @@
 		return "<div class='pd-st'>" + p.baseStats.map(function (x, i) { return "<span style='color:" + remixMixHex(remixStatColor(x), "#ffffff", 0.35) + "'>" + STATS[i] + (v ? diff(x - v[i]) : "") + "</span>"; }).join("") + "</div>";
 	}
 	function statBars(p) {
-		return "<div class='pd-st pd-sb'>" + p.baseStats.map(function (x) { return "<span><i style='width:" + Math.min(100, Math.max(16, Math.round(x / 1.6))) + "%;background:" + remixStatColor(x) + (x < 30 ? ";color:#fff" : "") + "'>" + x + "</i></span>"; }).join("") + "</div>";
+		return "<div class='pd-st pd-sb'>" + p.baseStats.map(function (x) { return "<span><i style='width:" + Math.min(100, Math.max(16, Math.round(x / 1.6))) + "%;background:" + remixStatColor(x) + (x < 30 ? ";color:#fff" : "") + "'><b>" + x + "</b></i></span>"; }).join("") + "</div>";
 	}
 	function total(p, n) { var v = van(p, n); return "<span class='pd-tot'>Total" + (v ? diff(sum(p.baseStats) - sum(v)) : "") + "</span>"; }
 	function sigItems(names) {
@@ -414,14 +414,14 @@
 	// Every window is a fine grid of 20px squares, so any block can be cut, merged and stretched freely. A new window starts
 	// with the DoozDex sheet's layout merged onto it: name / types / art on the left, then stats, abilities, and moves left to right.
 	var SQ = 20, WIDE = 90;
-	function template(names) {
+	function template(names, blank) { // blank: the three move lists start empty, to be typed in
 		var f = {id: names.map(id).join("-"), title: names.join(" - "), mons: names, cols: [], rows: []}, y = 0;
 		for (var i = 0; i < WIDE; i++) f.cols.push(SQ);
 		var put = function (at, x, cs, rs, cls, auto, html) { f.rows[at].c.push([cls, cs, rs, html || "", auto ? {auto: auto} : {}, x]); };
 		var who = names.join("|"), seen = {}, itemOf = {}, tall = 0;
 		names.slice().reverse().forEach(function (n) { itemOf[n] = sigItems([n]).filter(function (it) { return !seen[it] && (seen[it] = 1); }).length; });
 		// a pre-evolution is as short as its stats; the last one has room for tips, and more for a signature item
-		var high = names.map(function (n, i) { var h = names.length < 2 ? 26 : itemOf[n] ? 24 : i < names.length - 1 ? 16 : 20; tall += h; return h; });
+		var high = names.map(function (n, i) { var h = names.length < 2 ? Math.max(26, 3 + Math.ceil(famMoves([n], "level").list.length * .85)) : itemOf[n] ? 24 : i < names.length - 1 ? 16 : 20; tall += h; return h; });
 		for (var r = 0; r < tall; r++) f.rows.push({k: "row", h: SQ, c: []});
 		names.forEach(function (n, at) {
 			var two = mon(n).types.length > 1, ab = mon(n).abilities, abs = [0, 1, 2].filter(function (i) { return ab[i] && ab.indexOf(ab[i]) === i; }), H = high[at], left = H - 16;
@@ -438,7 +438,7 @@
 			y += H;
 		});
 		[["Level-Up Moves", "level", 48, 12], ["TM Moves", "tm", 60, 20], ["Tutor Moves", "tutor", 80, 10]].forEach(function (m) {
-			put(0, m[2], m[3], 2, "pd-h", "", m[0]); put(2, m[2], m[3], y - 2, "pd-b pd-m", m[1] + ":" + who);
+			put(0, m[2], m[3], 2, "pd-h", "", m[0]); put(2, m[2], m[3], y - 2, "pd-b pd-m", blank ? "" : m[1] + ":" + who);
 		});
 		f.rows.forEach(function (r) { r.c.sort(function (a, b) { return a[5] - b[5]; }); r.c.forEach(function (c) { c.length = 5; }); });
 		RemixSheetEditor.tidy(f);
@@ -447,7 +447,7 @@
 
 	// ---- banners of the families without a window yet ----
 	// Every family of the sidebar's order (remix_dex_families.js) that isn't written yet gets a banner that opens to "Not revealed yet!", in the
-	// dev view too. They are only drawn, never saved. While editing only the real windows show, in their own order.
+	// dev view too. They are only drawn, never saved. While editing, opening one starts its window from the template (startFresh).
 	// Families that open into smaller windows, one per evolution (Dooz 12-26). Named after their first Pokémon; every list inside is one window.
 	// the beasts share the Eevee family in the sidebar, here they get their own pill (12-27)
 	var FAMS = [].concat.apply([], (window.REMIX_DEX_FAMILIES || []).map(function (x) {
@@ -487,20 +487,34 @@
 			var minis = left.filter(function (n) { return bases.indexOf(n) >= 0 || /-Mega/.test(n); });
 			return {id: "todo-" + id(left[0]), stub: 1, at: i, mons: left, minis: minis, title: title || ONLY[one] || namesOf(bases)};
 	}
-	var stubs = [], groups = [], isBase = function (n) { return raw(n) && !/-Mega/.test(n); };
+	var stubs = [], groups = [], seen = {}, isBase = function (n) { return raw(n) && !/-Mega/.test(n); };
+	// ---- drop-downs inside a family ----
+	// Windows with the same "in" (a short key) stand under one banner, each as a drop-down. The families in SPLIT do it by themselves; "in": "" keeps a
+	// window out. doc.groups = {key: your own name for the banner}
+	function famAt(f) { var i = id(f.mons[f.mons.length - 1]); for (var k = 0; k < FAMS.length; k++) if (FAMS[k][1].some(function (n) { return id(n) === i; })) return k; return -1; }
+	function keyOf(f) {
+		if (f.in != null) return f.in;
+		var F = FAMS[f.stub ? f.at : famAt(f)]; if (!F || !SPLIT[F[1][0]]) return "";
+		return !f.stub && F[1].filter(raw).every(function (n) { return f.mons.indexOf(n) >= 0; }) ? "" : id(F[1][0]);
+	}
 	function shown() {
-		stubs = editing ? [] : todo(); groups = []; if (editing) return doc.families;
-		var pos = {}; FAMS.forEach(function (x, i) { x[1].forEach(function (n) { pos[id(n)] = i; }); });
-		var f, at = function (f) { return f.stub ? f.at : pos[id(f.mons[f.mons.length - 1])] == null ? 1e4 : pos[id(f.mons[f.mons.length - 1])]; };
-		var out = [];
-		doc.families.concat(stubs).map(function (f, i) { return [at(f), i, f]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (x) {
-			var F = FAMS[x[0]], cut = F && SPLIT[F[1][0]], g; f = x[2]; if (!cut) { out.push(f); return; }
-			g = groups[groups.length - 1];
-			if (!g || g.at !== x[0]) { g = {id: "grp-" + id(F[1][0]), stub: 1, at: x[0], mons: F[1].filter(raw), kids: [], title: F[0] || namesOf(F[1].filter(isBase))}; g.minis = g.mons; groups.push(g); out.push(g); }
+		stubs = todo(); groups = [];
+		var by = {}, out = [], all = doc.families.concat(stubs), at = new Map();
+		all.forEach(function (f, i) { var a = f.stub ? f.at : famAt(f); at.set(f, [a < 0 ? 1e4 : a, i]); });
+		var list = all.slice().sort(function (a, b) { var x = at.get(a), y = at.get(b); return x[0] - y[0] || x[1] - y[1]; });
+		list.forEach(function (f) {
+			var k = keyOf(f), g = k && by[k]; if (!k) { out.push(f); return; }
+			if (!g) { g = by[k] = {id: "grp-" + k, key: k, stub: 1, at: at.get(f)[0], mons: [], kids: []}; groups.push(g); out.push(g); }
 			g.kids.push(f);
 		});
-		// inside a family: the order of its list above
-		groups.forEach(function (g) { var o = FAMS[g.at][1]; g.kids.sort(function (a, b) { return o.indexOf(a.mons[0]) - o.indexOf(b.mons[0]); }); });
+		groups.forEach(function (g) {
+			// your own order; as long as some aren't written yet, the order of the family
+			var F = FAMS[g.at], o = F ? F[1] : [], half = g.kids.some(function (k) { return k.stub; });
+			g.half = half; g.kids.sort(function (a, b) { return half ? o.indexOf(a.mons[0]) - o.indexOf(b.mons[0]) : at.get(a)[1] - at.get(b)[1]; });
+			g.kids.forEach(function (k) { k.mons.forEach(function (n) { if (g.mons.indexOf(n) < 0) g.mons.push(n); }); });
+			var told = PUB ? g.mons.filter(function (n) { return !RemixView.secret(n); }) : g.mons, own = (doc.groups || {})[g.key];
+			g.minis = told; g.title = own && told.length === g.mons.length ? own : F && F[0] && told.length === F[1].filter(raw).length ? F[0] : namesOf(told.filter(isBase));
+		});
 		return out;
 	}
 
@@ -510,12 +524,13 @@
 	function lockState(f) { return !PUB ? (f.stub ? "masked" : "") : f.stub && !f.mons.every(function (n) { return RemixView.secret(n); }) ? "masked" : f.mons.every(function (n) { return RemixView.secret(n); }) ? "secret" : f.mons.some(function (n) { return RemixView.masked(n); }) ? "masked" : ""; }
 	function rim(t) { t = t.length > 1 ? t : [t[0], t[0]]; return "linear-gradient(90deg," + t.map(function (x) { return T[x]; }).join(",") + ")"; } // the border: the real colors of the types
 	function headHtml(f) {
-		var lk = lockState(f), t = lk === "secret" ? ["Normal"] : famTypes(f), g = t.length > 1 ? t : [t[0], t[0]], mine = editing && cur === f.id;
+		var lk = lockState(f), t = lk === "secret" ? ["Normal"] : famTypes(f), g = t.length > 1 ? t : [t[0], t[0]], mine = editing && cur === f.id, inner = !f.kids && !!parentOf(f);
 		var btn = function (act, label, tip) { return "<button type='button' class='mg-btn' data-act='" + act + "' title='" + tip + "'>" + label + "</button>"; };
-		var name = mine ? "<input class='pd-title-in' value=\"" + esc(f.title) + "\" title='The name of this window'>" : "<span class='pd-title'>" + (lk === "secret" ? "???" : esc(f.title)) + "</span>";
+		var name = mine || (editing && f.kids) ? "<input class='pd-title-in' value=\"" + esc(f.title) + "\" title='The name of this window'>" : "<span class='pd-title'>" + (lk === "secret" ? "???" : esc(f.title)) + "</span>";
 		return "<div class='pd-head" + (f.stub ? " pd-stub" : "") + "' data-fam='" + f.id + "' style='background:linear-gradient(90deg," + g.map(function (x) { return shade(T[x]); }).join(",") + ") padding-box," + rim(g) + " border-box;border-color:transparent'>" +
 			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : (f.minis || f.mons).map(function (n) { return sprite(n, 1.7); }).join("") + mystery(f)) + "</span>" + name +
-			"<span class='pd-tools'>" + (mine ? btn("up", "▲", "Move this window up") + btn("down", "▼", "Move this window down") + btn("remove", "🗑 Remove", "Remove this window") : editing ? btn("pick", "✏️ Edit this one", "Edit this window") : "") + "</span></div>";
+			"<span class='pd-tools'>" + (mine ? (inner && !parentOf(f).half ? btn("up", "▲", "Move this window up in its family") + btn("down", "▼", "Move this window down in its family") : "") + (f.mons.length > 1 ? btn("split", "☰ Split", "One drop-down for each Pokémon in this window") : "") + btn("inside", "＋ Drop-down", "Add a window for another Pokémon under this one, in the same family") +
+				(inner ? btn("out", "⇱ Take out", "Make this its own window, outside the family") : "") + (fresh === f ? "<i class='pd-fresh'>Blank template. It is kept as soon as you change something.</i>" : btn("remove", "🗑", "Remove this window: the family goes back to blank")) : editing && f.kids ? btn("inside", "＋ Drop-down", "Add a window for another Pokémon in this family") : editing ? btn("pick", f.stub ? "＋ Start" : "✏️ Edit this one", f.stub ? "Start this family from the blank template" : "Edit this window") : "") + "</span></div>";
 	}
 	function cellStyle(c, f, i, x) {
 		var h = 0, w = 0, k; for (k = 0; k < c[2]; k++) h += (f.rows[i + k] || {h: 0}).h; for (k = 0; k < c[1]; k++) w += f.cols[x + k] || 0;
@@ -535,18 +550,20 @@
 			}).join("") + "</tbody></table>";
 	}
 	function box(f) { return document.getElementById("fam-" + f.id); }
+	var batch = null; // while the whole page is drawn: measuring waits until everything stands
 	function drawFam(f) {
 		var el = f && box(f); if (!el) return;
 		var lk = lockState(f), edge = rim(lk === "secret" ? ["Normal"] : famTypes(f)), kids = f.kids && lk !== "secret" && open[f.id] ? f.kids : null, html = headHtml(f);
-		if (kids && !f.seen) { f.seen = 1; kids.forEach(function (k) { open[k.id] = 1; }); } // everything inside starts open
+		if (kids && !seen[f.id]) { seen[f.id] = 1; kids.forEach(function (k) { open[k.id] = 1; }); } // everything inside starts open
 		if (open[f.id]) {
 			if (!lk) fillLive(f);
 			html += "<div class='pd-body" + (kids ? " pd-kids" : "") + "' style='background:linear-gradient(#0c0a0e,#0c0a0e) padding-box," + edge + " border-box;border-color:transparent'>" +
-				(kids ? kids.map(function (k) { return "<div id='fam-" + k.id + "'></div>"; }).join("") : lk ? "<div class='pd-locked'>Not revealed yet!</div>" : "<style>" + RemixSheetEditor.css(f, "#fam-" + f.id) + "</style>" + tableHtml(f)) + "</div>";
+				(kids ? kids.map(function (k) { return "<div id='fam-" + k.id + "'></div>"; }).join("") : lk ? "<div class='pd-locked'>" + (editing ? "Still blank. Press Start to fill it in." : "Not revealed yet!") + "</div>" : "<style>" + RemixSheetEditor.css(f, "#fam-" + f.id) + "</style>" + tableHtml(f)) + "</div>";
 		}
 		el.className = "pd-fam" + (open[f.id] ? " pd-open" : "") + (editing && cur === f.id ? " pd-cur" : "");
 		el.innerHTML = html; if (kids) { kids.forEach(drawFam); return; }
-		fit(); snug(f, el);
+		if (!open[f.id] || lk) return; // only a banner: nothing to measure
+		if (batch) batch.push(function () { snug(f, el); }); else { fit(); snug(f, el); }
 		if (editor && editor.on && cur === f.id) editor.mark();
 	}
 	function allLabel() { var b = $(".pd-all"); if (b) b.textContent = doc.families.every(function (f) { return open[f.id]; }) ? "Close all" : "Open all"; }
@@ -555,18 +572,33 @@
 		if (!body) { if (open[f.id]) drawFam(f); } else { el.classList.toggle("pd-open", !!open[f.id]); body.style.display = open[f.id] ? "" : "none"; fit(); }
 		allLabel();
 	}
+	// ---- a family without a window, while editing ----
+	// Its template (art, names, types, stats, abilities, evolution; moves empty) stands in doc.families like any window, but bare() leaves it out
+	// until something in it changes. Going to another window without a change makes it a plain banner again.
+	var fresh = null, freshWas = "";
+	function plain(f) { var c = copy(f); eachCell(c, function (x) { if (x[4] && x[4].auto) x[3] = ""; if (x[4] && !Object.keys(x[4]).length) x.length = 4; }); return JSON.stringify(c); }
+	function dropFresh() { if (fresh) { doc.families = doc.families.filter(function (f) { return f !== fresh; }); fresh = null; } }
+	function startFresh(s) {
+		dropFresh();
+		var rest = s.mons.filter(function (n) { return s.minis.indexOf(n) < 0; }), f = template(s.minis, true); // other forms (Silvally-Fire...) belong to the window, without rows of their own
+		f.mons = s.minis.concat(rest); f.title = s.title;
+		fillLive(f); RemixSheetEditor.tidy(f); freshWas = plain(f); fresh = f; doc.families.push(f); return f;
+	}
 	function render() {
 		var list = shown();
 		$("#pd-list").innerHTML = list.map(function (f) { return "<div id='fam-" + f.id + "'></div>"; }).join("");
-		list.forEach(drawFam);
+		batch = []; list.forEach(drawFam); var later = batch; batch = null; fit(); later.forEach(function (go) { go(); });
+		if (editor && editor.on && cur) editor.mark();
 		var all = doc.families.every(function (f) { return open[f.id]; });
 		$("#pd-top").innerHTML = "<h1 class='pd-h1'>Pokémon Changes</h1><div class='pd-hint'>Hover over abilities and moves to see exactly what they do. Click them to see even more detail.</div><button type='button' class='mg-btn pd-all' data-act='all'>" + (all ? "Close all" : "Open all") + "</button>";
-		$("#pd-add").innerHTML = editing ? "<div class='pd-addbox'><b>New window</b><input placeholder='Pokémon, separated by commas'><button type='button' class='mg-btn' data-act='add'>＋ Add</button><span class='pd-adderr'></span></div>" : "";
+		$("#pd-add").innerHTML = "";
+		if (editing) $("#pd-top").insertAdjacentHTML("beforeend", "<div class='pd-addbox'><b>Go to</b><input class='pd-find' list='pd-names' placeholder='Any Pokémon' title='Opens its family to edit'><b>Own window</b><input class='pd-own' list='pd-names' placeholder='Pokémon, separated by commas' title='A window with exactly these Pokémon, if the family below is not how you want it'><label><input type='checkbox' class='pd-each'> One drop-down per Pokémon</label><button type='button' class='mg-btn' data-act='add'>＋ Add</button><span class='pd-adderr'></span></div>" +
+			"<datalist id='pd-names'>" + Object.keys(dex).map(function (i) { return "<option value=\"" + esc(dex[i].name) + "\">"; }).join("") + "</datalist>");
 		tools();
 	}
 	function fit() {
 		var w = $("#pd-list").clientWidth - 6; // less the window's own border
-		$$("table.pd").forEach(function (t) { t.style.zoom = Math.max(0.3, Math.min(1, w / +t.getAttribute("data-w"))); });
+		$$("table.pd").forEach(function (t) { var b = t.closest(".pd-kids"), k = b ? b.clientWidth : w; k = (k > 0 ? k : w) / +t.getAttribute("data-w"); t.style.zoom = Math.max(innerWidth < 768 ? 0.55 : 0.3, t.classList.contains("rse-grid") ? Math.min(1, k) : k); }); // always as wide as its banner (Dooz 12-28), and inside a family there is less room
 	}
 	// texts shrink a little to stay inside their cell (rows keep their height, so stats and moves stay lined up), and moves until the longest
 	// name fits. A size you picked yourself is never touched.
@@ -585,7 +617,7 @@
 		$$("td.pd-hname, td.pd-ab-c", t).forEach(function (td) {
 			var c = (f.rows[td.parentNode.getAttribute("data-i")] || {c: []}).c[td.getAttribute("data-j")]; td.style.removeProperty("--pt"); if (!c || ((c[4] || {}).st || {}).fs) return;
 			var h = parseFloat(td.style.getPropertyValue("--h")), w = parseFloat(td.style.getPropertyValue("--w")), g = document.createRange(), pt = 30; g.selectNodeContents(td);
-			var big = function () { var b = g.getBoundingClientRect(); return b.height / z > h - 2 || b.width / z > w - 8; };
+			var big = function () { var b = g.getBoundingClientRect(); return b.height / z > h - 2 || b.width / z > w - (td.classList.contains("pd-ab-c") ? 16 : 8); };
 			while (pt > 14 && big()) td.style.setProperty("--pt", (pt -= .5) + "pt");
 		});
 	}
@@ -611,12 +643,14 @@
 
 	// ---- editing (localhost only) ----
 	// the saved form: live blocks keep only which block they are
-	function bare() { var d = copy(doc); d.families.forEach(function (f) { eachCell(f, function (c) { if (c[4] && c[4].auto) c[3] = ""; if (c[4] && !Object.keys(c[4]).length) c.length = 4; }); }); return d; }
+	function bare() { var d = copy(fresh ? Object.assign({}, doc, {families: doc.families.filter(function (f) { return f !== fresh; })}) : doc); d.families.forEach(function (f) { eachCell(f, function (c) { if (c[4] && c[4].auto) c[3] = ""; if (c[4] && !Object.keys(c[4]).length) c.length = 4; }); }); return d; }
 	var undo = [], redo = [], draftT = 0, base = "", get;
 	function keepDraft() { try { localStorage.setItem(K_DRAFT, JSON.stringify(bare())); } catch (e) {} }
 	function changed() {
 		var f = famById(cur); if (f) { dropLive(f); prettyFam(f); RemixSheetEditor.tidy(f); }
 		var now = JSON.stringify(bare());
+		if (fresh && (plain(fresh) !== freshWas || (undo.length && undo[undo.length - 1] !== now))) { fresh = null; now = JSON.stringify(bare()); shown(); if (f) { var note = $(".pd-fresh", box(f) || document); if (note) note.remove(); } } // it has something of yours now
+		else if (fresh) return;
 		if (undo[undo.length - 1] !== now) { undo.push(now); if (undo.length > 150) undo.shift(); redo = []; }
 		dirty = true; tools();
 		clearTimeout(draftT); draftT = setTimeout(keepDraft, 500);
@@ -625,7 +659,9 @@
 	function step(from, to) {
 		if (from === undo ? undo.length < 2 : !redo.length) return;
 		var x = from.pop(); if (from === undo) { to.push(x); x = undo[undo.length - 1]; } else undo.push(x);
-		doc = JSON.parse(x); dirty = true; keepDraft();
+		var was = famById(cur), who = was && was.mons[0];
+		fresh = null; doc = JSON.parse(x); dirty = true; keepDraft();
+		if (who && !famById(cur)) { shown(); var s = famOf(who); if (s && s.stub) { s = startFresh(s); cur = s.id; open[cur] = 1; } } // undone back to blank
 		if (!famById(cur) && doc.families[0]) { cur = doc.families[0].id; open[cur] = 1; }
 		render();
 	}
@@ -760,35 +796,73 @@
 		var fm = curFam().mons; $(".pd-blkmon").innerHTML = (fm.length > 1 ? "<option value=\"" + esc(fm.join("|")) + "\">Whole family (moves)</option>" : "") + fm.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("");
 		editor.mark();
 	}
-	function setCur(f) { if (editor) editor.stop(); cur = f ? f.id : ""; if (f) open[f.id] = 1; render(); if (f && editing) startEditor(); }
+	function setCur(f) { if (editor) editor.stop(); if (f && f.stub && !f.kids) f = startFresh(f); else if (f !== fresh) dropFresh(); cur = f ? f.id : ""; if (f) { open[f.id] = 1; if (keyOf(f)) open["grp-" + keyOf(f)] = 1; } render(); if (f && editing) startEditor(); }
 	function setEdit(on) {
 		if (on === editing) return;
 		if (!on && editor) editor.stop(); // finishes the cell being typed in
+		if (!on) dropFresh();
 		editing = on; document.body.classList.toggle("mg-editing", on);
 		if (on && !undo.length) undo.push(JSON.stringify(bare()));
 		if (on) setCur(doc.families.filter(function (x) { return open[x.id]; })[0] || doc.families[0]); else render();
 	}
+	// one window per Pokémon; Megas stay with their Pokémon
+	function apart(names) { var out = []; names.forEach(function (n) { var b = n.replace(/-Mega.*$/, ""), o = b !== n && out.filter(function (l) { return l[0] === b; })[0]; if (o) o.push(n); else out.push([n]); }); return out; }
+	function newKey(names) { var k = id(names[0]), i = 2, used = function (x) { return doc.families.some(function (f) { return keyOf(f) === x; }); }; if (!used(k)) return k; while (used(k + i)) i++; return k + i; }
+	function find(el) {
+		var f = mon(el.value) && famOf(mon(el.value).name), err = $(".pd-adderr", el.closest(".pd-addbox")); if (!f) { err.textContent = el.value.trim() ? "No Pokémon called “" + el.value.trim() + "”" : ""; return; }
+		if (f.id !== cur) setCur(f); goTo(curFam());
+	}
+	function goTo(f) { var el = box(f); if (el) el.scrollIntoView({behavior: "smooth", block: "start"}); }
+	// a window becomes one drop-down per Pokémon
+	function splitFam(f) {
+		var k = keyOf(f) || newKey(f.mons), at = doc.families.indexOf(f), l = apart(f.mons).map(function (m) { return Object.assign(template(m), {in: k}); });
+		if (!keyOf(f) && f.title !== f.mons.join(" - ")) (doc.groups = doc.groups || {})[k] = f.title;
+		if (editor) editor.stop(); [].splice.apply(doc.families, [at, 1].concat(l)); cur = ""; changed(); setCur(l[0]); toast("Every Pokémon has its own drop-down now. Ctrl+Z brings the old window back.");
+	}
+	// the little box under a banner: whose drop-down to add
+	function askInside(f) {
+		var old = $(".pd-inbox"); if (old) { var same = old.getAttribute("data-for") === f.id; old.remove(); if (same) return; }
+		$(".pd-head", box(f)).insertAdjacentHTML("afterend", "<div class='pd-addbox pd-inbox' data-for='" + f.id + "'><b>New drop-down for</b><input list='pd-names' placeholder='Pokémon (several in one window: separate with commas)'><button type='button' class='mg-btn' data-act='add'>＋ Add</button><button type='button' class='mg-btn' data-act='noadd'>Cancel</button><span class='pd-adderr'></span></div>");
+		$(".pd-inbox input").focus();
+	}
+	function addInside(host, names, err) {
+		var last = host.kids ? host.kids[host.kids.length - 1] : host, k = host.kids ? host.key : keyOf(host), f;
+		var has = names.map(famOf).filter(function (x) { return x && !x.stub; });
+		if (has.length) { // it has a window already: that one moves in here
+			f = has[0]; if (has.some(function (x) { return x !== f; }) || f.mons.length !== names.length) { err.textContent = "Already in the window “" + f.title + "”. Take it out there first, or add that whole window: " + f.mons.join(", "); return; }
+			if (f === host || (k && keyOf(f) === k)) { err.textContent = "Already in this family."; return; }
+			doc.families.splice(doc.families.indexOf(f), 1);
+		} else f = template(names);
+		if (!k) { k = newKey(host.mons); host.in = k; if (host.title !== host.mons.join(" - ")) (doc.groups = doc.groups || {})[k] = host.title; }
+		f.in = k; if (editor) editor.stop(); doc.families.splice(doc.families.indexOf(last) + 1, 0, f); changed(); setCur(f); goTo(f);
+	}
 	function addFam(el) {
-		var names = el.querySelector("input").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean), err = el.querySelector(".pd-adderr");
+		var names = (el.querySelector(".pd-own") || el.querySelector("input")).value.split(",").map(function (s) { return s.trim(); }).filter(Boolean), err = el.querySelector(".pd-adderr"), host = el.hasAttribute("data-for") && famById(el.getAttribute("data-for"));
 		if (!names.length) return;
 		var bad = names.filter(function (n) { return !mon(n); });
 		if (bad.length) { err.textContent = "Not in the dex: " + bad.join(", "); return; }
-		names = names.map(function (n) { return mon(n).name; });
-		var had = names.filter(famOf); if (had.length) { err.textContent = "Already has a window: " + had.join(", "); return; }
-		var f = template(names); doc.families.push(f); changed(); setCur(f); box(f).scrollIntoView({behavior: "smooth"});
+		names = names.map(function (n) { return mon(n).name; }).filter(function (n, i, l) { return l.indexOf(n) === i; });
+		if (host) { addInside(host, names, err); return; }
+		dropFresh(); shown(); var had = names.filter(function (n) { var w = famOf(n); return w && !w.stub; }); if (had.length) { err.textContent = "Already has a window: " + had.join(", "); return; }
+		var each = $(".pd-each", el), l = each && each.checked && apart(names).length > 1 ? apart(names) : [names], k = l.length > 1 ? newKey(names) : null;
+		l = l.map(function (m) { var f = template(m); if (k) f.in = k; doc.families.push(f); return f; }); changed(); setCur(l[0]); goTo(parentOf(l[0]) || l[0]);
 	}
 	// typing a window's name or a new family isn't typing in a cell (window: runs before the sheet editor's own keys)
 	window.addEventListener("keydown", function (e) {
 		if (e.target.closest && e.target.closest(".pd-title-in, .pd-addbox input")) {
 			e.stopImmediatePropagation();
-			if (e.key === "Enter") { var a = e.target.closest(".pd-addbox"); if (a) addFam(a); else e.target.blur(); }
+			if (e.key === "Enter") { var a = e.target.closest(".pd-addbox"); if (e.target.classList.contains("pd-find")) find(e.target); else if (a) addFam(a); else e.target.blur(); }
 			return;
 		}
 		if (!editing || !(e.ctrlKey || e.metaKey) || (editor && editor.editing())) return;
 		var k = e.key.toLowerCase();
 		if (k === "z" && !e.shiftKey) { e.preventDefault(); step(undo, redo); } else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); step(redo, undo); }
 	}, true);
-	document.addEventListener("change", function (e) { if (e.target.classList.contains("pd-title-in")) { var f = curFam(); f.title = e.target.value.trim() || f.title; changed(); } });
+	document.addEventListener("change", function (e) { if (e.target.classList.contains("pd-title-in")) {
+		var f = famById(e.target.closest(".pd-head").getAttribute("data-fam")), v = e.target.value.trim(); if (!f) return;
+		if (!f.kids) f.title = v || f.title; else { doc.groups = doc.groups || {}; if (v) doc.groups[f.key] = v; else delete doc.groups[f.key]; shown(); f = famById(f.id); e.target.value = f.title; }
+		changed();
+	} else if (e.target.classList.contains("pd-find") && e.target.value) find(e.target); });
 
 	document.addEventListener("click", function (e) {
 		if (!doc) return;
@@ -797,20 +871,26 @@
 		var sure = function (label) { if (b.classList.contains("sure")) return true; b.classList.add("sure"); b.textContent = label; return false; };
 		if (act === "all") {
 			var any = doc.families.some(function (x) { return !open[x.id]; });
-			open = {}; if (any) doc.families.forEach(function (x) { open[x.id] = 1; }); else if (editing && cur) open[cur] = 1;
+			open = {}; if (any) doc.families.forEach(function (x) { open[x.id] = 1; }); else if (editing && cur) { open[cur] = 1; if (parentOf(curFam())) open[parentOf(curFam()).id] = 1; }
 			groups.forEach(function (g) { if (any && g.kids.some(function (k) { return !k.stub; })) open[g.id] = 1; toggled(g); });
 			doc.families.concat(stubs).forEach(toggled);
 		}
 		else if (act === "edit" || act === "preview") setEdit(act === "edit");
 		else if (act === "pick") setCur(f);
 		else if (act === "up" || act === "down") {
-			var i = doc.families.indexOf(f), to = act === "up" ? i - 1 : i + 1;
-			if (doc.families[to]) { doc.families.splice(i, 1); doc.families.splice(to, 0, f); changed(); render(); box(f).scrollIntoView({block: "nearest"}); }
+			// inside a family: past its neighbour there; else past the whole next window or family
+			var tops = shown().map(function (x) { return x.kids ? x.kids.slice() : [x]; }), up = parentOf(f), row = up ? tops.filter(function (l) { return l.indexOf(f) >= 0; })[0] : tops;
+			var i = up ? row.indexOf(f) : tops.findIndex(function (l) { return l[0] === f; }), to = act === "up" ? i - 1 : i + 1;
+			if (row[to]) { var z = row[i]; row[i] = row[to]; row[to] = z; doc.families = [].concat.apply([], tops).filter(function (x) { return !x.stub; }); changed(); render(); if (editor) editor.mark(); box(f).scrollIntoView({block: "nearest"}); }
 		}
 		else if (act === "remove") {
 			if (!sure("Click again to remove")) return;
 			editor.stop(); doc.families.splice(doc.families.indexOf(f), 1); changed(); setCur(doc.families[0]); toast("Window removed. Ctrl+Z brings it back.");
 		}
+		else if (act === "split") { if (sure("Fresh layouts: click again")) splitFam(f); }
+		else if (act === "inside") askInside(f);
+		else if (act === "out") { f.in = ""; changed(); setCur(f); goTo(f); toast("It is its own window now. Ctrl+Z puts it back."); }
+		else if (act === "noadd") b.closest(".pd-inbox").remove();
 		else if (act === "add") addFam(b.closest(".pd-addbox"));
 		else if (act === "save") {
 			saveDoc().then(function () { toast("Saved to the website folder" + (editCount() ? ". The game files get it when you press Send to game." : "")); },
@@ -824,6 +904,7 @@
 		if (act || !e.target.closest) return;
 		if (hd && !e.target.closest("input")) {
 			if (editing && cur === f.id) return; // the window being edited stays open
+			if (editing && f.stub && !f.kids) { setCur(f); goTo(curFam()); return; }
 			if (open[f.id]) delete open[f.id]; else open[f.id] = 1;
 			toggled(f); return;
 		}
@@ -889,6 +970,6 @@
 		// a family listed with only its Pokémon gets the basic layout
 		doc.families = doc.families.map(function (f) { return f.rows ? f : Object.assign(template(f.mons), f.title ? {title: f.title} : {}); });
 		if (doc.families.length === 1) open[doc.families[0].id] = 1;
-		render(); fromHash();
+		render(); fromHash(); if (location.hash === "#edit" && LOCAL && !PUB) setEdit(true); // the "Pokémon Changes editor" shortcut
 	}).catch(function (e) { $("#pd-list").innerHTML = "<div class='mg-loading'>Couldn't load the Pokémon changes (" + esc(e) + ").</div>"; });
 })();

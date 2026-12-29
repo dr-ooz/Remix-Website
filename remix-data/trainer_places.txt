@@ -1,0 +1,102 @@
+# Where and When in the banner of every fight. Line: Trainer numbers | Where | When
+# These are the first texts. Anything typed on the site in the dev view wins over them (saved with the boss notes).
+# Places come from the game's own scenes (read December 28), the order from Boss plan.txt. After a change: python tools/trainer_banners.py
+# The ones that are not sure are listed at the end.
+
+# Melemele
+491-493 | Route 1 | Right after you get your starter (cut from the game now)
+9-11 | Iki Town | At the festival, his first battle
+485-487 | Trainers' School | After you beat the four students
+47 | Hau'oli City | After the Trainers' School, right before Ilima
+52, 215, 216 | Hau'oli City | After the Skull miniboss, before Mina on Route 2
+167 | Route 2 | After Ilima, before Big Wave Beach
+19, 523 | Big Wave Beach | After Route 2, before the trial in Verdant Cavern
+648, 649 | Seaward Cave | After Totem Gumshoos, before Hau on Route 3
+12-14 | Route 3 | After Dulse in Seaward Cave, before Kahili and Hala
+166 | Ten Carat Hill | After Hau on Route 3, before Hala
+23 | Iki Town | Grand Trial, after Kahili at Ten Carat Hill and before you sail to Akala
+# Akala
+74, 75 | Heahea City | When you arrive on Akala, before Hau in Paniola Town
+76-78 | Paniola Town | After Sina and Dexio, before Paniola Ranch
+79 | Route 5 | After Hau in Paniola Town, before the trial at Brooklet Hill
+92, 93 | Route 5 | On the way to Brooklet Hill, before Lana's trial
+143 | Brooklet Hill | Before her trial and Totem Araquanid
+651, 652 | Route 6 | After Totem Araquanid, before Hapu
+482 | Route 6 | After Dulse, before Royal Avenue
+527, 546 | Battle Royal Dome | After Hapu on Route 6, before Kiawe's trial
+81-84, 185 | Battle Royal Dome | After Route 6, before Kiawe's trial
+386 | Dividing Peak Tunnel | After Kiawe and Totem Marowak, before Colress on Route 8
+133 | Wela Volcano Park | Before his trial and Totem Marowak
+483 | Route 8 | After Totem Marowak, before the trial in Lush Jungle
+151 | Konikoni City | After her trial and Totem Lurantis
+438-440 | Diglett's Tunnel | At your side against Team Skull, after Lush Jungle
+88 | Memorial Hill | After Diglett's Tunnel, before Plumeria
+89 | Akala Outskirts | After Memorial Hill, before Olivia
+90 | Ruins of Life | Grand Trial, after Plumeria and before Hano Grand Resort
+163 | Hano Grand Resort | After Olivia, before Ula'ula
+# Ula'ula
+217-219 | Malie City | When you arrive on Ula'ula, before Mount Hokulani
+165 | Mount Hokulani | Before Totem Togedemaru
+138 | Malie Garden | After Totem Togedemaru, before Route 12
+575 | Tapu Village | By the Pokémon Center, before Plumeria on Route 15
+395 | Ula'ula Meadow | After Plumeria on Route 15, before Po Town
+238 | Route 15 | After Totem Mimikyu, before Po Town
+227 | Route 17 | In front of Po Town, before Guzma
+235 | Shady House, Po Town | After Ryuki at the gate, before Aether House
+630 | Rocket Gym, Malie City | After Po Town, before Giovanni
+555 | Rocket Gym, Malie City | After Po Town, before Giovanni
+239 | Aether House, Route 15 | After Po Town, before Nanu
+154 | Malie City | Grand Trial, after Gladion and before Aether Paradise
+# Aether Paradise
+175 | Aether Paradise | At the docks, when you arrive
+132 | Aether Paradise | After Nanu, when you come in from the docks
+220-222, 447-452 | Aether Paradise | At your side, after your first fight with Faba
+441 | Aether Paradise | At your side, before the double with Faba
+241 | Aether Paradise | With Hau at your side, before Dulse and Guzma
+500 | Aether Paradise | After Faba, before Guzma
+498 | Aether Paradise | After Faba, before Guzma (Ultra Moon)
+236 | Aether Paradise | After Dulse, right before Lusamine
+131 | Aether Paradise | After Guzma, before you sail to Poni
+# Poni
+145 | Vast Poni Canyon | At the entrance, before Totem Kommo-o
+501 | Vast Poni Canyon | After Plumeria, before Totem Kommo-o
+499 | Vast Poni Canyon | After Plumeria, before Totem Kommo-o (Ultra Moon)
+507 | Seafolk Village | After Necrozma, the start of her trial
+502 | Mina's trial, Melemele | After Mina, one of the captains you fight for her trial
+503 | Mina's trial, Akala | After Ilima, together with Mallow in Lush Jungle
+504 | Mina's trial, Wela Volcano Park | After Mallow and Lana, before Sophocles
+505 | Mina's trial, Lush Jungle | After Ilima, before Kiawe
+506 | Mina's trial, Hokulani Observatory | After Kiawe, before Totem Ribombee
+508 | Mina's trial, Route 15 | After Sophocles, before Totem Ribombee
+497 | Exeggutor Island | Grand Trial, after Totem Ribombee and before Mount Lanakila
+# League
+240, 415, 416 | Mount Lanakila | After Hapu, right before the Pokémon League
+489 | Pokémon League | Elite Four, after Gladion on Mount Lanakila
+153 | Pokémon League | Elite Four, after Gladion on Mount Lanakila
+149 | Pokémon League | Elite Four, after Gladion on Mount Lanakila
+156 | Pokémon League | Elite Four, after Gladion on Mount Lanakila
+494-496 | Pokémon League | The Champion battle, after the Elite Four
+# After the story
+490 | Pokémon League | Elite Four, when you come back as Champion
+350 | Pokémon League | Elite Four, when you come back as Champion
+351 | Pokémon League | Elite Four, when you come back as Champion
+352 | Pokémon League | Elite Four, when you come back as Champion
+356-359, 401, 405, 409, 417-419, 477-479, 644, 647 | Pokémon League | A challenger for your title, after you become Champion
+396 | Ilima's house, Hau'oli City | After you become Champion
+144 | Lana's house, Konikoni City | After you become Champion
+146 | Mallow's restaurant, Konikoni City | After you become Champion
+398 | Royal Avenue | After you become Champion
+650 | Iki Town | After you become Champion
+159, 160 | Battle Tree | After you become Champion
+412 | Battle Tree | After you become Champion
+623 | Aether Base, Route 16 | After you become Champion and caught Zygarde
+557, 578 | GAME FREAK office, Heahea City | After you become Champion
+583 | Rocket Gym, Malie City | After you become Champion
+556 | Rocket Gym, Malie City | After you become Champion
+561 | Team Rocket's Castle | Lillie fights at your side, the start of the Rainbow Rocket story
+582 | Team Rocket's Castle | At your side against Faba, the start of the Rainbow Rocket story
+558 | Team Rocket's Castle | At your side, after Faba in the Rainbow Rocket story
+584-609, 634-643 | Team Rocket's Castle | On the way to Giovanni in the Rainbow Rocket story
+562, 645 | Team Rocket's Castle | The end of the Rainbow Rocket story
+# Not found in any scene: Dean 465. It stays empty.
+# Not sure: 396 144 146 398 (after the League by their level), 412 (place), 583 and 556 (a second fight in the gym), 508 (your plan drops Nanu there), 630 and 555 (your plan changes the gym).

@@ -418,15 +418,6 @@ Serious Nature
 - Poison Gas
 - Influx
 
-Grimer (M) @ Oran Berry
-Ability: Poison Touch
-Level: 12
-Serious Nature
-- Poison Gas
-- Thief
-- Mud Shot
-- Sludge Shot
-
 
 === [gen7] Team Skull 뷿 (#20) ===
 
@@ -1810,7 +1801,7 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Team Skull Grunt (#88) ===
+=== [gen7] Aether Branch Chief Faba (#88) ===
 
 Raticate-Alola @ Sitrus Berry
 Ability: Suction Cups
@@ -2761,13 +2752,27 @@ Jolly Nature
 - Drain Punch
 
 
-=== [gen7] Aether Foundation 뷿 (#133) ===
+=== [gen7] Captain Kiawe (#133) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
-Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Arcanine (M)
+Ability: Intimidate
+Level: 27
+EVs: 252 Atk / 252 SpD
+Adamant Nature
+IVs: 30 HP / 25 Atk / 30 Def / 30 SpA / 25 SpD / 25 Spe
+- Crunch
+- Flare Blitz
+- Extreme Speed
+
+Marowak-Alola (M) @ Firium Z
+Ability: Cursed Body
+Level: 27
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+IVs: 30 HP / 30 Atk / 25 Def / 25 SpA / 30 SpD / 25 Spe
+- Flare Blitz
+- Shadow Bone
+- Bone Rush
 
 
 === [gen7] Aether Foundation Employee (#134) ===
@@ -2917,13 +2922,29 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Pokémon Trainer 뷿 (#143) ===
+=== [gen7] Captain Lana (#143) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
-Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Cloyster (F)
+Ability: Skill Link
+Level: 21
+EVs: 252 Def / 252 SpD
+Careful Nature
+IVs: 30 HP / 25 Atk / 30 Def / 30 SpA / 25 SpD / 25 Spe
+- Burning Barrage
+- Icicle Crash
+- Smart Strike
+- Spikes
+
+Araquanid (F) @ Waterium Z
+Ability: Liquid Veil
+Level: 21
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+IVs: 30 HP / 30 Atk / 25 Def / 25 SpA / 30 SpD / 25 Spe
+- Aqua Break
+- Leech Life
+- Crunch
+- Frost Breath
 
 
 === [gen7] Captain Lana (#144) ===
@@ -2962,13 +2983,67 @@ IVs: 30 HP / 30 Atk / 25 Def / 25 SpA / 30 SpD / 25 Spe
 - Frost Breath
 
 
-=== [gen7] Pokémon Trainer 뷿 (#145) ===
+=== [gen7] Team Skull Admin Plumeria (#145) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
-Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Salazzle (F) @ Quick Claw
+Ability: Trifecta
+Level: 58
+EVs: 252 SpA / 252 Spe
+Timid Nature
+- Wildfire
+- Toxic Spikes
+- Taunt
+- Parting Shot
+
+Tentacruel (F) @ Life Orb
+Ability: Liquid Ooze
+Level: 58
+EVs: 252 SpA / 252 Spe
+Timid Nature
+- Torrential Pulse
+- Sludge Bomb
+- Hypnosis
+- Parting Shot
+
+Gengar (F) @ Focus Sash
+Ability: Cursed Body
+Level: 58
+EVs: 252 SpA / 252 Spe
+Naive Nature
+- Hex
+- Venoshock
+- Aura Sphere
+- Nasty Plot
+
+Muk (F) @ Shuca Berry
+Ability: Poison Touch
+Level: 58
+EVs: 252 HP / 252 Atk
+Brave Nature
+- Psychic Fangs
+- Parting Shot
+- Gunk Shot
+- Hell Thrust
+
+Nidoqueen (F) @ Weakness Policy
+Ability: Poisonous
+Level: 58
+EVs: 252 HP / 252 Atk
+Adamant Nature
+- Gunk Shot
+- Seismic Fist
+- Ice Punch
+- Rock Polish
+
+Beedrill (F) @ Beedrillite
+Ability: Neurotoxin
+Level: 58
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+- Gunk Shot
+- Drill Run
+- X-Scissor
+- Take Down
 
 
 === [gen7] Captain Mallow (#146) ===
@@ -3096,13 +3171,39 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Pokémon Trainer 뷿 (#151) ===
+=== [gen7] Captain Mallow (#151) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
-Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Trevenant (F)
+Ability: Natural Cure
+Level: 30
+EVs: 252 Def / 252 SpD
+Careful Nature
+IVs: 30 HP / 25 Atk / 30 Def / 30 SpA / 25 SpD / 25 Spe
+- Branch Leech
+- Shadow Slash
+- Leech Seed
+
+Shiinotic (F)
+Ability: Soporific
+Level: 30
+EVs: 252 Def / 252 SpD
+Careful Nature
+IVs: 30 HP / 25 Atk / 30 Def / 30 SpA / 25 SpD / 25 Spe
+- Moonblast
+- Giga Drain
+- Spore
+- Ingrain
+
+Tsareena (F) @ Grassium Z
+Ability: Purification
+Level: 30
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+IVs: 30 HP / 30 Atk / 25 Def / 25 SpA / 30 SpD / 25 Spe
+- Power Whip
+- Divebomb
+- Zen Headbutt
+- U-turn
 
 
 === [gen7] Elite Four 뷿 (#152) ===
@@ -3474,13 +3575,35 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Pokémon Trainer 뷿£ (#163) ===
+=== [gen7] Unovan Elite Four Grimsley (#163) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
+Liepard @ Sitrus Berry
+Ability: Unburden
+Level: 34
 Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+- Thief
+- Covet
+- Quick Attack
+- Fake Out
+
+Scrafty @ Sitrus Berry
+Ability: Climate Cloak
+Level: 34
+Serious Nature
+- Knock Off
+- Molt
+- Scary Face
+- Rolling Kick
+
+Absol (F) @ Absolite
+Ability: Super Luck
+Level: 34
+EVs: 252 Atk / 252 Spe
+Jolly Nature
+- Play Rough
+- Hell Thrust
+- Take Down
+- Earthquake
 
 
 === [gen7] Pokémon Trainer 뷿¤ (#164) ===
@@ -3492,31 +3615,100 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Pokémon Trainer 뷿¥ (#165) ===
+=== [gen7] Elite Four Molayne (#165) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
+Drumtrio (F) @ Focus Sash
+Ability: Sandy Shield
+Level: 36
+EVs: 252 Atk / 252 Spe
+Jolly Nature
+- Stone Edge
+- Earthquake
+- Taunt
+- Parting Shot
+
+Magnezone (F) @ Chople Berry
+Ability: Magnet Pull
+Level: 36
+EVs: 252 HP / 252 SpA
+Modest Nature
+- High Voltage
+- Flash Cannon
+- Weather Ball
+- Autotomize
+
+Klinklang (F) @ Shuca Berry
+Ability: Minus
+Level: 36
+EVs: 252 HP / 252 Atk
+Adamant Nature
+- Gear Grind
+- Drill Run
+- Stone Edge
+- Shift Gear
+
+
+=== [gen7] Elite Four Kahili (#166) ===
+
+Oricorio (M) @ Quick Claw
+Ability: Dancer
+Level: 17
+EVs: 252 HP / 252 SpA
+Modest Nature
+- Fiery Dance
+- Aeroblast
+- Nasty Plot
+- Sing
+
+Fearow (M) @ Charti Berry
+Ability: Ruthless
+Level: 17
+EVs: 252 Atk / 252 Spe
+Adamant Nature
+- Short Circuit
+- Brave Bird
+- Submission
+- Parting Shot
+
+Toucannon (M) @ Focus Sash
+Ability: Skill Link
+Level: 17
+EVs: 252 HP / 252 Atk
+Adamant Nature
+- Egg Cannon
+- Fury Pecks
+- Double Hit
+- Swords Dance
+
+
+=== [gen7] Captain Mina (#167) ===
+
+Flabebe (M) @ Oran Berry
+Ability: Pungent Aroma
+Level: 12
 Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+- Encore
+- Mega Drain
+- Draining Kiss
+- Pixie Dust
 
-
-=== [gen7] Pokémon Trainer 뷿¦ (#166) ===
-
-Yungoos
-Ability: Stakeout
-Level: 5
+Cutiefly (M) @ Oran Berry
+Ability: Shield Dust
+Level: 12
 Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+- Siphon
+- Draining Kiss
+- Air Cutter
+- Mega Drain
 
-
-=== [gen7] Pokémon Trainer 뷿§ (#167) ===
-
-Yungoos
-Ability: Stakeout
-Level: 5
+Cleffa (M) @ Oran Berry
+Ability: Abrasive Coat
+Level: 12
 Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+- Encore
+- Baby-Doll Eyes
+- Play Nice
+- Pixie Dust
 
 
 === [gen7] Pokémon Trainer 뷿¨ (#168) ===
@@ -3607,17 +3799,44 @@ Hardy Nature
 - Fake Out
 
 
-=== [gen7] Cook Carver (#175) ===
+=== [gen7] Team Plasma Colress (#175) ===
 
-Magikarp (M) @ Leftovers
-Ability: Swift Swim
-Level: 14
-Hardy Nature
-IVs: 30 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
-- Aqua Jet
-- Metal Claw
-- Pursuit
-- Wallop
+Magnezone @ Sitrus Berry
+Ability: Magnet Pull
+Level: 50
+Serious Nature
+- Parabolic Charge
+- Flash Cannon
+- Power Gem
+- Metal Burst
+
+Klinklang @ Sitrus Berry
+Ability: Plus
+Level: 50
+Serious Nature
+- Flash Cannon
+- High Voltage
+- Take-Aim
+- Fortify
+
+Beheeyem @ Tanga Berry
+Ability: Mummification
+Level: 50
+Modest Nature
+- Subspace Tear
+- Dazzling Gleam
+- Aura Sphere
+- Recover
+
+Metagross (M)
+Ability: Clear Body
+Level: 50
+EVs: 252 Atk / 252 Spe
+Jolly Nature
+- Zen Headbutt
+- Iron Head
+- Thunder Punch
+- Drain Punch
 
 
 === [gen7] Youth Athlete 뷿° (#176) ===
@@ -4690,16 +4909,37 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Team Skull Grunt (#227) ===
+=== [gen7] Pokémon Trainer Ryuki (#227) ===
 
-Bisharp @ Sitrus Berry
-Ability: Defiant
-Level: 42
-Serious Nature
+Gabite (F) @ Focus Sash
+Ability: Rough Skin
+Level: 45
+EVs: 252 Atk / 252 Spe
+Jolly Nature
+- Poison Fang
+- Crunch
+- Jagged Fangs
+- Fire Fang
+
+Hakamo-o (F) @ Weakness Policy
+Ability: Soundproof
+Level: 45
+EVs: 252 Atk / 252 Spe
+Naive Nature
 - Iron Head
-- Hell Thrust
-- Regal Shield
-- Scary Face
+- Wallop
+- Drain Punch
+- Fire Punch
+
+Turtonator (F) @ Shuca Berry
+Ability: Oblivious
+Level: 45
+EVs: 252 HP / 252 SpA
+Modest Nature
+- Fire Spin
+- Dragon Breath
+- Sand Vortex
+- Explosion
 
 
 === [gen7] Team Skull Grunt (#228) ===
@@ -6844,7 +7084,7 @@ Serious Nature
 
 === [gen7] Aether Foundation Employee (#348) ===
 
-Guzzleon @ Sitrus Berry
+Kecleon @ Sitrus Berry
 Ability: Color Change
 Level: 46
 Serious Nature
@@ -7670,29 +7910,35 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Black Belt Duane (#386) ===
+=== [gen7] Pokémon Trainer Wally (#386) ===
 
-Primeape
-Ability: Vital Spirit
-Level: 56
-EVs: 252 Atk
-Adamant Nature
-IVs: 15 HP / 15 Def / 15 SpA / 15 SpD / 15 Spe
-- Steamroller
-- Rock Wrecker
-- Submission
-- Molten Rift
+Roselia @ Sitrus Berry
+Ability: Poisonous
+Level: 28
+Serious Nature
+- Sludge Fling
+- Dazzling Gleam
+- Grass Pledge
+- Extrasensory
 
-Heracross
-Ability: Neurotoxin
-Level: 56
-EVs: 252 Atk
-Adamant Nature
-IVs: 15 HP / 15 Def / 15 SpA / 15 SpD / 15 Spe
-- Quick Guard
-- Wallop
-- Mega Drain
-- Screech
+Delcatty @ Sitrus Berry
+Ability: Incinerate
+Level: 28
+Serious Nature
+- Lunar Blessing
+- Moonblast
+- Hyper Voice
+- Mud Bomb
+
+Gallade @ Scope Lens
+Ability: Steadfast
+Level: 28
+EVs: 252 Atk / 252 Spe
+Jolly Nature
+- First Impression
+- Cross Chop
+- Psycho Cut
+- Parting Shot
 
 
 === [gen7] Black Belt 뷿ƃ (#387) ===
@@ -7829,47 +8075,36 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Trial Guide Bronson (#395) ===
+=== [gen7] Pokémon Trainer Wally (#395) ===
 
-Mime Jr. @ Red Card
-Ability: Filter
-Level: 23
-EVs: 252 HP / 252 SpA
-Modest Nature
-- Taunt
-- Dazzling Gleam
-- Light Screen
-- Reflect
+Gallade @ Scope Lens
+Ability: Steadfast
+Level: 44
+EVs: 252 Atk / 252 Spe
+Jolly Nature
+- First Impression
+- Cross Chop
+- Psycho Cut
+- Parting Shot
 
-Lampent @ Expert Belt
-Ability: Flash Fire
-Level: 23
+Roserade @ Focus Sash
+Ability: Poisonous
+Level: 44
 EVs: 252 SpA / 252 Spe
-Timid Nature
-- Fire Pledge
-- Wailing Winds
-- Dazzling Gleam
-- Giga Drain
-
-Dunsparce @ Sitrus Berry
-Ability: Frenzy
-Level: 23
-EVs: 252 HP / 252 SpA
 Modest Nature
-- Dazzling Gleam
-- Mud Barrage
-- Ancient Power
-- Roost
+- Seed Flare
+- Revelation Dance
+- Earth Power
+- Aromatherapy
 
-Noctowl @ Psychium Z
-Ability: Tinted Lens
-Level: 23
-EVs: 252 SpA / 252 Spe
-Timid Nature
-- Roost
-- Feather Flurry
-- Extrasensory
-- Dazzling Gleam
+Magnezone @ Sitrus Berry
+Ability: Magnet Pull
+Level: 44
+Serious Nature
+- Parabolic Charge
+- Flash Cannon
+- Power Gem
+- Metal Burst
 
 
 === [gen7] Captain Ilima (#396) ===
@@ -9162,7 +9397,7 @@ Naive Nature
 - Wild Charge
 
 
-=== [gen7] Aether Foundation Employee (#442) ===
+=== [gen7] Team Plasma Colress (#442) ===
 
 Minior @ Focus Sash
 Ability: Star Power
@@ -10492,22 +10727,60 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Pokémon Trainer 뷿Ǣ (#482) ===
+=== [gen7] Island Kahuna Hapu (#482) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
-Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Mudsdale (M) @ Quick Claw
+Ability: Stamina
+Level: 24
+EVs: 252 HP / 252 Atk
+Adamant Nature
+- Megaton Kick
+- Stone Edge
+- Taunt
+- Parting Shot
+
+Marowak (M) @ Thick Club
+Ability: Headstrong
+Level: 24
+EVs: 252 HP / 252 Atk
+Adamant Nature
+- Bone Rush
+- Mach Punch
+- Accelerock
+- Swords Dance
 
 
-=== [gen7] Pokémon Trainer 뷿ǣ (#483) ===
+=== [gen7] Team Plasma Colress (#483) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
-Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Minior @ Focus Sash
+Ability: Star Power
+Level: 29
+EVs: 252 SpA / 252 Spe
+Timid Nature
+- Power Gem
+- Flamethrower
+- Energy Ball
+- Earth Power
+
+Minior @ Air Balloon
+Ability: Star Power
+Level: 29
+EVs: 252 SpA / 252 Spe
+Timid Nature
+- Power Gem
+- Thunderbolt
+- Energy Ball
+- Earth Power
+
+Minior @ Expert Belt
+Ability: Star Power
+Level: 29
+EVs: 252 SpA / 252 Spe
+Timid Nature
+- Power Gem
+- Aura Sphere
+- Seed Flare
+- Earth Power
 
 
 === [gen7] Pokémon Trainer 뷿Ǥ (#484) ===
@@ -10519,7 +10792,7 @@ Serious Nature
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
 
-=== [gen7] Teacher Emily (#485) ===
+=== [gen7] Pokémon Professor Kukui (#485) ===
 
 Meowth-Lucky @ Oran Berry
 Ability: Technician
@@ -10540,7 +10813,7 @@ Naughty Nature
 - Pyro Dash
 
 
-=== [gen7] Teacher Emily (#486) ===
+=== [gen7] Pokémon Professor Kukui (#486) ===
 
 Meowth-Lucky @ Oran Berry
 Ability: Technician
@@ -10561,7 +10834,7 @@ Naughty Nature
 - Bubble Burst
 
 
-=== [gen7] Teacher Emily (#487) ===
+=== [gen7] Pokémon Professor Kukui (#487) ===
 
 Meowth-Lucky @ Oran Berry
 Ability: Technician
@@ -11311,7 +11584,7 @@ Adamant Nature
 - Rock Blast
 - Swords Dance
 
-Manectric (M) @ Mega Stone I
+Manectric (M) @ Mega Shard
 Ability: Lightning Rod
 Level: 68
 EVs: 252 SpA / 252 Spe
@@ -11784,13 +12057,16 @@ Serious Nature
 - Dark Pulse
 
 
-=== [gen7] Team Skull 뷿ȋ (#523) ===
+=== [gen7] Team Skull Grunt (#523) ===
 
-Yungoos
-Ability: Stakeout
-Level: 5
+Grimer (M) @ Oran Berry
+Ability: Poison Touch
+Level: 12
 Serious Nature
-IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+- Poison Gas
+- Thief
+- Mud Shot
+- Sludge Shot
 
 
 === [gen7] Team Skull Grunt (#524) ===
@@ -12143,7 +12419,7 @@ Jolly Nature
 - Finishing Blow
 - Close Combat
 
-Houndoom @ Mega Stone I
+Houndoom @ Mega Shard
 Ability: Early Bird
 Level: 100
 EVs: 252 SpA / 252 Spe
@@ -12186,7 +12462,7 @@ Jolly Nature
 - Finishing Blow
 - Close Combat
 
-Houndoom @ Mega Stone I
+Houndoom @ Mega Shard
 Ability: Early Bird
 Level: 100
 EVs: 252 SpA / 252 Spe
@@ -12464,7 +12740,7 @@ Modest Nature
 - Morning Sun
 - Protect
 
-Sceptile @ Mega Stone I
+Sceptile @ Mega Shard
 Ability: Overgrow
 Level: 100
 EVs: 252 SpA / 252 Spe
@@ -12601,7 +12877,7 @@ Adamant Nature
 - Close Combat
 
 
-=== [gen7] Hack Creator Dooz (#555) ===
+=== [gen7] Hack Creator Kukui (#555) ===
 
 Clawitzer (F) @ Waterium Z
 Ability: Mega Launcher
@@ -12634,7 +12910,7 @@ Jolly Nature
 - Grass Knot
 
 
-=== [gen7] Hack Creator Dooz (#556) ===
+=== [gen7] Hack Creator Kukui (#556) ===
 
 Banette (F) @ Focus Sash
 Ability: Insomnia
@@ -12686,7 +12962,7 @@ Jolly Nature
 - Protect
 - Headlong Rush
 
-Glalie (F) @ Mega Stone I
+Glalie (F) @ Mega Shard
 Ability: Scribble
 Level: 100
 EVs: 252 SpA / 252 Spe
@@ -12699,7 +12975,7 @@ Timid Nature
 
 === [gen7] GAME FREAK Iwao (#557) ===
 
-Guzzleon
+Kecleon
 Ability: Color Change
 Level: 56
 Jolly Nature
@@ -12951,7 +13227,7 @@ Modest Nature
 - Thunder
 - Rock Polish
 
-Darmanitan (M) @ Mega Stone I
+Darmanitan (M) @ Mega Shard
 Ability: Sheer Force
 Level: 100
 EVs: 252 HP / 252 SpA
@@ -13027,37 +13303,11 @@ Timid Nature
 
 === [gen7] Gentleman Reginald (#563) ===
 
-Snorlax
-Ability: Gluttony
-Level: 100
-Serious Nature
-- Ice Breaker
-- Psychic
-- Earth Power
-
-Jolteon @ Focus Sash
-Ability: Sinister
+Mightyena @ Thick Club
+Ability: Intimidate
 Level: 51
-Timid Nature
-- Pin Missile
-
-Ralts @ Focus Sash
-Ability: Mummification
-Level: 51
-Timid Nature
-- Skitter Smack
-
-Ditto @ Focus Sash
-Ability: Imposter
-Level: 51
-Timid Nature
-- Finishing Blow
-
-Mew @ Focus Sash
-Ability: Mummification
-Level: 51
-Timid Nature
-- Bug Biting
+Hardy Nature
+- Temper Flare
 
 
 === [gen7] Team Skull Grunt (#564) ===
@@ -13279,7 +13529,7 @@ Adamant Nature
 - Iron Head
 
 
-=== [gen7] Veteran Angus (#575) ===
+=== [gen7] Pokémon Trainer Cynthia (#575) ===
 
 Sableye @ Choice Specs
 Ability: Prankster
@@ -14536,7 +14786,7 @@ Jolly Nature
 - Head Smash
 - Megahorn
 
-Glalie @ Mega Stone I
+Glalie @ Mega Shard
 Ability: Ice Body
 Level: 75
 Modest Nature

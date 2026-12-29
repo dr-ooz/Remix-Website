@@ -416,7 +416,7 @@
 			// one long wall in Pokédex order, no generations (Dooz 12-24); Megas and other forms stand beside the normal one (12-26)
 			var lines = [].concat.apply([], d.wall.map(function (w) { return w.l; })), all = [].concat.apply([], lines), megas = d.megas || [];
 			var c2 = cat("Resaturated", all.length + megas.length);
-			if (megas.length) put(part(c2, "Touched up and resaturated", "These were touched up even further. Their light and shadow now match the rest of the game.", true), megas.map(one), function (p) { duo(megas, p); });
+			if (megas.length) put(part(c2, "National Dex fixes", "These were touched up even further. Their light and shadow now match the rest of the game.", true), megas.map(one), function (p) { duo(megas, p); });
 			put(part(c2, "", "Before on the left, after on the right"), lines, function (p) { duo(all, p); });
 			// simple cards, front and back in one picture; a click only brings it closer
 			var c3 = cat("Sky Battles", d.sky.length);

@@ -7,7 +7,7 @@ ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
 ME = ["-c", "user.name=dr-ooz", "-c", "user.email=dr-ooz@users.noreply.github.com"]
 NEVER = ("calc/LICENSE", "calc/README.md", "tools/_tmp_fix.py", "dist/.quick")      # always look changed, or don't belong on the site
 HIDDEN = ("src/gallery/showcases/", "dist/gallery/showcases/")                     # unfinished showcases
-FOLDERS = ("src/", "dist/", "remix-data/", "tools/", "calc/", "doozdex-sidebar/", "build", "package", ".gitignore", "README")
+FOLDERS = ("src/", "dist/", "remix-data/", "tools/", "calc/", "doozdex-sidebar/", "build", "package", ".gitignore", "README", "index.html")
 def git(*a, quiet=False):
     r = subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
     if r.returncode and not quiet: stop("Git said: " + (r.stderr or r.stdout).strip()[-600:])
