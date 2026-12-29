@@ -12,13 +12,19 @@ sys.path.insert(0, HERE)
 from refresh_ability_names import garc_files  # noqa: E402
 
 METHODS = {"friend": 1, "friendday": 2, "friendnight": 3, "level": 4, "trade": 5, "tradeitem": 6, "item": 8, "move": 21,
-           "male": 23, "female": 24, "rain": 31, "day": 32, "night": 33}
+           "male": 23, "female": 24, "rain": 31, "day": 32, "night": 33,
+           "holdday": 19, "holdnight": 20, "itemmale": 17, "itemfemale": 18}
+ITEM = ("item", "tradeitem", "holdday", "holdnight", "itemmale", "itemfemale")
+# "hold" = holding an item at any time: the game has no method for that, so it takes two of the 8 slots, holdday + holdnight
 
 
-def item_names():
-    """item names in game order (item id - 1), straight from the game text the site already keeps"""
-    with open(os.path.join(ROOT, "remix-data", "item_names.json"), encoding="utf8") as f:
-        return json.load(f)
+REMIX = "D:/3ds Hacking Stuff/PackEnglishV9/PackEnglishV9/!Remix Files/romfs"
+
+
+def item_names(romfs=REMIX):
+    """item names in the game's own order (item id - 1), empty slots included; remix-data/item_names.json leaves those out"""
+    from refresh_ability_names import text_lines, clean
+    return [clean(x).strip() for x in text_lines(garc_files(os.path.join(romfs, "a", "0", "3", "2"))[40])][1:]
 
 
 def main(romfs):
@@ -49,8 +55,13 @@ def main(romfs):
             if not method or not target or not to:
                 continue
             h = how.get(method, "other")
-            a = names.get(arg, "") if h == "move" else items[arg - 1] if h in ("item", "tradeitem") and 0 < arg <= len(items) else ""
-            lst.append({"to": to, "how": h, "arg": a, "level": level})
+            a = names.get(arg, "") if h == "move" else items[arg - 1] if h in ITEM and 0 < arg <= len(items) else ""
+            o = {"to": to, "how": h, "arg": a, "level": level}
+            twin = {"holdday": "holdnight", "holdnight": "holdday"}.get(h)
+            if twin and dict(o, how=twin) in lst:
+                lst[lst.index(dict(o, how=twin))]["how"] = "hold"
+            else:
+                lst.append(o)
         if lst:
             out[pid] = lst
     for base in ("src", "dist"):

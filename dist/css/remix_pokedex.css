@@ -170,3 +170,5 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 	.pd-body:not(.pd-kids) { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
 	.pd-head { padding-left: 40px; padding-right: 14px; } .pd-arrow { left: 14px; } .pd-title { font-size: 20px; }
 }
+/* an evolution the page couldn't read */
+.mg-btn.pd-unread { background: #7a2f3a !important; border-color: #ff9a8a !important; color: #fff !important; }

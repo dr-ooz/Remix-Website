@@ -24,7 +24,7 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from refresh_ability_names import garc_files            # noqa: E402
 from sync_personal import FORM_MAP, personal_index      # noqa: E402
-from refresh_evolutions import METHODS, item_names      # noqa: E402
+from refresh_evolutions import ITEM, METHODS, item_names      # noqa: E402
 
 MODS = r"C:/Users/doozc/AppData/Roaming/Citra/load/mods/00040000001B5000/romfs"
 REMIX = r"D:/3ds Hacking Stuff/PackEnglishV9/PackEnglishV9/!Remix Files/romfs"
@@ -211,7 +211,8 @@ def plan(game, edits, only=None):
                 b[0x28:0x4C] = bits
             skip.extend(missing)
             tm_rows[row] = [[moves[m] - 1, how] for m, how in have]
-        # evolutions
+        # evolutions, first the ones the page couldn't read
+        skip.extend("Evolution " + x for x in e.get("ask") or [])
         if e.get("evo"):
             ent = bytearray(game.files[EVO][idx])
             recs = [list(struct.unpack_from("<HHHbB", ent, 8 * k)) for k in range(8)]
@@ -225,35 +226,49 @@ def plan(game, edits, only=None):
                 if r[0] and to and to not in keep:
                     lines.append("No longer evolves into %s" % to)
                     recs[k] = [0, 0, 0, 0, 0]
+            how = {v: k for k, v in METHODS.items()}
+            want = {}  # target -> [(what the page says, [method, argument, level]), ...]; "other" = leave the game's own ones
             for o in e["evo"]:
-                if o["how"] == "other":
-                    continue
                 tid = to_id(o["to"])
                 if tid not in rows:
                     skip.append("Evolving into %s: that Pokémon has no data of its own in the game." % o["to"])
                     continue
-                tnum, tform, _ = where[rows[tid]]
-                method = METHODS[o["how"]]
-                arg = 0
+                arg, lst = 0, want.setdefault(where[rows[tid]][:2], [])
+                if o["how"] == "other":
+                    lst.append((o, None))
+                    continue
                 if o["how"] == "move":
                     arg = moves[to_id(o["arg"])]
-                elif o["how"] in ("item", "tradeitem"):
+                elif o["how"] == "hold" or o["how"] in ITEM:
                     if o["arg"] not in items:
                         skip.append("Evolving with %s: the game has no item with that name." % o["arg"])
+                        lst.append((o, None))
                         continue
                     arg = items.index(o["arg"]) + 1
-                k = next((k for k, r in enumerate(recs) if r[0] and r[2] == tnum and (r[3] in (-1, tform))), None)
-                if k is None:
-                    k = next((k for k, r in enumerate(recs) if not r[0]), None)
-                if k is None:
-                    skip.append("All 8 evolution slots are taken.")
+                for h in ("holdday", "holdnight") if o["how"] == "hold" else (o["how"],):
+                    lst.append((o, [METHODS[h], arg, int(o.get("level") or 0)]))
+            for (tnum, tform), lst in want.items():
+                mine = [k for k, r in enumerate(recs) if r[0] and r[2] == tnum and r[3] in (-1, tform)]
+                special = [k for k in mine if recs[k][0] not in how]
+                if any(rec is None for _, rec in lst):
+                    mine = [k for k in mine if k not in special]
+                new_recs = [rec for _, rec in lst if rec]
+                if [[recs[k][0], recs[k][1], recs[k][4]] for k in mine] == new_recs or not new_recs:
                     continue
-                old = recs[k]
-                form = old[3] if old[0] else (tform if tform or n else -1)
-                rec = [method, arg, tnum, form, int(o.get("level") or 0)]
-                if rec != old:
-                    lines.append("Evolution: %s%s" % (say(o), ""))
-                    recs[k] = rec
+                form = recs[mine[0]][3] if mine else recs[special[0]][3] if special else (tform if tform or n else -1)
+                free = [k for k, r in enumerate(recs) if not r[0]]
+                if len(new_recs) > len(mine) + len(free):
+                    skip.append("Evolving into %s: that needs %d evolution slots, only %d of the 8 are free." % (lst[0][0]["to"], len(new_recs), len(mine) + len(free)))
+                    continue
+                said = []
+                for k, rec in zip(mine + free, new_recs):
+                    recs[k] = [rec[0], rec[1], tnum, form, rec[2]]
+                for k in mine[len(new_recs):]:
+                    recs[k] = [0, 0, 0, 0, 0]
+                for o, rec in lst:
+                    if rec and o not in said:
+                        said.append(o)
+                        lines.append("Evolution: %s%s" % (say(o), " (a day and a night slot)" if o["how"] == "hold" else ""))
             recs = [r for r in recs if r[0]] + [r for r in recs if not r[0]]
             out = b"".join(struct.pack("<HHHbB", *r) for r in recs)
             if out != game.files[EVO][idx]:
@@ -274,7 +289,8 @@ def say(o):
     a = o.get("arg") or ""
     return "into %s %s" % (o["to"], {
         "level": lv, "rain": lv + " in the rain", "day": lv + " during the day", "night": lv + " at night", "male": lv + " if male",
-        "female": lv + " if female", "item": "with " + a, "trade": "by trading", "tradeitem": "by trading with " + a,
+        "female": lv + " if female", "item": "with " + a, "itemmale": "with %s if male" % a, "itemfemale": "with %s if female" % a, "hold": ("holding %s %s" % (a, lv)).strip(),
+        "holdday": ("holding %s %s" % (a, lv)).strip() + " during the day", "holdnight": ("holding %s %s" % (a, lv)).strip() + " at night", "trade": "by trading", "tradeitem": "by trading with " + a,
         "friend": "with high friendship", "friendday": "with high friendship (day)", "friendnight": "with high friendship (night)",
         "move": "knowing %s%s" % (a, ", " + lv if (o.get("level") or 0) > 1 else "")}.get(o["how"], ""))
 
@@ -362,7 +378,9 @@ def forget(sent):
     """sent edits leave the page's file: the site's own data has them from now on"""
     doc = load_changes()
     for pid in sent:
-        (doc.get("edits") or {}).pop(pid, None)
+        e = (doc.get("edits") or {}).pop(pid, None)
+        if e and e.get("ask"):  # the evolution it couldn't read stays flagged
+            doc["edits"][pid] = {"name": e["name"], "ask": e["ask"]}
     if not doc.get("edits"):
         doc.pop("edits", None)
     text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))

@@ -161,38 +161,93 @@
 	function evoText(o) {
 		var lv = o.level ? "at level " + o.level : "", t = {level: lv, rain: lv + " in the rain", day: lv + " during the day", night: lv + " at night", male: lv + " if it's male", female: lv + " if it's female",
 			item: "with " + an(o.arg || "?"), trade: "by trading", tradeitem: "by trading while it holds " + an(o.arg || "?"), friend: "with high friendship", friendday: "with high friendship during the day",
-			friendnight: "with high friendship at night", move: (o.level > 1 ? lv + " " : "") + "when it knows " + o.arg}[o.how];
-		return "Can evolve into " + o.to + (t == null ? " in a special way" : " " + t) + ".";
+			friendnight: "with high friendship at night", itemmale: "with " + an(o.arg || "?") + " if it's male", itemfemale: "with " + an(o.arg || "?") + " if it's female",
+			hold: lv + " while holding " + an(o.arg || "?"), holdday: lv + " while holding " + an(o.arg || "?") + " during the day", holdnight: lv + " while holding " + an(o.arg || "?") + " at night", move: (o.level > 1 ? lv + " " : "") + "when it knows " + o.arg}[o.how];
+		return "Can evolve into " + o.to + (t == null ? " in a special way" : " " + t.trim()) + ".";
 	}
 	function longest(list, text) { var t = " " + text.toLowerCase() + " ", best = ""; list.forEach(function (x) { var i = t.indexOf(x.toLowerCase()); if (x.length > best.length && i > 0 && !/[a-z0-9]/.test(t[i - 1]) && !/[a-z0-9]/.test(t[i + x.length] || " ")) best = x; }); return best; }
-	function readEvo(text, n, f) {
-		if (!/\bevolves?\b/i.test(text)) return null;
-		var now = evosOf(n), m = /\binto\s+(?:either\s+)?(.+?)(?=\s+(?:at|from|with|when|by|if|after|in|while|during|only|once)\b|[.,!?]|$)/i.exec(text), to = m && raw(m[1].trim());
-		to = to ? to.name : (now.filter(function (o) { return f.mons.indexOf(o.to) >= 0; })[0] || {}).to || f.mons[f.mons.indexOf(n) + 1] || (now[0] || {}).to; if (!to) return null;
-		var l = /\b(?:level|lvl?\.?)\s*(\d{1,3})\b/i.exec(text), k = /\b(?:knows|knowing|taught|learns|learning)\b(.*)/i.exec(text), o = {to: to, how: "", arg: "", level: l ? Math.min(100, +l[1]) : 0};
-		var mv = k && longest(Object.keys(moves).map(function (x) { return moves[x].name; }), k[1]), it = mv ? "" : longest(Object.keys(REMIX_ITEM_DESCS).filter(function (x) { return x.length > 4; }), text.replace(/.*?\bevolves?\b/i, "").replace(to, ""));
-		if (mv) { o.how = "move"; o.arg = mv; o.level = o.level || 1; }
-		else if (/\btrad(e|ing)\b/i.test(text)) { o.how = it ? "tradeitem" : "trade"; o.arg = it; }
-		else if (it) { o.how = "item"; o.arg = it; }
-		else if (/\b(friendship|happiness|affection)\b/i.test(text)) o.how = "friend" + (/\bnight\b/i.test(text) ? "night" : /\bday\b/i.test(text) ? "day" : "");
-		else if (o.level) o.how = /\brain/i.test(text) ? "rain" : /\bnight\b/i.test(text) ? "night" : /\bday\b/i.test(text) ? "day" : /\bfemale\b/i.test(text) ? "female" : /\bmale\b/i.test(text) ? "male" : "level";
-		return o.how ? o : null;
+	// one sentence -> {to, list: [{to, how, arg, level}]}, {keep: 1} (says nothing new), {ask: why it can't be read}, or null (not about evolving)
+	var FOUR = "it asks for several moves at once. The game can't check that yet: it needs new code first, then this can send it";
+	function readEvo(text, n, f, marked) {
+		var forced = /^\W*evolution(?: method)?\s*:\s*/i, isF = forced.test(text); text = text.replace(forced, "").replace(/\blv(?:l)?\b\.?/ig, "level");
+		if (/\bevolves?\s+from\b/i.test(text)) return null;
+		if (!isF && !/\bevolves?\b/i.test(text) && !(marked && /\blevel(?:s|ed|ing)?[ -]?up\b|\bwhile\s+(?:it(?:'s| is)?\s+)?(?:hold|know)/i.test(text))) return null;
+		if (/\b(?:doesn't|does not|can't|cannot|no longer|never)\s+evolves?\b/i.test(text)) return {ask: "taking an evolution away doesn't work from here"};
+		var now = evosOf(n), m = /\binto\s+(?:either\s+)?(.+?)(?=\s+(?:at|from|with|when|by|if|after|in|while|during|only|once|or|and|starting)\b|[.,!?;]|$)/i.exec(text), to = m && raw(m[1].trim());
+		var dot = /\binto\s+(?:either\s+)?(mr\.\s*mime|mime\s+jr\.)/i.exec(text); if (dot) { m = dot; to = raw(dot[1]); } // names with a dot in them
+		if (m && !to) return {ask: "there is no Pokémon called \"" + m[1].trim() + "\""};
+		to = to ? to.name : (now.filter(function (o) { return f.mons.indexOf(o.to) >= 0; })[0] || {}).to || f.mons[f.mons.indexOf(n) + 1] || (now[0] || {}).to; if (!to) return {ask: "I can't tell what it evolves into. Write \"into\" and the name"};
+		if (/\bin a special way\b/i.test(text)) return {to: to, keep: 1};
+		var rest = " " + text.replace(/^.*?\bevolves?\b/i, "").replace(m ? m[0] : "\u0000", " ") + " ", lv = 0;
+		var eat = function (re) { var hit = re.exec(rest); if (hit) rest = rest.replace(re, " "); return hit; };
+		var J = "(?:\\b(?:when|while|if|after|once|only|by|and|it's|it|is|its|you)\\s+)*";
+		eat(new RegExp(J + "\\blevel(?:s|ed|ing)?[ -]?up\\b", "i"));
+		var l = eat(new RegExp(J + "\\b(?:(?:at|from|starting at|reaching|reaches|on|by)\\s+)?(?:around\\s+|about\\s+|like\\s+)?level\\s*(\\d{1,3})\\b(?:\\s*(?:and up|or (?:higher|above|up)|\\+))?", "i")); if (l) lv = Math.min(100, +l[1]);
+		var one = function (how, arg, level) { // no level written: the one the game has for it now stays
+			var had = !lv && now.filter(function (o) { return o.to === to && o.how === how && o.arg === (arg || ""); })[0]; return {to: to, how: how, arg: arg || "", level: had ? had.level : level == null ? lv : level}; };
+		var left = function (list) { // words that still ask for something: better to say so than to leave them out
+			var x = /\b(?:while|when|if|unless|near|in|inside|outside|at|during|only|without|before|after|with|or|by|male|female|day|night|dusk|dawn|morning|rain|friendship|happiness|trad(?:e|ing)|party|team|hold(?:s|ing)?|know(?:s|ing)?|\d+)\b.*/i.exec(rest);
+			return x ? {ask: "I don't know this part: \"" + x[0].trim() + "\""} : {to: to, list: list};
+		};
+		// moves
+		var k = /\b(?:knows|knowing|know|taught|learns|learning|learn|learned)\b(.*)/i.exec(rest);
+		if (k) {
+			if (/\b(?:\d|two|three|four|multiple|several|only|all)\b[^.]*\bmoves?\b/i.test(k[1])) return {ask: FOUR};
+			var found = [], txt = k[1], names = Object.keys(moves).map(function (x) { return moves[x].name; }), mv;
+			while ((mv = longest(names, txt))) { found.push(mv); txt = txt.replace(new RegExp(mv.replace(/[^a-z0-9 ]/ig, "."), "i"), " "); }
+			if (!found.length) return {ask: "there is no move in \"" + k[0].trim() + "\""};
+			if (found.length > 1 && !/\bor\b/i.test(k[1])) return {ask: FOUR};
+			if (found.length > 1) txt = txt.replace(/\bor\b|\beither\b/ig, " ");
+			rest = rest.replace(new RegExp(J + k[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), " " + txt + " ");
+			return left(found.map(function (x) { return one("move", x, lv || 1); }));
+		}
+		// items
+		var trade = eat(new RegExp(J + "\\b(?:traded|trading|trade|by trade)\\b", "i")), hold = eat(new RegExp(J + "\\b(?:holding|holds?|held|carrying|carries|equipped with)\\b", "i"));
+		var ITEMS = Object.keys(REMIX_ITEM_DESCS).filter(function (x) { return x.length > 3 && !/^OLD |\?\?\?/.test(x); }), it = longest(ITEMS, rest), said = it;
+		if (!it && (hold || /\b(?:with|using|use|given)\b/i.test(rest))) { // "the compass" = Cracked Compass, when only one item has that word
+			var ph = /(?:\b(?:with|using|use|given)\b\s*)?(?:\b(?:a|an|the|its)\b\s+)?([a-z][a-z' -]*?)(?=\s+(?:at|during|when|while|if|by|and|or|in|is|it)\b|[.,!?;]|\s*$)/i.exec(rest.replace(/^\s+/, "")), w = ph && ph[1].trim().toLowerCase();
+			if (w && !/friendship|happiness|affection/i.test(w)) {
+				var c = ITEMS.filter(function (x) { return (" " + x.toLowerCase() + " ").indexOf(" " + w + " ") >= 0; });
+				if (c.length !== 1) return {ask: c.length ? "which item is \"" + w + "\": " + c.slice(0, 5).join(", ") + "?" : "there is no item called \"" + w + "\""};
+				it = c[0]; said = w;
+			}
+		}
+		if (it) eat(new RegExp("(?:\\b(?:with|using|use|given|when|by|if|it|is|of)\\s+)*(?:\\b(?:a|an|the|its)\\s+)?" + said.replace(/[^a-z0-9 ]/ig, "."), "i"));
+		var any = eat(/\b(?:at\s+)?any ?time(?: of (?:the )?day)?\b|\b(?:during |at )?(?:the )?day (?:or|and) (?:at )?night\b/i), night = !any && eat(/\b(?:and\s+)?(?:only\s+)?(?:at|during|in)?\s*(?:the\s+)?night(?:time)?\b/i), day = !any && !night && eat(/\b(?:and\s+)?(?:only\s+)?(?:during|in|at|by)?\s*(?:the\s+)?day(?:time)?\b/i);
+		var fem = eat(new RegExp(J + "\\b(?:a\\s+)?female\\b", "i")), male = !fem && eat(new RegExp(J + "\\b(?:a\\s+)?male\\b", "i")), when = night ? "night" : day ? "day" : "";
+		var no = function () { return {ask: "the game has no evolution with all of these at once"}; };
+		if (trade) return when || fem || male || lv ? no() : left([one(it ? "tradeitem" : "trade", it)]);
+		if (hold) return !it ? {ask: "I can't tell which item it has to hold"} : fem || male ? no() : left([one("hold" + when, it)]);
+		if (it) return lv ? {ask: "should it hold " + an(it) + " at level " + lv + ", or do you use it on it? Write \"holding\", or leave out the level"} : when ? no() : left([one(fem ? "itemfemale" : male ? "itemmale" : "item", it, 0)]);
+		if (eat(/\b(?:with|by|from|at|has|having)?\s*(?:a\s+)?(?:high|max|maximum|enough)?\s*(?:friendship|happiness|affection)\b/i)) return fem || male || lv ? no() : left([one("friend" + when)]);
+		if (lv) {
+			var rain = eat(/\b(?:while|when|if|in|during)?\s*(?:it's|it is|the)?\s*rain(?:ing|s)?\b/i);
+			return (rain ? 1 : 0) + (when ? 1 : 0) + (fem || male ? 1 : 0) > 1 ? no() : left([one(rain ? "rain" : when || (fem ? "female" : male ? "male" : "level"))]);
+		}
+		return {ask: "I found no level, item, move, trade or friendship in it"};
 	}
 	function readEvos(f) {
 		RemixSheetEditor.places(f).forEach(function (q) { // an evolution typed in any square: it belongs to the Pokémon whose name is above it
-			var c = q.c, e = c[4]; if (!c[3] || (e && (e.auto || e.evo)) || !/^\W*(still |now |can |optionally |only )*evolves?\b/i.test(tpl(c[3]).textContent)) return;
+			var c = q.c, e = c[4]; if (!c[3] || (e && (e.auto || e.evo)) || !/^\W*((still |now |can |optionally |only )*evolves?\b(?! from\b)|evolution( method)?\s*:)/i.test(tpl(c[3]).textContent)) return;
 			var who = ""; RemixSheetEditor.places(f).forEach(function (z) { var a = z.c[4] && z.c[4].auto; if (a && /^name:/.test(a) && z.y <= q.y) who = a.slice(5); });
 			if (who) (c[4] = c[4] || {}).evo = who;
 		});
 		eachCell(f, function (c) {
 			var n = c[4] && c[4].evo; if (!n || !raw(n)) return;
-			var base = (evos[id(n)] || []).map(function (o) { return Object.assign({}, o); }), any = false;
-			linesOf(c[3]).join("\n").split(/(?:[.!?]\s+|\n)/).forEach(function (s) {
-				var o = readEvo(s, n, f); if (!o) return; any = true;
-				var i = base.findIndex(function (x) { return x.to === o.to; }); if (i < 0 && base.length === 1) i = 0; // its only evolution becomes another one (a reused slot)
-				if (i < 0) base.push(o); else base[i] = o;
+			var base = (evos[id(n)] || []).map(function (o) { return Object.assign({}, o); }), any = false, seen = {}, asks = [];
+			linesOf(c[3].replace(/\bLv(l?)\.\s*/ig, "level ").replace(/\b(Mr|Jr)\.\s/g, "$1.\u00a0")).join("\n").split(/(?:[.!?]\s+|\n)/).forEach(function (s) {
+				var r = readEvo(s, n, f, true); if (!r) return; any = true;
+				if (r.ask) { asks.push("\"" + s.trim() + "\": " + r.ask + (/[.?!]$/.test(r.ask) ? "" : ".")); return; }
+				if (r.keep) return;
+				if (!seen[r.to]) { // what you wrote replaces every old way to that Pokémon
+					var only = base.length === 1 && !Object.keys(seen).length, had = only ? 0 : base.findIndex(function (x) { return x.to === r.to; }); seen[r.to] = 1;
+					base = base.filter(function (x) { return x.to !== r.to && !only; }); // its only evolution becomes another one (a reused slot)
+					Array.prototype.splice.apply(base, [had < 0 ? base.length : Math.min(had, base.length), 0].concat(r.list));
+				} else base = base.concat(r.list);
 			});
-			if (any) ed(n).evo = base; else if (doc.edits && doc.edits[id(n)]) delete doc.edits[id(n)].evo;
+			var e = doc.edits && doc.edits[id(n)];
+			if (any) ed(n).evo = base; else if (e) delete e.evo;
+			if (asks.length) ed(n).ask = asks; else if (e || (doc.edits && doc.edits[id(n)])) delete doc.edits[id(n)].ask;
 		});
 	}
 
@@ -672,10 +727,17 @@
 		var t = $("#mg-toast") || document.body.appendChild(Object.assign(document.createElement("div"), {id: "mg-toast"}));
 		t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = "none"; }, 4000);
 	}
+	function unread() { return Object.keys(doc && doc.edits || {}).filter(function (i) { return doc.edits[i].ask; }); }
+	function askPanel() {
+		panel("<h2>Evolutions I can't read yet</h2><p>These stay on the page, but they don't go into the game until the words are clear.</p><div class='pd-glist'>" + unread().map(function (i) {
+			return "<div class='pd-gmon'><b>" + esc(doc.edits[i].name) + "</b><ul>" + doc.edits[i].ask.map(function (l) { return "<li class='pd-gskip'>" + esc(l) + "</li>"; }).join("") + "</ul></div>"; }).join("") +
+			"</div><p>Wordings that work, in any square under the Pokémon's name:</p><ul><li>Evolves at level 35</li><li>Evolution: level up while holding the Cracked Compass at level 40</li><li>Evolves into Politoed with a Water Stone</li><li>Evolves when it knows Ancient Power</li><li>Evolves with high friendship at night</li></ul><div class='pd-gbar'>" + GBTN("close", "Close") + "</div>");
+	}
 	function tools() {
 		var el = $(".mg-edit-tools"); if (!LOCAL || PUB) { el.innerHTML = ""; return; }
 		el.innerHTML = "<span class='mg-mode'><button type='button' class='mg-btn mg-mode-b" + (editing ? "" : " on") + "' data-act='preview'>👁 Preview</button><button type='button' class='mg-btn mg-mode-b" + (editing ? " on" : "") + "' data-act='edit'>✏️ Edit</button></span>" +
 				(editing || editCount() ? "<button type='button' class='mg-btn' data-act='send' title='Write your stat, type, ability, move and evolution edits into the game files'>🎮 Send to game" + (editCount() ? " (" + editCount() + ")" : "") + "</button>" : "") +
+				(unread().length ? "<button type='button' class='mg-btn pd-unread' data-act='unread' title='" + unread().map(function (i) { return esc(doc.edits[i].name + ": " + doc.edits[i].ask.join(" ")).replace(/'/g, "&#39;"); }).join("&#10;") + "'>Evolution not clear (" + unread().length + ")</button>" : "") +
 				(editing ? "<button type='button' class='mg-btn' data-act='get' title='Read everything from the game files into the site'>⬇ Get from game</button>" : "") +
 				(dirty ? "<button type='button' class='mg-btn mg-save' data-act='save'>💾 Save •</button><button type='button' class='mg-btn' data-act='discard'>Discard edits</button>" : "");
 	}
@@ -897,6 +959,7 @@
 				function (e) { toast(e === "cancel" ? "Not saved. Your edits are still in this tab." : "Couldn't save: the local server isn't running. Your edits are still kept in this browser."); });
 		}
 		else if (act === "send") sendPanel();
+		else if (act === "unread") askPanel();
 		else if (act === "get") getPanel();
 		else if (act === "discard") {
 			if (sure("Click again to discard")) backup("discard").then(function () { clearTimeout(draftT); dirty = false; localStorage.removeItem(K_DRAFT); location.reload(); });
