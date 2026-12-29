@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Which items show</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400..700&display=swap"><style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:24px 20px 80px;background:#17141c;color:#f1edf7;font:15px/1.45 Comfortaa,Verdana,sans-serif}
+h1{font-size:28px;margin:0 0 2px}p{margin:4px 0 14px;max-width:80ch;color:#d9cdea}button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid #c9a6ef;outline-offset:1px}
+nav{position:sticky;top:0;z-index:2;background:#17141c;padding:10px 0 8px;border-bottom:1px solid #4a4256;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:2px 20px;align-items:center}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:4px 0;color:#cbbfdb}nav button.on{color:#fff;font-weight:700;border-color:#a974e6}small{color:#bcaed0}
+#q{background:#221d2a;border:1px solid #5a5068;border-radius:8px;padding:6px 10px;width:100%;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px 14px}
+.i{display:grid;grid-template-columns:44px 1fr;gap:2px 10px;padding:9px 10px;background:#221d2a;border-radius:8px}.i img{width:44px;height:44px;image-rendering:pixelated;grid-row:1/4}.i span{font-size:13px;color:#d6cbe3}.i .h{color:#e9c46a}
+.b{grid-column:2;display:flex;gap:6px;margin-top:5px}.b button,.b select{border:1px solid #5a5068;background:#17141c;border-radius:6px;padding:2px 12px;font-size:14px}.b .k{background:#2f6b3b;border-color:#3f8a4d}.b .x{background:#743640;border-color:#9a4450}
+#s{position:fixed;right:16px;bottom:14px;background:#2d2638;border-radius:8px;padding:6px 14px}#s.bad{background:#9a4450}
+</style></head><body><h1>Which items show</h1>
+<p>Show puts an item in the group I'd suggest, Hide takes it off the site. You can also pick the group yourself. It saves by itself, and nothing changes in the game.</p>
+<nav id="n"></nav><input id="q" type="search" placeholder="Search all groups" aria-label="Search all groups"><main class="grid" id="m"></main><div id="s" role="status">Loading</div><script>
+var D,cur="Not sure yet",$=function(i){return document.getElementById(i)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})},key=function(s){return s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g,"")};
+function to(n){return/Nectar|larizer|Griseous/.test(n)?"Forms and types":/^(HP|Attack|Defense|Sp\. Atk|Sp\. Def|Speed) Berry$/.test(n)?"Useful items":/Berry$/.test(n)?"Battle Berries":/Ball$/.test(n)?"Poké Balls":/ Z$/.test(n)?"Z-Crystals":"Useful items"}
+function draw(){var G=Object.keys(D.groups),q=$("q").value.trim().toLowerCase();G.sort(function(a,b){return(b==="Not sure yet")-(a==="Not sure yet")});
+$("n").innerHTML=G.map(function(g){return'<button data-g="'+esc(g)+'" class="'+(g===cur&&!q?"on":"")+'">'+esc(g)+" <small>"+D.groups[g].length+"</small></button>"}).join("");
+var l=[];G.forEach(function(g){if(q||g===cur)D.groups[g].forEach(function(n){if(!q||n.toLowerCase().indexOf(q)>-1)l.push([n,g])})});
+$("m").innerHTML=l.map(function(x){var n=x[0],g=x[1],h=D.hints[n]||["",0],id=D.icons[key(n)],hint=[h[0]&&"In the game now: "+h[0],h[1]&&"no battle effect any more"].filter(Boolean).join(". ");
+return'<div class="i" data-n="'+esc(n)+'">'+(id?'<img alt="" src="/img/items/bitem_'+id+'.png">':"<i></i>")+"<div><b>"+esc(n)+"</b>"+(q?" <small>"+esc(g)+"</small>":"")+"<br><span>"+esc(D.descs[n]||"")+"</span>"+(hint?'<br><span class="h">'+esc(hint)+"</span>":"")+'</div><div class="b">'+(g==="Not sure yet"||g==="Hidden"?'<button class="k">Show</button>':"")+(g!=="Hidden"?'<button class="x">Hide</button>':"")+'<select aria-label="Group of '+esc(n)+'">'+Object.keys(D.groups).map(function(k){return"<option"+(k===g?" selected":"")+">"+esc(k)+"</option>"}).join("")+"</select></div></div>"}).join("")||"<p>Nothing here.</p>"}
+var Q=Promise.resolve();function move(n,g){Object.keys(D.groups).forEach(function(k){D.groups[k]=D.groups[k].filter(function(x){return x!==n})});D.groups[g].push(n);draw();$("s").className="";$("s").textContent="Saving";
+Q=Q.then(function(){return fetch("/__item_list",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({item:n,to:g})})}).then(function(r){if(!r.ok)throw 0;$("s").textContent=n+": saved in "+g}).catch(function(){$("s").className="bad";$("s").textContent=n+" was not saved. Reload the page"})}
+$("n").onclick=function(e){var b=e.target.closest("[data-g]");if(b){cur=b.dataset.g;$("q").value="";draw()}};$("q").oninput=draw;
+$("m").onclick=function(e){var b=e.target.closest("button");if(b){var n=b.closest(".i").dataset.n;move(n,b.className==="k"?to(n):"Hidden")}};
+$("m").onchange=function(e){if(e.target.tagName==="SELECT")move(e.target.closest(".i").dataset.n,e.target.value)};
+fetch("/__item_list").then(function(r){return r.json()}).then(function(j){D=j;draw();$("s").textContent="Saves by itself"}).catch(function(){$("s").className="bad";$("s").textContent="Could not load the items"});
+</script></body></html>

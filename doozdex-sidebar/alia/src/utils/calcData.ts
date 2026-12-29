@@ -93,7 +93,7 @@ const lazy = <T,>(file: string) => {
 export type AbilityMoves = { does: string; rule: string; moves?: string[]; tbd?: 1 };
 export const useAbilityMoves = lazy<Record<string, AbilityMoves[]>>("ability_moves.json");
 // every item that isn't a signature item (mon: its new text names a Pokemon, so the public view leaves it out)
-export type OtherItem = { icon?: number; desc: string; buffed?: 1; mon?: 1 };
+export type OtherItem = { icon?: number; desc: string; g: string; buffed?: 1; mon?: 1 }; // g: its group in remix-data/item_groups.txt
 export const useOtherItems = lazy<Record<string, OtherItem>>("other_items.json");
 export const useItemLocations = lazy<Record<string, string>>("item_locations.json");
 export type TypeChange = { attack: string; defend: string; was: number; now: number; why?: string; inGame?: boolean };

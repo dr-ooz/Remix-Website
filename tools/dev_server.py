@@ -62,6 +62,44 @@ def move_flags(body=None):
         return {"ok": True}
 
 
+# Dooz's page for which items the sidebar shows (http://localhost:8765/item-list): writes remix-data/item_groups.txt
+def item_list(body=None):
+    import subprocess, shutil, re
+    path = os.path.join(ROOT, "remix-data", "item_groups.txt")
+    with LOCK:
+        with open(path, encoding="utf8") as f:
+            text = f.read()
+        head, groups, now = text.split("\n== ")[0].rstrip("\n"), {}, None
+        for l in text.splitlines():
+            if l.startswith("== "):
+                now = groups.setdefault(l[3:].strip(), [])
+            elif l.strip() and l[0] != "#" and now is not None:
+                now.append(l.strip())
+        if body is None:
+            with open(os.path.join(ROOT, "remix-data", "item_descs.json"), encoding="utf8") as f:
+                descs = json.load(f)
+            with open(os.path.join(ROOT, "src", "js", "remix_item_icons.js"), encoding="utf8") as f:
+                icons = json.loads(re.search(r"REMIX_ITEM_ICON_IDS = (\{.*?\});", f.read()).group(1))
+            with open(os.path.join(ROOT, "remix-data", "item_sources.json"), encoding="utf8") as f:
+                hints = json.load(f)
+            return {"groups": groups, "descs": descs, "icons": icons, "hints": hints}
+        name, to = body["item"], body["to"]
+        if to not in groups or not any(name in g for g in groups.values()):
+            raise ValueError("no such item or group")
+        for g in groups.values():
+            if name in g:
+                g.remove(name)
+        groups[to].append(name)
+        with open(path + ".tmp", "w", encoding="utf8") as f:
+            f.write(head + "\n" + "".join("\n== %s\n%s\n" % (g, "\n".join(l)) for g, l in groups.items()))
+        os.replace(path + ".tmp", path)
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "doozdex-sidebar", "extra_data.py")], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+        if done.returncode:
+            raise RuntimeError("saved, but the sidebar's list wasn't rebuilt")
+        shutil.copyfile(os.path.join(ROOT, "src", "doozdex-sidebar", "other_items.json"), os.path.join(ROOT, "dist", "doozdex-sidebar", "other_items.json"))
+        return {"ok": True}
+
+
 def boss_notes(body=None):
     """body None: all notes. Else {ids, note}: writes one fight's note, the others stay as they are in the file."""
     import time, shutil
@@ -179,11 +217,24 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.wfile.write(out)
             except Exception as e:  # noqa
                 return self.send_error(500, str(e))
+        if self.path.split("?")[0] in ("/item-list", "/__item_list") and self.client_address[0] in ("127.0.0.1", "::1"):
+            try:
+                if self.path.startswith("/__"):
+                    return self.reply(item_list())
+                with open(os.path.join(ROOT, "tools", "item_list.html"), "rb") as f:
+                    out = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                return self.wfile.write(out)
+            except Exception as e:  # noqa
+                return self.send_error(500, str(e))
         return super().do_GET()
 
     def do_POST(self):
         route = self.path.split("?")[0]
-        if route not in ("/__save", "/__backup", "/__game", "/__boss_notes", "/__trainer", "/__move_flags") or self.client_address[0] not in ("127.0.0.1", "::1"):
+        if route not in ("/__save", "/__backup", "/__game", "/__boss_notes", "/__trainer", "/__move_flags", "/__item_list") or self.client_address[0] not in ("127.0.0.1", "::1"):
             return self.send_error(404)
         # only this site's own pages: another website open in the browser can't write files through this server
         port = self.server.server_address[1]
@@ -193,6 +244,8 @@ class Handler(SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf8"))
             if route == "/__boss_notes":
                 return self.reply(boss_notes(body))
+            if route == "/__item_list":
+                return self.reply(item_list(body))
             if route == "/__move_flags":
                 return self.reply(move_flags(body))
             if route == "/__trainer":  # the boss team builder: writes the game's Trainer files, see tools/trainer_team.py

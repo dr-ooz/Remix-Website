@@ -342,7 +342,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const [movesOpen, setMovesOpen] = createSignal<Record<string, boolean>>({}); // ability cards: opened "moves it affects" lists
   const allOtherItems = useOtherItems(), itemLocations = useItemLocations();
   // the items that aren't signature items (public view: without the ones whose new text names a Pokemon)
-  const otherItems = createMemo(() => Object.fromEntries(Object.entries(allOtherItems() ?? {}).filter(([, i]) => !PUBLIC_VIEW || !i.mon)));
+  const otherItems = createMemo(() => Object.fromEntries(Object.entries(allOtherItems() ?? {}).filter(([, i]) => !PUBLIC_VIEW || (!i.mon && i.g !== "Not sure yet"))));
   const itemLoc = (n: string) => !itemLocations()?.[n] ? "TBD" : itemInfo()?.[n] && itemMasked(n) ? "???" : itemLocations()![n]!;
   // All Items / Buffed Items: a plain list of items, no Pokemon; what's typed searches their names and effects
   const [itemMode, setItemMode] = createSignal<"" | "all" | "buffed">("");
@@ -486,20 +486,37 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     if (!itemList()) return [];
     const info = itemInfo() ?? {}, other = otherItems(), sf = searchFilter(), mode = itemMode();
     const text = searchText().trim().toLowerCase();
+    // typing a kind of item (berry, orbs, z crystal...): only the items of that kind, not every text that mentions it
+    const kindText = text.replace(/[^a-z0-9 ]+/g, " ").trim().replace(/ies$/, "y").replace(/s$/, "");
+    const kindOnly = !!mode && /^(berry|gem|(poke )?ball|orb|choice|herb|memory|drive|seed|nectar|fossil|scale|mega|mega stone|z|z crystal|crystal)$/.test(kindText);
+    const isKind = (n: string, g = "") =>
+      /^mega/.test(kindText) ? /^Mega (Shard|Prism|Ring)$/.test(n)
+      : /ball$/.test(kindText) ? / Ball$/.test(n)
+      : /^z/.test(kindText) ? g === "Z-Crystals"
+      : (" " + n.toLowerCase() + " ").includes(" " + kindText + " ") || (kindText === "crystal" && g === "Z-Crystals");
     const fits = (n: string, desc: string) => {
+      if (kindOnly) return isKind(n, other[n]?.g);
       if (!mode) return previewItem() ? nameToId(n).includes(sf) : n === itemPick();
       return !text || nameToId(n).includes(sf || text) || desc.toLowerCase().includes(text);
     };
     const row = (n: string, icon: any, desc: string, pick: boolean): PokemonRowItem => ({ type: "itemhead", name: n, icon: itemIconUrl(icon), desc, open: false, n: 0, loc: itemLoc(n), pick });
     const semi = (g: number) => Object.keys(info).filter((n) => (info[n]!.group === 1) === (g === 1) && fits(n, info[n]!.desc)).sort((a, b) => (info[a]!.order ?? 1e3) - (info[b]!.order ?? 1e3));
-    const rest = Object.keys(other).filter((n) => (mode !== "buffed" || other[n]!.buffed) && fits(n, other[n]!.desc));
+    // Z-Crystals stay out of the full list until they are searched for
+    const rest = Object.keys(other).filter((n) => (mode !== "buffed" || other[n]!.buffed) && (text || !mode || other[n]!.g !== "Z-Crystals") && fits(n, other[n]!.desc));
     const sigRow = (n: string) => row(n, info[n]!.icon, info[n]!.desc, true), restRow = (n: string) => row(n, other[n]!.icon, other[n]!.desc, false);
     if (itemSort() === "az" || !mode) return [...semi(1), ...semi(2)].map((n) => [n, sigRow(n)] as const).concat(rest.map((n) => [n, restRow(n)] as const)).sort((a, b) => a[0].localeCompare(b[0])).map((x) => x[1]);
     const out: PokemonRowItem[] = [];
     const part = (label: string, sub: string, rows: PokemonRowItem[]) => { if (rows.length) out.push({ type: "header", label, sub }, ...rows); };
+    const others = (g: string, label: string, sub: string) => part(label, sub, rest.filter((n) => other[n]!.g === g).map(restRow));
+    others("Battle items", "Battle items", "Work for any Pokémon");
+    others("Battle Berries", "Battle Berries", "Eaten once, at the right moment");
     part("Semi-signature items", "Work for any holder; certain Pokémon unlock more effects", semi(1).map(sigRow));
     part("Signature items", "Only do something for their own Pokémon", semi(2).map(sigRow));
-    part(mode === "buffed" ? "Other new and buffed items" : "Other items", mode === "buffed" ? "Work for any Pokémon" : "Everything else in the game", rest.map(restRow));
+    others("Forms and types", "Items for forms and types", "Change what a Pokémon turns into");
+    others("Useful items", "Useful items", "Healing, leveling, natures, moves and more");
+    others("Poké Balls", "Poké Balls", "In Remix, every Ball always catches");
+    others("Z-Crystals", "Z-Crystals", "One for each type, and a few for certain Pokémon");
+    others("Not sure yet", "Not sure yet", "Only on this PC: sort them at localhost:8765/item-list");
     return out;
   });
   // the moves whose cards show above the list: the picked "learns it" moves + the typed one
@@ -1399,7 +1416,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               </Button>
             )}
           </For>
-          <For each={[["all", "All Items", 0.62, "Every item in the game: search their names and effects"], ["buffed", "Buffed Items", 0.8, "Signature items, and every other item Remix made better"]] as const}>
+          <For each={[["all", "All Items", 0.62, "Every item worth knowing: search names, effects, or a kind like berry, gem or Z crystal"], ["buffed", "Buffed Items", 0.8, "Signature items, and every other item Remix made better"]] as const}>
             {([m, label, k, tip]) => (
               <Button style={tint(k)} class={cn("dz-tint flex-1 py-1 text-[13px] leading-tight", itemMode() === m && "dz-filter-on font-bold")} title={tip + " (click again: off)"} onclick={() => openItems(m)}>
                 <FIcon k="item" />

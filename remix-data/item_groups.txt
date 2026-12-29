@@ -1,0 +1,644 @@
+# Which items the DoozDex sidebar shows under "All Items", and in which group. Signature and semi-signature items have their own groups by themselves.
+# One item per line, by its in-game name. Move a line to another group to move the item; delete it to hide the item.
+# "Z-Crystals" only show up when you search for them. "Not sure yet" only shows on this PC, never on the live site.
+# Items that are in no group stay hidden (they are listed at the end of this file so nothing gets lost).
+# After an edit: python doozdex-sidebar/extra_data.py
+
+== Battle items
+Mega Shard
+Mega Prism
+Choice Band
+Choice Specs
+Choice Scarf
+Life Orb
+Expert Belt
+Assault Vest
+Eviolite
+Weakness Policy
+Focus Sash
+Leftovers
+Rocky Helmet
+Scope Lens
+Wide Lens
+Loaded Dice
+Quick Claw
+Big Root
+Lagging Tail
+Covert Cloak
+Clear Amulet
+Shed Shell
+Air Balloon
+Red Card
+Eject Button
+Eject Pack
+White Herb
+Mental Herb
+Power Herb
+Toxic Orb
+Flame Orb
+Light Clay
+Terrain Extender
+Normal Gem
+Rusty Anchor
+
+== Battle Berries
+Sitrus Berry
+Lum Berry
+Aguav Berry
+Liechi Berry
+Petaya Berry
+Salac Berry
+Kee Berry
+Maranga Berry
+Custap Berry
+Occa Berry
+Passho Berry
+Wacan Berry
+Rindo Berry
+Yache Berry
+Chople Berry
+Kebia Berry
+Shuca Berry
+Coba Berry
+Payapa Berry
+Tanga Berry
+Charti Berry
+Kasib Berry
+Haban Berry
+Colbur Berry
+Babiri Berry
+Roseli Berry
+Chilan Berry
+Cheri Berry
+Chesto Berry
+Pecha Berry
+Rawst Berry
+Aspear Berry
+Persim Berry
+
+== Forms and types
+Mega Ring
+Light Stone
+Dark Stone
+DNA Splicers
+Reveal Glass
+Prison Bottle
+Enchanted Flower
+Meteorite
+Climate Controller
+Rotom Catalog
+Furfrou Shears
+Zygarde Cube
+Hotfix
+Douse Drive
+Shock Drive
+Burn Drive
+Chill Drive
+Fighting Memory
+Flying Memory
+Poison Memory
+Ground Memory
+Rock Memory
+Bug Memory
+Ghost Memory
+Steel Memory
+Fire Memory
+Water Memory
+Grass Memory
+Electric Memory
+Psychic Memory
+Ice Memory
+Dragon Memory
+Dark Memory
+Fairy Memory
+
+== Useful items
+Supplement Jar
+Pocket Center
+Mint Case
+Ability Changer
+Move Reminder
+Poké Repellent
+Fishing Rod
+Exp. Share
+Full Restore
+Max Revive
+Shiny Charm
+
+== Poké Balls
+Poké Ball
+Great Ball
+Ultra Ball
+Master Ball
+Premier Ball
+Luxury Ball
+Heal Ball
+Net Ball
+Dive Ball
+Nest Ball
+Repeat Ball
+Timer Ball
+Dusk Ball
+Quick Ball
+Fast Ball
+Level Ball
+Lure Ball
+Heavy Ball
+Love Ball
+Friend Ball
+Moon Ball
+Shiny Ball
+
+== Z-Crystals
+Normalium Z
+Firium Z
+Waterium Z
+Electrium Z
+Grassium Z
+Icium Z
+Fightinium Z
+Poisonium Z
+Groundium Z
+Flyinium Z
+Psychium Z
+Buginium Z
+Rockium Z
+Ghostium Z
+Dragonium Z
+Darkinium Z
+Steelium Z
+Fairium Z
+Decidium Z
+Incinium Z
+Primarium Z
+Tapunium Z
+Marshadium Z
+Aloraichium Z
+Snorlium Z
+Eevium Z
+Mewnium Z
+Pikashunium Z
+Solganium Z
+Lunalium Z
+Ultranecrozium Z
+Lycanium Z
+
+== Not sure yet
+Bottle Cap
+Gold Bottle Cap
+Red Nectar
+Yellow Nectar
+Pink Nectar
+Purple Nectar
+N-Solarizer
+N-Lunarizer
+Griseous Orb
+Lens Case
+Makeup Bag
+Oval Charm
+Z-Power Ring
+Key Stone
+Professor's Mask
+Sun Flute
+Moon Flute
+Sparkling Stone
+Festival Ticket
+Forage Bag
+Ride Pager
+Rainbow Flower
+Surge Badge
+Left Poké Ball
+Colress Machine
+
+== Hidden
+Safari Ball
+Potion
+Antidote
+Burn Heal
+Ice Heal
+Awakening
+Paralyze Heal
+Max Potion
+Hyper Potion
+Super Potion
+Full Heal
+Revive
+Fresh Water
+Soda Pop
+Lemonade
+Energy Powder
+Energy Root
+Heal Powder
+Revival Herb
+Ether
+Max Ether
+Elixir
+Max Elixir
+Lava Cookie
+Sacred Ash
+HP Up
+Protein
+Iron
+Carbos
+Calcium
+PP Up
+Zinc
+PP Max
+Old Gateau
+Guard Spec.
+Dire Hit
+X Attack
+X Defense
+X Speed
+X Accuracy
+X Sp. Atk
+X Sp. Def
+Poké Doll
+Fluffy Tail
+Blue Flute
+Yellow Flute
+Red Flute
+Black Flute
+White Flute
+Shoal Salt
+Shoal Shell
+Blue Shard
+Yellow Shard
+Green Shard
+Super Repel
+Repel
+Fire Stone
+Thunder Stone
+Water Stone
+Leaf Stone
+Tiny Mushroom
+Big Mushroom
+Pearl
+Big Pearl
+Stardust
+Star Piece
+Nugget
+Growth Mulch
+Damp Mulch
+Stable Mulch
+Gooey Mulch
+Rare Bone
+Shiny Stone
+Dusk Stone
+Dawn Stone
+Sweet Heart
+Greet Mail
+Favored Mail
+RSVP Mail
+Thanks Mail
+Inquiry Mail
+Like Mail
+Reply Mail
+Bridge Mail S
+Bridge Mail D
+Bridge Mail T
+Bridge Mail V
+Bridge Mail M
+Oran Berry
+Figy Berry
+Wiki Berry
+Mago Berry
+Iapapa Berry
+Razz Berry
+Bluk Berry
+Nanab Berry
+Wepear Berry
+Pinap Berry
+Cornn Berry
+Magost Berry
+Rabuta Berry
+Nomel Berry
+Spelon Berry
+Pamtre Berry
+Watmel Berry
+Durin Berry
+Belue Berry
+Ganlon Berry
+Apicot Berry
+Lansat Berry
+Starf Berry
+Enigma Berry
+Micle Berry
+Jaboca Berry
+Rowap Berry
+Bright Powder
+Metal Powder
+Red Scarf
+Blue Scarf
+Pink Scarf
+Green Scarf
+Yellow Scarf
+Power Belt
+Power Lens
+Meadow Plate
+Icicle Plate
+Toxic Plate
+Earth Plate
+Draco Plate
+Rock Incense
+Full Incense
+Luck Incense
+Pure Incense
+Explorer Kit
+Loot Sack
+Rule Book
+Poké Radar
+Point Card
+Journal
+Seal Case
+Fashion Case
+Seal Bag
+Pal Pad
+Works Key
+Old Charm
+Galactic Key
+Red Chain
+Town Map
+Vs. Seeker
+Coin Case
+Old Rod
+Good Rod
+Super Rod
+Sprayduck
+Poffin Case
+Bike
+Suite Key
+Oak's Letter
+Lunar Wing
+Member Card
+Azure Flute
+S.S. Ticket
+Contest Pass
+Magma Stone
+Parcel
+Coupon 1
+Coupon 2
+Coupon 3
+Storage Key
+Secret Potion
+Vs. Recorder
+Secret Key
+Apricorn Box
+Unown Report
+Berry Pots
+Dowsing Machine
+Blue Card
+Slowpoke Tail
+Clear Bell
+Card Key
+Basement Key
+Squirt Bottle
+Red Scale
+Lost Item
+Pass
+Machine Part
+Silver Wing
+Rainbow Wing
+Mystery Egg
+Red Apricorn
+Blue Apricorn
+Yellow Apricorn
+Green Apricorn
+Pink Apricorn
+White Apricorn
+Black Apricorn
+Sport Ball
+Park Ball
+Photo Album
+GB Sounds
+Tidal Bell
+Rage Candy Bar
+Data Card 01
+Data Card 02
+Data Card 03
+Data Card 04
+Data Card 05
+Data Card 06
+Data Card 07
+Data Card 08
+Data Card 09
+Data Card 10
+Data Card 11
+Data Card 12
+Data Card 13
+Data Card 14
+Data Card 15
+Data Card 16
+Data Card 17
+Data Card 18
+Data Card 19
+Data Card 20
+Data Card 21
+Data Card 22
+Data Card 23
+Data Card 24
+Data Card 25
+Data Card 26
+Data Card 27
+Zygardite
+Lock Capsule
+Primal Crystal
+Blue Orb
+Enigma Stone
+Binding Band
+Electric Gem
+Fighting Gem
+Ground Gem
+Flying Gem
+Psychic Gem
+Bug Gem
+Rock Gem
+Dragon Gem
+Health Wing
+Muscle Wing
+Resist Wing
+Genius Wing
+Clever Wing
+Swift Wing
+Restore Wing
+Liberty Pass
+Pass Orb
+Poké Toy
+Prop Case
+Dragon Skull
+Balm Mushroom
+Big Nugget
+Pearl String
+Relic Copper
+Relic Silver
+Relic Gold
+Relic Vase
+Relic Band
+Relic Statue
+Relic Crown
+Casteliacone
+Dire Hit 2
+X Speed 2
+X Sp. Atk 2
+X Sp. Def 2
+X Defense 2
+X Attack 2
+X Accuracy 2
+X Speed 3
+X Sp. Atk 3
+X Sp. Def 3
+X Defense 3
+X Attack 3
+X Accuracy 3
+X Speed 6
+X Sp. Atk 6
+X Sp. Def 6
+X Defense 6
+X Attack 6
+X Accuracy 6
+Ability Urge
+Item Drop
+Item Urge
+Reset Urge
+Dire Hit 3
+Xtransceiver
+Gram 1
+Gram 2
+Gram 3
+Medal Box
+Permit
+Plasma Card
+Grubby Hanky
+Dropped Item
+Holo Caster
+Prof's Letter
+Roller Skates
+Poké Flute
+Surprise Mulch
+Boost Mulch
+Amaze Mulch
+Gengarite
+Gardevoirite
+Ampharosite
+Venusaurite
+Charizardite X
+Blastoisinite
+Mewtwonite X
+Mewtwonite Y
+Blazikenite
+Medichamite
+Aggronite
+Banettite
+Tyranitarite
+Scizorite
+Pinsirite
+Aerodactylite
+Lucarionite
+Abomasite
+Kangaskhanite
+Gyaradosite
+Absolite
+Charizardite Y
+Alakazite
+Heracronite
+Mawilite
+Manectite
+Garchompite
+Latiasite
+Latiosite
+Sprinklotad
+Power Plant Pass
+Intriguing Stone
+Common Stone
+Discount Coupon
+Elevator Key
+TMV Pass
+Honor of Kalos
+Adventure Rules
+Travel Trunk
+Lumiose Galette
+Shalour Sable
+Looker Ticket
+Fairy Gem
+Mega Charm
+Mega Glove
+Mach Bike
+Acro Bike
+Wailmer Pail
+Devon Parts
+Soot Sack
+Pokéblock Kit
+Letter
+Eon Ticket
+Scanner
+Go-Goggles
+Key to Room 1
+Key to Room 2
+Key to Room 4
+Key to Room 6
+Devon Scope
+Devon Scuba Gear
+Contest Costume
+Magma Suit
+Aqua Suit
+Pair of Tickets
+Mega Bracelet
+Mega Pendant
+Mega Glasses
+Mega Anchor
+Mega Stickpin
+Mega Tiara
+Mega Anklet
+Swampertite
+Sceptilite
+Sablenite
+Altarianite
+Galladite
+Audinite
+Metagrossite
+Sharpedonite
+Slowbronite
+Steelixite
+Pidgeotite
+Diancite
+Mega Cuff
+Cameruptite
+Lopunnite
+Salamencite
+Beedrillite
+Meteorite Shard
+Eon Flute
+Z-Ring
+Big Malasada
+Enigmatic Card
+Pink Petal
+Orange Petal
+Blue Petal
+Red Petal
+Green Petal
+Yellow Petal
+Purple Petal
+Ilima's Normalium Z
+Roto Hatch
+Roto Bargain
+Roto Prize Money
+Roto Exp. Points
+Roto Friendship
+Roto Encounter
+Roto Stealth
+Roto HP Restore
+Roto PP Restore
+Roto Boost
+Roto Catch
+HP Berry
+Attack Berry
+Defense Berry
+Sp. Atk Berry
+Sp. Def Berry
+Speed Berry
+Lucky Egg
+Soothe Bell
+Everstone
+Cleanse Tag
+Escape Rope
+Ice Stone

@@ -1,6 +1,7 @@
 """Small data files for the sidebar, next to build_data.py (which runs this at its end):
   ability_moves.json  ability -> the moves it affects [{does, rule, moves}] or [{does, rule, tbd}] while the game's flag isn't set
-  other_items.json    every item that isn't a signature item: {icon, desc, buffed, mon (its changed text names a Pokemon)}
+  other_items.json    the items worth showing that aren't signature items: {icon, desc, g (its group), buffed, mon (its changed text names a Pokemon)}
+                      which ones and in which group: remix-data/item_groups.txt
   item_locations.json, type_changes.json   from remix-data
 Only reads the game (type table, original item texts). Run alone:  python doozdex-sidebar/extra_data.py
 """
@@ -104,14 +105,27 @@ except OSError as e: print("  original item texts not found, every text that nam
 mons = sorted({p["name"].split("-")[0] for p in read(os.path.join(OUT, "data.json"))["pokedex"].values()} - {"Type"}, key=len, reverse=True)
 mon_re = re.compile(r"\b(" + "|".join(map(re.escape, mons)) + r")(?![a-z])")
 buffed = [l.strip() for l in open(os.path.join(RD, "buffed_items.txt"), encoding="utf8") if l.strip() and l[0] != "#"]
-items = {}
+GROUP = {}   # item -> its group, in the file's order
+for l in open(os.path.join(RD, "item_groups.txt"), encoding="utf8"):
+    l = l.strip()
+    if l.startswith("== "): g_now = l[3:]
+    elif l and l[0] != "#":
+        if l in GROUP: print("  item_groups.txt:", l, "is in there twice")
+        GROUP[l] = g_now
+        if l not in descs: print("  item_groups.txt:", l, "is not an item in the game")
+items, new = {}, []
 for n, d in descs.items():
     if n in sig or n == "None" or n.startswith(("OLD ", "???")) or re.match(r"(TM|HM)\d", n) or not re.search(r"[A-Za-z]{3}", d): continue
-    items[n] = {"icon": icons.get(key(n)), "desc": d}
+    if n not in GROUP: new.append(n)
+    if GROUP.get(n, "Not sure yet") == "Hidden": continue
+    items[n] = {"icon": icons.get(key(n)), "desc": d, "g": GROUP.get(n, "Not sure yet")}
     if n in buffed: items[n]["buffed"] = 1
     if not was.get(n) and mon_re.search(n + " " + d): items[n]["mon"] = 1
 for n in buffed:
-    if n not in items: print("  buffed_items.txt:", n, "is a signature item already" if n in sig else "is not an item in the game")
+    if n not in items and GROUP.get(n) != "Hidden": print("  buffed_items.txt:", n, "is a signature item already" if n in sig else "is not an item in the game")
+if new: print("  not in item_groups.txt yet, shown under Not sure yet:", new)
+at = list(GROUP)
+items = dict(sorted(items.items(), key=lambda x: at.index(x[0]) if x[0] in GROUP else 1e4))
 write("other_items.json", items)
 write("item_locations.json", {k: v for k, v in read(os.path.join(RD, "item_locations.json")).items() if k[0] != "_"})
 
