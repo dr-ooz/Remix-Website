@@ -23,6 +23,7 @@
 	function pick(n) {
 		box.find(".ag-nav button").each(function (i) { $(this).toggleClass("ag-cur", i === n).attr("aria-current", i === n ? "true" : null); });
 		box.find(".ag-main").html(page(n)).scrollTop(0);
+		box.scrollTop(0); // on a phone the whole window scrolls
 	}
 	function build() {
 		box = $("<dialog id='ai-guide' aria-label='Trainer AI Guide'><div class='ag-head'><b>Trainer AI Guide</b>" + (G.draft ? "<i>Draft: only you can see this</i>" : "") +
@@ -43,6 +44,7 @@
 	// the other topics keep that height, then it goes back to the topic you were reading
 	function fit() {
 		var cur = box.find(".ag-cur").index(), el = box[0], main = box.find(".ag-main")[0], size = 16;
+		if (window.matchMedia("(max-width: 700px)").matches) { el.style.height = el.style.fontSize = ""; return; } // phones: a fixed size from main.css, the window scrolls
 		pick(0);
 		main.style.overflowY = "hidden"; // a scrollbar left over from the last size would throw the measuring off
 		do { el.style.height = ""; el.style.fontSize = size + "px"; } while (main.scrollHeight > main.clientHeight + 1 && --size >= 12);

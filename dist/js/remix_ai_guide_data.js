@@ -149,7 +149,7 @@ var REMIX_AI_GUIDE = {
 				v: "It picked a move, then rolled for whether to use the Z-Move.",
 				r: ["It goes down this list:",
 					"*A regular move KOs?* It saves the Z-Move.",
-					"*A Z-Move KOs?* It uses it.",
+					"*A Z-Move KOs and a regular move doesn't?* It uses the Z-Move.",
 					"*It has a useful status Z-Move?* It uses that.",
 					"*None of those?* It uses its strongest Z-Move if it does at least half of your current HP and beats its regular moves."]},
 			{t: "Aurora Veil",
