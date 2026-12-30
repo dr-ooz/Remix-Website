@@ -213,3 +213,19 @@ html.dz-m .dz-cats button, html.dz-m .dz-sort button, html.dz-m .dz-pick .dz-box
 
 /* "Hide filters" stands out a little more (Dooz 12-29) */
 .dz-hide-filters:not(.dz-filter-on) { border-color: #8b7cff99; background: #8b7cff26; color: #e6e0ff; font-weight: 600; }
+
+/* the X in the corner of a filter card (Ability, move, picked item): on hover, always where there is no mouse */
+.dz-card-x { position: absolute; top: -5px; right: -3px; z-index: 30; width: 17px; height: 17px; padding: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: 9px; border: 1px solid color-mix(in srgb, var(--color-white) 45%, transparent); background: var(--color-black); color: var(--color-white);
+  font-size: 10px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.dz-card-x-in { top: 3px; right: 4px; }
+.dz-has-x:hover > .dz-card-x, .dz-card-x:focus-visible { opacity: 1; }
+.dz-card-x:hover { background: #c0392b; border-color: #e57368; color: #fff; }
+@media (hover: none) { .dz-card-x { opacity: 1; width: 22px; height: 22px; border-radius: 11px; font-size: 12px; } }
+.dz-m .dz-card-x { opacity: 1; width: 22px; height: 22px; border-radius: 11px; font-size: 12px; }
+/* room for it, so it never sits on the text or on a move's pin (in the base layer: the utilities are !important, only an earlier layer beats them) */
+@layer base {
+.dz-has-x > .dz-abil-card:first-of-type { padding-right: 16px !important; }
+.dz-has-x > div > div:first-child:has(.dz-name) { padding-right: 18px !important; }
+@media (hover: none) { .dz-has-x > .dz-abil-card:first-of-type { padding-right: 20px !important; } .dz-has-x > div > div:first-child:has(.dz-name) { padding-right: 22px !important; } }
+}

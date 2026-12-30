@@ -660,12 +660,19 @@
 	function shade(hex) { return remixMixHex(hex, "#000000", 0.55); }
 	function lockState(f) { return !PUB ? (f.stub ? "masked" : "") : f.stub && !f.mons.every(function (n) { return RemixView.secret(n); }) ? "masked" : f.mons.every(function (n) { return RemixView.secret(n); }) ? "secret" : f.mons.some(function (n) { return RemixView.masked(n); }) ? "masked" : ""; }
 	function rim(t) { t = t.length > 1 ? t : [t[0], t[0]]; return "linear-gradient(90deg," + t.map(function (x) { return T[x]; }).join(",") + ")"; } // the border: the real colors of the types
+	// a pill too narrow for one row breaks at a set spot instead of leaving one minisprite alone: the second row starts with this one (Dooz 12-30)
+	var ROW_TWO = ["Pachirisu"];
+	function miniRow(list) {
+		var all = function (l) { return l.map(function (n) { return sprite(n, 1.7); }).join(""); }, at = -1;
+		ROW_TWO.forEach(function (n) { if (list.indexOf(n) > 1) at = list.indexOf(n); });
+		return at < 0 ? all(list) : "<span class='pd-half'>" + all(list.slice(0, at)) + "</span><span class='pd-half'>" + all(list.slice(at)) + "</span>";
+	}
 	function headHtml(f) {
 		var lk = lockState(f), t = lk === "secret" ? ["Normal"] : famTypes(f), g = t.length > 1 ? t : [t[0], t[0]], mine = editing && cur === f.id, inner = !f.kids && !!parentOf(f);
 		var btn = function (act, label, tip) { return "<button type='button' class='mg-btn' data-act='" + act + "' title='" + tip + "'>" + label + "</button>"; };
 		var name = mine || (editing && f.kids) ? "<input class='pd-title-in' value=\"" + esc(f.title) + "\" title='The name of this window'>" : "<span class='pd-title'>" + (lk === "secret" ? "???" : esc(f.title)) + "</span>";
 		return "<div class='pd-head" + (f.stub ? " pd-stub" : "") + "' data-fam='" + f.id + "' style='background:linear-gradient(90deg," + g.map(function (x) { return shade(T[x]); }).join(",") + ") padding-box," + rim(g) + " border-box;border-color:transparent'>" +
-			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : (f.minis || f.mons).map(function (n) { return sprite(n, 1.7); }).join("") + mystery(f)) + "</span>" + name +
+			"<span class='pd-arrow'></span><span class='pd-minis'>" + (lk === "secret" ? "" : miniRow(f.minis || f.mons) + mystery(f)) + "</span>" + name +
 			"<span class='pd-tools'>" + (mine ? (inner && !parentOf(f).half ? btn("up", "▲", "Move this window up in its family") + btn("down", "▼", "Move this window down in its family") : "") + (f.mons.length > 1 ? btn("split", "☰ Split", "One drop-down for each Pokémon in this window") : "") + btn("inside", "＋ Drop-down", "Add a window for another Pokémon under this one, in the same family") +
 				(inner ? btn("out", "⇱ Take out", "Make this its own window, outside the family") : "") + (fresh === f ? "<i class='pd-fresh'>Blank template. It is kept as soon as you change something.</i>" : btn("remove", "🗑", "Remove this window: the family goes back to blank")) : editing && f.kids ? btn("inside", "＋ Drop-down", "Add a window for another Pokémon in this family") : editing ? btn("pick", f.stub ? "＋ Start" : "✏️ Edit this one", f.stub ? "Start this family from the blank template" : "Edit this window") : "") + "</span></div>";
 	}

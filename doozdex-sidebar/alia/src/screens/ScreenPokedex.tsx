@@ -251,6 +251,11 @@ const RelHint = (props: { short?: boolean }) => <span class="dz-relhint float-ri
 // old names people still search for (Energy Shield is in Shadow Shield's slot in game)
 const ABILITY_OLD_NAMES: Record<string, string> = { "Shadow Shield": "Energy Shield", "Prism Armor": "Resilient", "Rock Head": "Headstrong", "Shell Armor": "Oblivious", "Defeatist": "Infected" };
 // the names signature items use for an ability (or a clone of it): Resilient -> Prism Armor
+// the little X in a filter card's top right corner (shows on hover, always on phones)
+const CardX = (props: { what: string; drop: () => void; inside?: boolean }) => (
+  <button type="button" class={cn("dz-card-x", props.inside && "dz-card-x-in")} title={`Take ${props.what} out of the filters`} aria-label={`Remove ${props.what}`}
+    onClick={(e) => { e.stopPropagation(); props.drop(); }} onDblClick={(e) => e.stopPropagation()}>✕</button>
+);
 const itemNamesFor = (a: string) => Object.entries(ABILITY_OLD_NAMES).filter(([, now]) => sameAbility(a).includes(now) || CRIT_TWIN[a] === now).map(([old]) => old);
 // signature items that also work as the Mega's Mega Stone, so that Mega does show under them
 const MEGA_STONE_ITEMS: Record<string, string> = { "Persian-Mega": "Treasure Chest", "Alakazam-Mega": "Frosty Spoon",
@@ -549,6 +554,15 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     const l = movesFilter().filter((m) => m[0] && m[1]).map((m) => m[0]);
     const pm = previewMove();
     return pm && !l.includes(pm) ? [...l, pm] : l;
+  };
+  // the X in a card's corner: takes out that one filter (picked, typed or both), also while the filter boxes are hidden
+  const dropAbility = (a: string) => {
+    if (critKeyword() || previewAbility() === a) setSearchText("");
+    setAbilityFilter((l) => packThree(l.filter((x) => x && x !== a)));
+  };
+  const dropMove = (id: string) => {
+    if (previewMove() === id) setSearchText("");
+    setMovesFilter((l) => l.filter((m) => m[0] !== id));
   };
   // right-click a move card: who learns it and when (same panel as the Moves tab)
   const [openMove, setOpenMove] = createSignal("");
@@ -1596,6 +1610,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             <For each={cardAbilities()}>
               {(a) => (
                 <>
+                <div class="dz-has-x relative flex flex-col gap-1">
+                <CardX what={abilityOptions().find((o) => o.value === a)?.label ?? a} drop={() => dropAbility(a)} />
                 <div class="dz-abil-card rounded border px-2 py-1 text-[12px] leading-snug">
                   <b class="text-[13px]">{abilityOptions().find((o) => o.value === a)?.label ?? a}</b>{ITEM_ONLY_EFFECTS[a] ? <span class="text-[11px] text-white/60"> (item effect)</span> : null}
                   <span class="text-white/80"> - {abilityDescs()?.[abilityOptions().find((o) => o.value === a)?.label ?? a] ?? "..."}</span>
@@ -1636,6 +1652,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     </For>
                   </div>
                 </Show>
+                </div>
                 {/* related abilities (clone / variant / includes): their cards right under, with their Pokemon below */}
                 <Show when={cardAbilities().length === 1}>
                   {/* clones and signature items with the same effect: one row, each name jumps to its Pokemon */}
@@ -1718,13 +1735,16 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               {(id) => (
                 <Show when={moves()![id]}>
                   {(m) => (
-                    <Move
-                      data={m()}
-                      pinUnpin={() => togglePin(m().name)}
-                      pinned={pinnedMoves().has(m().name)}
-                      open={() => setOpenMove(m().name)}
-                      jump={() => jumpToMoveDex(m().name)}
-                    />
+                    <div class="dz-has-x relative">
+                      <CardX what={m().name} drop={() => dropMove(id)} />
+                      <Move
+                        data={m()}
+                        pinUnpin={() => togglePin(m().name)}
+                        pinned={pinnedMoves().has(m().name)}
+                        open={() => setOpenMove(m().name)}
+                        jump={() => jumpToMoveDex(m().name)}
+                      />
+                    </div>
                   )}
                 </Show>
               )}
@@ -2019,7 +2039,8 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 <div class="dz-family-gap pointer-events-none absolute top-0 right-0 left-0" style={{ height: `${FAM_GAP}px`, "z-index": 45 }} />
               </Show>
               <LineSides d={d} gap={gapStarts().has(d)} />
-              <div class={cn("dz-itemhead relative flex h-full items-center gap-2 px-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
+              <div class={cn("dz-itemhead dz-has-x relative flex h-full items-center gap-2 px-1", !lineEnds().has(d) && !lineBox().bottom.has(d) && "border-b")}>
+                <Show when={itemPick() === d.name}><CardX inside what={d.name} drop={() => { setItemPick(""); parentRef?.scrollTo({ top: 0 }); }} /></Show>
                 <button
                   type="button"
                   class="flex h-full w-5 flex-none cursor-pointer flex-col items-center justify-center text-[12px] text-white/70 hover:text-white"

@@ -147,6 +147,9 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 /* banners of the families that aren't written yet: slimmer, and long families wrap */
 .pd-stub { flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
 .pd-stub .pd-minis { flex-wrap: wrap; justify-content: center; }
+/* two halves: next to each other when they fit, else the second one goes below as a whole */
+.pd-minis:has(> .pd-half) { flex-wrap: wrap; justify-content: center; }
+.pd-half { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 6px; }
 .pd-stub .pd-title { text-align: center; font-size: clamp(17px, 2.2vw, 28px); }
 /* a family that opens into smaller windows, one per evolution */
 /* its drop-downs are plain header rows like in a sheet: edge to edge, no pills, no gaps (Dooz 12-28) */
