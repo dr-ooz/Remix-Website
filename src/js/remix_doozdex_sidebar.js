@@ -181,6 +181,8 @@
 				vp.content = "width=device-width, initial-scale=1";
 				document.head.appendChild(vp);
 			}
+			// iPhones zoom into the page at every tap on a text box with letters under 16px; this stops that (pinching to zoom still works on iPhones; on Android it would block it, so only there)
+			if (/iPhone|iPod/.test(navigator.userAgent)) document.querySelectorAll("meta[name=viewport]").forEach(function (m) { m.content += ", maximum-scale=1"; });
 			document.body.classList.add("dz-mobile");
 			if (PAGE) return; // the page itself is what you see; the DoozDex only loads when something in it asks for it
 			var open = load(KEY_OPEN);
