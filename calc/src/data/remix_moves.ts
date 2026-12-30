@@ -22,7 +22,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 20,
   "willCrit": true,
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true
  },
  "Slap N' Dash": {
   "bp": 30,
@@ -40,7 +41,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 15,
   "multihit": 2,
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true
  },
  "Seismic Fist": {
   "bp": 90,
@@ -49,6 +51,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Gold Rush": {
@@ -58,7 +61,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 5,
   "multihit": 3,
+  "isPulse": true,
   "remix": {
+   "showstopper": true,
+   "rapidfire": true,
    "highCrit": true,
    "useHigherStat": true
   }
@@ -70,6 +76,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 20,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Ice Punch": {
@@ -79,6 +86,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 20,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Thunder Punch": {
@@ -88,6 +96,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Metal Claw": {
@@ -97,7 +106,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 20,
   "willCrit": true,
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true
  },
  "Vice Grip": {
   "bp": 60,
@@ -106,6 +116,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 20,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true,
   "remix": {
    "trap": true
@@ -118,7 +129,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 10,
   "willCrit": true,
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true,
+  "isBite": true
  },
  "Chloroblast": {
   "bp": 120,
@@ -127,20 +140,26 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 200,
   "pp": 1,
   "willCrit": true,
-  "secondaries": true,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "selfBoost": {
     "spa": 1
    },
    "chargeTurn": true
-  }
+  },
+  "secondaries": true
  },
  "Swords Dance": {
   "bp": 0,
   "type": "Normal",
   "category": "Status",
   "pp": 1,
-  "priority": -1
+  "priority": -1,
+  "remix": {
+   "dance": true
+  }
  },
  "Fury Cutter": {
   "bp": 60,
@@ -149,7 +168,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 15,
   "willCrit": true,
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true
  },
  "Gust": {
   "bp": 45,
@@ -157,7 +177,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isWind": true
  },
  "Dual Wingbeat": {
   "bp": 40,
@@ -167,6 +188,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 15,
   "multihit": 2,
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true
  },
  "Whirlwind": {
@@ -174,7 +196,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Flying",
   "category": "Status",
   "pp": 5,
-  "priority": 4
+  "priority": 4,
+  "isWind": true
  },
  "Fly": {
   "bp": 90,
@@ -193,6 +216,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Whiplash": {
@@ -231,6 +255,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 170,
   "pp": 1,
   "makesContact": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Double Kick": {
@@ -303,6 +330,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 5,
   "priority": 4,
   "willCrit": true,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Spike Cannon": {
@@ -314,7 +343,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": [
    2,
    5
-  ]
+  ],
+  "isSlicing": true,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Hyper Drill": {
   "bp": 60,
@@ -324,6 +359,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 10,
   "willCrit": true,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "matchUserType": true
   }
@@ -338,7 +374,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Body Slam": {
   "bp": 95,
@@ -414,7 +454,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isSlicing": true,
+  "isPulse": true
  },
  "Barb Barrage": {
   "bp": 25,
@@ -426,6 +468,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
+  "isSlicing": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Pin Missile": {
@@ -437,7 +484,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": [
    2,
    5
-  ]
+  ],
+  "isSlicing": true,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Leer": {
   "bp": 0,
@@ -453,6 +506,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Growl": {
@@ -460,20 +514,23 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Normal",
   "category": "Status",
   "pp": 5,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isSound": true
  },
  "Roar": {
   "bp": 0,
   "type": "Dark",
   "category": "Status",
   "pp": 1,
-  "priority": 4
+  "priority": 4,
+  "isSound": true
  },
  "Sing": {
   "bp": 0,
   "type": "Normal",
   "category": "Status",
-  "pp": 2
+  "pp": 2,
+  "isSound": true
  },
  "Pendulum Wave": {
   "bp": 65,
@@ -491,7 +548,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 110,
   "pp": 10,
   "multihit": 3,
+  "isSound": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "noVanilla": true
   }
  },
@@ -521,7 +581,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isPulse": true
  },
  "Flamethrower": {
   "bp": 90,
@@ -529,6 +590,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isPulse": true,
   "secondaries": true
  },
  "Chill Out": {
@@ -543,7 +605,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isBullet": true,
+  "isPulse": true
  },
  "Hydro Pump": {
   "bp": 125,
@@ -551,6 +615,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 170,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "targetDrop": {
@@ -575,6 +641,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Blizzard": {
@@ -584,6 +652,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 170,
   "pp": 10,
   "target": "allAdjacentFoes",
+  "isWind": true,
   "secondaries": true
  },
  "Influx": {
@@ -592,7 +661,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isPulse": true
  },
  "Bubble Burst": {
   "bp": 60,
@@ -600,6 +670,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 100,
   "pp": 20,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Aurora Beam": {
@@ -608,6 +680,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 110,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Hyper Beam": {
@@ -616,6 +693,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 200,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Fury Pecks": {
@@ -628,7 +707,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Drill Peck": {
   "bp": 80,
@@ -637,6 +720,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -740,14 +824,20 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 20,
   "willCrit": true,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isSlicing": true
  },
  "Solar Beam": {
   "bp": 135,
   "type": "Grass",
   "category": "Special",
   "zp": 180,
-  "pp": 5
+  "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  }
  },
  "Poison Powder": {
   "bp": 0,
@@ -773,14 +863,16 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 160,
   "pp": 10,
-  "secondaries": true,
   "remix": {
+   "dance": true,
+   "showstopper": true,
    "useHigherStat": true,
    "selfBoost": {
     "atk": 1,
     "spa": 1
    }
-  }
+  },
+  "secondaries": true
  },
  "String Shot": {
   "bp": 0,
@@ -796,7 +888,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 150,
   "pp": 15,
   "multihit": 3,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "noVanilla": true
   }
  },
@@ -817,7 +911,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 120,
   "pp": 15,
-  "multihit": 3
+  "multihit": 3,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Thunderbolt": {
   "bp": 90,
@@ -839,6 +937,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 170,
   "pp": 10,
+  "isSound": true,
   "secondaries": true
  },
  "Sugar Rush": {
@@ -888,6 +987,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 100,
   "pp": 10,
+  "isPulse": true,
   "secondaries": true
  },
  "Psychic": {
@@ -967,7 +1067,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Normal",
   "category": "Status",
   "pp": 5,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isSound": true
  },
  "Water Shuriken": {
   "bp": 30,
@@ -979,7 +1080,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
+  "isSlicing": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "useHigherStat": true
   }
  },
@@ -1086,11 +1190,14 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 250,
   "pp": 1,
   "target": "allAdjacent",
-  "secondaries": true,
-  "breaksProtect": true,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "useHigherStat": true
-  }
+  },
+  "secondaries": true,
+  "breaksProtect": true
  },
  "Egg Cannon": {
   "bp": 35,
@@ -1099,7 +1206,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 190,
   "pp": 5,
   "multihit": 3,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "matchUserType": true
   }
  },
@@ -1130,6 +1240,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 100,
   "pp": 20,
+  "isPulse": true,
   "secondaries": true
  },
  "Bone Club": {
@@ -1150,6 +1261,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 170,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Wave Crash": {
@@ -1184,7 +1297,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 20,
   "priority": 1,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "remix": {
+   "showstopper": true
+  }
  },
  "Skull Bash": {
   "bp": 140,
@@ -1216,6 +1332,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Vine Wrap": {
@@ -1289,7 +1410,12 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 160,
   "pp": 10,
-  "multihit": 3
+  "multihit": 3,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Leech Life": {
   "bp": 80,
@@ -1301,7 +1427,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
    50,
    100
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isBite": true
  },
  "Gloomy Kiss": {
   "bp": 0,
@@ -1353,6 +1480,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 10,
   "multihit": 3,
   "makesContact": true,
+  "isPunch": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Spore": {
@@ -1375,6 +1506,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 160,
   "pp": 5,
+  "isPulse": true,
   "remix": {
    "statusBoost": {
     "slp": 1.5
@@ -1388,6 +1520,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Acid Armor": {
@@ -1403,7 +1536,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 200,
   "pp": 5,
   "willCrit": true,
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true
  },
  "Explosion": {
   "bp": 250,
@@ -1413,10 +1547,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 1,
   "willCrit": true,
   "target": "allAdjacent",
-  "breaksProtect": true,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "useHigherStat": true
-  }
+  },
+  "breaksProtect": true
  },
  "Fury Swipes": {
   "bp": 25,
@@ -1428,7 +1565,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Bonemerang": {
   "bp": 50,
@@ -1464,7 +1605,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 190,
   "pp": 10,
   "willCrit": true,
-  "makesContact": true
+  "makesContact": true,
+  "isBite": true
  },
  "Fortify": {
   "bp": 0,
@@ -1486,6 +1628,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 170,
   "pp": 5,
   "multihit": 3,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Super Fang": {
@@ -1496,6 +1643,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 1,
   "priority": 4,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Slash": {
@@ -1505,6 +1653,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -1540,6 +1689,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "willCrit": true,
   "makesContact": true,
   "remix": {
+   "rapidfire": true,
    "noVanilla": true
   }
  },
@@ -1597,6 +1747,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 120,
   "pp": 5,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true,
   "remix": {
    "matchUserType": true
@@ -1626,7 +1777,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
    50,
    100
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isBite": true
  },
  "Aeroblast": {
   "bp": 130,
@@ -1634,6 +1786,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isPulse": true,
+  "isWind": true,
   "secondaries": true
  },
  "Cotton Spore": {
@@ -1665,7 +1819,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 20,
   "priority": 1,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isWind": true
  },
  "Protect": {
   "bp": 0,
@@ -1681,7 +1836,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 20,
   "priority": 1,
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true
  },
  "Scary Face": {
   "bp": 0,
@@ -1720,6 +1876,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Mud Shot": {
@@ -1729,6 +1887,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 20,
   "priority": 1,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
    "mudslideBoost": 1.3
   }
@@ -1740,6 +1900,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 5,
   "priority": 4,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Spikes": {
@@ -1754,6 +1916,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Scorching Sands": {
@@ -1780,7 +1944,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Ghost",
   "category": "Status",
-  "pp": 1
+  "pp": 1,
+  "isSound": true
  },
  "Icy Wind": {
   "bp": 60,
@@ -1789,6 +1954,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 20,
   "target": "allAdjacentFoes",
+  "isWind": true,
   "secondaries": true
  },
  "Burning Bulwark": {
@@ -1828,7 +1994,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Rock",
   "category": "Status",
   "pp": 5,
-  "priority": 2
+  "priority": 2,
+  "isWind": true
  },
  "Giga Drain": {
   "bp": 75,
@@ -1870,6 +2037,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 10,
   "willCrit": true,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "superEffectiveVs": [
     "Grass",
@@ -1906,7 +2074,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 20,
   "priority": 1,
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true
  },
  "Steel Wingbeat": {
   "bp": 40,
@@ -1916,6 +2085,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 10,
   "multihit": 2,
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true,
   "remix": {
    "perHitDrop": {
@@ -1946,7 +2116,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Psychic",
   "category": "Status",
-  "pp": 1
+  "pp": 1,
+  "isSound": true
  },
  "Hoodwink": {
   "bp": 85,
@@ -1965,6 +2136,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 5,
   "multihit": 3,
   "remix": {
+   "rapidfire": true,
    "useHigherStat": true
   }
  },
@@ -2012,6 +2184,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 180,
   "pp": 5,
   "makesContact": true,
+  "isPunch": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Megahorn": {
@@ -2025,6 +2201,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
    100
   ],
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true
  },
  "Dragon Breath": {
@@ -2091,6 +2268,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -2102,6 +2280,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 110,
   "pp": 10,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Morning Sun": {
@@ -2130,10 +2309,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 5,
   "priority": 4,
   "target": "allAdjacentFoes",
-  "secondaries": true,
   "remix": {
+   "showstopper": true,
    "matchUserType": true
-  }
+  },
+  "secondaries": true
  },
  "Cross Chop": {
   "bp": 80,
@@ -2142,6 +2322,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -2153,6 +2334,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 150,
   "pp": 15,
   "target": "allAdjacentFoes",
+  "isWind": true,
   "secondaries": true,
   "remix": {
    "weatherBoost": {
@@ -2222,6 +2404,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Future Sight": {
@@ -2238,6 +2422,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true,
   "remix": {
    "targetDrop": {
@@ -2263,7 +2448,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 120,
   "pp": 20,
   "multihit": 6,
-  "makesContact": true
+  "makesContact": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Fake Out": {
   "bp": 40,
@@ -2282,6 +2470,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true,
   "remix": {
    "statusBoost": {
@@ -2324,6 +2513,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 15,
   "willCrit": true,
   "target": "allAdjacentFoes",
+  "isWind": true,
   "secondaries": true
  },
  "Snowscape": {
@@ -2331,7 +2521,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Ice",
   "category": "Status",
   "pp": 5,
-  "priority": 2
+  "priority": 2,
+  "isWind": true
  },
  "Torment": {
   "bp": 0,
@@ -2374,6 +2565,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 10,
   "willCrit": true,
+  "isSlicing": true,
   "remix": {
    "superEffectiveVs": [
     "Ice"
@@ -2507,7 +2699,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Normal",
   "category": "Status",
-  "pp": 2
+  "pp": 2,
+  "isSound": true
  },
  "Knock Off": {
   "bp": 50,
@@ -2531,7 +2724,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 190,
   "pp": 5,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isPulse": true
  },
  "Skill Swap": {
   "bp": 0,
@@ -2616,6 +2810,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    5
   ],
   "target": "allAdjacentFoes",
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Feather Flurry": {
@@ -2624,19 +2823,30 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 110,
   "pp": 10,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  },
+  "isWind": true,
   "secondaries": true
  },
  "Feather Dance": {
   "bp": 0,
   "type": "Flying",
   "category": "Status",
-  "pp": 2
+  "pp": 2,
+  "remix": {
+   "dance": true
+  }
  },
  "Teeter Dance": {
   "bp": 0,
   "type": "Psychic",
   "category": "Status",
-  "pp": 1
+  "pp": 1,
+  "remix": {
+   "dance": true
+  }
  },
  "Blaze Kick": {
   "bp": 120,
@@ -2670,7 +2880,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": [
    2,
    5
-  ]
+  ],
+  "isSlicing": true,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Slack Off": {
   "bp": 0,
@@ -2685,6 +2901,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 150,
   "pp": 10,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true
  },
  "Poison Fang": {
@@ -2694,6 +2911,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 120,
   "pp": 15,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Jagged Edge": {
@@ -2703,6 +2921,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -2713,6 +2932,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Hydro Cannon": {
@@ -2721,6 +2942,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Meteor Mash": {
@@ -2730,6 +2953,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 170,
   "pp": 10,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Spook": {
@@ -2746,6 +2970,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 150,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Aromatherapy": {
@@ -2768,6 +2994,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 20,
   "willCrit": true,
   "target": "allAdjacentFoes",
+  "isSlicing": true,
+  "isWind": true,
   "secondaries": true
  },
  "Overheat": {
@@ -2801,7 +3029,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Bug",
   "category": "Special",
   "zp": 100,
-  "pp": 20
+  "pp": 20,
+  "isPulse": true,
+  "isWind": true
  },
  "Metallic Noise": {
   "bp": 85,
@@ -2810,6 +3040,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true,
   "remix": {
    "targetDrop": {
@@ -2821,7 +3052,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Grass",
   "category": "Status",
-  "pp": 2
+  "pp": 2,
+  "isSound": true
  },
  "Tickle": {
   "bp": 0,
@@ -2842,7 +3074,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 190,
   "pp": 5,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isPulse": true
  },
  "Signal Beam": {
   "bp": 80,
@@ -2850,6 +3083,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 130,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Shadow Punch": {
@@ -2859,6 +3097,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 20,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Extrasensory": {
@@ -2876,6 +3115,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 150,
   "pp": 15,
   "makesContact": true,
+  "isPunch": true,
   "remix": {
    "superEffectiveVs": [
     "Flying"
@@ -2888,6 +3128,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 120,
   "pp": 15,
+  "isWind": true,
   "secondaries": true,
   "remix": {
    "trap": true,
@@ -2924,7 +3165,12 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": [
    2,
    5
-  ]
+  ],
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Aerial Ace": {
   "bp": 45,
@@ -2933,7 +3179,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 20,
   "priority": 1,
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true
  },
  "Icicle Spear": {
   "bp": 25,
@@ -2944,7 +3191,12 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": [
    2,
    5
-  ]
+  ],
+  "isSlicing": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Iron Defense": {
   "bp": 0,
@@ -2963,7 +3215,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Normal",
   "category": "Status",
-  "pp": 2
+  "pp": 2,
+  "isSound": true
  },
  "Savage Slash": {
   "bp": 80,
@@ -2972,6 +3225,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -3008,7 +3262,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 110,
   "pp": 15,
   "multihit": 3,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "mudslideBoost": 1.3
   }
  },
@@ -3019,6 +3276,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true
  },
  "Covet": {
@@ -3051,6 +3309,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 120,
   "pp": 10,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Wash Away": {
@@ -3074,6 +3335,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -3083,7 +3345,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Dragon",
   "category": "Status",
   "pp": 2,
-  "priority": -1
+  "priority": -1,
+  "remix": {
+   "dance": true
+  }
  },
  "Rock Blast": {
   "bp": 25,
@@ -3094,7 +3359,12 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": [
    2,
    5
-  ]
+  ],
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Shock Wave": {
   "bp": 45,
@@ -3102,7 +3372,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isPulse": true
  },
  "Water Pulse": {
   "bp": 75,
@@ -3110,6 +3381,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 120,
   "pp": 20,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Doom Desire": {
@@ -3172,6 +3447,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 170,
   "pp": 10,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Gyro Ball": {
@@ -3182,6 +3458,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 10,
   "priority": -6,
   "makesContact": true,
+  "isBullet": true,
   "remix": {
    "noVanilla": true
   }
@@ -3236,7 +3513,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Flying",
   "category": "Status",
-  "pp": 5
+  "pp": 5,
+  "isWind": true
  },
  "Pressure Point": {
   "bp": 0,
@@ -3271,7 +3549,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
    30,
    100
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true
  },
  "Payback": {
   "bp": 120,
@@ -3458,12 +3737,14 @@ export const REMIX_MOVES: {[name: string]: any} = {
  },
  "Royal Flush": {
   "bp": 30,
-  "type": "Psychic",
+  "type": "Dark",
   "category": "Special",
   "zp": 160,
   "pp": 5,
   "multihit": 3,
   "remix": {
+   "showstopper": true,
+   "rapidfire": true,
    "highCrit": true,
    "matchUserType": true,
    "useHigherStat": true
@@ -3561,7 +3842,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 110,
   "pp": 20,
   "priority": 2,
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true
  },
  "Toxic Spikes": {
   "bp": 0,
@@ -3608,6 +3890,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 110,
   "pp": 20,
   "multihit": 2,
+  "isPulse": true,
   "secondaries": true
  },
  "Aura Sphere": {
@@ -3616,6 +3899,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Rock Polish": {
@@ -3631,6 +3916,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Dark Pulse": {
@@ -3639,6 +3925,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isPulse": true,
   "secondaries": true
  },
  "Night Slash": {
@@ -3648,6 +3935,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -3667,6 +3955,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 140,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Air Slash": {
@@ -3675,6 +3965,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isSlicing": true,
+  "isWind": true,
   "remix": {
    "highCrit": true
   },
@@ -3687,6 +3979,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -3698,6 +3991,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 150,
   "pp": 10,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true
  },
  "Dragon Pulse": {
@@ -3706,6 +4000,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 160,
   "pp": 15,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "targetDrop": {
@@ -3732,6 +4027,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 10,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Drain Punch": {
@@ -3744,7 +4042,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
    50,
    100
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true
  },
  "Vacuum Wave": {
   "bp": 45,
@@ -3752,7 +4051,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isPulse": true,
+  "isWind": true
  },
  "Focus Blast": {
   "bp": 125,
@@ -3760,6 +4061,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 170,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "targetDrop": {
@@ -3773,6 +4076,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Brave Bird": {
@@ -3826,7 +4131,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 20,
   "priority": 1,
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true
  },
  "Avalanche": {
   "bp": 120,
@@ -3856,6 +4162,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 140,
   "pp": 15,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -3867,6 +4174,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Ice Fang": {
@@ -3876,6 +4184,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 20,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Fire Fang": {
@@ -3885,6 +4194,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 20,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true
  },
  "Shadow Sneak": {
@@ -3902,6 +4212,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "mudslideBoost": 1.3
@@ -3914,6 +4226,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -3933,6 +4246,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 100,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Flash Cannon": {
@@ -3945,6 +4263,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    30,
    100
   ],
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Craggy Crash": {
@@ -3991,6 +4314,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 110,
   "pp": 15,
   "target": "allAdjacent",
+  "isSound": true,
   "secondaries": true,
   "remix": {
    "statusBoost": {
@@ -4018,6 +4342,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isWind": true,
   "secondaries": true
  },
  "Power Whip": {
@@ -4040,6 +4365,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 180,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Cross Poison": {
@@ -4049,6 +4379,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   },
@@ -4061,6 +4392,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 10,
   "willCrit": true,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Iron Head": {
@@ -4078,6 +4411,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 130,
   "pp": 15,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
    "superEffectiveVs": [
     "Electric",
@@ -4125,6 +4460,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 170,
   "pp": 10,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true
  },
  "Scorched Earth": {
@@ -4144,6 +4480,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 20,
   "multihit": 2,
   "makesContact": true,
+  "isBite": true,
   "secondaries": true,
   "remix": {
    "berryBoost": true
@@ -4155,6 +4492,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "selfBoost": {
@@ -4230,7 +4569,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Aurora Burst": {
   "bp": 120,
@@ -4242,12 +4585,14 @@ export const REMIX_MOVES: {[name: string]: any} = {
    30,
    100
   ],
-  "secondaries": true,
+  "isPulse": true,
   "remix": {
+   "showstopper": true,
    "targetDrop": {
     "spd": -1
    }
-  }
+  },
+  "secondaries": true
  },
  "Subspace Tear": {
   "bp": 75,
@@ -4303,6 +4648,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
    30,
    100
   ],
+  "isPulse": true,
   "secondaries": true
  },
  "Wailing Winds": {
@@ -4312,7 +4658,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "willCrit": true,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isSound": true,
+  "isWind": true
  },
  "Shadow Break": {
   "bp": 120,
@@ -4427,7 +4775,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 120,
   "pp": 15,
-  "multihit": 3
+  "multihit": 3,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Sludge Wave": {
   "bp": 120,
@@ -4443,7 +4795,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Bug",
   "category": "Status",
   "pp": 2,
-  "priority": -1
+  "priority": -1,
+  "remix": {
+   "dance": true
+  }
  },
  "Heavy Slam": {
   "bp": 120,
@@ -4468,6 +4823,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "target": "allAdjacent",
+  "isSound": true,
   "secondaries": true
  },
  "Body Press": {
@@ -4516,7 +4872,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isBullet": true,
+  "isPulse": true
  },
  "Foul Play": {
   "bp": 95,
@@ -4531,7 +4889,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Psychic",
   "category": "Status",
-  "pp": 5
+  "pp": 5,
+  "isPulse": true
  },
  "Entrainment": {
   "bp": 0,
@@ -4545,7 +4904,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 110,
   "pp": 20,
-  "makesContact": true
+  "makesContact": true,
+  "remix": {
+   "showstopper": true
+  }
  },
  "Cacaphony": {
   "bp": 70,
@@ -4554,6 +4916,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 110,
   "pp": 10,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true
  },
  "Echoed Voice": {
@@ -4564,6 +4927,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 15,
   "multihit": 2,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true
  },
  "Skitter Smack": {
@@ -4580,7 +4944,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Fairy",
   "category": "Special",
   "zp": 100,
-  "pp": 20
+  "pp": 20,
+  "isBullet": true,
+  "isPulse": true
  },
  "Mystical Power": {
   "bp": 100,
@@ -4610,6 +4976,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 10,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "weatherBoost": {
@@ -4627,7 +4994,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Psychic",
   "category": "Status",
-  "pp": 5
+  "pp": 5,
+  "isPulse": true
  },
  "Hex": {
   "bp": 65,
@@ -4685,7 +5053,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 160,
   "pp": 10,
-  "makesContact": true
+  "makesContact": true,
+  "remix": {
+   "showstopper": true
+  }
  },
  "Reflect Type": {
   "bp": 0,
@@ -4718,6 +5089,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": 3,
   "makesContact": true,
   "remix": {
+   "showstopper": true,
+   "rapidfire": true,
    "noVanilla": true
   }
  },
@@ -4784,6 +5157,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 15,
   "willCrit": true,
   "target": "allAdjacentFoes",
+  "isWind": true,
   "secondaries": true
  },
  "Breaking Swipe": {
@@ -4830,6 +5204,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 140,
   "pp": 15,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -4842,6 +5217,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 10,
   "multihit": 2,
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true,
   "remix": {
    "perHitDrop": {
@@ -4877,6 +5253,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 150,
   "pp": 10,
   "makesContact": true,
+  "isSlicing": true,
   "ignoreDefensive": true
  },
  "Aqua Cutter": {
@@ -4886,6 +5263,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "highCrit": true
   }
@@ -4914,7 +5292,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isWind": true
  },
  "Steamroller": {
   "bp": 95,
@@ -4952,6 +5331,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 170,
   "pp": 10,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "targetDrop": {
@@ -4969,7 +5350,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
    2,
    5
   ],
-  "makesContact": true
+  "makesContact": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Hurricane": {
   "bp": 125,
@@ -4977,6 +5361,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 170,
   "pp": 10,
+  "isWind": true,
   "secondaries": true
  },
  "Headlong Rush": {
@@ -5000,6 +5385,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 10,
   "multihit": 3,
   "makesContact": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Hot N' Ready": {
@@ -5008,6 +5396,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 190,
   "pp": 5,
+  "isPulse": true,
   "secondaries": true
  },
  "Techno Blast": {
@@ -5016,6 +5405,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Alluring Voice": {
@@ -5025,6 +5416,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 120,
   "pp": 15,
   "target": "allAdjacentFoes",
+  "isSound": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Radiant Edge": {
@@ -5034,10 +5429,12 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 10,
   "willCrit": true,
-  "overrideDefensiveStat": "def",
+  "isSlicing": true,
   "remix": {
+   "showstopper": true,
    "useHigherStat": true
-  }
+  },
+  "overrideDefensiveStat": "def"
  },
  "Absolute Zero": {
   "bp": 130,
@@ -5046,6 +5443,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 180,
   "pp": 5,
   "target": "allAdjacentFoes",
+  "isWind": true,
   "secondaries": true
  },
  "Short Circuit": {
@@ -5071,6 +5469,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 190,
   "pp": 10,
+  "isPulse": true,
   "secondaries": true
  },
  "Fiery Dance": {
@@ -5079,14 +5478,16 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 160,
   "pp": 10,
-  "secondaries": true,
   "remix": {
+   "dance": true,
+   "showstopper": true,
    "useHigherStat": true,
    "selfBoost": {
     "atk": 1,
     "spa": 1
    }
-  }
+  },
+  "secondaries": true
  },
  "Focus Punch": {
   "bp": 120,
@@ -5096,6 +5497,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 1,
   "willCrit": true,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true,
   "remix": {
    "selfBoost": {
@@ -5111,13 +5513,16 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 200,
   "pp": 1,
   "willCrit": true,
-  "secondaries": true,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "selfBoost": {
     "spa": 1
    },
    "chargeTurn": true
-  }
+  },
+  "secondaries": true
  },
  "Dismal Cry": {
   "bp": 65,
@@ -5126,6 +5531,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 10,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true
  },
  "Icicle Crash": {
@@ -5135,6 +5541,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 140,
   "pp": 15,
   "target": "allAdjacentFoes",
+  "isSlicing": true,
   "secondaries": true
  },
  "V-Create": {
@@ -5176,14 +5583,18 @@ export const REMIX_MOVES: {[name: string]: any} = {
    50,
    100
   ],
-  "makesContact": true
+  "makesContact": true,
+  "remix": {
+   "showstopper": true
+  }
  },
  "Time Out": {
   "bp": 0,
   "type": "Fighting",
   "category": "Status",
   "pp": 1,
-  "priority": 6
+  "priority": 6,
+  "isSound": true
  },
  "Belch": {
   "bp": 80,
@@ -5191,6 +5602,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 120,
   "pp": 15,
+  "isSound": true,
   "secondaries": true
  },
  "Rototiller": {
@@ -5212,7 +5624,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 120,
   "pp": 5,
   "willCrit": true,
-  "makesContact": true
+  "makesContact": true,
+  "isSlicing": true
  },
  "Phantom Force": {
   "bp": 95,
@@ -5244,7 +5657,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "type": "Fighting",
   "category": "Status",
   "pp": 2,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isSound": true
  },
  "Ion Deluge": {
   "bp": 0,
@@ -5278,7 +5692,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 15,
   "willCrit": true,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "remix": {
+   "showstopper": true
+  },
+  "isWind": true
  },
  "Freeze-Dry": {
   "bp": 85,
@@ -5295,13 +5713,15 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 100,
   "pp": 10,
   "target": "allAdjacentFoes",
+  "isSound": true,
   "secondaries": true
  },
  "Parting Shot": {
   "bp": 0,
   "type": "Dark",
   "category": "Status",
-  "pp": 20
+  "pp": 20,
+  "isSound": true
  },
  "Topsy-Turvy": {
   "bp": 0,
@@ -5375,7 +5795,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "remix": {
+   "showstopper": true
+  },
+  "isWind": true
  },
  "Moonblast": {
   "bp": 95,
@@ -5383,6 +5807,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 140,
   "pp": 15,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Boomburst": {
@@ -5391,7 +5818,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 190,
   "pp": 5,
-  "target": "allAdjacent"
+  "target": "allAdjacent",
+  "isSound": true,
+  "isPulse": true
  },
  "Fairy Lock": {
   "bp": 60,
@@ -5425,7 +5854,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "bp": 0,
   "type": "Dark",
   "category": "Status",
-  "pp": 5
+  "pp": 5,
+  "isSound": true
  },
  "Mineral Shower": {
   "bp": 130,
@@ -5434,6 +5864,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 180,
   "pp": 5,
   "target": "allAdjacentFoes",
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Steam Eruption": {
@@ -5442,6 +5875,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 160,
   "pp": 5,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "weatherBoost": {
@@ -5471,7 +5905,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "multihit": [
    2,
    5
-  ]
+  ],
+  "isSlicing": true,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Mystical Fire": {
   "bp": 75,
@@ -5479,6 +5919,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 120,
   "pp": 10,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Spiky Shield": {
@@ -5521,13 +5964,17 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 200,
   "pp": 1,
   "willCrit": true,
-  "secondaries": true,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "showstopper": true,
+   "rapidfire": true,
    "selfBoost": {
     "spa": 1
    },
    "chargeTurn": true
-  }
+  },
+  "secondaries": true
  },
  "Recharge": {
   "bp": 0,
@@ -5555,6 +6002,9 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 15,
   "target": "allAdjacentFoes",
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Celebrate": {
@@ -5592,7 +6042,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 5,
   "priority": 3,
   "multihit": 4,
-  "makesContact": true
+  "makesContact": true,
+  "isPunch": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Outbreak": {
   "bp": 20,
@@ -5613,6 +6067,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 90,
   "pp": 10,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true,
   "remix": {
    "selfBoost": {
@@ -5626,6 +6081,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "noVanilla": true
@@ -5675,6 +6132,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
    30,
    100
   ],
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true
  },
  "Torrential Pulse": {
@@ -5684,7 +6143,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 10,
   "willCrit": true,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isPulse": true
  },
  "Molten Rift": {
   "bp": 90,
@@ -5712,6 +6172,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 190,
   "pp": 5,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true,
   "breaksProtect": true
  },
@@ -5872,6 +6333,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "priority": 4,
   "willCrit": true,
   "makesContact": true,
+  "isSlicing": true,
   "breaksProtect": true
  },
  "Baneful Bunker": {
@@ -5911,12 +6373,14 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 160,
   "pp": 10,
   "target": "allAdjacentFoes",
-  "secondaries": true,
+  "isSound": true,
   "remix": {
+   "showstopper": true,
    "selfBoost": {
     "spa": 1
    }
-  }
+  },
+  "secondaries": true
  },
  "Ice Hammer": {
   "bp": 120,
@@ -5929,6 +6393,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
    100
   ],
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true
  },
  "Floral Healing": {
@@ -5960,6 +6425,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 5,
   "willCrit": true,
   "makesContact": true,
+  "isSlicing": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Grassy Glide": {
@@ -6016,6 +6485,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
    100
   ],
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true
  },
  "Bug Bomber": {
@@ -6024,7 +6494,12 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 160,
   "pp": 10,
-  "multihit": 3
+  "multihit": 3,
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Anchor Shot": {
   "bp": 100,
@@ -6095,6 +6570,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 1,
+  "isPulse": true,
+  "remix": {
+   "rapidfire": true
+  },
   "secondaries": true
  },
  "Speed Swap": {
@@ -6112,6 +6591,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 20,
   "willCrit": true,
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true
  },
  "Triple Dose": {
@@ -6124,7 +6604,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "drain": [
    50,
    100
-  ]
+  ],
+  "remix": {
+   "rapidfire": true
+  }
  },
  "Revelation Dance": {
   "bp": 90,
@@ -6133,6 +6616,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 150,
   "pp": 15,
   "remix": {
+   "dance": true,
+   "showstopper": true,
    "matchUserType": true,
    "useHigherStat": true
   }
@@ -6156,7 +6641,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Physical",
   "zp": 150,
   "pp": 10,
-  "makesContact": true
+  "makesContact": true,
+  "remix": {
+   "showstopper": true
+  }
  },
  "Instruct": {
   "bp": 0,
@@ -6172,10 +6660,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 200,
   "pp": 5,
   "willCrit": true,
-  "secondaries": true,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "rapidfire": true,
    "useHigherStat": true
-  }
+  },
+  "secondaries": true
  },
  "Drakonic Wave": {
   "bp": 125,
@@ -6183,7 +6674,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 10,
-  "target": "allAdjacentFoes"
+  "target": "allAdjacentFoes",
+  "isSound": true
  },
  "Savage Slam": {
   "bp": 95,
@@ -6205,7 +6697,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 90,
   "pp": 20,
-  "priority": 1
+  "priority": 1,
+  "isPulse": true
  },
  "Aurora Veil": {
   "bp": 0,
@@ -6322,12 +6815,15 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 170,
   "pp": 10,
-  "secondaries": true,
+  "isBullet": true,
+  "isPulse": true,
   "remix": {
+   "showstopper": true,
    "targetDrop": {
     "spd": -1
    }
-  }
+  },
+  "secondaries": true
  },
  "Psychic Fangs": {
   "bp": 85,
@@ -6339,7 +6835,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
    50,
    100
   ],
-  "makesContact": true
+  "makesContact": true,
+  "isBite": true
  },
  "Stomping Tantrum": {
   "bp": 80,
@@ -6382,6 +6879,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 130,
   "pp": 10,
   "makesContact": true,
+  "isPunch": true,
   "secondaries": true,
   "remix": {
    "targetDrop": {
@@ -6395,6 +6893,10 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true
+  },
   "secondaries": true
  },
  "Spectral Thief": {
@@ -6424,6 +6926,8 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "category": "Special",
   "zp": 180,
   "pp": 5,
+  "isBullet": true,
+  "isPulse": true,
   "secondaries": true,
   "remix": {
    "ignoresAbilities": true
@@ -6443,6 +6947,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "pp": 15,
   "willCrit": true,
   "makesContact": true,
+  "isSlicing": true,
   "secondaries": true
  },
  "Nature’s Madness": {
@@ -6465,6 +6970,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
    100
   ],
   "makesContact": true,
+  "isSlicing": true,
   "remix": {
    "matchUserType": true
   }
@@ -6485,7 +6991,13 @@ export const REMIX_MOVES: {[name: string]: any} = {
   "zp": 200,
   "pp": 2,
   "priority": 4,
-  "target": "allAdjacent"
+  "target": "allAdjacent",
+  "isBullet": true,
+  "isPulse": true,
+  "remix": {
+   "showstopper": true,
+   "rapidfire": true
+  }
  },
  "High Voltage": {
   "bp": 75,
@@ -6506,6 +7018,7 @@ export const REMIX_MOVES: {[name: string]: any} = {
    100
   ],
   "remix": {
+   "showstopper": true,
    "superEffectiveVs": [
     "Dark"
    ],
@@ -6584,6 +7097,11 @@ export const REMIX_MOVES: {[name: string]: any} = {
    100
   ],
   "target": "allAdjacentFoes",
+  "isSound": true,
+  "remix": {
+   "dance": true,
+   "showstopper": true
+  },
   "secondaries": true,
   "isZ": true
  }

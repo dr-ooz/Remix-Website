@@ -79,7 +79,7 @@ var REMIX_AI_GUIDE = {
 		{title: "Fairness and immunities", say: "What it knows about your Pokémon before you've shown it. Open a line to see how vanilla did it.", items: [
 			{k: "out", t: "Immunity abilities",
 				v: "It guessed one of your possible abilities at random.",
-				r: "It assumes you don't have one, like Levitate or Bulletproof, until it triggers. It uses that move once, then goes to its 2nd best."},
+				r: "It assumes you don't have one, like Levitate or Soundproof, until it triggers. It uses that move once, then goes to its 2nd best."},
 			{k: "out", t: "Immunity items",
 				v: "It never learned, so it could keep using the same move on you.",
 				r: "Once one triggers, the trainer's whole team remembers it."},

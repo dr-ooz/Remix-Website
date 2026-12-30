@@ -4,6 +4,7 @@ import { PUBLIC_VIEW, isUnrevealed, revealCount } from "@/utils/reveals";
 import { RARITY_TIERS, rarityTier, moveSpread, isExclusive } from "@/utils/rarity";
 import { Star } from "@/components/Star";
 import { wantedMove, setWantedMove } from "@/utils/wantedMove";
+import { wantedType, setWantedType } from "@/utils/typeWindow";
 import { useCalcData, useEffectCats, useMoveGroups } from "@/utils/calcData";
 
 export type Order = "eff" | "a-z" | "num" | "pow" | "rare";
@@ -191,6 +192,13 @@ export function ScreenMoves() {
   const remember = () => { try { localStorage.setItem("dzMoveSort", JSON.stringify({ o: order(), r: reversed() })); } catch { /* private mode */ } };
   const setOrder = (o: Order) => { setOrderRaw(o); setReversedRaw(false); remember(); };
   const setReversed = (f: (p: boolean) => boolean) => { setReversedRaw(f); remember(); };
+  // the type chart window's button: that type's moves, strongest first (the remembered sorting stays as it was)
+  createEffect(() => {
+    const t = wantedType();
+    if (!t) return;
+    setWantedType(""); setSearchFilter(""); setCategoryFilter(""); setEffectPick(""); setCatsOpen(false); setTypeFilter(t);
+    setOrderRaw("pow"); setReversedRaw(false); parentRef?.scrollTo({ top: 0 });
+  });
 
   const sorted = createMemo(() => {
     const or = order();

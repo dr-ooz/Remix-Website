@@ -1225,7 +1225,7 @@
 	get = function (u) { return fetch(u, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); };
 	Promise.all([get("./" + FILE), get("./doozdex-sidebar/data.json"), get("./pokedex/vanilla_stats.json"), get("./pokedex/ability_notes.json"), get("./doozdex-sidebar/ability_moves.json"), get("./pokedex/evolutions.json")]).then(function (a) {
 		abNotes = a[3]; abMoves = {}; // the sidebar's lists (doozdex-sidebar/extra_data.py): the game's own flags, so they follow every install
-		Object.keys(a[4] || {}).forEach(function (k) { var l = []; a[4][k].forEach(function (r) { var mv = r.moves || r.soon; if (mv && !/^(Blocks|Hurts)/.test(r.does)) l = l.concat(mv); }); if (l.length) abMoves[k] = l; }); evos = a[5]; dex = a[1].pokedex; moves = a[1].moves;
+		Object.keys(a[4] || {}).forEach(function (k) { var l = []; a[4][k].forEach(function (r) { var mv = r.moves || r.soon; if (mv && !/^(Blocks|Hurts|Not very)/.test(r.does)) l = l.concat(mv); }); if (l.length) abMoves[k] = l; }); evos = a[5]; dex = a[1].pokedex; moves = a[1].moves;
 		Object.keys(a[2]).forEach(function (n) { vanilla[id(n)] = a[2][n]; });
 		doc = a[0]; base = JSON.stringify(doc);
 		var draft = null; try { draft = LOCAL && !PUB && JSON.parse(localStorage.getItem(K_DRAFT)); } catch (e) {}

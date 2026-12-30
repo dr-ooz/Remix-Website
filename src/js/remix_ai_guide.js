@@ -20,9 +20,10 @@
 		var rest = l.filter(function (i) { return !i.k; });
 		return KNOW.map(function (k, j) { return "<section class='ag-kpart ag-k-" + k[0] + "'><h4>" + sign(j) + esc(G.know[k[0]][0]) + "</h4><p>" + txt(G.know[k[0]][1]) + "</p>" + l.filter(function (i) { return i.k === k[0]; }).map(function (i) { return item(i); }).join("") + "</section>"; }).join("") + (rest.length ? "<section class='ag-kpart'><h4>Also</h4>" + rest.map(item).join("") + "</section>" : "");
 	}
+	function box1(s) { return "<div class='ag-ex'><b>Example</b><p>" + txt(s) + "</p></div>"; }
 	function item(i, at, all) {
 		return "<details class='ag-item'" + (all ? shade(at) : "") + "><summary><span>" + txt(i.t) + "</span></summary><div class='ag-body'>" +
-			part("Vanilla", "ag-v", i.v) + part("Remix", "ag-r", i.r) + "</div></details>";
+			part("Vanilla", "ag-v", i.v) + part("Remix", "ag-r", i.r) + (X && X.lines[i.t] ? box1(X.lines[i.t]) : "") + "</div></details>";
 	}
 	function link(t) { return "<button type='button' class='ag-go' data-go='" + (titles.indexOf(t) + 1) + "'>" + esc(t) + "</button>"; }
 	function fightPart(p, i) {
@@ -52,7 +53,7 @@
 		}).join("") + "</ul>";
 		var g = G.groups[n - 1];
 		return "<div class='ag-title'>" + esc(g.title) + (g.items.length ? "<button type='button' class='btn ag-all'>Open all</button>" : "") + "</div>" +
-			(g.say ? "<p class='ag-say'>" + txt(g.say) + "</p>" : "") + (g.steps ? "<ol>" + g.steps.map(function (s) { return "<li>" + txt(s) + "</li>"; }).join("") + "</ol>" : "") + (g.doubles ? "<button type='button' class='btn ag-doubles'>Open Doubles AI Calc</button>" : "") + items(g.items) + short(g.title);
+			(g.say ? "<p class='ag-say'>" + txt(g.say) + "</p>" : "") + (g.steps ? "<ol>" + g.steps.map(function (s) { return "<li>" + txt(s) + "</li>"; }).join("") + "</ol>" : "") + (g.doubles ? "<button type='button' class='btn ag-doubles'>Open Doubles AI Calc</button>" : "") + items(g.items) + short(g.title) + (X && X.steps[g.title] || []).map(box1).join("");
 	}
 	var titles = G.groups.map(function (g) { return g.title; });
 	var box = null;

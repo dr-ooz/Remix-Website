@@ -352,6 +352,11 @@ export function calculateSMSSSV(
     desc.attackerItem = attacker.item;
   }
 
+  // Remix (gen 7): Rapid Fire gives its moves +3 priority (Psychic Terrain and Dazzling then block them)
+  if (gen.num === 7 && attacker.hasAbility("Rapid Fire") && !!(move as any).remix && (move as any).remix.rapidfire) {
+    move.priority += 3;
+  }
+
   // Remix (gen 7): Corrosion Poison moves hit Steel/Rock/Ground super-effectively, Neurotoxin hits Psychic
   if (gen.num === 7 && move.hasType("Poison")) {
     const extraSE = [
@@ -421,6 +426,12 @@ export function calculateSMSSSV(
     typeEffectiveness = 1;
   }
 
+  // Remix (gen 7): Bulletproof = bullet moves are "not very effective" at most
+  if (gen.num === 7 && move.flags.bullet && defender.hasAbility("Bulletproof") && typeEffectiveness > 0.5) {
+    typeEffectiveness = 0.5;
+    desc.defenderAbility = defender.ability;
+  }
+
   if (typeEffectiveness === 0) {
     return result;
   }
@@ -473,7 +484,7 @@ export function calculateSMSSSV(
       !(move.named("Thousand Arrows") || (move.remix && move.remix.groundsTarget)) &&
       !defender.hasItem("Iron Ball") &&
       defender.hasAbility("Levitate")) ||
-    (move.flags.bullet && defender.hasAbility("Bulletproof")) ||
+    (gen.num !== 7 && move.flags.bullet && defender.hasAbility("Bulletproof")) ||
     (move.flags.sound &&
       !move.named("Clangorous Soul") &&
       defender.hasAbility("Soundproof")) ||

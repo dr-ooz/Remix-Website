@@ -68,7 +68,7 @@ rule("Showstopper", "Boosts", "elegant, flashy, dance and light moves", flag("sh
 rule("Amplifier", "Boosts", "sound moves", flag("isSound"), True)
 rule("Wind Rider", "Boosts and is immune to", "wind moves", flag("isWind"), True)
 rule("Soundproof", "Blocks", "sound moves", flag("isSound"), True)
-rule("Bulletproof", "Blocks", "bomb, bullet, ball and blast moves", flag("isBullet"), True)
+rule("Bulletproof", "Not very effective at most", "bomb, bullet, ball and blast moves", flag("isBullet"), True)
 rule("Dancer", "Copies", "dance moves", flag("dance"), True)
 rule("Rapid Fire", "+3 priority", "moves that hit 3+ times, explosions and more", flag("rapidfire"), True)
 # abilities whose list only shows moves that some Pokemon with the ability can learn. Dooz: add "Hustle" once it is final
@@ -205,7 +205,19 @@ try:
         for c in ch: c["inGame"] = new[c["attack"], c["defend"]] == c["now"]
         extra = [{"attack": a, "defend": d, "was": old[a, d], "now": v} for (a, d), v in new.items() if v != old[a, d] and (a, d) not in calc]
 except OSError as e: print("  game type table not read:", e)
-write("type_changes.json", {"changes": ch, "onlyInGame": extra})
+# Dooz's texts for them (remix-data/type_chart_text.txt): [top], [top short], and [key], [key short] per row
+sec, cur = {}, None
+for l in open(os.path.join(RD, "type_chart_text.txt"), encoding="utf8"):
+    l = l.strip()
+    if l.startswith("#") or not l: continue
+    if re.fullmatch(r"\[.+\]", l): cur = sec.setdefault(l[1:-1], [])
+    elif cur is not None: cur.append(l)
+rows, KEYS = [], {("Poison", 2): "poison", ("Bug", 1): "bug", ("Bug", 0.5): "rock", ("Ice", 0): "ice"}
+for c in ch:
+    k = KEYS[c["attack"], c["now"]]; r = next((r for r in rows if r["key"] == k), None)
+    if r: r["defend"].append(c["defend"])
+    else: rows.append({"key": k, "attack": c["attack"], "defend": [c["defend"]], "was": c["was"], "now": c["now"], "short": sec[k + " short"][0], "text": sec[k]})
+write("type_changes.json", {"changes": [{x: v for x, v in c.items() if x != "why"} for c in ch], "onlyInGame": extra, "text": {"top": sec["top"], "topShort": sec["top short"][0], "rows": rows}})
 print("extra_data:", len(out), "abilities,", len(items), "other items,", sum("buffed" in i for i in items.values()), "buffed,", len(ch), "type changes")
 if __name__ == "__main__" and "-v" in sys.argv:
     for a, r in out.items(): print(a, [(e["does"], e["rule"], len(e.get("moves", [])) or "TBD", e.get("moves", [])[:5]) for e in r])

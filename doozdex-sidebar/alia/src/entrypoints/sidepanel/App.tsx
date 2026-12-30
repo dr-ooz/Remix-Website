@@ -1,5 +1,7 @@
 import { setWantedMove, setWantedAbility } from "@/utils/wantedMove";
 import { PUBLIC_VIEW, revealCount } from "@/utils/reveals";
+import { useTypeChanges } from "@/utils/calcData";
+import { openTypeWindow } from "@/utils/typeWindow";
 import { createSignal, onMount, For, Switch, Match, Show } from "solid-js";
 
 // tab labels, two lines each
@@ -38,7 +40,7 @@ const HelpPanel = (props: { onClose: () => void }) => {
       </ul>
       <H t="Moves & Type Chart tab" />
       <ul class="ml-4 list-disc">
-        <li><b>Type Chart</b>: pick a Pokémon (and an ability / item) to see what hits it; the button under it lists what Remix changed in the chart; abilities that change the chart can be shown together. ⇅ Swap puts the Move Search on top.</li>
+        <li><b>Type Chart</b>: pick a Pokémon (and an ability / item) to see what hits it; under it is what Remix changed in the chart, and why; abilities that change the chart can be shown together. ⇅ Swap puts the Move Search on top.</li>
         <li><b>Move Search</b>: type a type, an effect (Recoil, Priority, Setup...) or a move name; a Pokémon's full name lists its learnset.</li>
         <li>Click a move for options, double-click to open it in the MoveDex (again to jump to its next spot), the corner pins it, right-click shows who learns it.</li>
         <li><b>Effect</b> sorts by the MoveDex categories; <b>Rarity</b> by how many Pokémon learn a move (tiers can be hidden).</li>
@@ -146,6 +148,18 @@ const Layout = () => {
 
   createEffect(() => initialised() && pokedex() === null && updateData());
 
+  // the first time somebody opens the Moves & Type Chart tab, the type chart window opens by itself (once per browser)
+  const [firstLook, setFirstLook] = createSignal(false);
+  const lookOnce = () => { try { if (!localStorage.getItem("dzTypeWindowSeen")) setFirstLook(true); } catch { /* private mode: never */ } };
+  createEffect(() => {
+    if (!firstLook()) return;
+    const t = useTypeChanges()()?.text;
+    if (!t) return;
+    setFirstLook(false);
+    try { localStorage.setItem("dzTypeWindowSeen", "1"); } catch { /* private mode */ }
+    openTypeWindow(t);
+  });
+
   // the page around the sidebar can open a move here (src/js/remix_doozdex_sidebar.js remixSidebarMove)
   (window as any).dzOpenMove = (name: string) => { setScreen("moves"); setWantedMove(name); };
   (window as any).dzOpenAbility = (name: string) => { setScreen("pokedex"); setWantedAbility(name); };
@@ -173,6 +187,7 @@ const Layout = () => {
               class={cn("dz-tab min-w-0 flex-1 cursor-pointer rounded-md px-0.5 py-0.5 text-[15px] leading-[1.1] font-bold", screen() === page.value ? "dz-tab-on" : "dz-tab-off")}
               onClick={() => {
                 setScreen(page.value);
+                if (page.value === "moves") lookOnce();
                 void storage.setItem("session:screen", page.value);
               }}
             >

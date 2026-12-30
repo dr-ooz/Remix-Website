@@ -1,3 +1,4 @@
+import { PILL, RESULT, openTypeWindow, wantedType } from "@/utils/typeWindow";
 import { CHART_TYPES, useCalcData, useTypeChanges } from "@/utils/calcData";
 import { PUBLIC_VIEW } from "@/utils/reveals";
 const COLOURS = {
@@ -31,7 +32,12 @@ export const ScreenTypeChart = () => {
 
   // what Remix changed in the type chart (remix-data/type_chart_changes.json, with Dooz's reasons)
   const typeChanges = useTypeChanges();
-  const [changesOpen, setChangesOpen] = createSignal(false);
+  // open until somebody closes it (remembered)
+  const [changesOpen, setChangesOpenRaw] = createSignal((() => { try { return localStorage.getItem("dzTypeChanges") !== "0"; } catch { return true; } })());
+  const setChangesOpen = (v: boolean) => { setChangesOpenRaw(v); try { localStorage.setItem("dzTypeChanges", v ? "1" : "0"); } catch { /* private mode */ } };
+
+  // the window's Bug button: fold the short version away (not remembered), so the move list has room
+  createEffect(() => { if (wantedType()) setChangesOpenRaw(false); });
 
   const [opt] = useOPT()!;
 
@@ -226,40 +232,45 @@ export const ScreenTypeChart = () => {
           </For>
         </div>
 
-        <Show when={typeChanges()?.changes.length}>
-          <button type="button" class="cursor-pointer rounded border border-[#8a5ab8] bg-[#221d2a] px-1 py-0.5 text-[12px] leading-tight font-bold text-[#c9a6ef] hover:bg-[#2d2538]" onClick={() => setChangesOpen(!changesOpen())}>
-            {changesOpen() ? "▾ Hide the type chart changes" : `▸ See the ${typeChanges()!.changes.length} type chart changes`}
-          </button>
-          <Show when={changesOpen()}>
-            <div class="flex max-h-[42vh] flex-col overflow-y-auto rounded border border-[#8a5ab8]">
-              <For each={typeChanges()!.changes}>
-                {(c) => (
-                  <div class="border-b px-1.5 py-1 last:border-b-0">
-                    <div class="flex items-center gap-1.5 text-[13px] leading-tight">
-                      <For each={[c.attack, c.defend]}>
-                        {(t, i) => (
-                          <>
-                            {i() ? <span class="text-[11px] text-white/60">against</span> : null}
-                            <span class="w-[62px] flex-none rounded-xs border text-center text-[12px] font-bold" style={{ background: `color-mix(in srgb, ${TYPE_COLOURS[t] ?? "#999"} var(--dz-info-mix), var(--dz-mix-base))` }}>{t}</span>
-                          </>
-                        )}
-                      </For>
-                      <span class="ml-auto whitespace-nowrap"><span class="text-white/50 line-through">{c.was}x</span> <span class="text-white/60">→</span> <b class="text-[14px]">{c.now}x</b></span>
-                    </div>
-                    <Show when={c.why || !PUBLIC_VIEW}>
-                      <div class={cn("mt-0.5 text-[11.5px] leading-snug", c.why ? "text-white/80" : "text-white/40 italic")}>{c.why || "Why: waiting for your note (only you see this)"}</div>
-                    </Show>
-                    <Show when={!PUBLIC_VIEW && c.inGame === false}>
-                      <div class="text-[11px] leading-snug text-amber-200">Not in the game's files yet (only you see this)</div>
-                    </Show>
-                  </div>
-                )}
-              </For>
-              <Show when={!PUBLIC_VIEW && typeChanges()!.onlyInGame.length}>
-                <div class="px-1.5 py-1 text-[11px] leading-snug text-amber-200">In the game's files, but not on the site: {typeChanges()!.onlyInGame.map((c) => `${c.attack} against ${c.defend} ${c.now}x`).join(", ")} (only you see this)</div>
-              </Show>
-            </div>
-          </Show>
+        <Show when={typeChanges()?.text}>
+          {(t) => (
+            <Show
+              when={changesOpen()}
+              fallback={
+                <button type="button" class="cursor-pointer rounded border border-[#d9bcff] bg-[#8a4fd0] px-1 py-0.5 text-[12.5px] leading-tight font-bold text-white hover:bg-[#9d63e2]" onClick={() => setChangesOpen(true)}>
+                  ▸ See the type chart changes
+                </button>
+              }
+            >
+              <div class="relative flex flex-col overflow-hidden rounded-md border border-[#8a5ab8] bg-[#19171d] text-[12.5px] leading-snug">
+                <button type="button" class="absolute top-0.5 right-0.5 z-10 h-6 w-6 cursor-pointer rounded text-[14px] font-bold text-white hover:bg-[#8a4fd0]" title="Hide the type chart changes" aria-label="Hide the type chart changes" onClick={() => setChangesOpen(false)}>✕</button>
+                <div class="overflow-y-auto" style={{ "max-height": "max(120px, min(42vh, 100vh - 620px))" }}>
+                  <div class="py-1.5 pr-8 pl-2.5">{t().topShort}</div>
+                  <For each={t().rows}>
+                    {(r) => (
+                      <div class="border-t border-[#35313c] py-1.5 pr-2 pl-3" style={{ "box-shadow": `inset 6px 0 ${RESULT(r.now).bg}` }}>
+                        <div class="flex flex-wrap items-center gap-1">
+                          <span style={PILL(r.attack)}>{r.attack}</span>
+                          <span class="mx-0.5 text-[16px] leading-none">➜</span>
+                          <For each={r.defend}>{(d) => <span style={PILL(d)}>{d}</span>}</For>
+                        </div>
+                        <div class="mt-1.5 flex items-center gap-2.5">
+                          <span class="w-[118px] flex-none rounded border border-white/20 px-1 py-0.5 text-center text-[11px] leading-tight text-white" style={{ background: RESULT(r.now).bg }}>
+                            <b class="block text-[15px] leading-tight">{r.now}x</b>
+                            {RESULT(r.now).label}
+                          </span>
+                          <span class="min-w-0 flex-1">{r.short}</span>
+                        </div>
+                      </div>
+                    )}
+                  </For>
+                </div>
+                <button type="button" class="m-1.5 cursor-pointer rounded border border-[#d9bcff] bg-[#8a4fd0] px-2 py-1.5 text-[13.5px] leading-tight font-bold text-white hover:bg-[#9d63e2]" onClick={() => openTypeWindow(t())}>
+                  Learn more about why I changed these
+                </button>
+              </div>
+            </Show>
+          )}
         </Show>
       </div>
     </>

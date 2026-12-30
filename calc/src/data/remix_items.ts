@@ -1596,7 +1596,7 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
     }
    ],
    "weatherHeal": {
-    "Hail": 6
+    "Hail": 10
    },
    "drainPct": 50,
    "drainType": "Ice",

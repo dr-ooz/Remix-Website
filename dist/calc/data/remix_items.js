@@ -1598,7 +1598,7 @@ exports.REMIX_ITEM_EFFECTS = {
                 }
             ],
             "weatherHeal": {
-                "Hail": 6
+                "Hail": 10
             },
             "drainPct": 50,
             "drainType": "Ice",

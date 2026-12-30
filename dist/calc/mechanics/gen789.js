@@ -297,6 +297,9 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
         move.priority += 1;
         desc.attackerItem = attacker.item;
     }
+    if (gen.num === 7 && attacker.hasAbility("Rapid Fire") && !!move.remix && move.remix.rapidfire) {
+        move.priority += 3;
+    }
     if (gen.num === 7 && move.hasType("Poison")) {
         var extraSE = __spreadArray(__spreadArray([], __read((attacker.hasAbility("Corrosion") ? ["Steel", "Rock", "Ground"] : [])), false), __read((attacker.hasAbility("Neurotoxin") ? ["Psychic"] : [])), false);
         if (extraSE.length) {
@@ -328,6 +331,10 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
     }
     if (typeEffectiveness === 0 && (move.named("Thousand Arrows") || (move.remix && move.remix.groundsTarget))) {
         typeEffectiveness = 1;
+    }
+    if (gen.num === 7 && move.flags.bullet && defender.hasAbility("Bulletproof") && typeEffectiveness > 0.5) {
+        typeEffectiveness = 0.5;
+        desc.defenderAbility = defender.ability;
     }
     if (typeEffectiveness === 0) {
         return result;
@@ -370,7 +377,7 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
             !(move.named("Thousand Arrows") || (move.remix && move.remix.groundsTarget)) &&
             !defender.hasItem("Iron Ball") &&
             defender.hasAbility("Levitate")) ||
-        (move.flags.bullet && defender.hasAbility("Bulletproof")) ||
+        (gen.num !== 7 && move.flags.bullet && defender.hasAbility("Bulletproof")) ||
         (move.flags.sound &&
             !move.named("Clangorous Soul") &&
             defender.hasAbility("Soundproof")) ||

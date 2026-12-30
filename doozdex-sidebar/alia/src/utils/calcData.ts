@@ -103,4 +103,4 @@ export type AbilityGroup = { g: string; was?: string; before?: string };
 export const useAbilityGroups = lazy<Record<string, AbilityGroup>>("ability_groups.json");
 export const useItemLocations = lazy<Record<string, string>>("item_locations.json");
 export type TypeChange = { attack: string; defend: string; was: number; now: number; why?: string; inGame?: boolean };
-export const useTypeChanges = lazy<{ changes: TypeChange[]; onlyInGame: TypeChange[] }>("type_changes.json");
+export const useTypeChanges = lazy<{ changes: TypeChange[]; onlyInGame: TypeChange[]; text?: import("./typeWindow").TypeText }>("type_changes.json");

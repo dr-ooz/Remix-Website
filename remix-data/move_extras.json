@@ -36,7 +36,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "3": {
 "priority": 0,
@@ -62,7 +64,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "5": {
 "priority": 0,
@@ -75,7 +79,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "6": {
 "priority": 0,
@@ -88,7 +94,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"showstopper",
+"rapidfire"
+]
 },
 "7": {
 "priority": 0,
@@ -101,7 +111,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "8": {
 "priority": 0,
@@ -114,7 +126,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "9": {
 "priority": 0,
@@ -127,7 +141,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "10": {
 "priority": 0,
@@ -140,7 +156,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "11": {
 "priority": 0,
@@ -153,7 +171,9 @@
 "secondary": true,
 "trap": true,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "12": {
 "priority": 0,
@@ -166,7 +186,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"bite"
+]
 },
 "13": {
 "priority": 0,
@@ -180,7 +203,10 @@
 "trap": false,
 "protect": true,
 "flags": [
-"charge"
+"charge",
+"bullet",
+"pulse",
+"rapidfire"
 ]
 },
 "14": {
@@ -194,7 +220,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance"
+]
 },
 "15": {
 "priority": 0,
@@ -207,7 +235,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "16": {
 "priority": 1,
@@ -220,7 +250,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "17": {
 "priority": 0,
@@ -233,7 +265,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "18": {
 "priority": 4,
@@ -246,7 +280,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "19": {
 "priority": 0,
@@ -274,7 +310,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "21": {
 "priority": 0,
@@ -313,7 +351,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "24": {
 "priority": 0,
@@ -404,7 +444,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "31": {
 "priority": 0,
@@ -417,7 +460,12 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "32": {
 "priority": 0,
@@ -430,7 +478,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "33": {
 "priority": 0,
@@ -443,7 +493,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch",
+"rapidfire"
+]
 },
 "34": {
 "priority": 0,
@@ -534,7 +587,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"pulse"
+]
 },
 "41": {
 "priority": 0,
@@ -547,7 +603,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"pulse",
+"rapidfire"
+]
 },
 "42": {
 "priority": 0,
@@ -560,7 +620,12 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "43": {
 "priority": 0,
@@ -586,7 +651,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "45": {
 "priority": 0,
@@ -599,7 +666,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "46": {
 "priority": 4,
@@ -612,7 +681,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "47": {
 "priority": 0,
@@ -625,7 +696,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "48": {
 "priority": 4,
@@ -651,7 +724,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound",
+"pulse",
+"rapidfire"
+]
 },
 "50": {
 "priority": 0,
@@ -690,7 +767,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "53": {
 "priority": 0,
@@ -703,7 +782,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "54": {
 "priority": 0,
@@ -729,7 +810,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "56": {
 "priority": 0,
@@ -742,7 +826,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "57": {
 "priority": 0,
@@ -768,7 +855,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "59": {
 "priority": 0,
@@ -781,7 +871,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "60": {
 "priority": 1,
@@ -794,7 +886,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "61": {
 "priority": 0,
@@ -807,7 +901,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "62": {
 "priority": 0,
@@ -820,7 +917,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"showstopper"
+]
 },
 "63": {
 "priority": 0,
@@ -833,7 +934,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "64": {
 "priority": 0,
@@ -846,7 +950,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"rapidfire"
+]
 },
 "65": {
 "priority": 0,
@@ -859,7 +966,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "66": {
 "priority": 0,
@@ -989,7 +1098,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "76": {
 "priority": 0,
@@ -1003,7 +1114,10 @@
 "trap": false,
 "protect": true,
 "flags": [
-"charge"
+"charge",
+"bullet",
+"pulse",
+"showstopper"
 ]
 },
 "77": {
@@ -1056,7 +1170,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance",
+"showstopper"
+]
 },
 "81": {
 "priority": 0,
@@ -1082,7 +1199,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"rapidfire"
+]
 },
 "83": {
 "priority": 0,
@@ -1108,7 +1228,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"rapidfire"
+]
 },
 "85": {
 "priority": 0,
@@ -1147,7 +1270,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "88": {
 "priority": 4,
@@ -1227,7 +1352,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "94": {
 "priority": 0,
@@ -1357,7 +1484,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "104": {
 "priority": 0,
@@ -1370,7 +1499,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"pulse",
+"rapidfire"
+]
 },
 "105": {
 "priority": 0,
@@ -1578,7 +1711,11 @@
 "secondary": true,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "121": {
 "priority": 0,
@@ -1591,7 +1728,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "122": {
 "priority": 0,
@@ -1630,7 +1771,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "125": {
 "priority": 4,
@@ -1656,7 +1799,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "127": {
 "priority": 0,
@@ -1695,7 +1841,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "130": {
 "priority": 0,
@@ -1723,7 +1871,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "132": {
 "priority": 0,
@@ -1840,7 +1992,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "141": {
 "priority": 0,
@@ -1853,7 +2009,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "142": {
 "priority": 0,
@@ -1920,7 +2078,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch",
+"rapidfire"
+]
 },
 "147": {
 "priority": 0,
@@ -1959,7 +2120,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "150": {
 "priority": 0,
@@ -1972,7 +2135,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "151": {
 "priority": 0,
@@ -1998,7 +2163,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "153": {
 "priority": 0,
@@ -2011,7 +2178,11 @@
 "secondary": false,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "154": {
 "priority": 0,
@@ -2024,7 +2195,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"rapidfire"
+]
 },
 "155": {
 "priority": 0,
@@ -2076,7 +2250,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "159": {
 "priority": 0,
@@ -2115,7 +2291,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "162": {
 "priority": 4,
@@ -2128,7 +2308,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "163": {
 "priority": 0,
@@ -2141,7 +2323,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "164": {
 "priority": 0,
@@ -2193,7 +2377,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"rapidfire"
+]
 },
 "168": {
 "priority": 0,
@@ -2271,7 +2457,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "174": {
 "priority": 0,
@@ -2310,7 +2498,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "177": {
 "priority": 0,
@@ -2323,7 +2513,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"wind"
+]
 },
 "178": {
 "priority": 0,
@@ -2375,7 +2568,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "182": {
 "priority": 6,
@@ -2401,7 +2596,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "184": {
 "priority": 0,
@@ -2466,7 +2663,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "189": {
 "priority": 1,
@@ -2479,7 +2679,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "190": {
 "priority": 4,
@@ -2492,7 +2695,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "191": {
 "priority": 0,
@@ -2518,7 +2724,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "193": {
 "priority": 0,
@@ -2557,7 +2766,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "196": {
 "priority": 0,
@@ -2570,7 +2781,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "197": {
 "priority": 6,
@@ -2635,7 +2848,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "202": {
 "priority": 0,
@@ -2700,7 +2915,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "207": {
 "priority": 0,
@@ -2752,7 +2969,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "211": {
 "priority": 0,
@@ -2765,7 +2984,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "212": {
 "priority": 0,
@@ -2817,7 +3038,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "216": {
 "priority": 0,
@@ -2843,7 +3066,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"rapidfire"
+]
 },
 "218": {
 "priority": 0,
@@ -2921,7 +3146,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch",
+"rapidfire"
+]
 },
 "224": {
 "priority": 0,
@@ -2934,7 +3162,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "225": {
 "priority": 0,
@@ -3038,7 +3268,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "233": {
 "priority": 0,
@@ -3051,7 +3283,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "234": {
 "priority": 0,
@@ -3103,7 +3337,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "238": {
 "priority": 0,
@@ -3116,7 +3352,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "239": {
 "priority": 0,
@@ -3129,7 +3367,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "240": {
 "priority": 2,
@@ -3235,7 +3475,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "248": {
 "priority": 0,
@@ -3261,7 +3504,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "250": {
 "priority": 0,
@@ -3287,7 +3532,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"rapidfire"
+]
 },
 "252": {
 "priority": 5,
@@ -3313,7 +3560,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "254": {
 "priority": 0,
@@ -3365,7 +3614,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "258": {
 "priority": 2,
@@ -3378,7 +3629,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "259": {
 "priority": 0,
@@ -3456,7 +3709,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "265": {
 "priority": 0,
@@ -3677,7 +3932,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "282": {
 "priority": 0,
@@ -3716,7 +3973,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "285": {
 "priority": 0,
@@ -3861,7 +4120,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "296": {
 "priority": 0,
@@ -3874,7 +4137,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"showstopper",
+"wind"
+]
 },
 "297": {
 "priority": 0,
@@ -3887,7 +4154,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance"
+]
 },
 "298": {
 "priority": 0,
@@ -3900,7 +4169,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance"
+]
 },
 "299": {
 "priority": 0,
@@ -3952,7 +4223,12 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "303": {
 "priority": 0,
@@ -3978,7 +4254,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "305": {
 "priority": 0,
@@ -3991,7 +4269,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "306": {
 "priority": 0,
@@ -4004,7 +4284,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "307": {
 "priority": 0,
@@ -4017,7 +4299,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "308": {
 "priority": 0,
@@ -4030,7 +4315,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "309": {
 "priority": 0,
@@ -4043,7 +4331,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "310": {
 "priority": 1,
@@ -4069,7 +4359,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "312": {
 "priority": 0,
@@ -4108,7 +4401,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"wind"
+]
 },
 "315": {
 "priority": 0,
@@ -4160,7 +4456,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"wind"
+]
 },
 "319": {
 "priority": 0,
@@ -4173,7 +4472,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "320": {
 "priority": 0,
@@ -4186,7 +4487,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "321": {
 "priority": 0,
@@ -4225,7 +4528,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "324": {
 "priority": 0,
@@ -4238,7 +4543,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"showstopper"
+]
 },
 "325": {
 "priority": 0,
@@ -4251,7 +4560,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "326": {
 "priority": 0,
@@ -4277,7 +4588,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "328": {
 "priority": 0,
@@ -4290,7 +4603,9 @@
 "secondary": true,
 "trap": true,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "329": {
 "priority": 0,
@@ -4329,7 +4644,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "332": {
 "priority": 1,
@@ -4342,7 +4661,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "333": {
 "priority": 0,
@@ -4355,7 +4676,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"pulse",
+"rapidfire"
+]
 },
 "334": {
 "priority": 0,
@@ -4394,7 +4719,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "337": {
 "priority": 0,
@@ -4407,7 +4734,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "338": {
 "priority": 0,
@@ -4461,7 +4790,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "342": {
 "priority": 0,
@@ -4474,7 +4807,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "343": {
 "priority": 0,
@@ -4513,7 +4848,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "346": {
 "priority": -6,
@@ -4552,7 +4889,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "349": {
 "priority": -1,
@@ -4565,7 +4904,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance"
+]
 },
 "350": {
 "priority": 0,
@@ -4578,7 +4919,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "351": {
 "priority": 1,
@@ -4591,7 +4936,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "352": {
 "priority": 0,
@@ -4604,7 +4951,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"showstopper"
+]
 },
 "353": {
 "priority": 0,
@@ -4695,7 +5045,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "360": {
 "priority": -6,
@@ -4708,7 +5060,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet"
+]
 },
 "361": {
 "priority": 0,
@@ -4786,7 +5140,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "367": {
 "priority": 0,
@@ -4838,7 +5194,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "371": {
 "priority": -5,
@@ -4916,7 +5274,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper",
+"rapidfire"
+]
 },
 "377": {
 "priority": 4,
@@ -5085,7 +5446,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "390": {
 "priority": 0,
@@ -5163,7 +5526,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "396": {
 "priority": 0,
@@ -5176,7 +5541,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "397": {
 "priority": 0,
@@ -5202,7 +5570,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "399": {
 "priority": 0,
@@ -5215,7 +5585,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "400": {
 "priority": 0,
@@ -5228,7 +5600,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "401": {
 "priority": 0,
@@ -5254,7 +5628,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "403": {
 "priority": 0,
@@ -5267,7 +5644,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"wind"
+]
 },
 "404": {
 "priority": 0,
@@ -5280,7 +5660,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "405": {
 "priority": 0,
@@ -5293,7 +5675,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "406": {
 "priority": 0,
@@ -5306,7 +5690,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "407": {
 "priority": 0,
@@ -5332,7 +5718,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "409": {
 "priority": 0,
@@ -5345,7 +5733,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "410": {
 "priority": 1,
@@ -5358,7 +5748,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"wind"
+]
 },
 "411": {
 "priority": 0,
@@ -5371,7 +5764,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "412": {
 "priority": 0,
@@ -5384,7 +5780,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "413": {
 "priority": 0,
@@ -5462,7 +5861,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "419": {
 "priority": -5,
@@ -5501,7 +5902,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "422": {
 "priority": 0,
@@ -5514,7 +5917,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "423": {
 "priority": 0,
@@ -5527,7 +5932,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "424": {
 "priority": 0,
@@ -5540,7 +5947,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "425": {
 "priority": 1,
@@ -5566,7 +5975,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "427": {
 "priority": 0,
@@ -5579,7 +5991,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "428": {
 "priority": 0,
@@ -5605,7 +6019,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"showstopper"
+]
 },
 "430": {
 "priority": 0,
@@ -5618,7 +6036,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"showstopper"
+]
 },
 "431": {
 "priority": 0,
@@ -5683,7 +6105,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "436": {
 "priority": 0,
@@ -5709,7 +6133,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "438": {
 "priority": 0,
@@ -5735,7 +6161,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "440": {
 "priority": 0,
@@ -5748,7 +6178,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "441": {
 "priority": 0,
@@ -5761,7 +6193,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "442": {
 "priority": 0,
@@ -5787,7 +6222,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "444": {
 "priority": 0,
@@ -5852,7 +6290,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "449": {
 "priority": 0,
@@ -5878,7 +6318,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "451": {
 "priority": 0,
@@ -5891,7 +6333,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "452": {
 "priority": 0,
@@ -5982,7 +6427,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch",
+"rapidfire"
+]
 },
 "459": {
 "priority": 0,
@@ -5995,7 +6443,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"showstopper"
+]
 },
 "460": {
 "priority": 0,
@@ -6073,7 +6524,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "466": {
 "priority": 0,
@@ -6086,7 +6539,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound",
+"wind"
+]
 },
 "467": {
 "priority": 0,
@@ -6283,7 +6739,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"rapidfire"
+]
 },
 "482": {
 "priority": 0,
@@ -6309,7 +6768,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance"
+]
 },
 "484": {
 "priority": 0,
@@ -6335,7 +6796,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "486": {
 "priority": 0,
@@ -6413,7 +6876,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "492": {
 "priority": 0,
@@ -6439,7 +6905,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "494": {
 "priority": 0,
@@ -6465,7 +6933,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "496": {
 "priority": 0,
@@ -6478,7 +6948,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "497": {
 "priority": 0,
@@ -6491,7 +6963,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "498": {
 "priority": 0,
@@ -6517,7 +6991,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "500": {
 "priority": 0,
@@ -6569,7 +7046,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "504": {
 "priority": 0,
@@ -6595,7 +7074,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "506": {
 "priority": 0,
@@ -6688,7 +7169,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "513": {
 "priority": 2,
@@ -6740,7 +7223,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper",
+"rapidfire"
+]
 },
 "517": {
 "priority": 0,
@@ -6844,7 +7330,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "525": {
 "priority": 0,
@@ -6909,7 +7397,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "530": {
 "priority": 0,
@@ -6922,7 +7412,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "531": {
 "priority": 1,
@@ -6961,7 +7453,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "534": {
 "priority": 0,
@@ -6974,7 +7468,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "535": {
 "priority": 0,
@@ -7000,7 +7496,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "537": {
 "priority": 0,
@@ -7052,7 +7550,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "541": {
 "priority": 0,
@@ -7065,7 +7566,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"rapidfire"
+]
 },
 "542": {
 "priority": 0,
@@ -7078,7 +7581,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "543": {
 "priority": 0,
@@ -7104,7 +7609,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"rapidfire"
+]
 },
 "545": {
 "priority": 0,
@@ -7117,7 +7624,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "546": {
 "priority": 0,
@@ -7130,7 +7639,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "547": {
 "priority": 0,
@@ -7143,7 +7655,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound",
+"showstopper"
+]
 },
 "548": {
 "priority": 0,
@@ -7156,7 +7671,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"showstopper"
+]
 },
 "549": {
 "priority": 0,
@@ -7169,7 +7687,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"wind"
+]
 },
 "550": {
 "priority": 0,
@@ -7195,7 +7715,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "552": {
 "priority": 0,
@@ -7208,7 +7730,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance",
+"showstopper"
+]
 },
 "553": {
 "priority": 0,
@@ -7222,7 +7747,8 @@
 "trap": false,
 "protect": true,
 "flags": [
-"charge"
+"charge",
+"punch"
 ]
 },
 "554": {
@@ -7237,7 +7763,10 @@
 "trap": false,
 "protect": true,
 "flags": [
-"charge"
+"charge",
+"bullet",
+"pulse",
+"rapidfire"
 ]
 },
 "555": {
@@ -7251,7 +7780,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "556": {
 "priority": 0,
@@ -7264,7 +7795,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "557": {
 "priority": 0,
@@ -7316,7 +7849,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "561": {
 "priority": 6,
@@ -7329,7 +7864,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "562": {
 "priority": 0,
@@ -7342,7 +7879,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "563": {
 "priority": 0,
@@ -7381,7 +7920,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "566": {
 "priority": 0,
@@ -7422,7 +7963,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "569": {
 "priority": 4,
@@ -7474,7 +8017,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper",
+"wind"
+]
 },
 "573": {
 "priority": 0,
@@ -7500,7 +8046,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "575": {
 "priority": 0,
@@ -7513,7 +8061,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "576": {
 "priority": 4,
@@ -7630,7 +8180,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper",
+"wind"
+]
 },
 "585": {
 "priority": 0,
@@ -7643,7 +8196,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "586": {
 "priority": 0,
@@ -7656,7 +8211,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound",
+"pulse"
+]
 },
 "587": {
 "priority": 0,
@@ -7708,7 +8266,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "591": {
 "priority": 0,
@@ -7721,7 +8281,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "592": {
 "priority": 0,
@@ -7734,7 +8296,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "593": {
 "priority": 0,
@@ -7760,7 +8324,12 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing",
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "595": {
 "priority": 0,
@@ -7773,7 +8342,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "596": {
 "priority": 6,
@@ -7852,7 +8423,11 @@
 "trap": false,
 "protect": true,
 "flags": [
-"charge"
+"charge",
+"bullet",
+"pulse",
+"showstopper",
+"rapidfire"
 ]
 },
 "602": {
@@ -7905,7 +8480,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "606": {
 "priority": 4,
@@ -7970,7 +8547,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch",
+"rapidfire"
+]
 },
 "611": {
 "priority": 4,
@@ -7996,7 +8576,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "613": {
 "priority": 0,
@@ -8009,7 +8591,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "614": {
 "priority": 0,
@@ -8061,7 +8646,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "618": {
 "priority": 0,
@@ -8074,7 +8662,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "619": {
 "priority": 0,
@@ -8113,7 +8703,9 @@
 "secondary": true,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "622": {
 "priority": 0,
@@ -8620,7 +9212,9 @@
 "secondary": false,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "661": {
 "priority": 6,
@@ -8672,7 +9266,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound",
+"showstopper"
+]
 },
 "665": {
 "priority": 0,
@@ -8685,7 +9282,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "666": {
 "priority": 0,
@@ -8738,7 +9337,9 @@
 "trap": false,
 "protect": true,
 "flags": [
-"charge"
+"charge",
+"slicing",
+"showstopper"
 ]
 },
 "670": {
@@ -8817,7 +9418,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "676": {
 "priority": 0,
@@ -8830,7 +9433,11 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "677": {
 "priority": 0,
@@ -8908,7 +9515,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"rapidfire"
+]
 },
 "683": {
 "priority": 4,
@@ -8934,7 +9544,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "685": {
 "priority": 0,
@@ -8947,7 +9559,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"rapidfire"
+]
 },
 "686": {
 "priority": 0,
@@ -8960,7 +9574,10 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"dance",
+"showstopper"
+]
 },
 "687": {
 "priority": 0,
@@ -8986,7 +9603,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "689": {
 "priority": 6,
@@ -9012,7 +9631,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"rapidfire"
+]
 },
 "691": {
 "priority": 0,
@@ -9025,7 +9648,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound"
+]
 },
 "692": {
 "priority": 0,
@@ -9051,7 +9676,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse"
+]
 },
 "694": {
 "priority": 0,
@@ -9207,7 +9834,11 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"showstopper"
+]
 },
 "706": {
 "priority": 0,
@@ -9220,7 +9851,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bite"
+]
 },
 "707": {
 "priority": 0,
@@ -9272,7 +9905,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"punch"
+]
 },
 "711": {
 "priority": 0,
@@ -9285,7 +9920,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"pulse",
+"showstopper"
+]
 },
 "712": {
 "priority": 0,
@@ -9324,7 +9962,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse"
+]
 },
 "715": {
 "priority": 0,
@@ -9350,7 +9991,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "717": {
 "priority": 4,
@@ -9376,7 +10019,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"slicing"
+]
 },
 "719": {
 "priority": 0,
@@ -9402,7 +10047,12 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"bullet",
+"pulse",
+"showstopper",
+"rapidfire"
+]
 },
 "721": {
 "priority": 0,
@@ -9428,7 +10078,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"showstopper"
+]
 },
 "723": {
 "priority": 0,
@@ -9506,6 +10158,10 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"sound",
+"dance",
+"showstopper"
+]
 }
 }
