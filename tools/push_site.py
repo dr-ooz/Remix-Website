@@ -23,6 +23,17 @@ def old(f):
 def new(f): return open(f, encoding="utf-8", errors="replace").read() if os.path.exists(f) else ""
 def some(l, n=25): return "\n".join("   " + str(x) for x in l[:n]) + (f"\n   ... and {len(l)-n} more" if len(l) > n else "")
 
+def cleaned():
+    """Unrevealed Pokemon and Trainer teams never go into the finished site's files (Dooz 12-29, choice A): cleaned copies are saved for the upload, the files on this PC stay complete."""
+    C = os.path.join(ROOT, "..", "..", "Notes 12-26", "Cleaned site files")
+    for s in ("clean.js", "finish.js"):
+        if subprocess.run(["node", os.path.join(C, s)], capture_output=True, stdin=subprocess.DEVNULL).returncode: stop(f"The cleaned files couldn't be made ({s}). Ask Claude.")
+    D = os.path.join(C, "dist")
+    for d, _, fs in os.walk(D):
+        for f in fs:
+            p = os.path.join(d, f); h = git("hash-object", "-w", p).strip()
+            git("update-index", "--add", "--cacheinfo", "100644," + h + ",dist/" + os.path.relpath(p, D).replace("\\", "/"))
+
 def main():
     print("Looking at what changed since the site was last updated ...", flush=True)
     if not LOOK: git("fetch", "origin", "main")
@@ -91,6 +102,7 @@ def main():
     if files:
         print("Saving ... (many pictures can take a few minutes)", flush=True)
         for i in range(0, len(files), 200): git("add", "-f", "--", *files[i:i+200])
+        cleaned()
         git(*ME, "commit", "-m", note)
     print("Sending ...", flush=True); r = subprocess.run(["git", "push", "origin", "main"], env=ENV)
     if r.returncode: print("\nSending didn't work. Your update is saved here; start this again to try once more, or ask Claude."); sys.exit(1)
