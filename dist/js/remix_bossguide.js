@@ -273,28 +273,24 @@ function bgSetTeamTop(cards) {
 }
 
 // Abilities that boost certain moves: the ability name is underlined, and so are (in italics) the
-// boosted moves. PLACEHOLDER lists (standard pulse / bite / punch moves) until Dooz sends the
-// Remix move flags.
-var BG_BOOSTED_MOVES = {
-	"Mega Launcher": ["Aura Sphere", "Dark Pulse", "Dragon Pulse", "Water Pulse", "Origin Pulse", "Heal Pulse"],
-	"Strong Jaw": ["Bite", "Crunch", "Fire Fang", "Ice Fang", "Thunder Fang", "Poison Fang", "Psychic Fangs", "Hyper Fang"],
-	"Iron Fist": ["Bullet Punch", "Comet Punch", "Dizzy Punch", "Drain Punch", "Dynamic Punch", "Fire Punch", "Focus Punch",
-		"Hammer Arm", "Ice Hammer", "Ice Punch", "Mach Punch", "Mega Punch", "Meteor Mash", "Power-Up Punch", "Shadow Punch",
-		"Sky Uppercut", "Thunder Punch", "Plasma Fists"]
+// boosted moves. Read from the game's own move flags, the same ones the calc uses.
+var BG_FLAG_BOOSTS = {
+	"Mega Launcher": "isPulse", "Strong Jaw": "isBite", "Iron Fist": "isPunch", "Sharpness": "isSlicing",
+	"Amplifier": "isSound", "Wind Rider": "isWind", "Showstopper": "showstopper"
 };
+function bgFlag(m, flag) { return !!(m[flag] || (m.remix && m.remix[flag])); }
 
-// Is this move boosted by this ability? The fixed lists above, plus rules read from the move's own data.
+// Is this move boosted by this ability? The flags above, plus rules read from the move's own data.
 function bgAbilityBoosts(ability, mv) {
-	var list = BG_BOOSTED_MOVES[ability];
-	if (list) return list.indexOf(mv) !== -1;
 	var m = moves[mv] || {};
 	if (!m.bp || m.category === "Status") return false;
+	if (BG_FLAG_BOOSTS[ability]) return bgFlag(m, BG_FLAG_BOOSTS[ability]);
 	switch (ability) {
 	case "Technician": return m.bp <= 60;
 	case "Tough Claws": return !!m.makesContact;
 	case "Sheer Force": return !!m.secondaries;
 	case "Reckless": return !!(m.recoil || m.hasCrashDamage);
-	case "Bloodbath": return m.type === "Water" || BG_BOOSTED_MOVES["Strong Jaw"].indexOf(mv) !== -1;
+	case "Bloodbath": return m.type === "Water" || bgFlag(m, "isBite");
 	case "Ectoplasm": return m.type === "Poison";
 	}
 	return false;
@@ -576,7 +572,7 @@ function bgCard(n, species, label, set, info) {
 		"' title='Click: load into the calc'>" + bgArt(form, set) + plBallHtml(set) + "</div><div class='bg-side'>";
 	var abDesc = REMIX_ABILITY_DESCS[set.ability] || "";
 	// "(Italic / Underline = Boosted)" only when this set has a move the ability boosts
-	var boosts = (BG_BOOSTED_MOVES[set.ability] || BG_RULE_BOOSTS[set.ability]) &&
+	var boosts = (BG_FLAG_BOOSTS[set.ability] || BG_RULE_BOOSTS[set.ability]) &&
 		(set.moves || []).some(function (x) { return x && bgAbilityBoosts(set.ability, x); });
 	h += "<div class='bg-ability' data-tip='" + bgEsc(abDesc) + "'>" +
 		bgEd("div", "bg-abname" + (boosts ? " bg-abboost" : ""), "ab:" + (set.ability || ""), set.ability || "—", true) +

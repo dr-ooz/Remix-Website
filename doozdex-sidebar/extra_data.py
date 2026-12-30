@@ -83,6 +83,7 @@ if os.path.exists(plan_at):
     names_ok = {key(n): n for n in MOVES}
     for m in re.finditer(r"^== (.+?) \(flag.*\n(.+)", open(plan_at, encoding="utf-8-sig").read(), re.M):
         l = [x.strip() for x in m[2].split(",")]
+        if m[1] == "SOUND" and "Aeroblast" in l: l.remove("Aeroblast")   # Dooz, December 29: "Aeroblast no" (his page still says yes)
         for x in l:
             if key(x) not in names_ok: print("  move flags list,", m[1] + ":", x, "is not a move")
         PLAN[m[1].title()] = sorted(names_ok[key(x)] for x in l if key(x) in names_ok)
