@@ -1,0 +1,29 @@
+# What GitHub does NOT publish on the site. All of it stays in the project. To undo: delete this file.
+# The site itself is index.html and dist/.
+exclude:
+  - src
+  - remix-data
+  - doozdex-sidebar
+  - sheet-editor
+  - typepicker
+  - dexboard
+  - itemboard
+  - blurbreview
+  - tools
+  - import
+  - calc
+  - DOUBLES_AI_LOGIC.md
+  - TASKS.md
+  - README.md
+  - Dockerfile
+  - build
+  - publish
+  - bundler.js
+  - server.js
+  - package.json
+  - package-lock.json
+  - tsconfig.json
+  - node_modules
+  - vendor
+  - Gemfile
+  - Gemfile.lock
