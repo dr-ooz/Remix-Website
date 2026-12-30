@@ -62,7 +62,7 @@ rule("Liquid Ooze", "Hurts the user", "draining moves", drain)
 rule("Iron Fist", "Boosts", "punching moves", flag("isPunch"), True)
 rule("Strong Jaw,Bloodbath", "Boosts", "biting moves", flag("isBite"), True)
 rule("Bloodbath", "Boosts", "Water attacks", of("Water"))
-rule("Sharpness", "Boosts", "slicing and piercing moves", flag("isSlicing"), True)
+rule("Sharpness", "Boosts", "sharp moves", flag("isSlicing"), True)
 rule("Mega Launcher", "Boosts", "projectile moves", flag("isPulse"), True)
 rule("Showstopper", "Boosts", "elegant, flashy, dance and light moves", flag("showstopper"), True)
 rule("Amplifier", "Boosts", "sound moves", flag("isSound"), True)
@@ -99,7 +99,7 @@ for a, rules in T.items():
             can = learnable(a)
             names = [n for n in names if key(n) in can]
         e = {"does": does, "rule": text}
-        if tbd and len(names) < 3:
+        if tbd and len(names) * 2 < max(6, len(PLAN.get(LIST_OF.get(a), []))):
             e["tbd"] = 1
             if PLAN.get(LIST_OF.get(a)): e["soon"] = PLAN[LIST_OF[a]]
         else: e["moves"] = names
@@ -115,7 +115,7 @@ GROUPS = [
     ("Two-Turn Moves", "2 turn,charging,charge turn,charges first", [n for n in MOVES if two_turn(n)]),
     ("Punching Moves", "punches,fist,iron fist", hits(flag("isPunch")), "Punch"),
     ("Biting Moves", "bites,fangs,jaw,strong jaw", hits(flag("isBite")), "Bite"),
-    ("Slicing Moves", "slashing,cutting,sharp,sharpness,blades,piercing", hits(flag("isSlicing")), "Sharpness"),
+    ("Sharp Moves", "sharpness,slicing,piercing,slashing,cutting,blades,stabbing", hits(flag("isSlicing")), "Sharpness"),
     ("Sound Moves", "noise,music,amplifier,soundproof", hits(flag("isSound")), "Sound"),
     ("Ball and Bomb Moves", "bombs,bullets,blasts,bulletproof", hits(flag("isBullet")), "Bulletproof"),
     ("Projectile Moves", "pulse,aura,launcher,mega launcher", hits(flag("isPulse")), "Mega Launcher"),
@@ -131,7 +131,7 @@ MOVEDEX = {"Recovery Moves": "healing,heals", "HP Draining Attacks": "healing,he
            "Setup Moves": "boosting,stat boosts,buffs", "Debuffing Moves": "stat drops,lower stats", "Entry Hazards": "spikes,stealth rock", "Trapping Moves": "binding",
            "Weather Interactions & Terrain Interactions": "rain,sun,snow,sandstorm", "Reliable Burning Moves": "burns", "Reliable Paralyzing Moves": "paralysis,paralyzes", "Reliable Poisoning Moves": "poisons"}
 def group(n, ws, ms, plan=""):
-    soon = len(ms) < 3 and plan in PLAN
+    soon = plan in PLAN and len(ms) * 2 < len(PLAN[plan])   # "(coming)" only while most of the list isn't in the game
     return {"name": n + (" (coming)" if soon else ""), "words": [w for w in ws.split(",") if w], "moves": [key(m) for m in sorted(PLAN[plan] if soon else ms)]}
 write("move_groups.json", {"groups": [g for g in (group(*x) for x in GROUPS) if len(g["moves"]) > 2],
                            "words": {n: w.split(",") for n, w in MOVEDEX.items()}})
