@@ -7,7 +7,7 @@ I tried to be conservative with the type chart. Weaker types get most of their b
 
 [top]
 I tried to be very conservative with the type chart, because I know most people don't like it when a ROM hack changes it. There are only a few changes, and I buffed the weaker types in many more ways than this: new abilities, stronger moves, better stats and other unique traits.
-You don't have to memorize any of it, either. There's a type chart built right into the sidebar, and the boss guide has one that updates automatically for the Pokémon you're looking at. The rest comes over time.
+You don't have to memorize any of it, either. There's a type chart built right into the sidebar, and the boss guide has one that updates automatically for the Pokémon you're looking at. The rest comes over time. The game itself even shows you the base type effectiveness when you're picking a move, so there's really no reason to worry about it.
 
 [poison short]
 Poison is weak offensively, and Water is so good defensively. This balances them out.
