@@ -276,7 +276,7 @@ export function getRecoil(
 
   // Remix: Detonator (Togepi line) loses a share of max HP each attack, like Life Orb
   const selfPct = attacker.remixItemFx().selfDamagePct;
-  if (selfPct && !attacker.hasAbility('Magic Guard') && move.category !== 'Status') {
+  if (selfPct && max > 0 && !attacker.hasAbility('Magic Guard') && move.category !== 'Status') {
     const lost = toDisplay(notation, Math.floor(attacker.maxHP() * selfPct / 100), attacker.maxHP());
     recoil = [Number(lost), Number(lost)];
     text = (text ? text + ', ' : '') + `${lost}${notation} ${attacker.item} damage`;

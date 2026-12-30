@@ -35,7 +35,13 @@
   "league-ghost": {"file": "league ghost.jpg", "y": 62},
   "league-flying": {"file": "league flying.jpg", "y": 62},
   "battle-tree": {"file": "battle tree.jpg", "y": 62},
-  "rainbow-rocket": {"file": "rainbow rocket.jpg", "y": 62}
+  "rainbow-rocket": {"file": "rainbow rocket.jpg", "y": 62},
+  "bamboo-garden": {"file": "bamboo garden.jpg", "y": 62},
+  "rocky-sea": {"file": "rocky sea.jpg", "y": 62},
+  "striped-canyon": {"file": "striped canyon.jpg", "y": 62},
+  "cave-opening": {"file": "cave opening.jpg", "y": 62},
+  "palm-meadow": {"file": "palm meadow.jpg", "y": 62},
+  "tall-grass": {"file": "tall grass.jpg", "y": 62}
  },
  "trainers": {
   "Gladion": {"picture": "gladion", "background": "gladion-back"},
@@ -50,17 +56,17 @@
   "491-493, 167, 92, 93, 482, 483, 651": "paved-road",
   "19, 523": "beach",
   "386, 438-440": "dark-cave",
-  "395": "red-flower-field",
+  "394": "red-flower-field",
   "76-78": "ranch-town",
   "143": "waterfalls",
   "527, 546, 81-84, 185": "royal-dome",
   "133, 504": "volcano",
   "88": "graveyard",
   "90": "ruins",
-  "163": "beach-resort",
-  "217-219, 154": "eastern-town",
+  "163, 130, 139": "beach-resort",
+  "217-219, 154, 129": "eastern-town",
   "227": "po-town",
-  "132, 175, 220-222, 236, 241, 441, 442, 447-452": "aether-inside",
+  "132, 397, 220-222, 236, 241, 441, 442, 447-452": "aether-inside",
   "507": "gallery-room",
   "503, 505": "jungle",
   "489, 490": "league-steel",
@@ -69,6 +75,12 @@
   "156, 352": "league-flying",
   "359, 401, 405, 409, 417-419, 477-479, 644, 647": "league-hall",
   "159, 160, 412": "battle-tree",
-  "558, 561, 562, 582, 584-609, 634-643, 645": "rainbow-rocket"
+  "558, 561, 562, 582, 584-609, 634-643, 645": "rainbow-rocket",
+  "138": "bamboo-garden",
+  "8": "rocky-sea",
+  "145": "striped-canyon",
+  "166": "cave-opening",
+  "497": "palm-meadow",
+  "85": "tall-grass"
  }
 }

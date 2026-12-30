@@ -39,7 +39,6 @@ Flame Orb
 Light Clay
 Terrain Extender
 Normal Gem
-Rusty Anchor
 
 == Battle Berries
 Sitrus Berry
@@ -77,10 +76,8 @@ Aspear Berry
 Persim Berry
 
 == Forms and types
-Mega Ring
 Light Stone
 Dark Stone
-DNA Splicers
 Reveal Glass
 Prison Bottle
 Enchanted Flower
@@ -90,10 +87,6 @@ Rotom Catalog
 Furfrou Shears
 Zygarde Cube
 Hotfix
-Douse Drive
-Shock Drive
-Burn Drive
-Chill Drive
 Fighting Memory
 Flying Memory
 Poison Memory
@@ -120,7 +113,6 @@ Ability Changer
 Move Reminder
 Poké Repellent
 Fishing Rod
-Exp. Share
 Full Restore
 Max Revive
 Shiny Charm
@@ -180,35 +172,10 @@ Mewnium Z
 Pikashunium Z
 Solganium Z
 Lunalium Z
-Ultranecrozium Z
 Lycanium Z
 
 == Not sure yet
-Bottle Cap
-Gold Bottle Cap
-Red Nectar
-Yellow Nectar
-Pink Nectar
-Purple Nectar
-N-Solarizer
-N-Lunarizer
-Griseous Orb
-Lens Case
-Makeup Bag
-Oval Charm
-Z-Power Ring
-Key Stone
-Professor's Mask
-Sun Flute
-Moon Flute
-Sparkling Stone
-Festival Ticket
-Forage Bag
-Ride Pager
-Rainbow Flower
-Surge Badge
-Left Poké Ball
-Colress Machine
+
 
 == Hidden
 Safari Ball
@@ -642,3 +609,37 @@ Everstone
 Cleanse Tag
 Escape Rope
 Ice Stone
+Bottle Cap
+Gold Bottle Cap
+Red Nectar
+Yellow Nectar
+Pink Nectar
+Purple Nectar
+N-Solarizer
+N-Lunarizer
+Griseous Orb
+Lens Case
+Makeup Bag
+Oval Charm
+Z-Power Ring
+Professor's Mask
+Key Stone
+Sun Flute
+Moon Flute
+Sparkling Stone
+Festival Ticket
+Forage Bag
+Ride Pager
+Rainbow Flower
+Surge Badge
+Left Poké Ball
+Colress Machine
+Rusty Anchor
+Mega Ring
+DNA Splicers
+Douse Drive
+Shock Drive
+Burn Drive
+Chill Drive
+Exp. Share
+Ultranecrozium Z

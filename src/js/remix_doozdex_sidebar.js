@@ -40,7 +40,8 @@
 		"body.dz-mobile:not(.dz-calc)>*:not(#dz-panel){display:none!important}" +
 		// the calc as a second tab of the mobile version (Dooz 12-27): the panel shrinks to its bar, the page below scrolls
 		"body.dz-mobile.dz-calc{overflow:auto;padding-top:46px}body.dz-mobile.dz-calc #dz-panel{height:auto}body.dz-mobile.dz-calc #dz-panel iframe{display:none}" +
-		"#dz-mobilebar .dz-tab{border-color:#8a5ab8;background:#2e2837}#dz-mobilebar .dz-tab[aria-pressed=true]{background:#6b3fa0}" +
+		"body.dz-mobile.dz-calc{--rx-nav-h:44px}body.dz-mobile #rx-nav{display:none!important}html:has(body.dz-mobile.dz-calc){scroll-padding-top:52px}" +
+		"#dz-mobilebar .dz-tab{flex:1 1 auto;min-height:32px;border-color:#8a5ab8;background:#2e2837}#dz-mobilebar .dz-full button{min-height:32px}#dz-mobilebar{gap:5px!important}#dz-mobilebar .dz-tab[aria-pressed=true]{background:#6b3fa0}" +
 		"body.dz-mobile #dz-panel{display:flex!important;flex-direction:column;width:100vw;height:100dvh;border:0;box-shadow:none;background:#17141c}" +
 		"body.dz-mobile #dz-panel iframe{flex:1 1 auto;height:auto;min-height:0}" +
 		"body.dz-mobile #dz-grip,body.dz-mobile #dz-close,body.dz-mobile #dz-reopen{display:none!important}" +
@@ -59,7 +60,7 @@
 		"#dz-tomobile{flex:none;width:100%;border:0;border-bottom:4px solid #ff6fb1;background:#ef1c7b;color:#fff;" +
 		"font:bold 34px/1.1 sans-serif;padding:14px 8px;cursor:pointer;text-align:center}";
 
-	var panel, frame;
+	var panel, frame, PAGE = false, remixMobileTabs = null; // PAGE: a phone on a page of its own (Move Guide, gallery, Pokémon Changes)
 
 	function setWidth(w) {
 		w = Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
@@ -83,14 +84,24 @@
 		bar.innerHTML = "<span><b>Mobile version</b> only shows the search features by default for ease of viewing.</span>" +
 			"<span class='dz-full'><button type='button'>View the full website</button><small>Unoptimized for mobile</small></span>";
 		bar.querySelector("button").onclick = function () { save(KEY_DESKTOP, "1"); location.reload(); };
-		if (MOBILE && document.querySelector(".poke-info")) {
-			var tabs = [["DoozDex", false], ["Damage calc", true]].map(function (t) {
-				var b = document.createElement("button"); b.type = "button"; b.className = "dz-tab"; b.textContent = t[0]; b.setAttribute("aria-pressed", t[1] ? "false" : "true");
-				b.onclick = function () { document.body.classList.toggle("dz-calc", t[1]); tabs.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); window.scrollTo(0, 0); window.dispatchEvent(new Event("resize")); };
-				return b;
+		// every page of the mobile version has the same bar (Dooz 12-29): a tapped move used to open the Move Guide hidden behind a second DoozDex, without a way back.
+		// DoozDex and the calc live on index.html; remixMobileCalc opens it on the calc (the calc drops anything else from its address). The page you are on only comes to the front
+		if (MOBILE) {
+			var here = location.pathname.split("/").pop() || "index.html", tabs = [], home = here === "index.html";
+			var show = function (page) { document.body.classList.toggle("dz-calc", page); window.scrollTo(0, 0); window.dispatchEvent(new Event("resize")); mark(); };
+			var mark = function () { var page = document.body.classList.contains("dz-calc"); tabs.forEach(function (b) { b.setAttribute("aria-pressed", b.on(page) ? "true" : "false"); }); };
+			[["DoozDex", function (p) { return !p; }, function () { if (home || frame) show(false); else location.href = "./index.html"; }],
+				["Calc", function (p) { return p && home; }, function () { if (home) show(true); else { try { sessionStorage.setItem("remixMobileCalc", "1"); } catch (e) {} location.href = "./index.html?gen=7"; } }],
+				["MoveDex", function (p) { return p && here === "moveguide.html"; }, function () { if (here === "moveguide.html") show(true); else location.href = "./moveguide.html"; }],
+				["Gallery", function (p) { return p && here === "gallery.html"; }, function () { if (here === "gallery.html") show(true); else location.href = "./gallery.html"; }]].forEach(function (t) {
+				var b = document.createElement("button"); b.type = "button"; b.className = "dz-tab"; b.textContent = t[0]; b.on = t[1]; b.onclick = t[2]; tabs.push(b);
 			});
-			bar.querySelector("span").textContent = ""; tabs.reverse().forEach(function (b) { bar.insertBefore(b, bar.firstChild); }); tabs.reverse();
-			bar.querySelector(".dz-full button").textContent = "Full website"; bar.querySelector(".dz-full small").remove();
+			bar.querySelector("span").remove(); tabs.reverse().forEach(function (b) { bar.insertBefore(b, bar.firstChild); });
+			bar.querySelector(".dz-full button").textContent = "Full site"; bar.querySelector(".dz-full small").remove();
+			PAGE = !home; remixMobileTabs = mark;
+			var want = false; if (home) try { want = sessionStorage.getItem("remixMobileCalc") === "1"; sessionStorage.removeItem("remixMobileCalc"); } catch (e) {}
+			if (PAGE || want) document.body.classList.add("dz-calc");
+			mark();
 		}
 		panel.insertBefore(bar, panel.firstChild);
 		if (PHONE && !MOBILE) {
@@ -151,6 +162,7 @@
 	// open the sidebar on a move (the Pokémon Changes page: clicking a move or an ability)
 	window.remixSidebarMove = function (name, how) {
 		window.remixToggleDoozdex(true);
+		if (PAGE) { document.body.classList.remove("dz-calc"); remixMobileTabs(); }
 		var tries = 0;
 		(function go() {
 			var w = frame && frame.contentWindow;
@@ -170,6 +182,7 @@
 				document.head.appendChild(vp);
 			}
 			document.body.classList.add("dz-mobile");
+			if (PAGE) return; // the page itself is what you see; the DoozDex only loads when something in it asks for it
 			var open = load(KEY_OPEN);
 			window.remixToggleDoozdex(true);
 			if (open !== null) save(KEY_OPEN, open); // the desktop's open/closed choice stays as it was

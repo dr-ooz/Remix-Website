@@ -71,3 +71,4 @@ makeCachebuster('dist/randoms.template.html', 'dist/randoms.html');
 makeCachebuster('dist/moveguide.template.html', 'dist/moveguide.html');
 makeCachebuster('dist/pokedex.template.html', 'dist/pokedex.html');
 makeCachebuster('dist/gallery.template.html', 'dist/gallery.html');
+require('./tools/pack_calc.js'); // the calc page's program files in a few packed ones (way back: node tools/pack_calc.js off)

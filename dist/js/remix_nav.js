@@ -60,3 +60,29 @@ function remixBlend(i, n) { var a = [146, 84, 232], b = [34, 201, 176], k = n > 
 	if (window.ResizeObserver) new ResizeObserver(height).observe(nav);
 	height(); update();
 })();
+
+// Keyboard and screen readers: Enter or Space presses what is otherwise only clickable, and the calc's number boxes say what they are. Nothing here changes the look.
+document.addEventListener("keydown", function (e) {
+	var t = e.target;
+	if ((e.key !== "Enter" && e.key !== " ") || !t.matches || !t.matches(".bg-tpick, td.mg-hd")) return;
+	e.preventDefault(); t.click();
+});
+window.addEventListener("load", function () {
+	["p1", "p2"].forEach(function (id, n) {
+		var p = document.getElementById(id), who = "Pokémon " + (n + 1);
+		if (!p) return;
+		function name(sel, text) { [].forEach.call(p.querySelectorAll(sel), function (el) { if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", typeof text === "string" ? text : text(el)); }); }
+		[["base", "base stat"], ["ivs", "IVs"], ["evs", "EVs"]].forEach(function (k) {
+			name("tr input." + k[0], function (el) { var l = el.closest("tr").querySelector("label"); return who + ", " + (l ? l.textContent.trim() + " " : "") + k[1]; });
+		});
+		name("input.percent-hp", who + ", HP in percent");
+		name("input.move-bp", function (el) { return who + ", move " + ([].indexOf.call(p.querySelectorAll("input.move-bp"), el) + 1) + " power"; });
+		name("select.boost", function (el) { var l = el.closest("tr"); l = l && l.querySelector("label"); return who + ", " + (l ? l.textContent.trim() + " " : "") + "stat change"; });
+		[["move-type", "type"], ["move-cat", "category"], ["move-selector", "name"]].forEach(function (k) {
+			name("select." + k[0], function (el) { return who + ", move " + ([].indexOf.call(p.querySelectorAll("select." + k[0]), el) + 1) + " " + k[1]; });
+		});
+		name("input.set-selector", who + ", choose a Pokémon");
+		name(".select2-container.set-selector .select2-focusser", who + ", choose a Pokémon");
+		name(".select2-container.move-selector .select2-focusser", function (el) { return who + ", move " + ([].indexOf.call(p.querySelectorAll(".select2-container.move-selector .select2-focusser"), el) + 1); });
+	});
+});

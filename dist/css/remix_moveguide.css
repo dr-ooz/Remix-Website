@@ -491,3 +491,69 @@ table.mg td.mg-toctitle { position: relative; }
 #rse-bar .rse-split:hover { background: #eef0f3; }
 #rse-bar .rse-split .rse-dd { min-width: 14px; padding: 0 3px; }
 .tocx-lbl { padding-right: .16em; } /* slanted letters: the last one was cut at its edge */
+
+/* ===== phones: no more sideways sheet (12-29). A move is a small card: type, name and category on top, its text below, the numbers last.
+   Cells of a move row in order: name, category, type, power, accuracy, text, PP, Z-Move, targets, contact ===== */
+@media (max-width: 767px) {
+	.mg-page table.mg:not(.rse-grid), .mg-page table.mg:not(.rse-grid) > tbody { display: block; width: 100%; }
+	.mg-page table.mg:not(.rse-grid) { zoom: 1 !important; }
+	.mg-page table.mg:not(.rse-grid) > colgroup { display: none; }
+	.mg-page table.mg:not(.rse-grid) tr:not([style*="display: none"]) { display: block; width: 100%; height: auto !important; }
+	.mg-page table.mg:not(.rse-grid) td { display: block; box-sizing: border-box; width: auto; max-width: 100%; border-right: 0 !important; border-left: 0 !important; white-space: normal !important; }
+	.mg-page table.mg:not(.rse-grid) .mg-in { zoom: 1 !important; white-space: normal !important; }
+	/* the logo, the title and the words around the guide */
+	.mg-page table.mg tr.mg-intro td { padding: 4px 6px; height: auto; text-align: center !important; }
+	.mg-page table.mg tr.mg-intro img.mg-img { position: static !important; width: 190px !important; margin: 0 auto; }
+	.mg-page table.mg tr.mg-intro td, .mg-page table.mg tr.mg-intro td * { font-size: 13.5px !important; line-height: 1.4 !important; }
+	.mg-page table.mg tr.mg-intro[data-i="0"] td, .mg-page table.mg tr.mg-intro[data-i="0"] td * { font-size: 26px !important; line-height: 1.2 !important; }
+	.mg-page table.mg tr.mg-intro td.s3 { text-align: left !important; }
+	#mg-info tr.mg-h2 td.mg-hd, #mg-info tr.mg-h2 td.mg-hd * { font-size: 14.5px !important; line-height: 1.3 !important; }
+	#mg-info tr.mg-h2 td.mg-hd { padding: 9px 8px 9px 32px; text-align: left; }
+	/* contents */
+	.mg-page table.mg td.mg-toctitle { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 24px !important; padding: 8px 4px; border-bottom: 0; }
+	.mg-page td.mg-toctitle .mg-tocbtn { position: static; transform: none; order: 2; flex: 1; min-width: 0; font-size: 13px !important; padding: 8px !important; }
+	.mg-page td.mg-toctitle::after { content: ""; order: 1; flex: 0 0 100%; }
+	#mg-toc tr.mg-h2 td.mg-hd { font-size: 17px !important; padding: 8px; }
+	.mg-typegrid { grid-template-columns: repeat(3, 1fr); padding: 6px 2px; }
+	a.mg-tg { font-size: 16px; padding: 8px 0 6px; }
+	#mg-toc .tocx { gap: 10px; padding: 10px; }
+	#mg-toc .tocx .tocx-pair { gap: 10px; }
+	#mg-toc .tocx .tocx-main { padding: 9px 8px; border-radius: 12px; }
+	#mg-toc .tocx .tocx-main-t { font-size: 17px; gap: 8px; } #mg-toc .tocx .tocx-main-s { font-size: 12px; margin-top: 3px; }
+	#mg-toc .tocx .tocx-win { border-radius: 12px; }
+	#mg-toc .tocx .tocx-head { font-size: 16px !important; padding: 8px; gap: 7px; white-space: normal; text-align: center; }
+	#mg-toc .tocx a.tocx-item { font-size: 15px; padding: 9px 12px; gap: 9px; min-height: 0; }
+	#mg-toc .tocx a.tocx-item .tocx-lbl { font-size: 15px !important; white-space: normal; }
+	/* titles: a finger's height, names wrap instead of shrinking away */
+	.mg-page #mg-guide { padding: 6px; }
+	.mg-page #mg-guide .mg-group { border-radius: 14px; border-width: 2px; margin: 8px 0; }
+	.mg-page #mg-guide td.mg-hd { height: auto !important; min-height: 46px; padding: 9px 40px 7px 74px !important; text-align: center; }
+	.mg-page #mg-guide td.mg-hd:not(:has(.mg-caret2)) { padding-left: 40px !important; }
+	.mg-page #mg-guide td.mg-hd, .mg-page #mg-guide td.mg-hd *:not(.mg-lbl) { font-size: 17px !important; line-height: 1.25 !important; }
+	.mg-page #mg-guide tr.mg-h2 td.mg-hd, .mg-page #mg-guide tr.mg-h2 td.mg-hd *:not(.mg-lbl), .mg-page #mg-guide tr.mg-h3 td.mg-hd, .mg-page #mg-guide tr.mg-h3 td.mg-hd *:not(.mg-lbl) { font-size: 15px !important; }
+	.mg-page #mg-guide td.mg-hd:has(> .mg-hpill-1) { padding: 0 !important; }
+	.mg-page #mg-guide .mg-hpill-1 { position: static; display: flex; width: auto !important; min-height: 48px; padding: 7px 40px 6px 74px; }
+	.mg-page #mg-guide td.mg-hd:not(:has(.mg-caret2)) > .mg-hpill-1 { padding-left: 40px; }
+	.mg-page #mg-guide .mg-hpill-2 { width: 100% !important; margin: 0; padding: 5px 10px; border-width: 2px; }
+	.mg-page #mg-guide .mg-hpill-t { flex: 0 1 auto; white-space: normal; }
+	.mg-page #mg-guide .mg-typehead-t { margin: 0 8px; } .mg-page #mg-guide .mg-lbl { display: none; }
+	.mg-page #mg-guide td.mg-hd > .mg-caret, .mg-page #mg-guide td.mg-hd > .mg-caret2 { margin-left: 0 !important; }
+	/* a move */
+	.mg-page #mg-guide tr.mg-mv:not([style*="display: none"]) { display: grid; grid-template-columns: 74px 1fr 1fr 1.25fr 1fr 40px; border-bottom: 1px solid #3a3246; padding: 0 0 2px; }
+	.mg-page #mg-guide tr.mg-mv td { grid-row: 3; padding: 4px 3px; border-top: 0 !important; border-bottom: 0 !important; display: flex; align-items: center; justify-content: center; min-height: 0; }
+	.mg-page #mg-guide tr.mg-mv td, .mg-page #mg-guide tr.mg-mv td *:not(svg):not(use) { font-size: 13.5px !important; line-height: 1.35 !important; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(1) { grid-area: 1 / 2 / 2 / 6; } .mg-page #mg-guide tr.mg-mv td:nth-child(1), .mg-page #mg-guide tr.mg-mv td:nth-child(1) * { font-size: 16.5px !important; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(2) { grid-area: 1 / 6; } .mg-page #mg-guide tr.mg-mv img.mg-cat { height: 22px !important; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(3) { grid-area: 1 / 1; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(6) { grid-area: 2 / 1 / 3 / 7; padding: 6px 9px; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(4) { grid-column: 1; } .mg-page #mg-guide tr.mg-mv td:nth-child(5) { grid-column: 2; } .mg-page #mg-guide tr.mg-mv td:nth-child(7) { grid-column: 3; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(8) { grid-column: 4; } .mg-page #mg-guide tr.mg-mv td:nth-child(9) { grid-column: 5; } .mg-page #mg-guide tr.mg-mv td:nth-child(10) { grid-column: 6; }
+	/* the column titles say nothing on a card (contact gets its word), blank rows are a small gap, notes read like text */
+	.mg-page #mg-guide tr.mg-row:not(.mg-mv):has(> td:nth-child(10)) { display: none !important; }
+	.mg-page #mg-guide tr.mg-blank:not([style*="display: none"]) { height: 8px !important; }
+	.mg-page #mg-guide tr.mg-row:not(.mg-mv):not(.mg-blank) td, .mg-page #mg-guide tr.mg-row:not(.mg-mv):not(.mg-blank) td * { font-size: 14px !important; line-height: 1.4 !important; }
+	.mg-page #mg-guide tr.mg-row:not(.mg-mv):not(.mg-blank) td { padding: 7px 10px; } .mg-page #mg-guide tr.mg-row td:empty { display: none; }
+	.mg-page #mg-guide tr.mg-mv { grid-template-columns: 74px 1fr 1fr 1.25fr 1fr 48px !important; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(10) { flex-direction: column; padding: 3px 0; }
+	.mg-page #mg-guide tr.mg-mv td:nth-child(10)::before { content: "Contact"; font: 10.5px Comfortaa, Arial, sans-serif; }
+}

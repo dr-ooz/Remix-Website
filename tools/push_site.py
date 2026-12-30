@@ -5,8 +5,10 @@ import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); LOOK = "check" in sys.argv[1:]
 ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
 ME = ["-c", "user.name=dr-ooz", "-c", "user.email=dr-ooz@users.noreply.github.com"]
-NEVER = ("calc/LICENSE", "calc/README.md", "tools/_tmp_fix.py", "dist/.quick")      # always look changed, or don't belong on the site
-HIDDEN = ("src/gallery/showcases/", "dist/gallery/showcases/")                     # unfinished showcases
+NEVER = ("calc/LICENSE", "calc/README.md", "tools/_tmp_fix.py", "dist/.quick",
+         "src/gallery/resized.json", "dist/gallery/resized.json", "tools/build_resized.py")      # (Resized: Dooz's view only until the new pictures are in)
+# always look changed, or don't belong on the site
+HIDDEN = ("src/gallery/showcases/", "dist/gallery/showcases/", "src/gallery/resized/", "dist/gallery/resized/")                     # unfinished showcases
 FOLDERS = ("src/", "dist/", "remix-data/", "tools/", "calc/", "doozdex-sidebar/", "build", "package", ".gitignore", "README", "index.html")
 def git(*a, quiet=False):
     r = subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
@@ -47,9 +49,11 @@ def main():
     for f in ("js/remix_reveals.js", "js/remix_item_reveal.js", "js/remix_view.js"):
         if not os.path.exists("dist/" + f) or new("src/" + f).replace("\r", "") != new("dist/" + f).replace("\r", ""): stop(f"{f}: the finished site is not the same as the work folder, so something hidden could show. Build the site first (node build view).")
 
+    if subprocess.run(["node", "tools/pack_calc.js", "check"], capture_output=True, stdin=subprocess.DEVNULL).returncode: stop("The calc page's packed files are older than the real ones. Run: node tools/pack_calc.js")
+
     # ---- what visitors will newly see ----
     print("\nWHAT CHANGES ONLINE"); news = False
-    names = lambda t: set(re.findall(r'"([^"]+)"\s*:\s*(?:"open"|"revealed"|1|true)', t or ""))
+    names = lambda t: set(re.findall(r'"([^"]+)"\s*:\s*(?:"done"|"progress")', t or ""))
     fresh = sorted(names(new("src/js/remix_reveals.js")) - names(old("src/js/remix_reveals.js")))
     if (old("src/js/remix_reveals.js") or "").replace("\r", "") != new("src/js/remix_reveals.js").replace("\r", ""):
         news = True; print("\n Which Pokémon are revealed was changed." + (" Newly revealed:\n" + some(fresh, 60) if fresh else ""))
@@ -67,6 +71,20 @@ def main():
     if waiting: print("\n Already saved and waiting to go online:\n" + some(waiting))
     print("\nChecked: unfinished showcases stay hidden, the hidden list on the finished site is the same as here, no strange or huge files.")
     if news and not ask("\nMay everything named above be seen by everyone?"): stop("Tell Claude which of them should stay off the site for now.")
+    # names that are still secret: the list and the check are in Dooz's notes, not in this public folder (12-29)
+    chk = os.path.join(ROOT, "..", "..", "Notes 12-26", "Upload without the teams", "check_names.py")
+    if os.path.exists(chk):
+        r = subprocess.run([sys.executable, chk, "site"], capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, env=dict(ENV, PYTHONIOENCODING="utf-8"))
+        if r.returncode:
+            why = "These name something that must stay secret for now. Ask Claude to put the site online without them.\n" + (r.stdout or r.stderr).strip()[-3000:]
+            if LOOK: print("\n" + why)
+            else: stop(why)
+    # new Trainer teams: the pages hide them, but they can be read in the site's files (12-29)
+    sets = lambda t: set(re.findall(r'"([^"]+ #\d+)"\s*:', t or "")); f = "dist/js/data/sets/gen7.js"
+    teams = sorted(x for x in sets(new(f)) - sets(old(f)) if x[0].isascii()) if f in files or f in going else []
+    if teams:
+        print("\n These Trainer teams are new. The pages hide them, but somebody who digs in the site's files could read them:\n" + some(teams, 40))
+        if not ask("\nUpload these teams too?"): stop("Ask Claude to put the site online without these teams.")
     if LOOK: print("\nOnly looked. Nothing was changed."); return
     note = input("\nWhat is this update? (a few words, or just Enter) ").strip() or "Site update"
     if not ask("Put it online now?"): stop("You can start this again any time.")

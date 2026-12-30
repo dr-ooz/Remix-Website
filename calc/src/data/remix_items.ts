@@ -2035,6 +2035,8 @@ export const REMIX_ITEM_EFFECTS: {[item: string]: any[]} = {
    "stab": [
     "Fighting"
    ],
+   "selfDamagePct": 12.5,
+   "fullHpPriority": true,
    "abilities": [
     "Amplifier"
    ]

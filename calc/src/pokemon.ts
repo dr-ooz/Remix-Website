@@ -11,7 +11,7 @@ export interface RemixItemFx {
   stats: Array<{stat: string; mult: number; weather?: string[]; terrain?: string[]}>;
   critImmune: boolean; alwaysCrit: boolean; weatherHeal: {[w: string]: number}; metronomeStep: number;
   weatherItems: Array<{weather: string[]; items: string[]}>;
-  drainPct: number; drainIfAsleep: boolean; selfDamagePct: number;
+  drainPct: number; drainIfAsleep: boolean; selfDamagePct: number; fullHpPriority: boolean;
   drainType: string; drainFlag: string; healPct: number; appetiteDoubles: boolean;
   immune: string[]; trifecta: boolean; statusImmune: string[]; weatherNeutral: boolean;
   powerMult: Array<{mult: number; weather?: string[]}>;
@@ -165,7 +165,7 @@ export class Pokemon implements State.Pokemon {
     const fx: RemixItemFx = {
       abilities: [], items: [], boost: {}, resist: {}, stab: [], ate: '', addType: '', vsSteel: {},
       moveBoost: {}, stats: [], critImmune: false, alwaysCrit: false, weatherHeal: {}, metronomeStep: 0,
-      weatherItems: [], drainPct: 0, drainIfAsleep: false, selfDamagePct: 0,
+      weatherItems: [], drainPct: 0, drainIfAsleep: false, selfDamagePct: 0, fullHpPriority: false,
       drainType: '', drainFlag: '', healPct: 0, appetiteDoubles: false,
       immune: [], trifecta: false, statusImmune: [], weatherNeutral: false, powerMult: [],
     };
@@ -193,6 +193,7 @@ export class Pokemon implements State.Pokemon {
       if (r.healPct) fx.healPct = r.healPct;
       if (r.appetiteDoubles) fx.appetiteDoubles = true;
       if (r.selfDamagePct) fx.selfDamagePct = r.selfDamagePct;
+      if (r.fullHpPriority) fx.fullHpPriority = true;
       fx.powerMult.push(...(r.powerMult || []));
       fx.immune.push(...(r.immune || []));
       fx.statusImmune.push(...(r.statusImmune || []));

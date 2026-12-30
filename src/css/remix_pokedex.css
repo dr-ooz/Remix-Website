@@ -150,6 +150,7 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 .pd-stub .pd-title { text-align: center; font-size: clamp(17px, 2.2vw, 28px); }
 /* a family that opens into smaller windows, one per evolution */
 /* its drop-downs are plain header rows like in a sheet: edge to edge, no pills, no gaps (Dooz 12-28) */
+.pd-kidall { display: block; margin: 6px 10px 6px auto; }
 .pd-kids > .pd-fam { margin: 0; }
 .pd-kids > .pd-fam > .pd-head { min-height: 42px; padding-top: 2px; padding-bottom: 2px; border-width: 2px 0 0; border-radius: 0; }
 .pd-kids > .pd-fam:first-child > .pd-head { border-top-width: 0; }
@@ -172,3 +173,51 @@ table.mg.pd .rse-rowgrip { bottom: -3px; height: 6px; }
 }
 /* an evolution the page couldn't read */
 .mg-btn.pd-unread { background: #7a2f3a !important; border-color: #ff9a8a !important; color: #fff !important; }
+/* phones: Open all stands below the text instead of on top of it */
+@media (max-width: 767px) { #pd-top .pd-all { position: static; transform: none; display: block; margin: 8px auto 0; } }
+/* phones: an opened family is one column, its cells under each other in the order of flow() (remix_pokedex.js), 12-29 */
+@media (max-width: 767px) {
+	.pd-page:not(.mg-editing) .pd-body { overflow: hidden; }
+	.pd-page:not(.mg-editing) table.mg.pd { display: block; width: 100%; zoom: 1 !important; }
+	.pd-page:not(.mg-editing) table.mg.pd colgroup { display: none; }
+	.pd-page:not(.mg-editing) table.mg.pd tbody { display: flex; flex-wrap: wrap; width: 100%; }
+	.pd-page:not(.mg-editing) table.mg.pd tr { display: contents; }
+	.pd-page:not(.mg-editing) table.mg.pd td { display: block; box-sizing: border-box; order: var(--o); flex: 1 1 var(--p); min-width: 0; max-width: 100%; border-right: 0; }
+	.pd-page:not(.mg-editing) table.mg.pd td:empty { display: none; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-h { font-size: 15pt; line-height: 1.2; padding: 7px 6px 5px; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-h .pd-sprite { display: none; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-hname { background: #2a2140; border-top: 2px solid #fff; }
+	.pd-page:not(.mg-editing) .pd-name { font-size: 22pt !important; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-t { --h: 34px !important; --w: 170px !important; }
+	.pd-page:not(.mg-editing) .pd-art { height: 210px; }
+	.pd-page:not(.mg-editing) .pd-st { height: 198px; }
+	.pd-page:not(.mg-editing) .pd-st > span { font-size: 11.5pt; } .pd-page:not(.mg-editing) .pd-diff { font-size: 10pt; }
+	.pd-page:not(.mg-editing) .pd-sb i { font-size: 13pt; }
+	.pd-page:not(.mg-editing) .pd-tot { font-size: 12pt; } .pd-page:not(.mg-editing) .pd-bst { font-size: 15pt; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-tl { padding: 5px 4px; } .pd-page:not(.mg-editing) table.mg.pd td.pd-stn + td { border-left: 0; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-ab-c { padding: 9px 8px 7px; }
+	.pd-page:not(.mg-editing) .pd-ab { font-size: 17pt !important; white-space: normal; } .pd-page:not(.mg-editing) .pd-abn { display: none; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-note { font-size: 12.5pt !important; line-height: 1.3; padding: 9px 12px; }
+	.pd-page:not(.mg-editing) table.mg.pd td.pd-m { padding: 6px 10px 10px; }
+	.pd-page:not(.mg-editing) .pd-list { --line: 30px; columns: 2 !important; column-gap: 8px; font-size: 14.5px !important; }
+	.pd-page:not(.mg-editing) .pd-mv { display: inline-block; }
+}
+
+/* the test sheet, and the move names offered while typing */
+.pd-test { align-self: center; color: #e8c98a; font-size: 13px; }
+.pd-note { color: #c9c3d4; }
+#pd-hint { position: fixed; z-index: 9999; min-width: 210px; padding: 4px; background: #1d1a24; border: 1px solid #4a4358; border-radius: 8px; box-shadow: 0 6px 20px #0009; color: #eee8f6; font: 14px/1.3 inherit; }
+#pd-hint div { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 5px; cursor: pointer; }
+#pd-hint div.on, #pd-hint div:hover { background: #39324a; }
+#pd-hint i { width: 10px; height: 10px; border-radius: 50%; }
+#pd-hint small { margin-left: auto; padding-left: 14px; color: #a79fb6; }
+#pd-hint p { margin: 4px 8px 3px; color: #a79fb6; font-size: 12px; }
+
+/* a name with its stats and graph in one box: it grows and shrinks with the box */
+.pd-card { box-sizing: border-box; container-type: size; height: calc(var(--h) - 4px); width: 100%; display: grid; grid-template: "n n" 1.5fr "s g" 6fr "t t" 1fr / 1.15fr 1fr; }
+.pd-cname { grid-area: n; align-self: center; text-align: center; font-size: min(15cqh, 11cqw); line-height: 1; white-space: nowrap; }
+.pd-ctot { grid-area: t; align-self: center; text-align: center; font: bold min(9.4cqh, 6cqw)/1 Verdana, Tahoma, sans-serif; white-space: nowrap; }
+.pd-card .pd-st { height: 100%; }
+.pd-card .pd-st > span { font-size: min(9.4cqh, 5cqw); gap: .25em; min-width: 0; }
+.pd-card .pd-sb i { font-size: min(9.4cqh, 5cqw); padding-left: .4em; }
+.pd-card .pd-diff { font-size: .85em; }

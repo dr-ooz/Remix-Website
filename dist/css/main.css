@@ -1501,3 +1501,33 @@ body.dark #rx-display-panel { background: #221d2a; }
 	@container (max-width: 1060px) { #rx-nav .rx-tab-blurb, body.rx-nav-pinned #rx-nav .rx-tab-blurb { display: none; } }
 }
 .field-info .rooms-row label[for="wonderroom"].btn-quarter, .field-info .rooms-row label[for="magicroom"].btn-quarter { font-size: 0.64em; }
+
+/* The Field box with split sides (js/remix_field.js, Dooz's mock-up from 12-28, version A) */
+table.field.ff-old { display: none; }
+.ff-box svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ff-box [aria-labelledby="selectTerrainInstruction"], .ff-box div:has(> .btn-weather), .ff-box div:has(> .btn-third), .ff-box .rooms-row { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 4px 6px !important; width: auto !important; }
+.ff-box [aria-labelledby="selectTerrainInstruction"] br { display: none; }
+.ff-box [aria-labelledby="selectTerrainInstruction"] .btn, .ff-box [aria-labelledby="selectWeatherInstruction"] .btn:not([for="clear"]), .ff-box .rooms-row .btn.btn-quarter { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; flex: 1 1 auto;
+	width: auto; min-width: 0; max-width: none; height: 25px; margin: 0; padding: 2px 4px; border: 0; border-radius: 6px; background: none; box-shadow: none; font-size: 11.5px; line-height: 1.1; letter-spacing: normal; white-space: nowrap; }
+.ff-box [aria-labelledby="selectTerrainInstruction"] .btn { flex: 1 1 40%; }
+.ff-box .btn-third svg { width: 12px; height: 12px; } .ff-box [aria-labelledby="selectWeatherInstruction"] .btn.btn-third { font-size: 11px; gap: 3px; padding: 2px; }
+.ff-box .rooms-row { flex-wrap: nowrap; } .ff-box .rooms-row .btn.btn-quarter { font-size: 11px !important; padding: 2px 3px; } .ff-box .rooms-row input:checked + .btn.btn-quarter { font-weight: normal; }
+.ff-box div:has(> .btn-weather), .ff-box div:has(> .btn-third) { flex-wrap: nowrap; }
+.ff-box [role] .btn:not([for$="-format"]):hover, .ff-box .rooms-row .btn.btn-quarter:hover { background: #352e40; }
+.ff-box [aria-labelledby="selectTerrainInstruction"] input:checked + .btn, .ff-box [aria-labelledby="selectWeatherInstruction"] input:checked + .btn, .ff-box .rooms-row input:checked + .btn.btn-quarter { background: var(--c, #c9a6ef); color: #17141c; font-weight: bold; } .ff-box input:checked + .btn-third { font-weight: normal !important; }
+.ff-box .btn[for="electric"] { --c: #ffe066; } .ff-box .btn[for="grassy"] { --c: #8fe07a; } .ff-box .btn[for="misty"] { --c: #ffb3e6; } .ff-box .btn[for="psychic"] { --c: #ff7ab8; }
+.ff-box .btn[for="sun"] { --c: #ffb35c; } .ff-box .btn[for="rain"] { --c: #7fb2ff; } .ff-box .btn[for="sand"] { --c: #e2c48a; } .ff-box .btn[for="hail"] { --c: #a9ecf5; }
+.ff-box .btn[for="harsh-sunshine"] { --c: #ff7a4d; } .ff-box .btn[for="heavy-rain"] { --c: #5f94ff; } .ff-box .btn[for="strong-winds"] { --c: #9ab0e8; } .ff-box .btn[for="mudslide"] { --c: #d9b48a; }
+.ff { width: 214px; margin: 6px auto 8px; font-size: 12px; line-height: 1.2; }
+.ff-ends { display: flex; justify-content: space-between; padding: 0 3px 3px; } .ff-ends b:first-child { color: #8fa6ff; } .ff-ends b:last-child { color: #ff86a5; }
+.ff-g + .ff-g { margin-top: 5px; padding-top: 5px; border-top: 1px solid #4a4256; }
+.ff-r { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; min-height: 22px; text-align: center; white-space: nowrap; }
+.ff-s { position: relative; display: flex; --on: #6b8cff; } .ff-foe { justify-content: flex-end; --on: #ef4f7b; }
+.ff-i { display: grid; place-items: center; width: 25px; height: 21px; border-radius: 6px; color: #a094b2; cursor: pointer; } .ff-i:hover { background: #3a3344; color: #fff; }
+input:checked + .ff-i { background: var(--on); color: #fff; }
+.ff-spike { width: 14px; height: 21px; display: grid; place-items: center; cursor: pointer; } .ff-spike::after { content: ""; border: 6px solid transparent; border-top: 0; border-bottom: 13px solid #6d6180; } .ff-spike:hover::after { border-bottom-color: #a094b2; }
+.ff-you:has([value="1"]:checked) [for$="1"]::after, .ff-you:has([value="2"]:checked) :is([for$="1"], [for$="2"])::after, .ff-you:has([value="3"]:checked) .ff-spike::after,
+.ff-foe:has([value="1"]:checked) [for$="1"]::after, .ff-foe:has([value="2"]:checked) :is([for$="1"], [for$="2"])::after, .ff-foe:has([value="3"]:checked) .ff-spike::after { border-bottom-color: var(--on); }
+.ff-s input:focus-visible + label { outline: 2px solid #c9a6ef; outline-offset: 1px; border-radius: 6px; }
+body:not(.dark) .ff-i { color: #6d6180; } body:not(.dark) .ff-i:hover { background: #e4dcf0; color: #222; } body:not(.dark) .ff-spike::after { border-bottom-color: #b5aac4; }
+.bg-tpick:focus-visible, td.mg-hd:focus-visible { outline: 3px solid #c9a6ef; outline-offset: 2px; } /* only while using the keyboard */

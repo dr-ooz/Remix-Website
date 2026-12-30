@@ -208,6 +208,8 @@ function getStats(currentPoke, rows, offset) {
 		var currentBall = rows[x] ? rows[x].trim().split(":") : "";
 		if (currentBall[0] == "Ball" && currentBall[1]) currentPoke.ball = currentBall[1].trim(); // Remix: RemixHex writes the Poke Ball
 
+		if (/^Shiny: *Yes$/i.test((rows[x] || "").trim()) && !rows.slice(offset, x).some(function (r) { return !r.trim(); })) currentPoke.shiny = true; // Remix: its shiny art in the player team layout (not the next Pokémon's line: the loop reads past the empty one)
+
 		currentNature = rows[x] ? rows[x].trim().split(" ") : "";
 		if (currentNature[1] == "Nature") {
 			currentPoke.nature = currentNature[0];

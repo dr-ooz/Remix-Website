@@ -101,7 +101,8 @@ function remixMiniArea(pokeObj) {
 	var t2 = pokeObj.find(".type2").first();
 	var typeEnd = (pokeObj.data("typeEnd") && pokeObj.data("typeEnd") + pokeObj.offset().left) || (t2.is(":visible") ? t2.offset().left + t2.outerWidth() : 0);
 	left = Math.max(left, typeEnd) + pad;
-	var right = (chart.is(":visible") ? chart.offset().left : head.offset().left + head.outerWidth()) - pad;
+	// on a phone the type chart stands below the stats, not beside the sprite: then the whole rest of the row is free (Dooz 12-29: it stood on top of the Level box)
+	var right = (chart.is(":visible") && chart.offset().top < stats.offset().top ? chart.offset().left : head.offset().left + head.outerWidth()) - pad;
 	area = { L: left, R: right, T: head.offset().top + 2, B: stats.offset().top - 2 };
 	var at = head.offset();
 	pokeObj.data("remixMiniArea", { L: area.L - at.left, R: area.R - at.left, T: area.T - at.top, B: area.B - at.top });

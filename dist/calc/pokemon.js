@@ -167,7 +167,7 @@ var Pokemon = (function () {
         var fx = {
             abilities: [], items: [], boost: {}, resist: {}, stab: [], ate: '', addType: '', vsSteel: {},
             moveBoost: {}, stats: [], critImmune: false, alwaysCrit: false, weatherHeal: {}, metronomeStep: 0,
-            weatherItems: [], drainPct: 0, drainIfAsleep: false, selfDamagePct: 0,
+            weatherItems: [], drainPct: 0, drainIfAsleep: false, selfDamagePct: 0, fullHpPriority: false,
             drainType: '', drainFlag: '', healPct: 0, appetiteDoubles: false,
             immune: [], trifecta: false, statusImmune: [], weatherNeutral: false, powerMult: []
         };
@@ -214,6 +214,8 @@ var Pokemon = (function () {
                     fx.appetiteDoubles = true;
                 if (r.selfDamagePct)
                     fx.selfDamagePct = r.selfDamagePct;
+                if (r.fullHpPriority)
+                    fx.fullHpPriority = true;
                 (_f = fx.powerMult).push.apply(_f, __spreadArray([], __read((r.powerMult || [])), false));
                 (_g = fx.immune).push.apply(_g, __spreadArray([], __read((r.immune || [])), false));
                 (_h = fx.statusImmune).push.apply(_h, __spreadArray([], __read((r.statusImmune || [])), false));

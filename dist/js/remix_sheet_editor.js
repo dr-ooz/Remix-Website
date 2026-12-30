@@ -291,6 +291,7 @@ var RemixSheetEditor = (function () {
 			editOrig = cellAt(cell.i, cell.j)[3];
 			td.contentEditable = "true";
 			td.classList.add("rse-editing");
+			if (o.begin) o.begin(td, editOrig != null && cellAt(cell.i, cell.j));
 			var target = inner(td);
 			target.style.zoom = 1; target.style.whiteSpace = "normal";
 			if (replace != null) target.innerHTML = replace.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -300,6 +301,7 @@ var RemixSheetEditor = (function () {
 		}
 		function endEdit(commit) {
 			if (!editTd) return;
+			if (o.end) o.end();
 			var td = editTd.td, cellI = editTd.cell.i, c = cellAt(editTd.cell.i, editTd.cell.j), html = cleanHtml(td);
 			td.contentEditable = "false"; td.classList.remove("rse-editing");
 			editTd = null;
@@ -1115,6 +1117,7 @@ var RemixSheetEditor = (function () {
 			if (e.target.closest && e.target.closest("#rse-bar input, #rse-bar select, #rse-size, .mg-search, #mg-colorpanel")) return;
 			if (mod && (k.toLowerCase() === "z" || k.toLowerCase() === "y")) return; // undo / redo: the page handles it
 			if (editTd) {
+				if (o.key && o.key(e)) return;
 				if (k === "Escape") { e.preventDefault(); endEdit(false); }
 				else if (k === "Enter" && !e.shiftKey && !e.altKey) { e.preventDefault(); endEdit(true); move(1, 0); }
 				else if (k === "Enter") { e.preventDefault(); document.execCommand("insertLineBreak"); }
@@ -1152,6 +1155,13 @@ var RemixSheetEditor = (function () {
 		function fitBar() { if (bar && api.on) document.body.style.setProperty("--rse-h", bar.offsetHeight + "px"); }
 		window.addEventListener("resize", fitBar);
 		api.start = function () { api.on = true; if (!bar) buildBar(); bar.style.display = "flex"; document.body.classList.add("rse-on"); fitBar(); draw(); };
+		// one step back: an open menu, else the marked cells. False when there was nothing to close
+		api.back = function () {
+			var b = bar && bar.querySelector(".rse-popbox.on"), was = !!(b || menu); closePops(); closeMenu();
+			if (was) return true;
+			if (!sel && !painter) return false;
+			sel = null; active = null; painter = null; document.body.classList.remove("rse-painting"); draw(); return true;
+		};
 		api.stop = function () { if (editTd) endEdit(true); api.on = false; sel = null; active = null; closeMenu(); if (bar) bar.style.display = "none"; document.body.classList.remove("rse-on"); draw(); };
 		// after the page re-draws: forget the old table layout, keep the selection, re-place the boxes
 		api.mark = function () {

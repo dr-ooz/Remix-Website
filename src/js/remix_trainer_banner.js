@@ -40,7 +40,7 @@ var remixTrainerBanner = (function () {
 		el.attr("class", "tn " + (simple ? "tn-simple" : a && a.p ? "tn-pic" : a ? "tn-none tn-place" : "tn-none") + (a && !a.back ? " tn-noback" : "")).attr("style", vars).html(
 			"<div class='tn-card'" + (a && a.back ? " style=\"background-image:url('" + url(a.back) + "');background-position:center " + a.y + "%\"" : "") + ">" + img +
 			"<div class='tn-tx'><div class='tn-row'>" + (t.info.doubles ? "<span class='tn-dbl' title='This is a Double Battle'>DOUBLE BATTLE</span>" : "") +
-			"<span class='bg-tpick' title='Click to see another trainer'><span class='tn-name'>" + esc(title) + "</span><span class='bg-caret'>&#9662;</span></span>" + (t.maxLv ? "<span class='tn-lv'>Level " + t.maxLv + "</span>" : "") + "</div>" +
+			"<span class='bg-tpick' role='button' tabindex='0' title='Click to see another trainer'><span class='tn-name'>" + esc(title) + "</span><span class='bg-caret'>&#9662;</span></span>" + (t.maxLv ? "<span class='tn-lv'>Level " + t.maxLv + "</span>" : "") + "</div>" +
 			(writing || wh || we ? "<div class='tn-st'>" + place("where", "Where", wh, writing) + place("when", "When", we, writing) + "</div>" : "") +
 			(bars.length ? "<div class='tn-bars'>" + bars.map(function (b) { return "<button type='button' class='bn-bar bn-" + b.k + (b.on ? " on" : "") + "' data-bn='" + b.k + "' aria-expanded='" + b.on + "'><span>" + b.name + "</span>" + (b.full ? "<em>written</em>" : "") + "<i></i></button>"; }).join("") + "</div>" : "") +
 			"</div></div><div class='tn-help'><b>Every BP next to a move name is what the switch-in AI sees it as.</b> Hover over any Ability, Item or Move for details. Click a Pok&eacute;mon to jump to its changes.</div>");

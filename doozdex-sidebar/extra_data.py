@@ -3,6 +3,7 @@
   other_items.json    the items worth showing that aren't signature items: {icon, desc, g (its group), buffed, mon (its changed text names a Pokemon)}
                       which ones and in which group: remix-data/item_groups.txt
   item_locations.json, type_changes.json   from remix-data
+  ability_groups.json ability -> {g: New / Buffed / ..., was: its old name, before: its old text}, from remix-data/ability_groups.txt
 Only reads the game (type table, original item texts). Run alone:  python doozdex-sidebar/extra_data.py
 """
 import json, os, re, sys, unicodedata
@@ -128,6 +129,19 @@ at = list(GROUP)
 items = dict(sorted(items.items(), key=lambda x: at.index(x[0]) if x[0] in GROUP else 1e4))
 write("other_items.json", items)
 write("item_locations.json", {k: v for k, v in read(os.path.join(RD, "item_locations.json")).items() if k[0] != "_"})
+
+# ---- the Ability list: Dooz's groups (http://localhost:8765/ability-list). "Not sure yet" and "Hidden" never leave this PC ----
+info, groups, g_now = read(os.path.join(RD, "ability_info.json")), {}, ""
+for l in open(os.path.join(RD, "ability_groups.txt"), encoding="utf8"):
+    l = l.strip()
+    if l.startswith("== "): g_now = l[3:]
+    elif l and l[0] != "#" and g_now not in ("Not sure yet", "Hidden"):
+        if l not in known: print("  ability_groups.txt:", l, "is not an Ability in the game"); continue
+        i, e = info.get(l, {}), {"g": g_now}
+        if g_now == "New name, same effect" and i.get("was"): e["was"] = i["was"]
+        if g_now in ("Buffed", "Reworked") and i.get("wasText"): e["before"] = i["wasText"]
+        groups[l] = e
+write("ability_groups.json", groups)
 
 # ---- type chart changes: against the calc's rules and the game's own table (code.bin) ----
 ch = read(os.path.join(RD, "type_chart_changes.json"))["changes"]

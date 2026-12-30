@@ -292,6 +292,11 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
         move.priority = 1;
         desc.attackerAbility = attacker.ability;
     }
+    if (gen.num === 7 && attacker.remixItemFx().fullHpPriority && move.category !== "Status" &&
+        attacker.curHP() === attacker.maxHP()) {
+        move.priority += 1;
+        desc.attackerItem = attacker.item;
+    }
     if (gen.num === 7 && move.hasType("Poison")) {
         var extraSE = __spreadArray(__spreadArray([], __read((attacker.hasAbility("Corrosion") ? ["Steel", "Rock", "Ground"] : [])), false), __read((attacker.hasAbility("Neurotoxin") ? ["Psychic"] : [])), false);
         if (extraSE.length) {

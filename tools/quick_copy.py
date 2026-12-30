@@ -18,5 +18,7 @@ def main():
     for f in [x for x in os.listdir("dist") if x.endswith(".html")]:
         t = open("dist/" + f, encoding="utf-8", newline="").read(); u = re.sub(r'(src|href)="\./([^"?]*?)\?[a-z0-9]*"', stamp, t)
         if u != t: open("dist/" + f, "w", encoding="utf-8", newline="").write(u)
+    import subprocess
+    subprocess.run(["node", "tools/pack_calc.js"], stdin=subprocess.DEVNULL, check=True)      # the calc page's packed files
     print(n, "files copied to the finished site"); return n
 if __name__ == "__main__": main()

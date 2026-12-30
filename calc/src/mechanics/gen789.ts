@@ -345,6 +345,13 @@ export function calculateSMSSSV(
     desc.attackerAbility = attacker.ability;
   }
 
+  // Remix (gen 7): Clanging Scale (Kommo-o line) = +1 priority on every attack at full HP
+  if (gen.num === 7 && attacker.remixItemFx().fullHpPriority && move.category !== "Status" &&
+      attacker.curHP() === attacker.maxHP()) {
+    move.priority += 1;
+    desc.attackerItem = attacker.item;
+  }
+
   // Remix (gen 7): Corrosion Poison moves hit Steel/Rock/Ground super-effectively, Neurotoxin hits Psychic
   if (gen.num === 7 && move.hasType("Poison")) {
     const extraSE = [

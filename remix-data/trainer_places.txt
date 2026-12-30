@@ -25,7 +25,6 @@
 482 | Route 6 | After Dulse, before Royal Avenue
 527, 546 | Battle Royal Dome | After Hapu on Route 6, before Kiawe's trial
 81-84, 185 | Battle Royal Dome | After Route 6, before Kiawe's trial
-386 | Dividing Peak Tunnel | After Kiawe and Totem Marowak, before Colress on Route 8
 133 | Wela Volcano Park | Before his trial and Totem Marowak
 483 | Route 8 | After Totem Marowak, before the trial in Lush Jungle
 151 | Konikoni City | After her trial and Totem Lurantis
@@ -38,14 +37,12 @@
 217-219 | Malie City | When you arrive on Ula'ula, before Mount Hokulani
 165 | Mount Hokulani | Before Totem Togedemaru
 138 | Malie Garden | After Totem Togedemaru, before Route 12
-575 | Tapu Village | By the Pokémon Center, before Plumeria on Route 15
-395 | Ula'ula Meadow | After Plumeria on Route 15, before Po Town
 238 | Route 15 | After Totem Mimikyu, before Po Town
 227 | Route 17 | In front of Po Town, before Guzma
 235 | Shady House, Po Town | After Ryuki at the gate, before Aether House
 630 | Rocket Gym, Malie City | After Po Town, before Giovanni
-555 | Rocket Gym, Malie City | After Po Town, before Giovanni
-239 | Aether House, Route 15 | After Po Town, before Nanu
+555 | Rocket Gym, Malie City | After Po Town
+239 | Aether House, Route 15 | After Giovanni, before Nanu
 154 | Malie City | Grand Trial, after Gladion and before Aether Paradise
 # Aether Paradise
 175 | Aether Paradise | At the docks, when you arrive
@@ -87,7 +84,6 @@
 146 | Mallow's restaurant, Konikoni City | After you become Champion
 398 | Royal Avenue | After you become Champion
 650 | Iki Town | After you become Champion
-159, 160 | Battle Tree | After you become Champion
 412 | Battle Tree | After you become Champion
 623 | Aether Base, Route 16 | After you become Champion and caught Zygarde
 557, 578 | GAME FREAK office, Heahea City | After you become Champion

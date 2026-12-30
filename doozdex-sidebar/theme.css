@@ -202,3 +202,14 @@ select optgroup {
 .dz-tint-box:hover::after { background: rgba(var(--c), .3); }
 .dz-fi { flex: none; width: 15px; height: 15px; margin-right: 5px; fill: none; stroke: rgb(var(--c)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dz-filter-on .dz-fi, .dz-filter-not .dz-fi, .dz-filter-third .dz-fi { stroke: currentColor; }
+
+/* Type, Abilities, Moves: on a computer below each other as before, on phones side by side (one that has picks takes a whole row) */
+.dz-pick { display: contents; }
+html.dz-m .dz-pick { display: flex; flex-wrap: wrap; gap: 4px; }
+html.dz-m .dz-pick > div { flex: 1 1 30%; min-width: 0; }
+html.dz-m .dz-pick > :has(.dz-chip) { flex-basis: 100%; order: -1; }
+html.dz-m .dz-pick .dz-box-label i, html.dz-m .dz-mouse { display: none; }
+html.dz-m .dz-cats button, html.dz-m .dz-sort button, html.dz-m .dz-pick .dz-box, html.dz-m .dz-pick select { min-height: 32px; }
+
+/* "Hide filters" stands out a little more (Dooz 12-29) */
+.dz-hide-filters:not(.dz-filter-on) { border-color: #8b7cff99; background: #8b7cff26; color: #e6e0ff; font-weight: 600; }

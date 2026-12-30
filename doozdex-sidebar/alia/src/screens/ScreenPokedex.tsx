@@ -5,7 +5,7 @@ import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { hiddenAbilities, hiddenLearns, revealCount, speciesKey, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
-import { useItemInfo, cutAny, itemIconUrl, useCalcData, useAbilityDescs, useAbilityMoves, useOtherItems, useItemLocations } from "@/utils/calcData";
+import { useItemInfo, cutAny, itemIconUrl, useCalcData, useAbilityDescs, useAbilityMoves, useAbilityGroups, useOtherItems, useItemLocations } from "@/utils/calcData";
 import { ITEM_ABILITIES, ANY_HOLDER_ITEMS, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, ANIMATED_TEXTURES, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
@@ -49,6 +49,7 @@ type PokemonRowItem =
   | { type: "item"; data: PokemonData; famStart?: boolean; extra?: boolean } // extra: shown under an opened evolution note
   | { type: "header"; label: string; sub?: string; expand?: boolean; fold?: { open: boolean; mons: PokemonData[]; key?: string } }
   | { type: "itemhead"; name: string; icon: string; desc: string; open: boolean; n: number; total?: number; loc?: string; pick?: boolean } // loc: where it is found; pick: the arrow lists its holders
+  | { type: "abhead"; name: string; desc: string; note: string; count: string } // a row of the Ability list
   | { type: "forms"; key: string; species: string; n: number; open: boolean; mons: PokemonData[] }
   | { type: "seasons" }
   | { type: "evonote"; note: number }
@@ -345,7 +346,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   const otherItems = createMemo(() => Object.fromEntries(Object.entries(allOtherItems() ?? {}).filter(([, i]) => !PUBLIC_VIEW || (!i.mon && i.g !== "Not sure yet"))));
   const itemLoc = (n: string) => !itemLocations()?.[n] ? "TBD" : itemInfo()?.[n] && itemMasked(n) ? "???" : itemLocations()![n]!;
   // All Items / Buffed Items: a plain list of items, no Pokemon; what's typed searches their names and effects
-  const [itemMode, setItemMode] = createSignal<"" | "all" | "buffed">("");
+  const [itemMode, setItemMode] = createSignal<"" | "all" | "buffed" | "abilities">("");
   // abilities that include other abilities' effects, per Pokemon (from the calc: Star Power -> Levitate...)
   const calcData = useCalcData();
   // the filter block can fold away (remembered)
@@ -481,9 +482,33 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     if (Object.values(pokedex() ?? {}).some((p) => nameToId(p.name).includes(sf) || ((p as any).oldNames ?? []).some((o: string) => nameToId(o).includes(sf)))) return false;
     return [...Object.keys(itemInfo() ?? {}), ...Object.keys(otherItems())].some((n) => nameToId(n).includes(sf));
   });
+  // the Ability list: Dooz's groups, the Abilities most families have first, the signature ones at the end of each group
+  const abilityGroups = useAbilityGroups();
+  const abilityRows = (): PokemonRowItem[] => {
+    const groups = abilityGroups() ?? {}, descs = abilityDescs() ?? {}, text = searchText().trim().toLowerCase();
+    const fams: Record<string, Set<unknown>> = {}, mons: Record<string, string[]> = {};
+    for (const p of Object.values(pokedex() ?? {})) for (const a of new Set(p.abilities)) {
+      if (!a) continue;
+      (fams[a] ??= new Set()).add(p.family); (mons[a] ??= []).push(p.name);
+    }
+    const n = (a: string) => fams[a]?.size ?? 0;
+    const names = Object.keys(groups).filter((a) => !text || nameToId(a).includes(nameToId(text) || text) || `${descs[a] ?? ""} ${groups[a]!.was ?? ""}`.toLowerCase().includes(text));
+    const row = (a: string): PokemonRowItem => {
+      const { was, before } = groups[a]!, k = mons[a]?.length ?? 0;
+      return { type: "abhead", name: a, desc: descs[a] ?? "", note: was ? `Was called ${was}` : before ? `Before: ${before}` : "",
+        count: n(a) > 1 ? `${n(a)} families` : k > 1 || mons[a]?.[0]?.startsWith("???") ? "1 family" : mons[a]?.[0] ?? "" };
+    };
+    if (itemSort() === "az") return names.sort((a, b) => a.localeCompare(b)).map(row);
+    return ([["New", ""], ["Buffed", "Same idea, but stronger"], ["Reworked", "An old name that does something else now"],
+      ["New name, same effect", "They only got a new name"], ["Unchanged", "Just like in the original games"]] as const).flatMap(([g, sub]) => {
+      const l = names.filter((a) => groups[a]!.g === g).sort((a, b) => n(b) - n(a) || a.localeCompare(b)).map(row);
+      return l.length ? [{ type: "header", label: g === "New name, same effect" ? g : `${g} Abilities`, sub } as PokemonRowItem, ...l] : [];
+    });
+  };
   const itemList = () => !!itemMode() || previewItem() || (!!itemPick() && !!otherItems()[itemPick()]);
   const itemRows = createMemo<PokemonRowItem[]>(() => {
     if (!itemList()) return [];
+    if (itemMode() === "abilities") return abilityRows();
     const info = itemInfo() ?? {}, other = otherItems(), sf = searchFilter(), mode = itemMode();
     const text = searchText().trim().toLowerCase();
     // typing a kind of item (berry, orbs, z crystal...): only the items of that kind, not every text that mentions it
@@ -1251,7 +1276,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
       if (t === "evocard") return CARD_H + Math.ceil(textLines(r.note, 24, r.marks) * 13.2) + cardRows(r.family).length * CARD_SPRITE_H + (r.famStart ? FAM_GAP : 0);
-      return t === "itemhead" ? ITEM_HEAD_H + descExtra(r.desc) + (r.loc ? ITEM_LOC_H : 0) + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "abhead" ? 26 + Math.ceil((textLines(r.desc, 18) + textLines(r.note, 18)) * 13.2) : t === "itemhead" ? ITEM_HEAD_H + descExtra(r.desc) + (r.loc ? ITEM_LOC_H : 0) + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -1283,6 +1308,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     { label: "Signature Item", tag: "Filter", kind: "filter", value: "sig" },
     { label: "All Items", tag: "Items", kind: "filter", value: "itemsall" },
     { label: "Buffed Items", tag: "Items", kind: "filter", value: "itemsbuffed" },
+    { label: "All Abilities", tag: "Abilities", kind: "filter", value: "abilitiesall" },
     { label: "New Pokémon", tag: "Filter", kind: "filter", value: "doozian" },
     { label: "New Evo Families", tag: "Filter", kind: "filter", value: "evolines" },
     { label: "Type Changed", tag: "Filter", kind: "filter", value: "typeChanged" },
@@ -1329,7 +1355,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     setWantedAbility(""); setSearchText(""); setTypesFilter(["", ""]); setMovesFilter([]); setAbilityFilter([w, "", ""]);
   });
   // the item list has no Pokemon to filter: opening it clears the filters, and picking any filter closes it
-  const openItems = (m: "all" | "buffed") => {
+  const openItems = (m: "all" | "buffed" | "abilities") => {
     const next = itemMode() === m ? "" : m;
     clearFilters(); setItemMode(next); parentRef?.scrollTo({ top: 0 });
   };
@@ -1343,6 +1369,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     else if (s.kind === "item") setItemPick(s.value);
     else if (s.value === "itemsall") openItems("all");
     else if (s.value === "itemsbuffed") openItems("buffed");
+    else if (s.value === "abilitiesall") openItems("abilities");
     else if (s.value === "sig") setSigState(1);
     else if (s.value === "doozian") setDoozState(1);
     else if (s.value === "evolines") setEvoLines(true);
@@ -1360,7 +1387,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
           {/* the hint is drawn over the empty box (a placeholder can't mix sizes): big "Search anything...", small italic note */}
           <Show when={!searchText()}>
             <span class="pointer-events-none absolute top-1/2 left-1 z-10 -translate-y-1/2 whitespace-nowrap text-white/50">
-              Search anything... <i class="text-[10px] text-white/40">(click the tabs above to switch)</i>
+              Search anything... <i class="text-[10px] text-white/40">({document.documentElement.classList.contains("dz-m") ? "tap" : "click"} the tabs above to switch)</i>
             </span>
           </Show>
           <Input
@@ -1377,15 +1404,16 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         <Show when={props.toolsSlot}>
           {(slot) => (
             <Portal mount={slot()}>
-              {/* no filters on: one wide "Hide Filter Categories"; with filters: Hide Filters + Clear Filters side by side */}
+              {/* no filters on: one wide "Hide filters ▲"; with filters: Hide filters (n) + Clear Filters side by side */}
               <Button
-                class={cn("min-w-0 px-0.5 py-0 text-[10px] leading-[1.05]", activeCount() && "dz-filter-on")}
-                title={filtersOpen() ? "Hide the filter categories" : "Show the filter categories"}
+                class={cn("dz-hide-filters min-w-0 px-0.5 py-0 text-[12px] leading-[1.05]", activeCount() && "dz-filter-on")}
+                title={filtersOpen() ? "Hide all the filter buttons, from New Pokémon to Moves" : "Show the filter buttons again"}
                 onclick={() => setFiltersOpen(!filtersOpen())}
               >
                 {activeCount()
-                  ? `${filtersOpen() ? "Hide" : "Show"} Filters (${activeCount()})`
-                  : `${filtersOpen() ? "Hide" : "Show"} Filter Categories`}
+                  ? `${filtersOpen() ? "Hide" : "Show"} filters (${activeCount()})`
+                  : `${filtersOpen() ? "Hide" : "Show"} filters`}{" "}
+                <span class="text-[9px]">{filtersOpen() ? "▲" : "▼"}</span>
               </Button>
               <Show when={activeCount()}>
                 <Button class="min-w-0 px-0.5 py-0 text-[10px] leading-[1.05]" title="Clear every filter" onclick={clearFilters}>
@@ -1397,12 +1425,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         </Show>
 
         <Show when={filtersOpen()}>
-        <div class="grid grid-cols-2 gap-1">
+        <div class="dz-cats grid grid-cols-2 gap-1">
           <For each={[
             { icon: "fresh", k: 0, on: "New Pokémon", off: "Not New / Doozian", third: "Unchanged", v: doozState, set: setDoozState },
-            { icon: "item", k: 0.33, on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
-            { icon: "swap", k: 0.1, on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
             { icon: "evo", k: 0.45, on: "New Evo Families", toggle: true, v: () => (evoLines() ? 1 : 0), set: (v: number) => setEvoLines(!!v) },
+            { icon: "swap", k: 0.1, on: "Type Changed", off: "Type Unchanged", v: tcState, set: setTcState },
+            { icon: "item", k: 0.33, on: "Signature Item", off: "No Signature Item", v: sigState, set: setSigState },
           ]}>
             {(f) => (
               <Button
@@ -1416,10 +1444,10 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
               </Button>
             )}
           </For>
-          <For each={[["all", "All Items", 0.62, "Every item worth knowing: search names, effects, or a kind like berry, gem or Z crystal"], ["buffed", "Buffed Items", 0.8, "Signature items, and every other item Remix made better"]] as const}>
+          <For each={[["all", "All Items", 0.62, "Every item worth knowing: search names, effects, or a kind like berry, gem or Z crystal"], ["buffed", "Buffed Items", 0.8, "Signature items, and every other item Remix made better"], ["abilities", "View All Abilities", 0.2, "New, buffed and reworked Abilities: click one for its Pokémon and moves"]] as const}>
             {([m, label, k, tip]) => (
-              <Button style={tint(k)} class={cn("dz-tint flex-1 py-1 text-[13px] leading-tight", itemMode() === m && "dz-filter-on font-bold")} title={tip + " (click again: off)"} onclick={() => openItems(m)}>
-                <FIcon k="item" />
+              <Button style={tint(k)} class={cn("dz-tint flex-1 py-1 text-[13px] leading-tight", m === "abilities" && "col-span-2", itemMode() === m && "dz-filter-on font-bold")} title={tip + " (click again: off)"} onclick={() => openItems(m)}>
+                <FIcon k={m === "abilities" ? "ability" : "item"} />
                 {label}
               </Button>
             )}
@@ -1442,6 +1470,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         </div>
 
         {/* one box per category: pick from the dropdown, picks show as chips (✕ removes; a move chip toggles learns / doesn't) */}
+        <div class="dz-pick">
         <div class="flex flex-wrap items-center gap-1">
           <For each={typesFilter().filter(Boolean).length === 2 && typesFilter()[0] === typesFilter()[1] ? [typesFilter()[0]!] : typesFilter().filter(Boolean)}>
             {(t) => (
@@ -1527,6 +1556,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
             <span class="dz-box-label"><FIcon k="move" />Moves <i>{"(Unlimited)"}</i></span>
           </div>
         </div>
+        </div>
 
         <Show when={itemPick()}>
           <div class="flex items-center gap-1 text-xs">
@@ -1536,7 +1566,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
         </Show>
         </Show>
 
-        <div class="flex gap-1">
+        <div class="dz-sort flex gap-1">
           <For each={ORDERS}>
             {(o, i) => (
               <Button
@@ -1704,9 +1734,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
 
         <div class="flex items-center gap-1 text-sm font-bold">
           <div class="flex flex-1 flex-col text-center">
-            <div class="whitespace-nowrap">{itemList() ? (itemMode() ? "Type above to search names and effects!" : "Items") : "Click a Pokémon to see its full changes!"}</div>
+            <div class="whitespace-nowrap">{itemList() ? (itemMode() ? "Type above to search names and effects!" : "Items") : document.documentElement.classList.contains("dz-m") ? "Tap a Pokémon to see its full changes!" : "Click a Pokémon to see its full changes!"}</div>
             <div class="text-xs font-normal text-white/70">
-              {itemList() ? ((n) => `${n} item${n === 1 ? "" : "s"}`)(itemRows().filter((r) => r.type === "itemhead").length) : evoLines() && order() === "num" ? countText(counts()).replace(/ · \d+ evolution lines?$/, "") : countText(counts())}
+              {itemList() ? ((n) => itemMode() === "abilities" ? `${n} ${n === 1 ? "Ability" : "Abilities"}` : `${n} item${n === 1 ? "" : "s"}`)(itemRows().filter((r) => r.type === "itemhead" || r.type === "abhead").length) : evoLines() && order() === "num" ? countText(counts()).replace(/ · \d+ evolution lines?$/, "") : countText(counts())}
             </div>
             <Show when={itemMode()}>
               <div class="mt-0.5 flex items-center justify-center gap-1 text-[11px] font-normal">
@@ -1976,6 +2006,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                   </For>
                 </div>
               </div>
+            ) : d.type === "abhead" ? (
+              <button type="button" class="block h-full w-full cursor-pointer border-b px-2 pt-1 text-left hover:bg-white/10" title="See its Pokémon and the moves it affects"
+                onClick={() => { setSearchText(""); setAbilityFilter([d.name, "", ""]); parentRef?.scrollTo({ top: 0 }); }}>
+                <div class="flex items-baseline gap-2 text-[13px] leading-[16px]"><b class="min-w-0 flex-1 truncate">{d.name}</b><span class="flex-none text-[11px] text-white/70">{d.count}</span></div>
+                <div class="text-[11px] leading-[1.2] text-white/80">{d.desc}</div>
+                <Show when={d.note}><div class="text-[11px] leading-[1.2] text-white/60 italic">{d.note}</div></Show>
+              </button>
             ) : d.type === "itemhead" ? (
               <div class="relative h-full" style={{ "padding-top": gapStarts().has(d) ? `${FAM_GAP}px` : undefined }}>
               <Show when={gapStarts().has(d)}>

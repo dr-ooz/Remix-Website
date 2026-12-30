@@ -62,10 +62,60 @@ def move_flags(body=None):
         return {"ok": True}
 
 
+# Dooz's picks for the TMs and tutors (http://localhost:8765/tm-tutors): saved in Notes 12-26/TMs and tutors, nothing goes into the game
+ROSTER = os.path.join(ROOT, "..", "..", "Notes 12-26", "TMs and tutors")
+
+
+def tm_tutors(body=None):
+    import time, shutil
+    with LOCK:
+        mine = os.path.join(ROSTER, "answers.json")
+        with open(os.path.join(ROSTER, "data.json"), encoding="utf8") as f:
+            data = json.load(f)
+        if body is None:
+            answers = {}
+            if os.path.exists(mine):
+                with open(mine, encoding="utf8") as f:
+                    answers = json.load(f)
+            return {"data": data, "answers": answers}
+        answers = body["answers"]
+        places = [("tm", data["tm"])] + [(t[0], t[1]) for t in data["tutors"]]
+        size = {k: len(v) for k, v in places}
+        size["out"] = 1000                    # moves Dooz ruled out
+        size["places"] = len(data["tm"])      # Dooz's own place for a TM, "" = the suggested one
+        if not isinstance(answers, dict) or any(k not in size or not isinstance(v, list) or len(v) > size[k] or not all(isinstance(x, str) for x in v) for k, v in answers.items()):
+            raise ValueError("not a TM and tutor list")
+        if os.path.exists(mine):  # how the file was at the start of each day
+            old = os.path.join(ROSTER, "Older copies", "answers %s.json" % time.strftime("%Y-%m-%d"))
+            if not os.path.exists(old):
+                os.makedirs(os.path.dirname(old), exist_ok=True)
+                shutil.copyfile(mine, old)
+        with open(mine + ".tmp", "w", encoding="utf8") as f:
+            json.dump(answers, f, ensure_ascii=False, indent=1)
+        os.replace(mine + ".tmp", mine)
+        text = ["TMs AND TUTORS, as picked on the page", ""]
+        story, own = data.get("story") or [], answers.get("places", [])
+        for k, today in places:
+            now = answers.get(k, [])
+            if k == "tm" and story:      # TM 1 to 100 in the order you find them
+                today = [s[0] for s in story]
+                spot = [own[i] if i < len(own) and own[i] else s[1] for i, s in enumerate(story)]
+                text += ["== TMs, in the order you find them"] + ["%d. %s   [%s]" % (i + 1, now[i] if i < len(now) and now[i] else "(empty, today: %s)" % w, spot[i]) for i, w in enumerate(today)] + [""]
+                continue
+            text += ["== " + ("TMs" if k == "tm" else k)] + ["%d. %s" % (i + 1, now[i] if i < len(now) and now[i] else "(empty, today: %s)" % w) for i, w in enumerate(today)] + [""]
+        ex, ours = {m[0] for m in data.get("ex", [])}, [m for k, _ in places for m in answers.get(k, []) if m]
+        text += ["== Exclusive moves you picked (still marked Exclusive on the site)"] + ([m for m in dict.fromkeys(ours) if m in ex] or ["(none)"]) + [""]
+        text += ["== Ruled out"] + (sorted(answers.get("out", [])) or ["(none)"]) + [""]
+        with open(os.path.join(ROSTER, "TMs and tutors, picked.txt"), "w", encoding="utf-8-sig") as f:
+            f.write("\n".join(text))
+        return {"ok": True}
+
+
 # Dooz's page for which items the sidebar shows (http://localhost:8765/item-list): writes remix-data/item_groups.txt
-def item_list(body=None):
+# The same for Abilities (http://localhost:8765/ability-list): writes remix-data/ability_groups.txt
+def item_list(body=None, abilities=False):
     import subprocess, shutil, re
-    path = os.path.join(ROOT, "remix-data", "item_groups.txt")
+    path = os.path.join(ROOT, "remix-data", "ability_groups.txt" if abilities else "item_groups.txt")
     with LOCK:
         with open(path, encoding="utf8") as f:
             text = f.read()
@@ -75,6 +125,11 @@ def item_list(body=None):
                 now = groups.setdefault(l[3:].strip(), [])
             elif l.strip() and l[0] != "#" and now is not None:
                 now.append(l.strip())
+        if body is None and abilities:
+            with open(os.path.join(ROOT, "remix-data", "abilities.json"), encoding="utf8") as f:
+                descs = dict(json.load(f))
+            with open(os.path.join(ROOT, "remix-data", "ability_info.json"), encoding="utf8") as f:
+                return {"groups": groups, "descs": descs, "info": json.load(f)}
         if body is None:
             with open(os.path.join(ROOT, "remix-data", "item_descs.json"), encoding="utf8") as f:
                 descs = json.load(f)
@@ -93,6 +148,8 @@ def item_list(body=None):
         with open(path + ".tmp", "w", encoding="utf8") as f:
             f.write(head + "\n" + "".join("\n== %s\n%s\n" % (g, "\n".join(l)) for g, l in groups.items()))
         os.replace(path + ".tmp", path)
+        if abilities:
+            return {"ok": True}
         done = subprocess.run([sys.executable, os.path.join(ROOT, "doozdex-sidebar", "extra_data.py")], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
         if done.returncode:
             raise RuntimeError("saved, but the sidebar's list wasn't rebuilt")
@@ -204,11 +261,37 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.reply(boss_notes())
             except Exception as e:  # noqa
                 return self.send_error(500, str(e))
-        if self.path.split("?")[0] in ("/move-flags", "/__move_flags") and self.client_address[0] in ("127.0.0.1", "::1"):
+        if self.path.split("?")[0] == "/calc-try" and self.client_address[0] in ("127.0.0.1", "::1"):  # the calc with the try for smaller screens on top, dist/ stays as it is
+            try:
+                k = os.path.join(ROOT, "..", "..", "Notes 12-26", "Calc on smaller screens")
+                page = open(os.path.join(DIST, "index.html"), encoding="utf8").read()
+                page = page.replace("</head>", "<style>" + open(os.path.join(k, "try.css"), encoding="utf8").read() + "</style></head>", 1)
+                page = page.replace("</body>", "<script>" + open(os.path.join(k, "try.js"), encoding="utf8").read() + "</script></body>", 1).encode("utf8")
+            except Exception as e:  # noqa
+                return self.send_error(500, str(e)[:80])
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            return self.wfile.write(page)
+        if self.path.split("?")[0] in ("/tm-tutors", "/__tm_tutors") and self.client_address[0] in ("127.0.0.1", "::1"):
+            try:
+                if self.path.startswith("/__"):
+                    return self.reply(tm_tutors())
+                with open(os.path.join(ROSTER, "page.html"), "rb") as f:
+                    page = f.read()
+            except Exception as e:
+                return self.send_error(500, str(e)[:80])
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            return self.wfile.write(page)
+        if self.path.split("?")[0] in ("/move-flags", "/ability-moves", "/__move_flags") and self.client_address[0] in ("127.0.0.1", "::1"):
             try:
                 if self.path.startswith("/__"):
                     return self.reply(move_flags())
-                with open(os.path.join(FLAGS, "page.html"), "rb") as f:
+                with open(os.path.join(os.path.join(FLAGS, "..", "Abilities without moves") if "ability" in self.path else FLAGS, "page.html"), "rb") as f:
                     out = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -217,11 +300,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.wfile.write(out)
             except Exception as e:  # noqa
                 return self.send_error(500, str(e))
-        if self.path.split("?")[0] in ("/item-list", "/__item_list") and self.client_address[0] in ("127.0.0.1", "::1"):
+        if self.path.split("?")[0] in ("/item-list", "/__item_list", "/ability-list", "/__ability_list") and self.client_address[0] in ("127.0.0.1", "::1"):
             try:
                 if self.path.startswith("/__"):
-                    return self.reply(item_list())
-                with open(os.path.join(ROOT, "tools", "item_list.html"), "rb") as f:
+                    return self.reply(item_list(abilities="ability" in self.path))
+                with open(os.path.join(ROOT, "tools", "ability_list.html" if "ability" in self.path else "item_list.html"), "rb") as f:
                     out = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -234,7 +317,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         route = self.path.split("?")[0]
-        if route not in ("/__save", "/__backup", "/__game", "/__boss_notes", "/__trainer", "/__move_flags", "/__item_list") or self.client_address[0] not in ("127.0.0.1", "::1"):
+        if route not in ("/__save", "/__backup", "/__game", "/__boss_notes", "/__trainer", "/__move_flags", "/__tm_tutors", "/__item_list", "/__ability_list") or self.client_address[0] not in ("127.0.0.1", "::1"):
             return self.send_error(404)
         # only this site's own pages: another website open in the browser can't write files through this server
         port = self.server.server_address[1]
@@ -244,8 +327,10 @@ class Handler(SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf8"))
             if route == "/__boss_notes":
                 return self.reply(boss_notes(body))
-            if route == "/__item_list":
-                return self.reply(item_list(body))
+            if route in ("/__item_list", "/__ability_list"):
+                return self.reply(item_list(body, route == "/__ability_list"))
+            if route == "/__tm_tutors":
+                return self.reply(tm_tutors(body))
             if route == "/__move_flags":
                 return self.reply(move_flags(body))
             if route == "/__trainer":  # the boss team builder: writes the game's Trainer files, see tools/trainer_team.py

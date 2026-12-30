@@ -7,7 +7,9 @@
 //  - Public view: a window only shows its contents once every Pokémon in it is revealed.
 (function () {
 	var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), PUB = RemixView.pub;
-	var FILE = "pokedex/pokemon_changes.json", K_DRAFT = "remixPokedexDraft";
+	// ?test=1: a test copy of the sheets with the newest editor ideas. It lives in this browser only and can't save over the real ones
+	var TEST = LOCAL && !PUB && /[?&]test=1\b/.test(location.search);
+	var FILE = "pokedex/pokemon_changes.json", K_DRAFT = TEST ? "remixPokedexTest" : "remixPokedexDraft";
 	var doc = null, dex = {}, moves = {}, vanilla = {}, abNotes = {}, abMoves = {}, evos = {}, editing = false, dirty = false, cur = "", editor = null, open = {};
 	var $ = function (s, r) { return (r || document).querySelector(s); };
 	var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -70,6 +72,41 @@
 		})(tpl(html));
 		return out.map(function (s) { return s.replace(/[\s ]+/g, " ").trim(); }).filter(Boolean);
 	}
+	// the lines of a box with your own formatting: [{text, segs: [[words, css]]}]. Type colors and the bold level numbers are the sheet's own
+	var SKIP = ".pd-lv, .pd-mk, .pd-diff";
+	function cssOf(n, top) {
+		var got = {}, deco = {}, set = function (p, v) { if (v && !(p in got)) got[p] = v; };
+		for (var e = n.parentNode; e && e !== top && e.nodeType === 1; e = e.parentNode) {
+			var s = e.style, g = e.tagName, own = !e.matches(SKIP);
+			["color", "background-color", "font-family", "font-size", "font-weight", "font-style"].forEach(function (p) {
+				var v = s.getPropertyValue(p); if (!v || /^var|inherit|initial/.test(v)) return;
+				if (p === "color") { ink.style.color = v; if (typeRgb[ink.style.color]) return; }
+				set(p, v);
+			});
+			(s.textDecorationLine || s.textDecoration || "").split(" ").forEach(function (w) { if (/^(underline|line-through)$/.test(w)) deco[w] = 1; });
+			if (own && /^(B|STRONG)$/.test(g)) set("font-weight", "bold"); if (own && /^(I|EM)$/.test(g)) set("font-style", "italic");
+			if (own && g === "U") deco.underline = 1; if (/^(S|STRIKE|DEL)$/.test(g)) deco["line-through"] = 1;
+			if (g === "FONT") { ink.style.color = e.getAttribute("color") || ""; if (ink.style.color && !typeRgb[ink.style.color]) set("color", ink.style.color); set("font-family", e.getAttribute("face")); }
+		}
+		if (/^(normal|400)$/.test(got["font-weight"])) delete got["font-weight"]; if (got["font-style"] === "normal") delete got["font-style"];
+		if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(got["background-color"])) delete got["background-color"];
+		if (Object.keys(deco).length) got["text-decoration-line"] = Object.keys(deco).sort().join(" ");
+		return Object.keys(got).sort().map(function (p) { return p + ":" + got[p]; }).join(";");
+	}
+	function bitsOf(html) {
+		var root = tpl(html), out = [[]], brk = function () { if (out[out.length - 1].length) out.push([]); };
+		(function walk(n) {
+			Array.prototype.forEach.call(n.childNodes, function (x) {
+				if (x.nodeType === 3) { var l = out[out.length - 1], k = cssOf(x, root), z = l[l.length - 1]; if (z && z[1] === k) z[0] += x.data; else l.push([x.data, k]); return; }
+				if (x.nodeType !== 1) return;
+				if (x.tagName === "BR") { brk(); return; }
+				var b = /^(DIV|P|LI)$/.test(x.tagName); if (b) brk(); walk(x); if (b) brk();
+			});
+		})(root);
+		return out.map(function (l) { return {text: l.map(function (s) { return s[0]; }).join("").replace(/[\s\u00a0]+/g, " ").trim(), segs: l}; }).filter(function (l) { return l.text; });
+	}
+	function wear(el, css) { css.split(";").forEach(function (p) { var i = p.indexOf(":"); if (i > 0) el.style.setProperty(p.slice(0, i), p.slice(i + 1), "important"); }); }
+	function segNodes(segs) { return segs.map(function (s) { var x = document.createTextNode(s[0]); if (!s[1]) return x; var e = document.createElement("span"); wear(e, s[1]); e.appendChild(x); return e; }); }
 	function typeNames(text) { return text.split(/[\s\/,&+]+/).map(function (w) { return Object.keys(T).filter(function (t) { return t.toLowerCase() === w.toLowerCase(); })[0]; }).filter(Boolean); }
 	function abilityName(s) { return Object.keys(REMIX_ABILITY_DESCS).filter(function (a) { return id(a) === id(s); })[0]; }
 	function canLearn(n) { return !/^(Mega|Primal)/.test(raw(n).form || ""); } // Megas use their base form's moves
@@ -83,6 +120,11 @@
 			if (v.length !== 6 || v.some(function (x) { return !/^\d{1,3}$/.test(x) || +x < 1 || +x > 255; })) toast("A stat has to be a number from 1 to 255, so that one went back.");
 			else ed(n).stats = v.map(Number);
 			return true;
+		},
+		card: function (f, c, n, html) { // another name = that Pokémon's card, a number = its stat
+			var t = tpl(html), nm = $(".pd-cname", t), other = raw(nm ? nm.textContent : t.textContent);
+			if (other && id(other.name) !== id(n)) { c[4].auto = "card:" + other.name; return true; }
+			return READ.stats(f, c, n, html);
 		},
 		type1: function (f, c, n, html, k) {
 			var t = typeNames(tpl(html).textContent), p = mon(n), now = p.types.slice();
@@ -110,20 +152,30 @@
 			return true;
 		},
 		level: function (f, c, who, html, how) {
-			who = who.split("|"); var old = famMoves(who, how), level = how === "level", now = [], bad = [], starred = {};
+			who = who.split("|"); var old = famMoves(who, how), level = how === "level", now = [], bad = [], starred = {}, notes = [], last = "";
+			if (!tpl(html).textContent.trim() && !old.list.length) { delete c[4].notes; return true; } // opened an empty list and left it
 			old.list.forEach(function (o) { if (o.star) starred[o.star] = o.has; });
-			linesOf(html).forEach(function (t) {
+			var looks = {}, styled = function (o, segs) { if (segs.some(function (s) { return s[1]; })) o.segs = segs; return o; };
+			(TEST ? bitsOf(html) : linesOf(html).map(function (x) { return {text: x, segs: []}; })).forEach(function (line) {
+				var t = line.text;
 				if (/^[*†]+\s*(No|Only)\b/i.test(t)) return; // the key under the list
 				var m = /^(?:(\d{1,3}|ev)(?:\.\s*|\s+))?\+?\s*(.+?)\s*([*†]*)\s*(?:\(([^)]*)\))?\s*([*†]*)$/i.exec(t), v = m && moves[id(m[2])];
-				if (!v) { bad.push("“" + t + "” isn't a move"); return; }
-				if (level && (!m[1] || +m[1] > 100)) { bad.push(v.name + " needs a level, like “15. " + v.name + "”"); return; }
-				var set = starred[m[3] || m[5]] || who;
+				if (!v || (level && (!m[1] || +m[1] > 100))) { // not a move: a note of yours, it stays where it is
+					if (v) bad.push(v.name + " needs a level, like “15. " + v.name + "”, so it's only a note for now");
+					if (!/^none$/i.test(t)) notes.push(styled({after: last, text: t}, line.segs)); return;
+				}
+				var set = starred[m[3] || m[5]] || who, named = null;
 				if (m[4]) { // "(Infernape)" or "(No Chimchar)"
-					var named = who.filter(function (n) { return m[4].split(/[\/,&]/).some(function (x) { return id(x.replace(/^\s*(no|only|not)\b/i, "")) === id(n); }); });
+					named = who.filter(function (n) { return m[4].split(/[\/,&]/).some(function (x) { return id(x.replace(/^\s*(no|only|not)\b/i, "")) === id(n); }); });
 					if (named.length) set = /^\s*(no|not)\b/i.test(m[4]) ? who.filter(function (n) { return named.indexOf(n) < 0; }) : named;
 				}
+				if (m[4] && !(named && named.length)) { var tail = line.segs.filter(function (s) { return s[0].indexOf(")") >= 0; }).pop(); notes.push(styled({after: id(m[2]), tail: true, text: "(" + m[4] + ")"}, tail ? [["(" + m[4] + ")", tail[1]]] : [])); }
+				var look = line.segs.filter(function (s) { var x = id(s[0]); return x.length > 1 && (id(m[2]).indexOf(x) === 0 || x.indexOf(id(m[2])) >= 0); }).sort(function (a, b) { return b[0].length - a[0].length; })[0];
+				if (look && look[1]) looks[id(m[2])] = look[1];
+				last = id(m[2]);
 				now.push({mv: id(m[2]), at: level ? (/ev/i.test(m[1]) ? 0 : +m[1]) : how, has: set});
 			});
+			if (now.length || !old.list.length) { if (notes.length) c[4].notes = notes; else delete c[4].notes; if (Object.keys(looks).length) c[4].looks = looks; else delete c[4].looks; if (!now.length) { if (bad.length) toast(bad[0]); return true; } }
 			if (!now.length) return false;
 			var key = function (o) { return o.mv + ":" + o.at; }, was = old.list.map(function (o) { return {mv: o.m[0], at: o.m[1], has: o.has}; });
 			var inNow = {}, inWas = {}; now.forEach(function (o) { inNow[key(o)] = o; }); was.forEach(function (o) { inWas[key(o)] = o; });
@@ -338,8 +390,11 @@
 			return (MARK[i] || "†††") + (has.length < no.length ? "Only " + esc(has.join("/")) : "No " + esc(x));
 		})};
 	}
-	function moveList(who, how, cols) {
-		var f = famMoves(who, how), p = mon(who[who.length - 1]); if (!f.list.length) return "<span class='pd-none'>None</span>";
+	// order: the box was filled with every TM or tutor move, so it keeps that list's order
+	function moveList(who, how, cols, order) {
+		var f = famMoves(who, how); if (order) { var at = function (o) { var i = order.indexOf(o.m[0]); return i < 0 ? 1e4 : i; }; f.list = f.list.map(function (o, i) { return [at(o), i, o]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }); }
+		var p = mon(who[who.length - 1]); if (!f.list.length) return "<span class='pd-none'>None</span>";
+		if (order && f.list.length > 60 && cols === 2 && how === "tm") cols = 3;
 		return "<div class='pd-list' style='--n:" + Math.ceil((f.list.length + f.key.length + cols - 1) / cols) + ";columns:" + cols + "'>" + f.list.map(function (o) {
 			return "<div>" + (how === "level" ? "<b class='pd-lv'>" + lv(o.m[1]) + "</b> " : "") + moveHtml(o.m, p) + o.star + "</div>";
 		}).join("") + f.key.map(function (k) { return "<div class='pd-key'>" + k + "</div>"; }).join("") + "</div>";
@@ -384,21 +439,41 @@
 		ability3: ["Third ability", function (p, n, who, f) { return abil(p, 2, f); }],
 		evo: ["Evolution", function (p, n) { return "<span class='pd-evo'>" + evosOf(n).map(evoText).map(esc).join("<br>") + "</span>"; }],
 		level: ["Level-up moves", function (p, n, who) { return moveList(who, "level", 1); }],
-		tm: ["TM moves", function (p, n, who) { return moveList(who, "tm", 2); }],
-		tutor: ["Tutor moves", function (p, n, who) { return moveList(who, "tutor", 1); }],
+		tm: ["TM moves", function (p, n, who, f, e) { return moveList(who, "tm", 2, e && e.order); }],
+		tutor: ["Tutor moves", function (p, n, who, f, e) { return moveList(who, "tutor", e && e.order ? 2 : 1, e && e.order); }],
+		card: ["Name, stats and graph together", function (p, n) { return "<div class='pd-card'><div class='pd-cname'>" + esc(n) + "</div>" + statNames(p, n) + statBars(p) + "<div class='pd-ctot'>Total " + sum(p.baseStats) + (van(p, n) ? diff(sum(p.baseStats) - sum(van(p, n))) : "") + "</div></div>"; }],
 		item: ["Signature item", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemhead'>" + itemIcon(it) + "<span><small>Signature Item</small>" + esc(it) + "</span></div>"; }).join(""); }],
 		itemdesc: ["Signature item's effect", function (p, n) { return sigItems([n]).map(function (it) { return "<div class='pd-itemdesc'>" + anyFirst(it, RemixView.itemText(it, REMIX_ITEM_DESCS[it] || "")) + "</div>"; }).join(""); }]
 	};
 	// a live block's html, the way the browser writes it back (so opening a cell without typing changes nothing)
 	var drawn = new WeakMap(), norm = document.createElement("template");
 	function cutAuto(a) { var i = a.indexOf(":"); return [a.slice(0, i), a.slice(i + 1)]; }
-	function blockHtml(auto, f) {
+	function blockHtml(auto, f, e) {
 		var k = cutAuto(auto), who = k[1].split("|"), n = who[who.length - 1], p = mon(n), b = BLOCKS[k[0]];
-		norm.innerHTML = b && p ? b[1](p, n, who, f) : "<span class='pd-none'>" + esc(auto) + "?</span>";
+		norm.innerHTML = b && p ? b[1](p, n, who, f, e) : "<span class='pd-none'>" + esc(auto) + "?</span>";
+		if (e && /^(level|tm|tutor)$/.test(k[0])) {
+			if (e.looks) $$("a.pd-mv", norm.content).forEach(function (a) { var l = e.looks[id(a.textContent)]; if (l) wear(a, l); });
+			if (e.notes && e.notes.length) putNotes(norm.content, e.notes);
+		}
 		return norm.innerHTML;
 	}
+	// your own lines in a move list: each stays under the move it was typed under
+	function putNotes(root, notes) {
+		var L = $(".pd-list", root), end = {};
+		if (!L) { root.innerHTML = ""; L = document.createElement("div"); L.className = "pd-list"; L.setAttribute("style", "--n:0;columns:1"); root.textContent = ""; root.appendChild(L); }
+		var rows = Array.prototype.slice.call(L.children), own = rows.filter(function (d) { return d.className !== "pd-key"; }), count = 0;
+		notes.forEach(function (x) {
+			var at = own.filter(function (d) { var a = $("a.pd-mv", d); return a && id(a.textContent) === x.after; })[0];
+			if (x.tail && at) { at.appendChild(document.createTextNode(" ")); segNodes(x.segs || [[x.text, ""]]).forEach(function (s) { at.appendChild(s); }); return; }
+			var d = document.createElement("div"); d.className = "pd-note"; segNodes(x.segs || [[x.text, ""]]).forEach(function (s) { d.appendChild(s); }); count++;
+			var from = x.after && !at ? own[own.length - 1] : at, prev = end[x.after] || from;
+			if (prev) prev.after(d); else L.insertBefore(d, L.firstChild);
+			end[x.after] = d;
+		});
+		L.style.setProperty("--n", +L.style.getPropertyValue("--n") + Math.ceil(count / (+L.style.columns.replace(/\D/g, "") || 1)));
+	}
 	function eachCell(f, fn) { f.rows.forEach(function (r) { r.c.forEach(function (c) { fn(c); }); }); }
-	function fillLive(f) { findMarks(f); eachCell(f, function (c) { var a = c[4] && c[4].auto; if (a) { c[3] = blockHtml(a, f); drawn.set(c[4], c[3]); } }); }
+	function fillLive(f) { findMarks(f); eachCell(f, function (c) { var a = c[4] && c[4].auto; if (a) { c[3] = blockHtml(a, f, c[4]); drawn.set(c[4], c[3]); } }); }
 	function unlink(c) {
 		var e = c[4], m = /^ability(\d):(.+)$/.exec(e.auto || ""), p = m && mon(m[2]);
 		if (p) { var t = p.types[m[1] === "2" ? 1 : 0] || p.types[0]; e.st = Object.assign({bg: T[t], color: remixTypeText(T[t], t)}, e.st); }
@@ -420,7 +495,7 @@
 		}; });
 	}
 	// typed over a live block: it's your own text from now on
-	function dropLive(f) { eachCell(f, function (c) { var e = c[4]; if (!(e && e.auto && drawn.has(e) && drawn.get(e) !== c[3])) return; var k = cutAuto(e.auto), read = READ[k[0]]; if (!read || !read(f, c, k[1], c[3], k[0])) unlink(c); else if (e.auto) { c[3] = blockHtml(e.auto, f); drawn.set(e, c[3]); } }); readEvos(f); tidyEdits(); }
+	function dropLive(f) { eachCell(f, function (c) { var e = c[4]; if (!(e && e.auto && drawn.has(e) && drawn.get(e) !== c[3])) return; var k = cutAuto(e.auto), read = READ[k[0]]; if (!read || !read(f, c, k[1], c[3], k[0])) unlink(c); else if (e.auto) { c[3] = blockHtml(e.auto, f, e); drawn.set(e, c[3]); } }); readEvos(f); tidyEdits(); }
 
 	// ---- your own typing: moves get their type's color (and the hover box) by themselves ----
 	// In a moves cell every move name counts ("15 Surf", "Growl/Play Nice", "+Iron Head*"); anywhere else only when the cell is nothing but moves.
@@ -593,14 +668,33 @@
 		var t = p.types[m[1] === "2" ? 1 : 0] || p.types[0];
 		return " style='" + size + "background:" + T[t] + ";color:" + remixTypeText(T[t], t) + "'";
 	}
+	// phones: the sheet's cells stand under each other instead of side by side (remix_pokedex.css). Every cell belongs to the title above it;
+	// titles go Pokémon by Pokémon, and move lists shared by the whole family come last. --o = its place, --p = its share of the line.
+	function flow(f, at) {
+		var cells = [], tops = [], out = new Map();
+		f.rows.forEach(function (r, i) { r.c.forEach(function (c) { var x = at.get(c), q = {c: c, i: i, x: x, w: 0, h: c[2] || 1, e: x + (c[1] || 1)}; for (var k = x; k < q.e; k++) q.w += f.cols[k] || 0; cells.push(q); if (/\bpd-hname\b/.test(c[0])) tops.push(i); }); });
+		var heads = cells.filter(function (q) { return /\bpd-h\b/.test(q.c[0]); }), who = function (i) { return tops.filter(function (t) { return t <= i; }).length; };
+		cells.forEach(function (q) {
+			if (heads.indexOf(q) >= 0) { q.head = q; return; }
+			var best = 0; heads.forEach(function (h) { var o = Math.min(q.e, h.e) - Math.max(q.x, h.x); if (h.i < q.i && o > 0 && (!q.head || h.i > q.head.i || (h.i === q.head.i && o > best))) { q.head = h; best = o; } });
+			if (q.head && who(q.i + q.h - 1) > who(q.head.i)) q.head.shared = 1;
+		});
+		cells.forEach(function (q) {
+			var h = q.head || q, note = /\bpd-note\b/.test(q.c[0]);
+			q.k = [h.shared ? 99 : who(q.i), note ? 1 : 0, h.x, q === h ? -1 : q.i, q.x]; q.p = q === h || note ? 100 : Math.min(100, Math.round(q.w / h.w * 1000) / 10);
+		});
+		cells.sort(function (a, b) { for (var n = 0; n < 5; n++) if (a.k[n] !== b.k[n]) return a.k[n] - b.k[n]; return 0; }).forEach(function (q, n) { out.set(q.c, "--o:" + n + ";--p:" + q.p + "%;"); });
+		return out;
+	}
 	function tableHtml(f) {
 		var ed = editing && cur === f.id, L = RemixSheetEditor.colName, at = new Map();
 		RemixSheetEditor.places(f).forEach(function (q) { at.set(q.c, q.x); });
+		var fl = ed ? null : flow(f, at);
 		return "<table class='mg pd" + (ed ? " rse-grid" : "") + "' data-w='" + (sum(f.cols) + (ed ? 46 : 0)) + "'><colgroup>" + (ed ? "<col style='width:46px'>" : "") + f.cols.map(function (w, x) { return "<col data-x='" + x + "' style='width:" + w + "px'>"; }).join("") + "</colgroup>" +
 			(ed ? "<thead><tr><th class='rse-corner'></th>" + f.cols.map(function (w, x) { return "<th data-col='" + x + "'>" + L(x) + "<span class='rse-colgrip' data-col='" + x + "' title='Drag to resize the column'></span></th>"; }).join("") + "</tr></thead>" : "") + "<tbody>" +
 			f.rows.map(function (r, i) {
 				return "<tr data-i='" + i + "' style='height:" + r.h + "px'>" + (ed ? "<th class='rse-rn'>" + (i + 1) + "<span class='rse-rowgrip' title='Drag to resize the row'></span></th>" : "") + r.c.map(function (c, j) {
-					return "<td class='" + c[0] + "'" + cellStyle(c, f, i, at.get(c)) + " data-j='" + j + "'" + (c[1] > 1 ? " colspan='" + c[1] + "'" : "") + (c[2] > 1 ? " rowspan='" + c[2] + "'" : "") + ">" + (c[3] && (c[1] || 1) === 1 && (c[2] || 1) === 1 ? "<div class='mg-in pd-one'>" + c[3] + "</div>" : c[3]) + "</td>";
+					return "<td class='" + c[0] + "'" + cellStyle(c, f, i, at.get(c)).replace("style='", "style='" + (fl ? fl.get(c) : "")) + " data-j='" + j + "'" + (c[1] > 1 ? " colspan='" + c[1] + "'" : "") + (c[2] > 1 ? " rowspan='" + c[2] + "'" : "") + ">" + (c[3] && (c[1] || 1) === 1 && (c[2] || 1) === 1 ? "<div class='mg-in pd-one'>" + c[3] + "</div>" : c[3]) + "</td>";
 				}).join("") + "</tr>";
 			}).join("") + "</tbody></table>";
 	}
@@ -609,11 +703,11 @@
 	function drawFam(f) {
 		var el = f && box(f); if (!el) return;
 		var lk = lockState(f), edge = rim(lk === "secret" ? ["Normal"] : famTypes(f)), kids = f.kids && lk !== "secret" && open[f.id] ? f.kids : null, html = headHtml(f);
-		if (kids && !seen[f.id]) { seen[f.id] = 1; kids.forEach(function (k) { open[k.id] = 1; }); } // everything inside starts open
+		// everything inside starts closed: a list to pick from, "Show all" opens the lot (Dooz 12-29)
 		if (open[f.id]) {
 			if (!lk) fillLive(f);
 			html += "<div class='pd-body" + (kids ? " pd-kids" : "") + "' style='background:linear-gradient(#0c0a0e,#0c0a0e) padding-box," + edge + " border-box;border-color:transparent'>" +
-				(kids ? kids.map(function (k) { return "<div id='fam-" + k.id + "'></div>"; }).join("") : lk ? "<div class='pd-locked'>" + (editing ? "Still blank. Press Start to fill it in." : "Not revealed yet!") + "</div>" : "<style>" + RemixSheetEditor.css(f, "#fam-" + f.id) + "</style>" + tableHtml(f)) + "</div>";
+				(kids ? "<button type='button' class='mg-btn pd-kidall' data-act='kids' data-for='" + f.id + "'>" + kidsLabel(f) + "</button>" + kids.map(function (k) { return "<div id='fam-" + k.id + "'></div>"; }).join("") : lk ? "<div class='pd-locked'>" + (editing ? "Still blank. Press Start to fill it in." : "Not revealed yet!") + "</div>" : "<style>" + RemixSheetEditor.css(f, "#fam-" + f.id) + "</style>" + tableHtml(f)) + "</div>";
 		}
 		el.className = "pd-fam" + (open[f.id] ? " pd-open" : "") + (editing && cur === f.id ? " pd-cur" : "");
 		el.innerHTML = html; if (kids) { kids.forEach(drawFam); return; }
@@ -622,7 +716,9 @@
 		if (editor && editor.on && cur === f.id) editor.mark();
 	}
 	function allLabel() { var b = $(".pd-all"); if (b) b.textContent = doc.families.every(function (f) { return open[f.id]; }) ? "Close all" : "Open all"; }
+	function kidsLabel(g) { return g.kids.every(function (k) { return open[k.id]; }) ? "Hide all" : "Show all"; }
 	function toggled(f) {
+		var up = parentOf(f), all = up && box(up) && $(".pd-kidall", box(up)); if (all) all.textContent = kidsLabel(up);
 		var el = box(f), body = el && $(".pd-body", el); if (!el) { allLabel(); return; } // inside a closed family
 		if (!body) { if (open[f.id]) drawFam(f); } else { el.classList.toggle("pd-open", !!open[f.id]); body.style.display = open[f.id] ? "" : "none"; fit(); }
 		allLabel();
@@ -645,7 +741,7 @@
 		batch = []; list.forEach(drawFam); var later = batch; batch = null; fit(); later.forEach(function (go) { go(); });
 		if (editor && editor.on && cur) editor.mark();
 		var all = doc.families.every(function (f) { return open[f.id]; });
-		$("#pd-top").innerHTML = "<h1 class='pd-h1'>Pokémon Changes</h1><div class='pd-hint'>Hover over abilities and moves to see exactly what they do. Click them to see even more detail.</div><button type='button' class='mg-btn pd-all' data-act='all'>" + (all ? "Close all" : "Open all") + "</button>";
+		$("#pd-top").innerHTML = "<h1 class='pd-h1'>Pokémon Changes</h1><div class='pd-hint'>" + (matchMedia("(hover: none)").matches || innerWidth < 768 ? "Tap an ability or a move to see what it does." : "Hover over abilities and moves to see exactly what they do. Click them to see even more detail.") + "</div><button type='button' class='mg-btn pd-all' data-act='all'>" + (all ? "Close all" : "Open all") + "</button>";
 		$("#pd-add").innerHTML = "";
 		if (editing) $("#pd-top").insertAdjacentHTML("beforeend", "<div class='pd-addbox'><b>Go to</b><input class='pd-find' list='pd-names' placeholder='Any Pokémon' title='Opens its family to edit'><b>Own window</b><input class='pd-own' list='pd-names' placeholder='Pokémon, separated by commas' title='A window with exactly these Pokémon, if the family below is not how you want it'><label><input type='checkbox' class='pd-each'> One drop-down per Pokémon</label><button type='button' class='mg-btn' data-act='add'>＋ Add</button><span class='pd-adderr'></span></div>" +
 			"<datalist id='pd-names'>" + Object.keys(dex).map(function (i) { return "<option value=\"" + esc(dex[i].name) + "\">"; }).join("") + "</datalist>");
@@ -658,7 +754,7 @@
 	// texts shrink a little to stay inside their cell (rows keep their height, so stats and moves stay lined up), and moves until the longest
 	// name fits. A size you picked yourself is never touched.
 	function snug(f, el) {
-		var t = $("table.pd", el), z = t && +t.style.zoom || 1; if (!t || !t.offsetWidth) return;
+		var t = $("table.pd", el), z = t && +t.style.zoom || 1; if (!t || !t.offsetWidth || (!editing && innerWidth < 768)) return; // phones have their own sizes
 		$$(".pd-list", t).forEach(function (l) {
 			var r = 1; $$("div", l).forEach(function (d) { var g = document.createRange(); g.selectNodeContents(d); r = Math.max(r, d.scrollWidth / d.clientWidth, (g.getBoundingClientRect().width + .5) / d.getBoundingClientRect().width); });
 			if (r > 1) l.style.fontSize = Math.max(11, parseFloat(getComputedStyle(l).fontSize) / r * .985) + "px";
@@ -683,17 +779,17 @@
 
 	// ---- links ----
 	function famOf(name) { var i = id(name); return doc.families.concat(stubs).filter(function (f) { return f.mons.some(function (n) { return id(n) === i; }); })[0]; }
-	function jump(name) {
+	function jump(name, now) { // now: a link straight to a Pokémon lands there at once, without the long scroll
 		var f = doc && famOf(name); if (!f) return false;
 		var up = parentOf(f); if (up && !open[up.id]) { open[up.id] = 1; toggled(up); }
 		if (!open[f.id]) { open[f.id] = 1; toggled(f); }
 		var el = box(f), n = f.mons.map(id).indexOf(id(name)), at = $$("td.pd-hname", el)[n], glow = at || $(".pd-head", el);
-		((n > 0 && at) || el).scrollIntoView({behavior: "smooth", block: "start"});
+		((n > 0 && at) || el).scrollIntoView({behavior: now ? "auto" : "smooth", block: "start"});
 		glow.classList.remove("pd-flash"); void glow.offsetWidth; glow.classList.add("pd-flash");
 		return true;
 	}
 	window.remixDexJump = function (name) { if (!jump(name)) return false; try { history.replaceState(null, "", "#mon=" + encodeURIComponent(name)); } catch (e) {} return true; };
-	function fromHash() { var m = /^#mon=(.+)$/.exec(location.hash); if (m) setTimeout(function () { jump(decodeURIComponent(m[1])); }, 60); }
+	function fromHash() { var m = /^#mon=(.+)$/.exec(location.hash); if (m) setTimeout(function () { jump(decodeURIComponent(m[1]), true); }, 60); }
 	window.addEventListener("hashchange", fromHash);
 
 	// ---- editing (localhost only) ----
@@ -717,10 +813,10 @@
 		var was = famById(cur), who = was && was.mons[0];
 		fresh = null; doc = JSON.parse(x); dirty = true; keepDraft();
 		if (who && !famById(cur)) { shown(); var s = famOf(who); if (s && s.stub) { s = startFresh(s); cur = s.id; open[cur] = 1; } } // undone back to blank
-		if (!famById(cur) && doc.families[0]) { cur = doc.families[0].id; open[cur] = 1; }
+		if (cur && !famById(cur) && doc.families[0]) { cur = doc.families[0].id; open[cur] = 1; }
 		render();
 	}
-	function post(url, text, why) { return fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: FILE, content: text, why: why})}).then(function (r) { if (!r.ok) throw new Error(r.status); }); }
+	function post(url, text, why) { if (TEST) return Promise.reject("test"); return fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({path: FILE, content: text, why: why})}).then(function (r) { if (!r.ok) throw new Error(r.status); }); }
 	function backup(why) { return post("/__backup", JSON.stringify(bare()), why).catch(function () {}); }
 	if (LOCAL) setInterval(function () { if (dirty) backup("auto"); }, 180000);
 	function toast(msg) {
@@ -736,10 +832,11 @@
 	function tools() {
 		var el = $(".mg-edit-tools"); if (!LOCAL || PUB) { el.innerHTML = ""; return; }
 		el.innerHTML = "<span class='mg-mode'><button type='button' class='mg-btn mg-mode-b" + (editing ? "" : " on") + "' data-act='preview'>👁 Preview</button><button type='button' class='mg-btn mg-mode-b" + (editing ? " on" : "") + "' data-act='edit'>✏️ Edit</button></span>" +
-				(editing || editCount() ? "<button type='button' class='mg-btn' data-act='send' title='Write your stat, type, ability, move and evolution edits into the game files'>🎮 Send to game" + (editCount() ? " (" + editCount() + ")" : "") + "</button>" : "") +
+				(TEST ? "<span class='pd-test'>Test sheet: nothing here is saved to your real sheets</span>" + (dirty ? "<button type='button' class='mg-btn' data-act='discard'>Start over</button>" : "") : "") +
+				(TEST ? "" : (editing || editCount() ? "<button type='button' class='mg-btn' data-act='send' title='Write your stat, type, ability, move and evolution edits into the game files'>🎮 Send to game" + (editCount() ? " (" + editCount() + ")" : "") + "</button>" : "") +
 				(unread().length ? "<button type='button' class='mg-btn pd-unread' data-act='unread' title='" + unread().map(function (i) { return esc(doc.edits[i].name + ": " + doc.edits[i].ask.join(" ")).replace(/'/g, "&#39;"); }).join("&#10;") + "'>Evolution not clear (" + unread().length + ")</button>" : "") +
 				(editing ? "<button type='button' class='mg-btn' data-act='get' title='Read everything from the game files into the site'>⬇ Get from game</button>" : "") +
-				(dirty ? "<button type='button' class='mg-btn mg-save' data-act='save'>💾 Save •</button><button type='button' class='mg-btn' data-act='discard'>Discard edits</button>" : "");
+				(dirty ? "<button type='button' class='mg-btn mg-save' data-act='save'>💾 Save •</button><button type='button' class='mg-btn' data-act='discard'>Discard edits</button>" : ""));
 	}
 	// windows saved by an older version of this page (a tab left open, an old draft) get the newer layout; everything typed stays
 	var VERSION = 2;
@@ -773,7 +870,7 @@
 	}
 
 	// ---- the game files (localhost only; tools/send_to_game.py does the work) ----
-	function game(act, more) { return fetch("/__game", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({act: act}, more))}).then(function (r) { return r.json(); }); }
+	function game(act, more) { if (TEST) return Promise.reject("cancel"); return fetch("/__game", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({act: act}, more))}).then(function (r) { return r.json(); }); }
 	function saveDoc() {
 		if (editor && editor.on) editor.cells(); // finishes the cell being typed in
 		var text = JSON.stringify(bare()); backup("save");
@@ -826,19 +923,89 @@
 			})();
 		}).catch(offline);
 	}
+	// ---- a move name while typing in a move box: Enter or Tab fills in the marked one, Esc leaves your text alone ----
+	var hint = null, hintCell = null;
+	function hideHint() { if (hint) { hint.el.remove(); hint = null; } }
+	function moveBox(c) { return !!c && (/^(level|tm|tutor):/.test((c[4] && c[4].auto) || "") || /\bpd-m\b/.test(c[0])); }
+	function showHint() {
+		hideHint(); var s = getSelection(), n = s.focusNode; if (!hintCell || !s.isCollapsed || !n || n.nodeType !== 3) return;
+		var before = n.data.slice(0, s.focusOffset), after = n.data.slice(s.focusOffset), q = /^(?:.*[\/,&])?\s*(?:(?:\d{1,3}|ev)(?:\.\s*|\s+))?\+?\s*([a-z][a-z0-9 \u2019'.-]*)$/i.exec(before);
+		if (!q || /^[a-z0-9]/i.test(after) || id(q[1]).length < 2) return;
+		var own = !moveBox(hintCell); if (own && (q[1].length < 3 || q[0] !== q[1])) return; // your own text: only a line that starts like a move, and you pick it yourself
+		var want = id(q[1]), list = Object.keys(moves).filter(function (k) { return moves[k].name && k.indexOf(want) >= 0; });
+		var rank = function (k) { return k === want ? 0 : k.indexOf(want) === 0 ? 1 : 2; };
+		list = list.filter(function (k) { return rank(k) < 2 || moves[k].name.split(/[ -]/).some(function (w) { return id(w).indexOf(want) === 0; }); });
+		list.sort(function (a, b) { return rank(a) - rank(b) || (moves[a].name < moves[b].name ? -1 : 1); });
+		if (own) list = list.filter(function (k) { return rank(k) < 2; });
+		if (own && TEST) list = Object.keys(dex).filter(function (k) { return k.indexOf(want) === 0; }).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); }).slice(0, 4).map(function (k) { return "@" + k; }).concat(list.slice(0, 4));
+		if (!list.length || (list.length === 1 && list[0] === want)) return;
+		list = list.slice(0, 7);
+		var r = document.createRange(); r.setStart(n, s.focusOffset - q[1].length); r.setEnd(n, s.focusOffset); var b = r.getBoundingClientRect();
+		var el = document.createElement("div"); el.id = "pd-hint";
+		el.innerHTML = list.map(function (k, i) { var m = k[0] === "@" ? {name: dex[k.slice(1)].name, type: "name, stats and graph"} : moves[k]; return "<div data-n='" + i + "'><i style='background:" + (T[m.type] || "#888") + "'></i>" + esc(m.name) + "<small>" + esc(m.type || "") + "</small></div>"; }).join("") + "<p>" + (own ? "Arrow down or a click picks one" : "Enter or Tab fills it in, Esc keeps your text") + "</p>";
+		document.body.appendChild(el);
+		el.style.left = Math.max(6, Math.min(b.left, innerWidth - el.offsetWidth - 6)) + "px";
+		el.style.top = (b.bottom + el.offsetHeight + 8 > innerHeight ? b.top - el.offsetHeight - 4 : b.bottom + 4) + "px";
+		hint = {el: el, list: list, at: !own && rank(list[0]) === 1 ? 0 : -1, node: n, from: s.focusOffset - q[1].length, to: s.focusOffset}; markHint();
+		el.addEventListener("mousedown", function (e) { e.preventDefault(); e.stopPropagation(); var d = e.target.closest("[data-n]"); if (d) { hint.at = +d.getAttribute("data-n"); fillHint(); } });
+	}
+	function markHint() { $$("[data-n]", hint.el).forEach(function (d, i) { d.className = i === hint.at ? "on" : ""; }); }
+	function fillHint() {
+		if (hint.list[hint.at][0] === "@") {
+			var who = dex[hint.list[hint.at].slice(1)].name; hideHint(); var c = editor.cells()[0]; if (!c) return;
+			c[4] = Object.assign(c[4] || {}, {auto: "card:" + who}); c[3] = blockHtml(c[4].auto, curFam(), c[4]); drawn.set(c[4], c[3]); editor.wrote(); drawFam(curFam()); return;
+		}
+		var h = hint, r = document.createRange(), s = getSelection(); r.setStart(h.node, h.from); r.setEnd(h.node, h.to); s.removeAllRanges(); s.addRange(r);
+		document.execCommand("insertText", false, moves[h.list[h.at]].name); hideHint();
+	}
+	function liveGraph(e) {
+		var sb = e.target.closest && e.target.closest("td"); sb = sb && $(".pd-sb", sb); if (!sb) return; var all = [];
+		$$(":scope > span", sb).forEach(function (s) { var x = parseInt(s.textContent, 10), i = $("i", s); all.push(x || 0); if (!i || !(x > 0)) return; x = Math.min(255, x); i.style.width = Math.min(100, Math.max(16, Math.round(x / 1.6))) + "%"; i.style.background = remixStatColor(x); i.style.color = x < 30 ? "#fff" : ""; });
+		var card = sb.closest(".pd-card"), nm = card && raw($(".pd-cname", card).textContent), v = nm && van(nm, nm.name); if (!nm || all.length !== 6) return;
+		$(".pd-ctot", card).innerHTML = "Total " + sum(all) + (v ? diff(sum(all) - sum(v)) : "");
+		if (v) $$(".pd-st:not(.pd-sb) .pd-diff", card).forEach(function (d, i) { d.outerHTML = diff(all[i] - v[i]).trim(); });
+	}
+	document.addEventListener("input", function (e) { if (TEST && editing) liveGraph(e); if (hintCell) showHint(); });
+	function hintKey(e) {
+		if (!hint) return false;
+		if (e.key === "ArrowDown" || e.key === "ArrowUp") { var k = hint.list.length; hint.at = e.key === "ArrowDown" ? (hint.at + 1) % k : (hint.at <= 0 ? k : hint.at) - 1; markHint(); }
+		else if ((e.key === "Enter" && !e.shiftKey && !e.altKey || e.key === "Tab" && !e.shiftKey) && hint.at >= 0) fillHint();
+		else if (e.key === "Escape") hideHint();
+		else { if (/^(Enter|Tab|Arrow|Home|End)/.test(e.key)) hideHint(); return false; }
+		e.preventDefault(); return true;
+	}
+	// every TM (or tutor move) into the family's box, your picks from the TM and tutor page first. You delete what they don't get
+	function fillAll(how) {
+		var f = curFam(), cells = editor.cells(), word = how === "tm" ? "TM" : "tutor move", all = [];
+		eachCell(f, function (c) { all.push(c); });
+		var live = function (c) { return c[4] && c[4].auto && cutAuto(c[4].auto)[0] === how; }, box = cells.filter(live)[0] || (cells[0] && !cells[0][3] && !(cells[0][4] && cells[0][4].auto) ? cells[0] : null) || all.filter(live)[0];
+		if (!box) { editor.note("Click an empty box first, the " + word + "s go in there."); return; }
+		get("/__tm_tutors").then(function (r) {
+			var A = r.answers || {}, D = r.data, names = [], pick = function (mine, today) { today.forEach(function (m, i) { names.push((mine || [])[i] || m); }); };
+			if (how === "tm") pick(A.tm, D.story.map(function (s) { return s[0]; })); else D.tutors.forEach(function (t) { pick(A[t[0]], t[1]); });
+			var ids = names.map(id).filter(function (m, i, l) { return moves[m] && l.indexOf(m) === i; });
+			if (!live(box)) box[4] = Object.assign(box[4] || {}, {auto: how + ":" + f.mons.join("|")});
+			cutAuto(box[4].auto)[1].split("|").filter(canLearn).forEach(function (n) { var has = {}; (mon(n).learntMoves || []).forEach(function (m) { if (m[1] === how) has[m[0]] = 1; }); ids.forEach(function (m) { if (!has[m]) give(n, m, how); }); });
+			box[4].order = ids; box[3] = blockHtml(box[4].auto, f, box[4]); drawn.set(box[4], box[3]);
+			editor.wrote(); drawFam(f); toast(ids.length + " " + word + "s are in. Delete the ones they don't get.");
+		}).catch(function () { toast("The TM and tutor list couldn't be loaded. It needs the local server."); });
+	}
 	function startEditor() {
 		if (!editor) editor = RemixSheetEditor.create({
 			data: curFam, scope: ".pd-cur", grid: true, changed: changed,
+			begin: function (td, c) { hintCell = moveBox(c) || !(c && c[4] && c[4].auto) ? c : null; if (moveBox(c)) $$(".pd-none", td).forEach(function (x) { x.remove(); }); },
+			end: function () { hintCell = null; hideHint(); }, key: hintKey,
 			rerender: function () { drawFam(curFam()); },
 			undo: function () { step(undo, redo); }, redo: function () { step(redo, undo); },
 			info: function (c) { var a = c && c[4] && c[4].auto; var k = a && cutAuto(a); return a ? " · 🔗 " + BLOCKS[k[0]][0] + " (" + k[1].replace(/\|/g, " + ") + ")" : ""; },
 			tools: function (btn, pop) {
-				return pop("blk", "🧩 Blocks", "Put a live block in the selected cell: it fills itself in and follows the game", "<div class='rse-poprow'>Pokémon <select class='pd-blkmon'></select></div>" +
+				return (TEST ? pop("every", "☰ Every TM", "List every TM or tutor move, then delete what they don't get", btn("every", "List every TM", "Uses your picks from the TM and tutor page as soon as there are some", "tm") + btn("every", "List every tutor move", "All four tutors together", "tutor"), true) : "") + pop("blk", "🧩 Blocks", "Put a live block in the selected cell: it fills itself in and follows the game", "<div class='rse-poprow'>Pokémon <select class='pd-blkmon'></select></div>" +
 					Object.keys(BLOCKS).map(function (k) { return btn("block", BLOCKS[k][0], "", k); }).join("") + btn("unlink", "✂ Turn into normal text", "The cell keeps what it shows, but stops following the game"), true) +
 					btn("swap", "⇄ Swap", "Swap what two selected cells hold, colors included (the first and last ones selected)") +
 					pop("tcol", "🎨 Type color", "Give the selected cells a type's color", "<div class='rse-rts'>" + Object.keys(T).map(function (t) { return "<i class='rse-rt pd-tc' data-a='tcol' data-v='" + t + "' style='background:" + T[t] + ";color:" + remixTypeText(T[t], t) + "'>" + t + "</i>"; }).join("") + "</div>" + btn("tcol", "Back to automatic", "", ""), true);
 			},
 			onTool: function (a, v) {
+				if (a === "every") { fillAll(v); return true; }
 				if (a === "tcol") { editor.cells().forEach(function (c) { var e = c[4] = c[4] || {}; e.st = e.st || {}; if (v) { e.st.bg = T[v]; e.st.color = remixTypeText(T[v], v); } else { delete e.st.bg; delete e.st.color; } }); editor.wrote(); return true; }
 				if (a === "swap") {
 					var two = editor.cells(), x = two[0], z = two[two.length - 1];
@@ -859,6 +1026,14 @@
 		editor.mark();
 	}
 	function setCur(f) { if (editor) editor.stop(); if (f && f.stub && !f.kids) f = startFresh(f); else if (f !== fresh) dropFresh(); cur = f ? f.id : ""; if (f) { open[f.id] = 1; if (keyOf(f)) open["grp-" + keyOf(f)] = 1; } render(); if (f && editing) startEditor(); }
+	// closes the window being edited; what was typed in it stays. Its banner keeps its place on the screen
+	function closeCur() {
+		var f = famById(cur), up = f && parentOf(f), who = f && f.mons[0], el = f && box(f), y = el && $(".pd-head", el).getBoundingClientRect().top; if (!f) return;
+		hideHint(); if (editor) editor.stop();
+		if (f === fresh) dropFresh();
+		delete open[f.id]; cur = ""; render();
+		el = (f = famOf(who)) && box(f) || up && box(up); if (el) scrollBy(0, $(".pd-head", el).getBoundingClientRect().top - Math.max(y, 0));
+	}
 	function setEdit(on) {
 		if (on === editing) return;
 		if (!on && editor) editor.stop(); // finishes the cell being typed in
@@ -913,12 +1088,24 @@
 	window.addEventListener("keydown", function (e) {
 		if (e.target.closest && e.target.closest(".pd-title-in, .pd-addbox input")) {
 			e.stopImmediatePropagation();
+			if (e.key === "Escape") { var bx = e.target.closest(".pd-inbox"); if (bx) bx.remove(); else e.target.blur(); }
 			if (e.key === "Enter") { var a = e.target.closest(".pd-addbox"); if (e.target.classList.contains("pd-find")) find(e.target); else if (a) addFam(a); else e.target.blur(); }
 			return;
+		}
+		if (e.key === "Escape" && editing && cur && !$("#pd-ask, #pd-game") && !(editor && editor.editing()) && !e.target.closest("input, textarea, select, #rse-size, #mg-colorpanel, #rse-panel")) {
+			e.stopImmediatePropagation(); var ib = $(".pd-inbox"); if (ib) ib.remove(); else if (!editor || !editor.back()) closeCur(); return;
 		}
 		if (!editing || !(e.ctrlKey || e.metaKey) || (editor && editor.editing())) return;
 		var k = e.key.toLowerCase();
 		if (k === "z" && !e.shiftKey) { e.preventDefault(); step(undo, redo); } else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); step(redo, undo); }
+	}, true);
+	// a click on the empty page goes back one step, like Escape: a menu, the marked cells, then the window itself
+	window.addEventListener("mousedown", function (e) {
+		// typing in a cell and pressing the banner: finishing the cell draws the banner anew, so the click itself would get lost
+		if (editing && cur && !e.button && editor && editor.editing() && e.target.closest(".pd-cur > .pd-head") && !e.target.closest("button, input")) { e.preventDefault(); e.stopImmediatePropagation(); closeCur(); return; }
+		if (!editing || !cur || e.button || !e.target.closest || (editor && editor.editing()) || e.clientX >= document.documentElement.clientWidth) return;
+		if (e.target !== document.body && (!e.target.closest(".pd-page") || e.target.closest(".pd-fam, .mg-bar, .pd-addbox, #rse-bar, #rse-menu, #rse-size, #rse-panel, #mg-colorpanel, #pd-hint, button, input, select, textarea, label, a"))) return;
+		var ib = $(".pd-inbox"); if (ib) ib.remove(); else if (!editor || !editor.back()) closeCur();
 	}, true);
 	document.addEventListener("change", function (e) { if (e.target.classList.contains("pd-title-in")) {
 		var f = famById(e.target.closest(".pd-head").getAttribute("data-fam")), v = e.target.value.trim(); if (!f) return;
@@ -931,9 +1118,15 @@
 		var b = e.target.closest(".pd-page [data-act]"), act = b && b.getAttribute("data-act"), hd = e.target.closest(".pd-head"), f = hd && famById(hd.getAttribute("data-fam"));
 		// two clicks for anything that takes work away
 		var sure = function (label) { if (b.classList.contains("sure")) return true; b.classList.add("sure"); b.textContent = label; return false; };
+		if (act === "kids") {
+			var g = groups.filter(function (x) { return x.id === e.target.closest("[data-for]").getAttribute("data-for"); })[0]; if (!g) return;
+			var more = g.kids.some(function (k) { return !open[k.id]; });
+			g.kids.forEach(function (k) { if (!!open[k.id] !== more) { if (more) open[k.id] = 1; else delete open[k.id]; toggled(k); } }); return;
+		}
 		if (act === "all") {
 			var any = doc.families.some(function (x) { return !open[x.id]; });
-			open = {}; if (any) doc.families.forEach(function (x) { open[x.id] = 1; }); else if (editing && cur) { open[cur] = 1; if (parentOf(curFam())) open[parentOf(curFam()).id] = 1; }
+			if (!any && editing && cur) closeCur();
+			open = {}; if (any) doc.families.forEach(function (x) { open[x.id] = 1; });
 			groups.forEach(function (g) { if (any && g.kids.some(function (k) { return !k.stub; })) open[g.id] = 1; toggled(g); });
 			doc.families.concat(stubs).forEach(toggled);
 		}
@@ -966,8 +1159,9 @@
 		}
 		if (act || !e.target.closest) return;
 		if (hd && !e.target.closest("input")) {
-			if (editing && cur === f.id) return; // the window being edited stays open
-			if (editing && f.stub && !f.kids) { setCur(f); goTo(curFam()); return; }
+			if (editing && cur === f.id) { closeCur(); return; }
+			if (editing && f.kids && open[f.id] && f.kids.indexOf(famById(cur)) >= 0) { closeCur(); f = famById(f.id); }
+			if (editing && !f.kids && !open[f.id] && (f.stub || !cur)) { setCur(f); goTo(curFam()); return; }
 			if (open[f.id]) delete open[f.id]; else open[f.id] = 1;
 			toggled(f); return;
 		}

@@ -34,7 +34,7 @@ const HelpPanel = (props: { onClose: () => void }) => {
         <li><b>All Items</b> and <b>Buffed Items</b>: browse items. Type to search their names and effects, and click the arrow of a signature item to see its Pokémon.</li>
         <li><b>Search an ability</b> to see what it does and every move it affects.</li>
         <li><b>Sort</b> by dex order, A-Z or a stat (click again to reverse). Forms like Minior, Rotom or Castform fold into one row: click it to open them.</li>
-        <li><b>Clear Filters</b> resets everything; <b>Hide Filters</b> folds the filter area away.</li>
+        <li><b>Clear Filters</b> resets everything; <b>Hide filters</b> folds the filter area away.</li>
       </ul>
       <H t="Moves & Type Chart tab" />
       <ul class="ml-4 list-disc">
@@ -183,7 +183,7 @@ const Layout = () => {
         <div class="flex w-[112px] shrink-0 flex-col gap-1">
           <button
             type="button"
-            class="h-[20px] cursor-pointer rounded border-2 border-[#8a5ab8] bg-[#221d2a] px-1 text-[11px] leading-none font-bold text-[#c9a6ef] hover:bg-[#2d2538]"
+            class="h-[20px] cursor-pointer rounded border-2 border-[#40536a] bg-[#1b2129] px-1 text-[11px] leading-none font-bold text-[#a9bbce] hover:bg-[#242d38]"
             onClick={() => setHelpOpen(!helpOpen())}
           >
             {helpOpen() ? "Close help" : "How to use"}

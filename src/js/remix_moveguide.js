@@ -253,7 +253,7 @@
 		return "<tr data-i='" + i + "' class='mg-" + r.k + (isMoveRow(r) ? " mg-mv" : "") + (isBlankRow(r) && !r.hSet ? " mg-blank" : "") + (HEADS[r.k] && rowH(r) < 70 ? " mg-shortrow" : "") + "' data-h='" + rowH(r) + "' style='height:" + rowH(r) + "px'>" +
 			(editing ? "<th class='rse-rn'>" + (i + 1) + "<span class='rse-rowgrip' title='Drag to resize the row'></span></th>" : "") + r.c.map(function (c, j) {
 			var sa = stAttr(c);
-			return "<td class='" + c[0] + cellExtra(c, r) + sa[0] + (head && j === 0 ? " mg-hd" : "") + "'" + (sa[1] ? " style=\"" + sa[1] + "\"" : "") + (c[1] > 1 ? " colspan='" + c[1] + "'" : "") +
+			return "<td class='" + c[0] + cellExtra(c, r) + sa[0] + (head && j === 0 ? " mg-hd" : "") + "'" + (head && j === 0 && !editing ? " tabindex='0'" : "") + (sa[1] ? " style=\"" + sa[1] + "\"" : "") + (c[1] > 1 ? " colspan='" + c[1] + "'" : "") +
 				(c[2] > 1 ? " rowspan='" + c[2] + "'" : "") + " data-j='" + j + "'>" +
 				(head && j === 0 ? (hasInner(i) ? "<span class='mg-caret2' contenteditable='false' title='Open (or close) everything inside'></span><span class='mg-lbl mg-lbl2' contenteditable='false'></span>" : "") +
 					"<span class='mg-caret' contenteditable='false'></span><span class='mg-lbl mg-lbl1" + (hasInner(i) ? " mg-lbl-shift" : "") + "' contenteditable='false'></span>" : "") + (r.special === "types" ? typeGridHtml() : j === 0 && !editing && pillHead(r, i) ? pillHead(r, i) : j === 0 && !editing && typeHeadHtml(r, c) ? typeHeadHtml(r, c) : r.k === "top" && j === 0 ? "<a href='#mg-toc' class='mg-backpill'>↑ Back to the Table of Contents</a>" : cellHtml(c, r)) + "</td>";
@@ -1202,4 +1202,19 @@
 		render();
 		jumpFromHash();
 	}).catch(function (e) { $("#mg-guide").innerHTML = "<div class='mg-loading'>Couldn't load the move guide (" + e + ").</div>"; });
+})();
+
+// an open sidebar on a narrow window leaves the guide about as much room as a phone: it gets the phone's cards then (the last block of remix_moveguide.css)
+(function () {
+	var rule = null;
+	[].forEach.call(document.styleSheets, function (s) {
+		if (/remix_moveguide\.css/.test(s.href || "")) [].forEach.call(s.cssRules, function (r) { if (r.media && r.cssText.indexOf("tr.mg-mv") > 0 && /max-width: ?767px/.test(r.media.mediaText)) rule = r; });
+	});
+	if (!rule || !document.body) return;
+	var now = "", fit = function () {
+		var b = document.body, side = b.classList.contains("dz-open") && !b.classList.contains("mg-editing") ? parseFloat(getComputedStyle(b).marginLeft) || 0 : 0, m = "(max-width: " + Math.round(767 + side) + "px)";
+		if (m !== now) { now = m; rule.media.mediaText = m; window.dispatchEvent(new Event("resize")); }
+	};
+	new MutationObserver(fit).observe(document.body, {attributes: true, attributeFilter: ["class", "style"]});
+	window.addEventListener("resize", fit); fit();
 })();

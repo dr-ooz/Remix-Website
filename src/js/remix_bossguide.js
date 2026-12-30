@@ -134,6 +134,24 @@ function plBallHtml(set) {
 	var icon = remixItemIcon(set.ball); if (!icon) return "";
 	return "<img class='pl-ball' src='" + icon + "' alt='' draggable='false' title='" + bgEsc(set.ball) + "'>";
 }
+// shiny art (img/art/shiny, tools/import_shiny_art.py): on if the imported Pokémon is shiny, the star in the art's corner switches it
+function plShinyId(species) {
+	if (typeof REMIX_SHINY_ART === "undefined") return "";
+	var id = bgId(species.replace(/-Totem$/, "")), old = typeof REMIX_OLD_NAME_SEARCH !== "undefined" && REMIX_OLD_NAME_SEARCH[species] ? bgId(REMIX_OLD_NAME_SEARCH[species]) : "";
+	return REMIX_SHINY_ART.indexOf(id) !== -1 ? id : old && REMIX_SHINY_ART.indexOf(old) !== -1 ? old : "";
+}
+function plShinyOn(species, set) { return !!(bgSideNow === "p1" && plShinyId(species) && plGet("shiny", species, !!(set && set.shiny))); }
+function plShinyBtn(species, set) {
+	if (bgSideNow !== "p1" || !plShinyId(species) || plArtShown(species) === "own") return "";
+	var on = plShinyOn(species, set);
+	return "<button type='button' class='pl-shiny" + (on ? " pl-shiny-on" : "") + "' data-sp='" + bgEsc(species) + "' aria-pressed='" + on + "' title='" + (on ? "Show the normal colors" : "Show it shiny") + "' aria-label='Shiny'>" +
+		"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M10 3l1.900 6.100L18 11l-6.100 1.900L10 19l-1.900-6.100L2 11l6.100-1.900zM18.500 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/></svg></button>";
+}
+$(document).on("click", "#bg-row .pl-shiny", function (ev) {
+	ev.stopPropagation(); ev.preventDefault();
+	plSet("shiny", this.getAttribute("data-sp"), this.getAttribute("aria-pressed") !== "true");
+	bgRenderSide("p1"); bgScaleAll();
+});
 function bgArtSwapBtns(species) {
 	if (bgSideNow !== "p1") return "";
 	var more = plArtStops(species).length > 1;
@@ -201,16 +219,16 @@ $(document).on("click", "#bg-row .pl-artreset", function (ev) {
 	bgRenderSide("p1"); bgScaleAll();
 });
 
-function bgArt(species) {
+function bgArt(species, set) {
 	var shown = bgSideNow === "p1" ? plArtShown(species) : "";
 	if (shown === "own") {
 		var pe = bgEdit("art:" + species);
 		return "<img class='bg-art pl-custom-art' src='" + bgPlayerArt[species] + "' alt='' draggable='false'" +
 			(pe.fs ? " style='height:" + pe.fs + "px;max-height:none'" : "") + ">" + bgArtSwapBtns(species);
 	}
-	return bgArtStock(species, shown) + bgArtSwapBtns(species);
+	return bgArtStock(species, shown, plShinyOn(species, set)) + bgArtSwapBtns(species) + plShinyBtn(species, set);
 }
-function bgArtStock(species, number) {
+function bgArtStock(species, number, shiny) {
 	var id = bgId(species), list = typeof REMIX_ART !== "undefined" ? REMIX_ART : [];
 	var mini = "./img/pokesprite/" + remixSpriteFile(species) + ".png";
 	var slug = species.toLowerCase().normalize("NFD").replace(/[^a-z0-9 -]/g, "").replace(/ +/g, "-").replace(/-totem$/, "").replace(/-alola$/, "-alolan");
@@ -222,6 +240,7 @@ function bgArtStock(species, number) {
 	if (list.indexOf(id) !== -1) urls.unshift("./img/art/" + id + ".webp");
 	else if (old && list.indexOf(old) !== -1) urls.unshift("./img/art/" + old + ".webp");
 	else { var d = bgDream(species); if (d) urls.unshift("./img/art/dream/" + d[0] + "-" + (number || d[1]) + ".webp"); }
+	if (shiny) urls.unshift("./img/art/shiny/" + plShinyId(species) + ".webp");
 	var e = bgEdit("art:" + species);
 	return "<img class='bg-art' data-tk='bg-art' data-ek='art:" + bgEsc(species) + "' src='" + bgEsc(urls[0]) + "' data-fb='" +
 		bgEsc(urls.slice(1).join("|")) + "' onerror='bgArtFail(this)' alt='' draggable='false'" +
@@ -554,7 +573,7 @@ function bgCard(n, species, label, set, info) {
 			return "<span class='bg-type bg-t-" + bgEsc(t) + "'>" + bgEsc(t) + "</span>";
 		}).join("") + "</div></div>";
 	h += "<div class='bg-body'><div class='bg-artbox' data-set='" + bgEsc(species + " (" + label + ")") +
-		"' title='Click: load into the calc'>" + bgArt(form) + plBallHtml(set) + "</div><div class='bg-side'>";
+		"' title='Click: load into the calc'>" + bgArt(form, set) + plBallHtml(set) + "</div><div class='bg-side'>";
 	var abDesc = REMIX_ABILITY_DESCS[set.ability] || "";
 	// "(Italic / Underline = Boosted)" only when this set has a move the ability boosts
 	var boosts = (BG_BOOSTED_MOVES[set.ability] || BG_RULE_BOOSTS[set.ability]) &&
@@ -686,7 +705,7 @@ function plBarHtml() {
 	return "<div class='pl-bar'><span class='pl-bar-label'>Layout:</span><span class='pl-modes'>" + PL_MODES.map(function (m) {
 		return "<button type='button' class='pl-mode" + (plMode() === m[0] ? " on" : "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
 	}).join("") + "</span><label class='pl-balls' title='Show the Poké Ball each Pokémon is in (from RemixHex) in the art&#39;s corner'><input type='checkbox'" + (plData.balls === false ? "" : " checked") + ">Show Poké Balls</label></div>" +
-		"<div class='pl-arthint'><b class='pl-arthint-btn'>&#8644;</b> on a Pokémon's art: <b>click</b> to shuffle its art, <b>right click</b> to add your own, if you want to recolor or draw your team</div>";
+		"<div class='pl-arthint'><b class='pl-arthint-btn'>&#8644;</b> on a Pokémon's art: " + (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches ? "<b>tap</b> to shuffle its art" : "<b>click</b> to shuffle its art, <b>right click</b> to add your own, if you want to recolor or draw your team") + "</div>";
 }
 function plHeader(t) {
 	return "<div class='bg-title pl-title'>" + plEd("span", "pl-tt", "top", "title", plGet("top", "title", "Player's Team"), "Player's Team") +
@@ -709,7 +728,7 @@ function plCard(n, c, mode) {
 	// stat bars sit inside the bottom of the art box, behind the art: 200 reaches a quarter of the way up
 	// held item: just its icon in the art's top corner (hover for the name and effect)
 	var itemIcon = part.item && c.set.item ? remixItemIcon(c.set.item) : "";
-	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(shown.species) + plBallHtml(c.set) + bgMegaBox(c.species, c.label, shown, "pl-mega") +
+	h += "<div class='bg-artbox pl-art" + (part.bars ? " pl-hasbars" : "") + "' data-set='" + bgEsc(c.species + " (" + c.label + ")") + "' title='Click: load into the calc'>" + bgArt(shown.species, c.set) + plBallHtml(c.set) + bgMegaBox(c.species, c.label, shown, "pl-mega") +
 		(itemIcon ? "<img class='pl-itemcorner' src='" + itemIcon + "' alt='' draggable='false' data-tip='" +
 			bgEsc(c.set.item + ": " + bgItemDesc(c.set.item, c.species)) + "'>" : "") +
 		(part.bars && p.bs ? "<div class='pl-artbars'>" + (p.unrevealed ? "<div class='bg-unrevealed'>Unrevealed</div>" : bgBars(p.bs, 200)) + "</div>" : "") + "</div>";
@@ -760,7 +779,7 @@ $(document).on("click", "#bg-row .pl-saveimg", function () {
 	btn.prop("disabled", true).text("Saving...");
 	plLoadShot(function () {
 		window.html2canvas(panel, {backgroundColor: "#000", useCORS: true, scale: 2,
-			ignoreElements: function (el) { return el.classList && (el.classList.contains("pl-artswap") || el.classList.contains("pl-artreset") || el.classList.contains("bg-mega")); }
+			ignoreElements: function (el) { return el.classList && (el.classList.contains("pl-artswap") || el.classList.contains("pl-artreset") || el.classList.contains("pl-shiny") || el.classList.contains("bg-mega")); }
 		}).then(function (cv) {
 			var a = document.createElement("a");
 			a.download = (plGet("top", "title", "Player's Team") || "team").replace(/[^\w -]+/g, "").trim() + ".png";
@@ -787,7 +806,7 @@ function bgRenderSide(side) {
 	}
 	var t = bgTeam(side), h;
 	if (!t.empty) bgSetTeamTop(t.cards);
-	if (t.empty && side === "p2") h = "<div class='bg-title'><span class='bg-tpick' title='Pick a trainer'><u class='bg-tt'>Choose a Trainer</u>" +
+	if (t.empty && side === "p2") h = "<div class='bg-title'><span class='bg-tpick' role='button' tabindex='0' title='Pick a trainer'><u class='bg-tt'>Choose a Trainer</u>" +
 		"<span class='bg-caret'>&#9662;</span><span class='bg-tpick-hint'>Click to pick a trainer</span></span></div>" +
 		"<div class='bg-empty-msg'>" + t.empty + "</div>";
 	else if (t.empty) h = "<div class='bg-empty-msg'>" + t.empty + "</div>";
@@ -795,7 +814,7 @@ function bgRenderSide(side) {
 	else {
 		var title = bgEd("u", "bg-tt", "tt:" + t.key, t.title, false);
 		if (side === "p2" && !bgEditing && t.info.id) {
-			title = "<span class='bg-tpick' title='Pick another trainer'>" + title + "<span class='bg-caret'>&#9662;</span>" +
+			title = "<span class='bg-tpick' role='button' tabindex='0' title='Pick another trainer'>" + title + "<span class='bg-caret'>&#9662;</span>" +
 				"<span class='bg-tpick-hint'>Click to see another trainer</span></span>";
 		}
 		// doubles battles (from the game's trainer data) get a clear badge on the left of the name
@@ -1003,7 +1022,7 @@ $(document).on("keydown", "#bg-row .bg-tfind-in", function (e) {
 		e.preventDefault(); i = (i + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
 		opts.removeClass("on").eq(i).addClass("on")[0].scrollIntoView({ block: "nearest" });
 	} else if (e.key === "Enter" && opts.length) { bgPickTrainer(opts.eq(Math.max(0, i)).attr("data-label")); }
-	else if (e.key === "Escape") box.remove();
+	else if (e.key === "Escape") { box.closest(".bg-tpick").focus(); box.remove(); }
 });
 $(document).on("mousedown", "#bg-row .bg-tfind-opt", function (e) { e.preventDefault(); bgPickTrainer(this.getAttribute("data-label")); });
 $(document).on("mousedown", function (e) { if (!$(e.target).closest(".bg-tpick").length) $("#bg-row .bg-tfind").remove(); });

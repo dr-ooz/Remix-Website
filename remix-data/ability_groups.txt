@@ -1,0 +1,250 @@
+# How the DoozDex sidebar sorts Abilities. One Ability per line, by its in-game name. Dooz sorts them on http://localhost:8765/ability-list
+# New = nothing like it in the original game. Buffed = same idea, stronger. Reworked = an old name that does something else now.
+# "Not sure yet" and "Hidden" never show on the live site. Inside a group the site sorts by how many families have the Ability.
+
+== Not sure yet
+Unnerve
+Mold Breaker
+Rivalry
+No Guard
+Titan's Core
+Mummified
+Instinct
+Swiftness
+Dazzling
+Illusion
+Infected
+Teravolt
+Triage
+Turboblaze
+
+== New
+Luminescent
+Scribble
+Teleportation
+Climate Cloak
+Neurotoxin
+Seaweed
+Trifecta
+Sandy Shield
+Ethereal
+Frenzy
+Paralyzing Venom
+Purification
+Abrasive Coat
+Flare Heal
+Good Fortune
+Mummification
+Sharpness
+Unmeltable
+Bloodbath
+Masterpiece
+Radiant Fur
+Appetite
+Rapid Fire
+Sinister
+Soporific
+Ectoplasm
+Seasonal Spirit
+Rock-Solid
+Beatdown
+Hibernation
+Pungent Aroma
+Amplifier
+Estivation
+Incinerate
+Infectious
+Permafrost
+Plague
+Refraction
+Rise and Shine
+Showstopper
+Star Power
+Wind Rider
+Lunar Aura
+Titanic
+
+== Buffed
+Levitate
+Hustle
+Thick Fat
+Guts
+Sand Force
+Sap Sipper
+Flame Body
+Iron Fist
+Vital Spirit
+Ice Body
+Lightning Rod
+Poisonous
+Rain Dish
+Static
+Quick Feet
+Storm Drain
+Cursed Body
+Justified
+Solar Power
+Super Luck
+Tangled Feet
+Iron Barbs
+Mega Launcher
+Bulletproof
+Flower Veil
+Gooey
+Marvel Scale
+Steelworker
+Tangling Hair
+Aroma Veil
+Bad Dreams
+Battle Bond
+Berserk
+Corrosion
+Flare Boost
+Forecast
+Full Metal Body
+Grassy Guard
+Merciless
+Parental Bond
+RKS System
+Royal Decree
+Toxic Boost
+Guarding Gale
+
+== Reworked
+Hydration
+Inner Focus
+Water Bubble
+Power Construct
+Schooling
+Stance Change
+Zen Mode
+
+== New name, same effect
+Solar Rush
+Oblivious
+Headstrong
+Ruthless
+Proficiency
+Sixth Sense
+Disgusted
+Versatility
+Tactical Retreat
+Volt Rush
+Elegance
+Energy Shield
+Liquid Veil
+Resilient
+Stormy Seas
+Sweltering Sun
+
+== Unchanged
+Sturdy
+Swift Swim
+Intimidate
+Sheer Force
+Pickup
+Pressure
+Frisk
+Overcoat
+Own Tempo
+Technician
+Infiltrator
+Weak Armor
+Prankster
+Regenerator
+Adaptability
+Blaze
+Flash Fire
+Gluttony
+Natural Cure
+Overgrow
+Telepathy
+Defiant
+Early Bird
+Insomnia
+Moxie
+Torrent
+Unburden
+Damp
+Reckless
+Scrappy
+Tinted Lens
+Big Pecks
+Clear Body
+Friend Guard
+Healer
+Shield Dust
+Soundproof
+Steadfast
+Unaware
+Analytic
+Anger Point
+Battle Armor
+Contrary
+Magic Bounce
+Poison Touch
+Skill Link
+Speed Boost
+Tough Claws
+Aftermath
+Competitive
+Magic Guard
+Magnet Pull
+Minus
+Plus
+Sand Rush
+Snow Warning
+Strong Jaw
+Drought
+Harvest
+Honey Gather
+Huge Power
+Magician
+Motor Drive
+Pixilate
+Rough Skin
+Sand Stream
+Shadow Tag
+Simple
+Suction Cups
+Sweet Veil
+Trace
+Aerilate
+Arena Trap
+Cheek Pouch
+Color Change
+Drizzle
+Filter
+Fur Coat
+Liquid Ooze
+Magma Armor
+Poison Heal
+Refrigerate
+Slush Rush
+Battery
+Comatose
+Dancer
+Disguise
+Electric Surge
+Fluffy
+Gale Wings
+Galvanize
+Grassy Surge
+Imposter
+Innards Out
+Misty Surge
+Multiscale
+Psychic Surge
+Pure Power
+Receiver
+Slow Start
+Soul-Heart
+Stakeout
+Stall
+Stamina
+Wimp Out
+Wonder Guard
+Neuroforce
+
+== Hidden
+Multitype

@@ -12607,6 +12607,46 @@ const SV: { [name: string]: SpeciesData } = extend(
   PLA_PATCH
 );
 
+// these had no weight of their own, so Grass Knot, Low Kick and the like hit them far too weakly: the game's weights (a/0/1/7)
+for (const [name, kg] of Object.entries({
+  "Raticate-Plague": 105,
+  "Raichu": 21,
+  "Sandshrew-Alola": 40,
+  "Sandslash-Alola": 55,
+  "Vulpix-Alola": 9.9,
+  "Ninetales-Alola": 19.9,
+  "Wackitt": 1,
+  "Drumtrio": 66.6,
+  "Meowth-Dune": 4.2,
+  "Persian-Mega": 33,
+  "Geodude": 20.3,
+  "Graveler-Alola": 110,
+  "Golem-Alola": 316,
+  "Grimer": 42,
+  "Muk": 52,
+  "Exeggutor-Alola": 415.6,
+  "Marowak-Alola": 34,
+  "Neurego": 6.3,
+  "Gastrodon-East": 29.9,
+  "Greninja-Mega": 40,
+  "Flabebe": 0.1,
+  "Furfrou-Heart": 28,
+  "Furfrou-Star": 28,
+  "Furfrou-Diamond": 28,
+  "Furfrou-Debutante": 28,
+  "Furfrou-Matron": 28,
+  "Furfrou-Dandy": 28,
+  "Furfrou-La-Reine": 28,
+  "Furfrou-Kabuki": 28,
+  "Furfrou-Pharaoh": 28,
+  "Zygarde-10%": 33.5,
+  "Solgaleo": 230,
+  "Lunala": 120,
+  "Zygarde-Complete": 610,
+})) {
+  if (SM[name] && !SM[name].weightkg) (SM[name] as any).weightkg = kg;
+}
+
 export const SPECIES = [{}, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV];
 
 export class Species implements I.Species {

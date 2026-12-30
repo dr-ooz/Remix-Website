@@ -1,0 +1,3281 @@
+{
+ "Seasonal Spirit": {
+  "was": "Stench",
+  "wasText": "By releasing stench when attacking, this Pokémon may cause the target to flinch.",
+  "hint": "Only works on Deerling and Sawsbuck in the game, but other Pokémon have it too.",
+  "who": [
+   "Gloom",
+   "Grahamer",
+   "Stunky",
+   "Trubbish"
+  ],
+  "families": 4,
+  "pokemon": 7
+ },
+ "Drizzle": {
+  "was": "Drizzle",
+  "wasText": "The Pokémon makes it rain when it enters a battle.",
+  "hint": "",
+  "who": [
+   "Pelipper",
+   "Politoed"
+  ],
+  "families": 2,
+  "pokemon": 2
+ },
+ "Speed Boost": {
+  "was": "Speed Boost",
+  "wasText": "Its Speed stat is boosted every turn.",
+  "hint": "",
+  "who": [
+   "Carvanha",
+   "Ninjask",
+   "Torchic",
+   "Venipede",
+   "Yanma"
+  ],
+  "families": 5,
+  "pokemon": 13
+ },
+ "Battle Armor": {
+  "was": "Battle Armor",
+  "wasText": "Hard armor protects the Pokémon from critical hits.",
+  "hint": "",
+  "who": [
+   "Anorith",
+   "Cubone",
+   "Kabuto",
+   "Skorupi",
+   "Type: Null"
+  ],
+  "families": 5,
+  "pokemon": 9
+ },
+ "Sturdy": {
+  "was": "Sturdy",
+  "wasText": "It cannot be knocked out with one hit. One-hit KO moves cannot knock it out, either.",
+  "hint": "",
+  "who": [
+   "Aron",
+   "Bergmite",
+   "Bounsour",
+   "Carbink",
+   "Cosmoem",
+   "Donphan",
+   "Dwebble",
+   "Geodude",
+   "Magnemite",
+   "Nosepass",
+   "Onix",
+   "Pineco",
+   "Regirock",
+   "Relicanth",
+   "Roggenrola",
+   "Sawk",
+   "Shieldon",
+   "Skarmory",
+   "Sudowoodo",
+   "Tirtouga",
+   "Togedemaru",
+   "Tyrunt"
+  ],
+  "families": 22,
+  "pokemon": 40
+ },
+ "Damp": {
+  "was": "Damp",
+  "wasText": "Prevents the use of explosive moves such as Self-Destruct by dampening its surroundings.",
+  "hint": "",
+  "who": [
+   "Frillish",
+   "Horsea",
+   "Mudkip",
+   "Paras",
+   "Poliwag",
+   "Psyduck",
+   "Wooper"
+  ],
+  "families": 7,
+  "pokemon": 18
+ },
+ "Paralyzing Venom": {
+  "was": "Limber",
+  "wasText": "Its limber body protects the Pokémon from paralysis.",
+  "hint": "",
+  "who": [
+   "Buneary",
+   "Ditto",
+   "Glameow",
+   "Hawlucha",
+   "Hitmonlee",
+   "Mareanie",
+   "Mewlong",
+   "Persian",
+   "Purrloin",
+   "Stunfisk"
+  ],
+  "families": 10,
+  "pokemon": 13
+ },
+ "Sandy Shield": {
+  "was": "Sand Veil",
+  "wasText": "Boosts the Pokémon's evasion in a sandstorm.",
+  "hint": "",
+  "who": [
+   "Cacnea",
+   "Diglett",
+   "Gible",
+   "Gligar",
+   "Graveler",
+   "Helioptile",
+   "Larvitar",
+   "Phanpy",
+   "Sandshrew",
+   "Sandygast",
+   "Stunfisk",
+   "Wackitt"
+  ],
+  "families": 12,
+  "pokemon": 23
+ },
+ "Static": {
+  "was": "Static",
+  "wasText": "The Pokémon is charged with static electricity, so contact with it may cause paralysis.",
+  "hint": "",
+  "who": [
+   "Electabuzz",
+   "Electrike",
+   "Mareep",
+   "Pikachu",
+   "Stunfisk",
+   "Voltorb",
+   "Zapdos"
+  ],
+  "families": 7,
+  "pokemon": 15
+ },
+ "Sinister": {
+  "was": "Volt Absorb",
+  "wasText": "Restores HP if hit by an Electric-type move, instead of taking damage.",
+  "hint": "",
+  "who": [
+   "Chinchou",
+   "Jolteon",
+   "Minun",
+   "Thundurus-Therian",
+   "Zeraora"
+  ],
+  "families": 5,
+  "pokemon": 7
+ },
+ "Ethereal": {
+  "was": "Water Absorb",
+  "wasText": "Restores HP if hit by a Water-type move, instead of taking damage.",
+  "hint": "",
+  "who": [
+   "Cacnea",
+   "Chinchou",
+   "Dewpider",
+   "Frillish",
+   "Lapras",
+   "Mantine",
+   "Poliwag",
+   "Tympole",
+   "Vaporeon",
+   "Volcanion",
+   "Wooper"
+  ],
+  "families": 11,
+  "pokemon": 23
+ },
+ "Trifecta": {
+  "was": "Oblivious",
+  "wasText": "The Pokémon is oblivious, and that keeps it from being infatuated or falling for taunts.",
+  "hint": "",
+  "who": [
+   "Avicero",
+   "Barboach",
+   "Bounsweet",
+   "Feebas",
+   "Fluibeat",
+   "Jynx",
+   "Lickitung",
+   "Numel",
+   "Salandit",
+   "Slowpoke",
+   "Spheal",
+   "Swinub",
+   "Wailmer"
+  ],
+  "families": 13,
+  "pokemon": 25
+ },
+ "Water Bubble": {
+  "was": "Cloud Nine",
+  "wasText": "Eliminates the effects of weather.",
+  "hint": "",
+  "who": [
+   "Drampa",
+   "Lickitung",
+   "Psyduck",
+   "Swablu"
+  ],
+  "families": 4,
+  "pokemon": 8
+ },
+ "Sixth Sense": {
+  "was": "Compound Eyes",
+  "wasText": "The Pokémon's compound eyes boost its accuracy.",
+  "hint": "",
+  "who": [
+   "Butterfree",
+   "Dustox",
+   "Joltik",
+   "Miltick",
+   "Nincada",
+   "Vivillon",
+   "Yanma"
+  ],
+  "families": 7,
+  "pokemon": 9
+ },
+ "Insomnia": {
+  "was": "Insomnia",
+  "wasText": "The Pokémon is suffering from insomnia and cannot fall asleep.",
+  "hint": "",
+  "who": [
+   "Alibite",
+   "Delibird",
+   "Drowzee",
+   "Hoothoot",
+   "Murkrow",
+   "Pumpkaboo",
+   "Shuppet",
+   "Spinarak"
+  ],
+  "families": 8,
+  "pokemon": 15
+ },
+ "Color Change": {
+  "was": "Color Change",
+  "wasText": "The Pokémon's type becomes the type of the move used on it.",
+  "hint": "",
+  "who": [
+   "Guzzleon",
+   "Kecleon"
+  ],
+  "families": 2,
+  "pokemon": 2
+ },
+ "Titan's Core": {
+  "was": "Immunity",
+  "wasText": "The immune system of the Pokémon prevents it from getting poisoned.",
+  "hint": "Same effect as Adaptability, but on other Pokémon. New, or only a new name?",
+  "who": [
+   "Gligar",
+   "Regiflow-Lava",
+   "Snorlax",
+   "Zangoose"
+  ],
+  "families": 4,
+  "pokemon": 6
+ },
+ "Flash Fire": {
+  "was": "Flash Fire",
+  "wasText": "Powers up the Pokémon's Fire-type moves if it's hit by one.",
+  "hint": "",
+  "who": [
+   "Cyndaquil",
+   "Flareon",
+   "Georupt-Magma",
+   "Growlithe",
+   "Heatmor",
+   "Houndour",
+   "Litwick",
+   "Ponyta",
+   "Vulpix"
+  ],
+  "families": 9,
+  "pokemon": 18
+ },
+ "Shield Dust": {
+  "was": "Shield Dust",
+  "wasText": "This Pokémon's dust blocks the additional effects of attacks taken.",
+  "hint": "",
+  "who": [
+   "Caterpie",
+   "Cutiefly",
+   "Miltick",
+   "Pindle",
+   "Vivillon",
+   "Wurmple"
+  ],
+  "families": 6,
+  "pokemon": 9
+ },
+ "Own Tempo": {
+  "was": "Own Tempo",
+  "wasText": "This Pokémon has its own tempo, and that prevents it from becoming confused.",
+  "hint": "",
+  "who": [
+   "Bergmite",
+   "Espurr",
+   "Glameow",
+   "Lickitung",
+   "Lotad",
+   "Mudbray",
+   "Numel",
+   "Petilil",
+   "Slowpoke",
+   "Smeargle",
+   "Spinda",
+   "Spoink"
+  ],
+  "families": 12,
+  "pokemon": 22
+ },
+ "Suction Cups": {
+  "was": "Suction Cups",
+  "wasText": "This Pokémon uses suction cups to stay in one spot to negate all moves and items that force switching out.",
+  "hint": "",
+  "who": [
+   "Inkay",
+   "Lileep",
+   "Octillery"
+  ],
+  "families": 3,
+  "pokemon": 6
+ },
+ "Intimidate": {
+  "was": "Intimidate",
+  "wasText": "The Pokémon intimidates opposing Pokémon upon entering battle, lowering their Attack stat.",
+  "hint": "",
+  "who": [
+   "Ekans",
+   "Growlithe",
+   "Gyarados",
+   "Herdier",
+   "Hitmontop",
+   "Landorus-Therian",
+   "Litten",
+   "Manectric-Mega",
+   "Masquerain",
+   "Mawile",
+   "Mightyena",
+   "Qwilfish",
+   "Salamence",
+   "Sandile",
+   "Scraggy",
+   "Shinx",
+   "Snubbull",
+   "Stantler",
+   "Staravia",
+   "Tauros"
+  ],
+  "families": 20,
+  "pokemon": 32
+ },
+ "Shadow Tag": {
+  "was": "Shadow Tag",
+  "wasText": "This Pokémon steps on the opposing Pokémon's shadow to prevent it from escaping.",
+  "hint": "",
+  "who": [
+   "Gengar-Mega",
+   "Gothita",
+   "Wobbuffet"
+  ],
+  "families": 3,
+  "pokemon": 6
+ },
+ "Rough Skin": {
+  "was": "Rough Skin",
+  "wasText": "This Pokémon inflicts damage with its rough skin to the attacker on contact.",
+  "hint": "",
+  "who": [
+   "Carvanha",
+   "Druddigon",
+   "Gible"
+  ],
+  "families": 3,
+  "pokemon": 6
+ },
+ "Wonder Guard": {
+  "was": "Wonder Guard",
+  "wasText": "Its mysterious power only lets supereffective moves hit the Pokémon.",
+  "hint": "",
+  "who": [
+   "Shedinja"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Levitate": {
+  "was": "Levitate",
+  "wasText": "By floating in the air, the Pokémon receives full immunity to all Ground-type moves.",
+  "hint": "",
+  "who": [
+   "Baltoy",
+   "Bronzor",
+   "Carnivoid",
+   "Chimecho",
+   "Cresselia",
+   "Cryogonal",
+   "Duskull",
+   "Gastly",
+   "Hydreigon",
+   "Koffing",
+   "Latias",
+   "Lunatone",
+   "Misdreavus",
+   "Rotom",
+   "Tynamo",
+   "Unown",
+   "Uxie",
+   "Vibrava",
+   "Vikavolt"
+  ],
+  "families": 19,
+  "pokemon": 37
+ },
+ "Soporific": {
+  "was": "Effect Spore",
+  "wasText": "Contact with the Pokémon may inflict poison, sleep, or paralysis on its attacker.",
+  "hint": "",
+  "who": [
+   "Foongus",
+   "Morelull",
+   "Paras",
+   "Shroomish",
+   "Vileplume"
+  ],
+  "families": 5,
+  "pokemon": 9
+ },
+ "Mummification": {
+  "was": "Synchronize",
+  "wasText": "The attacker will receive the same status condition if it inflicts a burn, poison, or paralysis to the Pokémon.",
+  "hint": "",
+  "who": [
+   "Abra",
+   "Elgyem",
+   "Espeon",
+   "Mew",
+   "Munna",
+   "Natu",
+   "Ralts",
+   "Somnia"
+  ],
+  "families": 8,
+  "pokemon": 16
+ },
+ "Clear Body": {
+  "was": "Clear Body",
+  "wasText": "Prevents other Pokémon's moves or Abilities from lowering the Pokémon's stats.",
+  "hint": "",
+  "who": [
+   "Achroma",
+   "Beldum",
+   "Carbink",
+   "Klink",
+   "Regirock",
+   "Tentacool"
+  ],
+  "families": 6,
+  "pokemon": 13
+ },
+ "Natural Cure": {
+  "was": "Natural Cure",
+  "wasText": "All status conditions heal when the Pokémon switches out.",
+  "hint": "",
+  "who": [
+   "Celebi",
+   "Chansey",
+   "Comfey",
+   "Corsola",
+   "Phantump",
+   "Roselia",
+   "Shaymin",
+   "Staryu",
+   "Swablu"
+  ],
+  "families": 9,
+  "pokemon": 16
+ },
+ "Lightning Rod": {
+  "was": "Lightning Rod",
+  "wasText": "The Pokémon draws in all Electric-type moves.  Instead of being hit by Electric-type moves,  it boosts its Sp. Atk.",
+  "hint": "",
+  "who": [
+   "Blitzle",
+   "Cubone",
+   "Electrike",
+   "Goldeen",
+   "Pikachu",
+   "Rhyhorn",
+   "Sceptile-Mega"
+  ],
+  "families": 7,
+  "pokemon": 18
+ },
+ "Good Fortune": {
+  "was": "Serene Grace",
+  "wasText": "Boosts the likelihood of additional effects occurring  when attacking.",
+  "hint": "",
+  "who": [
+   "Chansey",
+   "Deerling",
+   "Dunsparce",
+   "Fawncer",
+   "Jirachi",
+   "Meloetta-Techno",
+   "Shaymin-Sky",
+   "Togepi"
+  ],
+  "families": 8,
+  "pokemon": 14
+ },
+ "Swift Swim": {
+  "was": "Swift Swim",
+  "wasText": "Boosts the Pokémon's Speed stat in rain.",
+  "hint": "",
+  "who": [
+   "Anorith",
+   "Beartic",
+   "Buizel",
+   "Feebas",
+   "Finneon",
+   "Goldeen",
+   "Horsea",
+   "Huntail",
+   "Kabuto",
+   "Lotad",
+   "Luvdisc",
+   "Magikarp",
+   "Mantine",
+   "Omanyte",
+   "Poliwag",
+   "Psyduck",
+   "Qwilfish",
+   "Relicanth",
+   "Surskit",
+   "Swampert-Mega",
+   "Tirtouga",
+   "Tympole"
+  ],
+  "families": 22,
+  "pokemon": 39
+ },
+ "Solar Rush": {
+  "was": "Chlorophyll",
+  "wasText": "Boosts the Pokémon's Speed stat in harsh sunlight.",
+  "hint": "",
+  "who": [
+   "Bulbasaur",
+   "Cherubi",
+   "Cottonee",
+   "Deerling",
+   "Exeggcute",
+   "Fawncer",
+   "Hoppip",
+   "Kamini",
+   "Leafeon",
+   "Maractus",
+   "Oddish",
+   "Petilil",
+   "Seedot",
+   "Sewaddle",
+   "Spellsprout",
+   "Sunkern",
+   "Tangela",
+   "Tropius"
+  ],
+  "families": 18,
+  "pokemon": 37
+ },
+ "Appetite": {
+  "was": "Illuminate",
+  "wasText": "Raises the likelihood of meeting wild Pokémon by illuminating the surroundings.",
+  "hint": "",
+  "who": [
+   "Chinchou",
+   "Jolbeat",
+   "Morelull",
+   "Staryu",
+   "Watchog"
+  ],
+  "families": 5,
+  "pokemon": 8
+ },
+ "Trace": {
+  "was": "Trace",
+  "wasText": "When it enters a battle, the Pokémon copies an opposing Pokémon's Ability.",
+  "hint": "",
+  "who": [
+   "Alakazam-Mega",
+   "Porygon",
+   "Ralts"
+  ],
+  "families": 3,
+  "pokemon": 6
+ },
+ "Huge Power": {
+  "was": "Huge Power",
+  "wasText": "Doubles the Pokémon's Attack stat.",
+  "hint": "",
+  "who": [
+   "Bunnelby",
+   "Marill",
+   "Mawile-Mega"
+  ],
+  "families": 3,
+  "pokemon": 6
+ },
+ "Poisonous": {
+  "was": "Poison Point",
+  "wasText": "Contact with the Pokémon may poison the attacker.",
+  "hint": "",
+  "who": [
+   "Lunare",
+   "Nidorina",
+   "Qwilfish",
+   "Roselia",
+   "Seadra",
+   "Skrelp",
+   "Venipede"
+  ],
+  "families": 7,
+  "pokemon": 18
+ },
+ "Scribble": {
+  "was": "Inner Focus",
+  "wasText": "The Pokémon's intensely focused, and that protects the Pokémon from flinching.",
+  "hint": "",
+  "who": [
+   "Abra",
+   "Darumaka",
+   "Dragonite",
+   "Drowzee",
+   "Farfetch’d",
+   "Gallade-Mega",
+   "Girafarig",
+   "Hitmonchan",
+   "Kangaskhan",
+   "Mienfoo",
+   "Mudbray",
+   "Oranguru",
+   "Pawniard",
+   "Riolu",
+   "Sneasel",
+   "Snorunt",
+   "Throh",
+   "Umbreon",
+   "Zubat"
+  ],
+  "families": 19,
+  "pokemon": 34
+ },
+ "Magma Armor": {
+  "was": "Magma Armor",
+  "wasText": "The Pokémon is covered with hot magma, which prevents the Pokémon from becoming frozen.",
+  "hint": "",
+  "who": [
+   "Camerupt",
+   "Slugma"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Radiant Fur": {
+  "was": "Water Veil",
+  "wasText": "The Pokémon is covered with a water veil, which prevents the Pokémon from getting a burn.",
+  "hint": "",
+  "who": [
+   "Buizel",
+   "Finneon",
+   "Goldeen",
+   "Huntail",
+   "Mantine",
+   "Wailmer"
+  ],
+  "families": 6,
+  "pokemon": 11
+ },
+ "Magnet Pull": {
+  "was": "Magnet Pull",
+  "wasText": "Prevents Steel-type Pokémon from escaping using its magnetic force.",
+  "hint": "",
+  "who": [
+   "Geodude",
+   "Magnemite",
+   "Meltan",
+   "Nosepass"
+  ],
+  "families": 4,
+  "pokemon": 9
+ },
+ "Soundproof": {
+  "was": "Soundproof",
+  "wasText": "Soundproofing of the Pokémon itself gives full  immunity to all sound-based moves.",
+  "hint": "",
+  "who": [
+   "Jangmo-o",
+   "Mr. Mime",
+   "Shieldon",
+   "Snover",
+   "Voltorb",
+   "Whismur"
+  ],
+  "families": 6,
+  "pokemon": 15
+ },
+ "Rain Dish": {
+  "was": "Rain Dish",
+  "wasText": "The Pokémon gradually regains HP in rain.",
+  "hint": "",
+  "who": [
+   "Lotad",
+   "Morelull",
+   "Regiflow-Water",
+   "Squirtle",
+   "Surskit",
+   "Tentacool",
+   "Wingull"
+  ],
+  "families": 7,
+  "pokemon": 14
+ },
+ "Sand Stream": {
+  "was": "Sand Stream",
+  "wasText": "The Pokémon summons a sandstorm when it enters a battle.",
+  "hint": "",
+  "who": [
+   "Gigalith",
+   "Hippopotas",
+   "Tyranitar"
+  ],
+  "families": 3,
+  "pokemon": 5
+ },
+ "Pressure": {
+  "was": "Pressure",
+  "wasText": "By putting pressure on the opposing Pokémon, it raises their PP usage.",
+  "hint": "",
+  "who": [
+   "Absol",
+   "Aerodactyl",
+   "Articuno",
+   "Deoxys",
+   "Dusclops",
+   "Kyurem",
+   "Mewtwo",
+   "Pawniard",
+   "Raikou",
+   "Spiritomb",
+   "Vespiquen",
+   "Wailmer",
+   "Weavile"
+  ],
+  "families": 13,
+  "pokemon": 23
+ },
+ "Thick Fat": {
+  "was": "Thick Fat",
+  "wasText": "The Pokémon is protected by a layer of thick fat, which halves the damage taken from Fire- and Ice-type moves.",
+  "hint": "",
+  "who": [
+   "Makuhita",
+   "Marill",
+   "Miltank",
+   "Purugly",
+   "Raticate-Plague",
+   "Seel",
+   "Snorlax",
+   "Spheal",
+   "Spoink",
+   "Swinub",
+   "Tepig",
+   "Venusaur-Mega"
+  ],
+  "families": 12,
+  "pokemon": 23
+ },
+ "Early Bird": {
+  "was": "Early Bird",
+  "wasText": "The Pokémon awakens twice as fast as other Pokémon from sleep.",
+  "hint": "",
+  "who": [
+   "Doduo",
+   "Girafarig",
+   "Houndour",
+   "Kangaskhan",
+   "Ledyba",
+   "Natu",
+   "Seedot",
+   "Sunkern"
+  ],
+  "families": 8,
+  "pokemon": 15
+ },
+ "Flame Body": {
+  "was": "Flame Body",
+  "wasText": "Contact with the Pokémon may burn the attacker.",
+  "hint": "",
+  "who": [
+   "Fletchinder",
+   "Georupt-Magma",
+   "Larvesta",
+   "Litwick",
+   "Magmar",
+   "Moltres",
+   "Ponyta",
+   "Regiflow-Lava",
+   "Slugma"
+  ],
+  "families": 9,
+  "pokemon": 18
+ },
+ "Teleportation": {
+  "was": "Run Away",
+  "wasText": "Enables a sure getaway from wild Pokémon.",
+  "hint": "",
+  "who": [
+   "Aipom",
+   "Buneary",
+   "Caterpie",
+   "Doduo",
+   "Dunsparce",
+   "Eevee",
+   "Kricketot",
+   "Lillipup",
+   "Nincada",
+   "Oddish",
+   "Pachirisu",
+   "Patrat",
+   "Pindle",
+   "Ponyta",
+   "Poochyena",
+   "Sentret",
+   "Snubbull",
+   "Venonat",
+   "Wurmple"
+  ],
+  "families": 19,
+  "pokemon": 22
+ },
+ "Luminescent": {
+  "was": "Keen Eye",
+  "wasText": "Keen eyes prevent other Pokémon from lowering this Pokémon's accuracy.",
+  "hint": "",
+  "who": [
+   "Chatot",
+   "Ducklett",
+   "Espurr",
+   "Farfetch’d",
+   "Glameow",
+   "Hitmonchan",
+   "Hoothoot",
+   "Patrat",
+   "Pidgey",
+   "Pikipek",
+   "Rockruff",
+   "Rufflet",
+   "Sableye",
+   "Sentret",
+   "Skorupi",
+   "Sneasel",
+   "Spearow",
+   "Starly",
+   "Stunky",
+   "Wingull"
+  ],
+  "families": 20,
+  "pokemon": 37
+ },
+ "Sharpness": {
+  "was": "Hyper Cutter",
+  "wasText": "The Pokémon's proud of its powerful pincers. They prevent other Pokémon from lowering its Attack stat.",
+  "hint": "From a newer game, but new in this one.",
+  "who": [
+   "Corphish",
+   "Crabrawler",
+   "Gligar",
+   "Krabby",
+   "Mawile",
+   "Pinsir",
+   "Scnypper",
+   "Trapinch"
+  ],
+  "families": 8,
+  "pokemon": 12
+ },
+ "Pickup": {
+  "was": "Pickup",
+  "wasText": "The Pokémon may pick up the item an opposing Pokémon used during a battle. It may pick up items outside of battle, too.",
+  "hint": "",
+  "who": [
+   "Aipom",
+   "Alibite",
+   "Bunnelby",
+   "Lillipup",
+   "Meowth-Dune",
+   "Meowth-Lucky",
+   "Munchlax",
+   "Pachirisu",
+   "Phanpy",
+   "Pikipek",
+   "Pumpkaboo",
+   "Teddiursa",
+   "Zigzagoon"
+  ],
+  "families": 13,
+  "pokemon": 20
+ },
+ "Hibernation": {
+  "was": "Truant",
+  "wasText": "The Pokémon can't use a move the following turn if it uses one.",
+  "hint": "",
+  "who": [
+   "Durant",
+   "Slakoth"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Hustle": {
+  "was": "Hustle",
+  "wasText": "Boosts the Attack stat, but lowers accuracy.",
+  "hint": "",
+  "who": [
+   "Combee",
+   "Corsola",
+   "Darumaka",
+   "Deino",
+   "Delibird",
+   "Durant",
+   "Lunare",
+   "Nidorina",
+   "Rattata",
+   "Remoraid",
+   "Rufflet",
+   "Togepi"
+  ],
+  "families": 12,
+  "pokemon": 19
+ },
+ "Abrasive Coat": {
+  "was": "Cute Charm",
+  "wasText": "Contact with the Pokémon may cause infatuation.",
+  "hint": "",
+  "who": [
+   "Clefairy",
+   "Jigglypuff",
+   "Lopunny",
+   "Milotic",
+   "Minccino",
+   "Skitty",
+   "Stufful",
+   "Sylveon"
+  ],
+  "families": 8,
+  "pokemon": 15
+ },
+ "Plus": {
+  "was": "Plus",
+  "wasText": "Boosts the Sp. Atk stat of the Pokémon if an ally with the Plus or Minus Ability is also in battle.",
+  "hint": "",
+  "who": [
+   "Achroma",
+   "Klink",
+   "Mareep",
+   "Plusle"
+  ],
+  "families": 4,
+  "pokemon": 8
+ },
+ "Minus": {
+  "was": "Minus",
+  "wasText": "Boosts the Sp. Atk stat of the Pokémon if an ally with the Plus or Minus Ability is also in battle.",
+  "hint": "",
+  "who": [
+   "Achroma",
+   "Electrike",
+   "Klink",
+   "Minun"
+  ],
+  "families": 4,
+  "pokemon": 6
+ },
+ "Forecast": {
+  "was": "Forecast",
+  "wasText": "The Pokémon transforms with the weather to change its type to Water, Fire, or Ice.",
+  "hint": "",
+  "who": [
+   "Castform"
+  ],
+  "families": 1,
+  "pokemon": 5
+ },
+ "Masterpiece": {
+  "was": "Sticky Hold",
+  "wasText": "Items held by the Pokémon are stuck fast and cannot be removed by other Pokémon.",
+  "hint": "",
+  "who": [
+   "Accelgor",
+   "Grahamer",
+   "Gulpin",
+   "Neurego",
+   "Shellos",
+   "Trubbish"
+  ],
+  "families": 6,
+  "pokemon": 10
+ },
+ "Climate Cloak": {
+  "was": "Shed Skin",
+  "wasText": "The Pokémon may heal its own status conditions by shedding its skin.",
+  "hint": "Only works on Burmy and Wormadam in the game, but other Pokémon have it too.",
+  "who": [
+   "Burmy-Plant",
+   "Burmy-Sand",
+   "Burmy-Snow",
+   "Cascoon",
+   "Chrysalyx",
+   "Dratini",
+   "Ekans",
+   "Herakuna",
+   "Karrablast",
+   "Kricketot",
+   "Metapod",
+   "Pupitar",
+   "Pupulse",
+   "Scraggy",
+   "Seviper"
+  ],
+  "families": 15,
+  "pokemon": 18
+ },
+ "Guts": {
+  "was": "Guts",
+  "wasText": "It's so gutsy that having a status condition boosts the Pokémon's Attack stat.",
+  "hint": "",
+  "who": [
+   "Flareon",
+   "Heracross",
+   "Larvitar",
+   "Machop",
+   "Makuhita",
+   "Rattata",
+   "Shinx",
+   "Taillow",
+   "Timburr",
+   "Tyrogue",
+   "Ursaring"
+  ],
+  "families": 11,
+  "pokemon": 21
+ },
+ "Marvel Scale": {
+  "was": "Marvel Scale",
+  "wasText": "The Pokémon's marvelous scales boost the Defense stat if it has a status condition.",
+  "hint": "",
+  "who": [
+   "Dratini",
+   "Milotic"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Liquid Ooze": {
+  "was": "Liquid Ooze",
+  "wasText": "Oozed liquid has strong stench, which damages attackers using any draining move.",
+  "hint": "",
+  "who": [
+   "Gulpin",
+   "Tentacool"
+  ],
+  "families": 2,
+  "pokemon": 4
+ },
+ "Overgrow": {
+  "was": "Overgrow",
+  "wasText": "Powers up Grass-type moves when the Pokémon's HP is low.",
+  "hint": "",
+  "who": [
+   "Bulbasaur",
+   "Chespin",
+   "Chikorita",
+   "Chimpower",
+   "Rowlet",
+   "Simisage",
+   "Snivy",
+   "Treecko",
+   "Turtwig"
+  ],
+  "families": 9,
+  "pokemon": 24
+ },
+ "Blaze": {
+  "was": "Blaze",
+  "wasText": "Powers up Fire-type moves when the Pokémon's HP is low.",
+  "hint": "",
+  "who": [
+   "Charmander",
+   "Chimchar",
+   "Chimpeace",
+   "Fennekin",
+   "Litten",
+   "Quilava",
+   "Simisear",
+   "Tepig",
+   "Torchic"
+  ],
+  "families": 9,
+  "pokemon": 23
+ },
+ "Torrent": {
+  "was": "Torrent",
+  "wasText": "Powers up Water-type moves when the Pokémon's HP is low.",
+  "hint": "",
+  "who": [
+   "Froakie",
+   "Mudkip",
+   "Oshawott",
+   "Paneeni",
+   "Piplup",
+   "Popplio",
+   "Squirtle",
+   "Totodile"
+  ],
+  "families": 8,
+  "pokemon": 23
+ },
+ "Neurotoxin": {
+  "was": "Swarm",
+  "wasText": "Powers up Bug-type moves when the Pokémon's HP is low.",
+  "hint": "",
+  "who": [
+   "Beautifly",
+   "Beedrill",
+   "Durant",
+   "Heracross",
+   "Jolbeat",
+   "Joltik",
+   "Karrablast",
+   "Kricketune",
+   "Larvesta",
+   "Ledyba",
+   "Mothim",
+   "Scyther",
+   "Sewaddle",
+   "Spinarak",
+   "Venipede"
+  ],
+  "families": 15,
+  "pokemon": 26
+ },
+ "Headstrong": {
+  "was": "Rock Head",
+  "wasText": "Protects the Pokémon from recoil damage.",
+  "hint": "",
+  "who": [
+   "Aerodactyl",
+   "Aron",
+   "Bagon",
+   "Basculin-Blue",
+   "Cubone",
+   "Graveler",
+   "Onix",
+   "Relicanth",
+   "Rhyhorn",
+   "Sudowoodo"
+  ],
+  "families": 10,
+  "pokemon": 20
+ },
+ "Drought": {
+  "was": "Drought",
+  "wasText": "Turns the sunlight harsh when the Pokémon enters a battle.",
+  "hint": "",
+  "who": [
+   "Charizard-Mega-Y",
+   "Torkoal",
+   "Vulpix"
+  ],
+  "families": 3,
+  "pokemon": 4
+ },
+ "Arena Trap": {
+  "was": "Arena Trap",
+  "wasText": "Prevents opposing Pokémon from fleeing.",
+  "hint": "",
+  "who": [
+   "Diglett",
+   "Trapinch"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Vital Spirit": {
+  "was": "Vital Spirit",
+  "wasText": "The Pokémon is full of vitality, and that prevents it from falling asleep.",
+  "hint": "",
+  "who": [
+   "Delibird",
+   "Electabuzz",
+   "Lillipup",
+   "Magmar",
+   "Mankey",
+   "Rockruff",
+   "Tyrogue",
+   "Vigoroth"
+  ],
+  "families": 8,
+  "pokemon": 14
+ },
+ "Swiftness": {
+  "was": "White Smoke",
+  "wasText": "The Pokémon is protected by its white smoke, which prevents other Pokémon from lowering its stats.",
+  "hint": "Same effect as Elegance and Dazzling. New, or only a new name?",
+  "who": [
+   "Heatmor",
+   "Torkoal"
+  ],
+  "families": 2,
+  "pokemon": 2
+ },
+ "Pure Power": {
+  "was": "Pure Power",
+  "wasText": "Using its pure power, the Pokémon doubles its Attack stat.",
+  "hint": "",
+  "who": [
+   "Meditite"
+  ],
+  "families": 1,
+  "pokemon": 3
+ },
+ "Oblivious": {
+  "was": "Shell Armor",
+  "wasText": "A hard shell protects the Pokémon from critical hits.",
+  "hint": "",
+  "who": [
+   "Corphish",
+   "Dwebble",
+   "Escavalier",
+   "Krabby",
+   "Lapras",
+   "Omanyte",
+   "Oshawott",
+   "Shellder",
+   "Shelmet",
+   "Slowbro-Mega",
+   "Tapu Bibi",
+   "Torkoal",
+   "Turtwig"
+  ],
+  "families": 13,
+  "pokemon": 23
+ },
+ "Plague": {
+  "was": "Air Lock",
+  "wasText": "Eliminates the effects of weather.",
+  "hint": "",
+  "who": [
+   "Rattata"
+  ],
+  "families": 1,
+  "pokemon": 3
+ },
+ "Tangled Feet": {
+  "was": "Tangled Feet",
+  "wasText": "Raises evasion if the Pokémon is confused.",
+  "hint": "",
+  "who": [
+   "Chatot",
+   "Doduo",
+   "Pidgey",
+   "Spinda"
+  ],
+  "families": 4,
+  "pokemon": 6
+ },
+ "Motor Drive": {
+  "was": "Motor Drive",
+  "wasText": "Boosts its Speed stat if hit by an Electric-type move, instead of taking damage.",
+  "hint": "",
+  "who": [
+   "Blitzle",
+   "Electivire",
+   "Emolga"
+  ],
+  "families": 3,
+  "pokemon": 4
+ },
+ "Rivalry": {
+  "was": "Rivalry",
+  "wasText": "Becomes competitive and deals more damage to Pokémon of the same gender, but deals less to Pokémon of the opposite gender.",
+  "hint": "In the game it runs the sound Ability's code right now, not Rivalry's. Restore it, or swap it for something else?",
+  "who": [
+   "Axew",
+   "Beautifly",
+   "Litleo",
+   "Lunare",
+   "Nidorina",
+   "Pidove",
+   "Shinx"
+  ],
+  "families": 7,
+  "pokemon": 18
+ },
+ "Steadfast": {
+  "was": "Steadfast",
+  "wasText": "The Pokémon's determination boosts the Speed stat each time the Pokémon flinches.",
+  "hint": "",
+  "who": [
+   "Gallade",
+   "Machop",
+   "Riolu",
+   "Rockruff",
+   "Scyther",
+   "Tyrogue"
+  ],
+  "families": 6,
+  "pokemon": 11
+ },
+ "Flare Heal": {
+  "was": "Snow Cloak",
+  "wasText": "Boosts evasion in a hailstorm.",
+  "hint": "",
+  "who": [
+   "Articuno",
+   "Cubchoo",
+   "Froslass",
+   "Glaceon",
+   "Sandshrew-Alola",
+   "Swinub",
+   "Vanillite",
+   "Vulpix-Alola"
+  ],
+  "families": 8,
+  "pokemon": 15
+ },
+ "Gluttony": {
+  "was": "Gluttony",
+  "wasText": "Makes the Pokémon eat a held Berry when its HP drops to half or less, which is sooner than usual.",
+  "hint": "",
+  "who": [
+   "Bounsour",
+   "Chimpower",
+   "Grimer",
+   "Gulpin",
+   "Simisage",
+   "Snorlax",
+   "Spellsprout",
+   "Spoink",
+   "Zigzagoon"
+  ],
+  "families": 9,
+  "pokemon": 21
+ },
+ "Anger Point": {
+  "was": "Anger Point",
+  "wasText": "The Pokémon is angered when it takes a critical hit, and that maxes its Attack stat.",
+  "hint": "",
+  "who": [
+   "Camerupt",
+   "Crabrawler",
+   "Mankey",
+   "Sandile",
+   "Tauros"
+  ],
+  "families": 5,
+  "pokemon": 9
+ },
+ "Unburden": {
+  "was": "Unburden",
+  "wasText": "Boosts the Speed stat if the Pokémon's held item is  used or lost.",
+  "hint": "",
+  "who": [
+   "Accelgor",
+   "Drifloon",
+   "Hawlucha",
+   "Hitmonlee",
+   "Purrloin",
+   "Scnypper",
+   "Swirlix",
+   "Treecko"
+  ],
+  "families": 8,
+  "pokemon": 13
+ },
+ "Permafrost": {
+  "was": "Heatproof",
+  "wasText": "The heatproof body of the Pokémon halves the damage from Fire-type moves that hit it.",
+  "hint": "",
+  "who": [
+   "Bronzor"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Simple": {
+  "was": "Simple",
+  "wasText": "The stat changes the Pokémon receives are doubled.",
+  "hint": "",
+  "who": [
+   "Bidoof",
+   "Numel",
+   "Woobat"
+  ],
+  "families": 3,
+  "pokemon": 5
+ },
+ "Hydration": {
+  "was": "Dry Skin",
+  "wasText": "Restores HP in rain or when hit by Water-type moves. Reduces HP in harsh sunlight, and increases the damage received from Fire-type moves.",
+  "hint": "",
+  "who": [
+   "Croagunk",
+   "Helioptile",
+   "Jynx",
+   "Paras"
+  ],
+  "families": 4,
+  "pokemon": 7
+ },
+ "Instinct": {
+  "was": "Download",
+  "wasText": "Compares an opposing Pokémon's Defense and Sp. Def stats before raising its own Attack or Sp. Atk stat—whichever will be more effective.",
+  "hint": "This is Download, but a tie now boosts its own higher stat. Buffed, or just a new name?",
+  "who": [
+   "Genesect",
+   "Porygon"
+  ],
+  "families": 2,
+  "pokemon": 4
+ },
+ "Iron Fist": {
+  "was": "Iron Fist",
+  "wasText": "Powers up punching moves.",
+  "hint": "",
+  "who": [
+   "Chimchar",
+   "Crabrawler",
+   "Golett",
+   "Hitmonchan",
+   "Ledian",
+   "Melmetal",
+   "Pancham",
+   "Timburr"
+  ],
+  "families": 8,
+  "pokemon": 15
+ },
+ "Poison Heal": {
+  "was": "Poison Heal",
+  "wasText": "Restores HP if the Pokémon is poisoned, instead of losing HP.",
+  "hint": "",
+  "who": [
+   "Gliscor",
+   "Shroomish"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Adaptability": {
+  "was": "Adaptability",
+  "wasText": "Powers up moves of the same type as the Pokémon.",
+  "hint": "",
+  "who": [
+   "Basculin",
+   "Beedrill-Mega",
+   "Corphish",
+   "Eevee",
+   "Feebas",
+   "Lucario-Mega",
+   "Porygon-Z",
+   "Skrelp",
+   "Yungoos"
+  ],
+  "families": 9,
+  "pokemon": 14
+ },
+ "Skill Link": {
+  "was": "Skill Link",
+  "wasText": "Maximizes the number of times multi-strike moves hit.",
+  "hint": "",
+  "who": [
+   "Aipom",
+   "Heracross-Mega",
+   "Minccino",
+   "Pikipek",
+   "Shellder"
+  ],
+  "families": 5,
+  "pokemon": 10
+ },
+ "Seaweed": {
+  "was": "Hydration",
+  "wasText": "Heals status conditions if it's raining.",
+  "hint": "",
+  "who": [
+   "Barboach",
+   "Dhelmise",
+   "Ducklett",
+   "Goomy",
+   "Gorebyss",
+   "Lapras",
+   "Luvdisc",
+   "Phione",
+   "Seel",
+   "Shelmet",
+   "Smoochum",
+   "Tympole",
+   "Vaporeon",
+   "Wingull"
+  ],
+  "families": 14,
+  "pokemon": 24
+ },
+ "Solar Power": {
+  "was": "Solar Power",
+  "wasText": "Boosts the Sp. Atk stat in harsh sunlight, but HP decreases every turn.",
+  "hint": "",
+  "who": [
+   "Charmander",
+   "Helioptile",
+   "Houndoom-Mega",
+   "Sunkern",
+   "Tropius"
+  ],
+  "families": 5,
+  "pokemon": 9
+ },
+ "Quick Feet": {
+  "was": "Quick Feet",
+  "wasText": "Boosts the Speed stat if the Pokémon has a status condition.",
+  "hint": "",
+  "who": [
+   "Granbull",
+   "Jolteon",
+   "Poochyena",
+   "Shroomish",
+   "Teddiursa",
+   "Zigzagoon"
+  ],
+  "families": 6,
+  "pokemon": 9
+ },
+ "Incinerate": {
+  "was": "Normalize",
+  "wasText": "All the Pokémon's moves become Normal type. The power of those moves is boosted a little.",
+  "hint": "",
+  "who": [
+   "Skitty"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Ruthless": {
+  "was": "Sniper",
+  "wasText": "Powers up moves if they become critical hits when attacking.",
+  "hint": "",
+  "who": [
+   "Beedrill",
+   "Binacle",
+   "Horsea",
+   "Octillery",
+   "Remoraid",
+   "Skorupi",
+   "Spearow",
+   "Spinarak"
+  ],
+  "families": 8,
+  "pokemon": 15
+ },
+ "Magic Guard": {
+  "was": "Magic Guard",
+  "wasText": "The Pokémon only takes damage from attacks.",
+  "hint": "",
+  "who": [
+   "Abra",
+   "Clefairy",
+   "Sigilyph",
+   "Solosis"
+  ],
+  "families": 4,
+  "pokemon": 11
+ },
+ "No Guard": {
+  "was": "No Guard",
+  "wasText": "The Pokémon employs no-guard tactics to ensure incoming and outgoing attacks always land.",
+  "hint": "It was on your own list of changed Abilities (November), but the text says the same as before.",
+  "who": [
+   "Golett",
+   "Honedge",
+   "Karrablast",
+   "Lycanroc-Midnight",
+   "Machop",
+   "Pidgeot-Mega"
+  ],
+  "families": 6,
+  "pokemon": 10
+ },
+ "Stall": {
+  "was": "Stall",
+  "wasText": "The Pokémon moves after all other Pokémon do.",
+  "hint": "",
+  "who": [
+   "Sableye"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Technician": {
+  "was": "Technician",
+  "wasText": "Powers up the Pokémon's weaker moves.",
+  "hint": "",
+  "who": [
+   "Ambipom",
+   "Breloom",
+   "Hitmontop",
+   "Kricketune",
+   "Marshadow",
+   "Meowth-Dune",
+   "Meowth-Lucky",
+   "Minccino",
+   "Mr. Mime",
+   "Roserade",
+   "Scyther",
+   "Smeargle"
+  ],
+  "families": 12,
+  "pokemon": 19
+ },
+ "Purification": {
+  "was": "Leaf Guard",
+  "wasText": "Prevents status conditions in harsh sunlight.",
+  "hint": "",
+  "who": [
+   "Bounsweet",
+   "Chikorita",
+   "Fomantis",
+   "Hoppip",
+   "Leafeon",
+   "Petilil",
+   "Roselia",
+   "Swadloon",
+   "Tangela"
+  ],
+  "families": 9,
+  "pokemon": 19
+ },
+ "Disgusted": {
+  "was": "Klutz",
+  "wasText": "The Pokémon can't use any held items.",
+  "hint": "",
+  "who": [
+   "Buneary",
+   "Golett",
+   "Kangakid",
+   "Stufful",
+   "Woobat"
+  ],
+  "families": 5,
+  "pokemon": 9
+ },
+ "Mold Breaker": {
+  "was": "Mold Breaker",
+  "wasText": "Moves can be used on the target regardless of its Abilities.",
+  "hint": "The new text adds \"including Abilities that trigger when hit\". Is that a real change?",
+  "who": [
+   "Ampharos-Mega",
+   "Axew",
+   "Basculin",
+   "Cranidos",
+   "Drilbur",
+   "Druddigon",
+   "Gyarados-Mega",
+   "Hawlucha",
+   "Pancham",
+   "Pinsir",
+   "Throh"
+  ],
+  "families": 11,
+  "pokemon": 18
+ },
+ "Super Luck": {
+  "was": "Super Luck",
+  "wasText": "The Pokémon is so lucky that the critical-hit ratios of its moves are boosted.",
+  "hint": "",
+  "who": [
+   "Absol",
+   "Murkrow",
+   "Pidove",
+   "Togepi"
+  ],
+  "families": 4,
+  "pokemon": 9
+ },
+ "Aftermath": {
+  "was": "Aftermath",
+  "wasText": "Damages the attacker if it contacts the Pokémon with a finishing hit.",
+  "hint": "",
+  "who": [
+   "Drifloon",
+   "Stunky",
+   "Trubbish",
+   "Voltorb"
+  ],
+  "families": 4,
+  "pokemon": 8
+ },
+ "Unmeltable": {
+  "was": "Anticipation",
+  "wasText": "The Pokémon can sense an opposing Pokémon's dangerous moves.",
+  "hint": "",
+  "who": [
+   "Barboach",
+   "Croagunk",
+   "Eevee",
+   "Ferrothorn",
+   "Wormadam-Plant",
+   "Wormadam-Sand",
+   "Wormadam-Snow"
+  ],
+  "families": 7,
+  "pokemon": 9
+ },
+ "Rapid Fire": {
+  "was": "Forewarn",
+  "wasText": "When it enters a battle, the Pokémon can tell one of the moves an opposing Pokémon has.",
+  "hint": "",
+  "who": [
+   "Drowzee",
+   "Georupt-Steam",
+   "Jynx",
+   "Munna",
+   "Somnia"
+  ],
+  "families": 5,
+  "pokemon": 8
+ },
+ "Unaware": {
+  "was": "Unaware",
+  "wasText": "When attacking, the Pokémon ignores the target Pokémon's stat changes.",
+  "hint": "",
+  "who": [
+   "Bidoof",
+   "Cosmog",
+   "Cryptfable",
+   "Pyukumuku",
+   "Woobat",
+   "Wooper"
+  ],
+  "families": 6,
+  "pokemon": 10
+ },
+ "Tinted Lens": {
+  "was": "Tinted Lens",
+  "wasText": "The Pokémon can use “not very effective” moves to deal regular damage.",
+  "hint": "",
+  "who": [
+   "Butterfree",
+   "Fluibeat",
+   "Hoothoot",
+   "Mothim",
+   "Sigilyph",
+   "Venomoth",
+   "Yanmega"
+  ],
+  "families": 7,
+  "pokemon": 9
+ },
+ "Filter": {
+  "was": "Filter",
+  "wasText": "Reduces the power of supereffective attacks taken.",
+  "hint": "",
+  "who": [
+   "Aggron-Mega",
+   "Mr. Mime"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Slow Start": {
+  "was": "Slow Start",
+  "wasText": "For five turns, the Pokémon's Attack and Speed stats are halved.",
+  "hint": "",
+  "who": [
+   "Regigigas"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Scrappy": {
+  "was": "Scrappy",
+  "wasText": "The Pokémon can hit Ghost-type Pokémon with Normal- and Fighting-type moves.",
+  "hint": "",
+  "who": [
+   "Herdier",
+   "Kangaskhan",
+   "Lopunny-Mega",
+   "Loudred",
+   "Miltank",
+   "Pancham",
+   "Taillow"
+  ],
+  "families": 7,
+  "pokemon": 11
+ },
+ "Storm Drain": {
+  "was": "Storm Drain",
+  "wasText": "Draws in all Water-type moves. Instead of being hit  by Water-type moves, it boosts its Sp. Atk.",
+  "hint": "",
+  "who": [
+   "Finneon",
+   "Georupt-Steam",
+   "Lileep",
+   "Maractus",
+   "Neurego",
+   "Shellos"
+  ],
+  "families": 6,
+  "pokemon": 10
+ },
+ "Ice Body": {
+  "was": "Ice Body",
+  "wasText": "The Pokémon gradually regains HP in a hailstorm.",
+  "hint": "",
+  "who": [
+   "Bergmite",
+   "Glaceon",
+   "Regice",
+   "Seel",
+   "Snorunt",
+   "Spheal",
+   "Vanillite"
+  ],
+  "families": 7,
+  "pokemon": 14
+ },
+ "Rock-Solid": {
+  "was": "Solid Rock",
+  "wasText": "Reduces the power of supereffective attacks taken.",
+  "hint": "",
+  "who": [
+   "Camerupt",
+   "Rhyperior",
+   "Tirtouga"
+  ],
+  "families": 3,
+  "pokemon": 4
+ },
+ "Snow Warning": {
+  "was": "Snow Warning",
+  "wasText": "The Pokémon summons a hailstorm when it enters a battle.",
+  "hint": "",
+  "who": [
+   "Primora",
+   "Snover",
+   "Vanilluxe",
+   "Vulpix-Alola"
+  ],
+  "families": 4,
+  "pokemon": 8
+ },
+ "Honey Gather": {
+  "was": "Honey Gather",
+  "wasText": "The Pokémon may gather Honey after a battle.",
+  "hint": "",
+  "who": [
+   "Combee",
+   "Cutiefly",
+   "Teddiursa"
+  ],
+  "families": 3,
+  "pokemon": 4
+ },
+ "Frisk": {
+  "was": "Frisk",
+  "wasText": "When it enters a battle, the Pokémon can check an opposing Pokémon's held item.",
+  "hint": "",
+  "who": [
+   "Alibite",
+   "Duskull",
+   "Exeggutor-Alola",
+   "Gothita",
+   "Noibat",
+   "Phantump",
+   "Pumpkaboo",
+   "Sentret",
+   "Shuppet",
+   "Stantler",
+   "Wigglytuff",
+   "Yanma"
+  ],
+  "families": 12,
+  "pokemon": 23
+ },
+ "Reckless": {
+  "was": "Reckless",
+  "wasText": "Powers up moves that have recoil damage.",
+  "hint": "",
+  "who": [
+   "Basculin",
+   "Bouffalant",
+   "Emboar",
+   "Hitmonlee",
+   "Mienfoo",
+   "Rhyhorn",
+   "Starly"
+  ],
+  "families": 7,
+  "pokemon": 12
+ },
+ "Multitype": {
+  "was": "Multitype",
+  "wasText": "Changes the Pokémon's type to match the Plate or Z-Crystal it holds.",
+  "hint": "",
+  "who": [],
+  "families": 0,
+  "pokemon": 0
+ },
+ "Rise and Shine": {
+  "was": "Flower Gift",
+  "wasText": "Boosts the Attack and Sp. Def stats of itself and allies in harsh sunlight.",
+  "hint": "",
+  "who": [
+   "Cherrim"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Bad Dreams": {
+  "was": "Bad Dreams",
+  "wasText": "Reduces the HP of sleeping opposing Pokémon.",
+  "hint": "",
+  "who": [
+   "Darkrai"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Ectoplasm": {
+  "was": "Pickpocket",
+  "wasText": "Steals an item from an attacker that made direct contact.",
+  "hint": "",
+  "who": [
+   "Binacle",
+   "Eelektross-Mega",
+   "Seedot",
+   "Sneasel"
+  ],
+  "families": 4,
+  "pokemon": 9
+ },
+ "Sheer Force": {
+  "was": "Sheer Force",
+  "wasText": "Removes additional effects to increase the power of moves when attacking.",
+  "hint": "",
+  "who": [
+   "Bagon",
+   "Camerupt-Mega",
+   "Cranidos",
+   "Darmanitan",
+   "Druddigon",
+   "Krabby",
+   "Landorus",
+   "Makuhita",
+   "Mawile",
+   "Nidoqueen",
+   "Rufflet",
+   "Steelix",
+   "Tauros",
+   "Timburr",
+   "Totodile",
+   "Toucannon",
+   "Trapinch"
+  ],
+  "families": 17,
+  "pokemon": 27
+ },
+ "Contrary": {
+  "was": "Contrary",
+  "wasText": "Makes stat changes have an opposite effect.",
+  "hint": "",
+  "who": [
+   "Bounsour",
+   "Fomantis",
+   "Inkay",
+   "Snivy",
+   "Spinda"
+  ],
+  "families": 5,
+  "pokemon": 10
+ },
+ "Unnerve": {
+  "was": "Unnerve",
+  "wasText": "Unnerves opposing Pokémon and makes them unable to eat Berries.",
+  "hint": "It lowers Sp. Atk now. Does it still stop Berries? If yes it's buffed, if no it's reworked.",
+  "who": [
+   "Aerodactyl",
+   "Axew",
+   "Bewear",
+   "Ekans",
+   "Houndour",
+   "Joltik",
+   "Litleo",
+   "Masquerain",
+   "Meowth-Lucky",
+   "Mewtwo",
+   "Persian",
+   "Tyranitar",
+   "Ursaring",
+   "Vespiquen"
+  ],
+  "families": 14,
+  "pokemon": 21
+ },
+ "Defiant": {
+  "was": "Defiant",
+  "wasText": "Boosts the Pokémon's Attack stat sharply when its stats are lowered.",
+  "hint": "",
+  "who": [
+   "Braviary",
+   "Farfetch’d",
+   "Mankey",
+   "Passimian",
+   "Pawniard",
+   "Piplup",
+   "Purugly",
+   "Tornadus"
+  ],
+  "families": 8,
+  "pokemon": 13
+ },
+ "Showstopper": {
+  "was": "Defeatist",
+  "wasText": "Halves the Pokémon's Attack and Sp. Atk stats when its HP becomes half or less.",
+  "hint": "",
+  "who": [
+   "Archen"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Cursed Body": {
+  "was": "Cursed Body",
+  "wasText": "May disable a move used on the Pokémon.",
+  "hint": "",
+  "who": [
+   "Frillish",
+   "Froslass",
+   "Gengar",
+   "Marowak-Alola",
+   "Shuppet"
+  ],
+  "families": 5,
+  "pokemon": 8
+ },
+ "Healer": {
+  "was": "Healer",
+  "wasText": "Sometimes heals an ally's status condition.",
+  "hint": "",
+  "who": [
+   "Alomomola",
+   "Bellossom",
+   "Chansey",
+   "Kangakid",
+   "Spritzee",
+   "Vitabeat"
+  ],
+  "families": 6,
+  "pokemon": 8
+ },
+ "Friend Guard": {
+  "was": "Friend Guard",
+  "wasText": "Reduces damage done to allies.",
+  "hint": "",
+  "who": [
+   "Clefairy",
+   "Happiny",
+   "Jigglypuff",
+   "Miltick",
+   "Pupulse",
+   "Vivillon"
+  ],
+  "families": 6,
+  "pokemon": 8
+ },
+ "Weak Armor": {
+  "was": "Weak Armor",
+  "wasText": "Physical attacks to the Pokémon lower its Defense stat but sharply raise its Speed stat.",
+  "hint": "",
+  "who": [
+   "Dwebble",
+   "Garbodor",
+   "Georupt-Magma",
+   "Kabuto",
+   "Omanyte",
+   "Onix",
+   "Roggenrola",
+   "Skarmory",
+   "Slugma",
+   "Vanillite",
+   "Vullaby"
+  ],
+  "families": 11,
+  "pokemon": 19
+ },
+ "Beatdown": {
+  "was": "Heavy Metal",
+  "wasText": "Doubles the Pokémon's weight.",
+  "hint": "",
+  "who": [
+   "Aron",
+   "Bronzor"
+  ],
+  "families": 2,
+  "pokemon": 5
+ },
+ "Mummified": {
+  "was": "Light Metal",
+  "wasText": "Halves the Pokémon's weight.",
+  "hint": "This is what Mummification turns others into. Should it be in the list at all?",
+  "who": [
+   "Beldum",
+   "Registeel",
+   "Scizor"
+  ],
+  "families": 3,
+  "pokemon": 5
+ },
+ "Multiscale": {
+  "was": "Multiscale",
+  "wasText": "Reduces the amount of damage the Pokémon takes when its HP is full.",
+  "hint": "",
+  "who": [
+   "Dragonite"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Toxic Boost": {
+  "was": "Toxic Boost",
+  "wasText": "Powers up physical attacks when the Pokémon is poisoned.",
+  "hint": "",
+  "who": [
+   "Zangoose"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Flare Boost": {
+  "was": "Flare Boost",
+  "wasText": "Powers up special attacks when the Pokémon is burned.",
+  "hint": "",
+  "who": [
+   "Drifloon"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Harvest": {
+  "was": "Harvest",
+  "wasText": "May create another Berry after one is used.",
+  "hint": "",
+  "who": [
+   "Exeggcute",
+   "Phantump",
+   "Tropius"
+  ],
+  "families": 3,
+  "pokemon": 6
+ },
+ "Telepathy": {
+  "was": "Telepathy",
+  "wasText": "Anticipates an ally's attack and dodges it.",
+  "hint": "",
+  "who": [
+   "Elgyem",
+   "Meditite",
+   "Munna",
+   "Noibat",
+   "Oranguru",
+   "Ralts",
+   "Somnia",
+   "Tapu Koko",
+   "Wobbuffet"
+  ],
+  "families": 9,
+  "pokemon": 19
+ },
+ "Bloodbath": {
+  "was": "Moody",
+  "wasText": "Raises one stat sharply and lowers another every turn.",
+  "hint": "",
+  "who": [
+   "Bidoof",
+   "Kingler-Mega",
+   "Octillery",
+   "Remoraid",
+   "Smeargle",
+   "Snorunt"
+  ],
+  "families": 6,
+  "pokemon": 8
+ },
+ "Overcoat": {
+  "was": "Overcoat",
+  "wasText": "Protects the Pokémon from things like sand, hail, and powder.",
+  "hint": "",
+  "who": [
+   "Burmy-Plant",
+   "Escavalier",
+   "Jangmo-o",
+   "Pineco",
+   "Sewaddle",
+   "Shelgon",
+   "Shellder",
+   "Shelmet",
+   "Solosis",
+   "Vullaby",
+   "Wormadam-Sand",
+   "Wormadam-Snow"
+  ],
+  "families": 12,
+  "pokemon": 24
+ },
+ "Poison Touch": {
+  "was": "Poison Touch",
+  "wasText": "May poison a target when the Pokémon makes contact.",
+  "hint": "",
+  "who": [
+   "Croagunk",
+   "Grahamer",
+   "Grimer",
+   "Seismitoad",
+   "Skrelp"
+  ],
+  "families": 5,
+  "pokemon": 10
+ },
+ "Regenerator": {
+  "was": "Regenerator",
+  "wasText": "Restores a little HP when withdrawn from battle.",
+  "hint": "",
+  "who": [
+   "Alomomola",
+   "Corsola",
+   "Foongus",
+   "Kangakid",
+   "Mareanie",
+   "Mienfoo",
+   "Slowpoke",
+   "Solosis",
+   "Tangela",
+   "Tornadus-Therian"
+  ],
+  "families": 10,
+  "pokemon": 18
+ },
+ "Big Pecks": {
+  "was": "Big Pecks",
+  "wasText": "Protects the Pokémon from Defense-lowering effects.",
+  "hint": "",
+  "who": [
+   "Chatot",
+   "Ducklett",
+   "Fletchling",
+   "Pidgey",
+   "Pidove",
+   "Vullaby"
+  ],
+  "families": 6,
+  "pokemon": 11
+ },
+ "Sand Rush": {
+  "was": "Sand Rush",
+  "wasText": "Boosts the Pokémon's Speed stat in a sandstorm.",
+  "hint": "",
+  "who": [
+   "Drilbur",
+   "Herdier",
+   "Lycanroc",
+   "Sandshrew"
+  ],
+  "families": 4,
+  "pokemon": 7
+ },
+ "Inner Focus": {
+  "was": "Wonder Skin",
+  "wasText": "Makes status moves more likely to miss.",
+  "hint": "",
+  "who": [
+   "Bruxish",
+   "Sigilyph",
+   "Skitty",
+   "Venomoth"
+  ],
+  "families": 4,
+  "pokemon": 5
+ },
+ "Analytic": {
+  "was": "Analytic",
+  "wasText": "Boosts move power when the Pokémon moves last.",
+  "hint": "",
+  "who": [
+   "Elgyem",
+   "Magnemite",
+   "Patrat",
+   "Porygon",
+   "Staryu"
+  ],
+  "families": 5,
+  "pokemon": 12
+ },
+ "Illusion": {
+  "was": "Illusion",
+  "wasText": "Comes out disguised as the Pokémon in the party's last spot.",
+  "hint": "There was a rework: it also breaks when a move it is immune to hits it. Is that in and final?",
+  "who": [
+   "Zorua"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Imposter": {
+  "was": "Imposter",
+  "wasText": "The Pokémon transforms itself into the Pokémon it's facing.",
+  "hint": "",
+  "who": [
+   "Ditto"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Infiltrator": {
+  "was": "Infiltrator",
+  "wasText": "Passes through the opposing Pokémon's barrier, substitute, and the like and strikes.",
+  "hint": "",
+  "who": [
+   "Cottonee",
+   "Espurr",
+   "Hoppip",
+   "Inkay",
+   "Kamini",
+   "Litwick",
+   "Ninjask",
+   "Noibat",
+   "Seviper",
+   "Spiritomb",
+   "Zubat"
+  ],
+  "families": 11,
+  "pokemon": 23
+ },
+ "Infectious": {
+  "was": "Mummy",
+  "wasText": "Contact with the Pokémon changes the attacker's Ability to Mummy.",
+  "hint": "",
+  "who": [
+   "Yamask"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Moxie": {
+  "was": "Moxie",
+  "wasText": "The Pokémon shows moxie, and that boosts the Attack stat after knocking out any Pokémon.",
+  "hint": "",
+  "who": [
+   "Gyarados",
+   "Honchkrow",
+   "Litleo",
+   "Mightyena",
+   "Pinsir",
+   "Salamence",
+   "Sandile",
+   "Scraggy"
+  ],
+  "families": 8,
+  "pokemon": 13
+ },
+ "Justified": {
+  "was": "Justified",
+  "wasText": "Being hit by a Dark-type move boosts the Attack stat of the Pokémon, for justice.",
+  "hint": "",
+  "who": [
+   "Absol",
+   "Cobalion",
+   "Gallade",
+   "Growlithe",
+   "Lucario"
+  ],
+  "families": 5,
+  "pokemon": 10
+ },
+ "Frenzy": {
+  "was": "Rattled",
+  "wasText": "Dark-, Ghost-, and Bug-type moves scare the Pokémon and boost its Speed stat.",
+  "hint": "",
+  "who": [
+   "Cubchoo",
+   "Dunsparce",
+   "Ledyba",
+   "Magikarp",
+   "Meowth-Dune",
+   "Poochyena",
+   "Snubbull",
+   "Sudowoodo",
+   "Tapu Bibi",
+   "Whismur"
+  ],
+  "families": 10,
+  "pokemon": 13
+ },
+ "Magic Bounce": {
+  "was": "Magic Bounce",
+  "wasText": "Reflects status moves, instead of getting hit by them.",
+  "hint": "",
+  "who": [
+   "Absol-Mega",
+   "Diancie-Mega",
+   "Espeon",
+   "Natu",
+   "Sableye-Mega"
+  ],
+  "families": 5,
+  "pokemon": 6
+ },
+ "Sap Sipper": {
+  "was": "Sap Sipper",
+  "wasText": "Boosts the Attack stat if hit by a Grass-type move, instead of taking damage.",
+  "hint": "",
+  "who": [
+   "Blitzle",
+   "Bouffalant",
+   "Deerling",
+   "Drampa",
+   "Fawncer",
+   "Girafarig",
+   "Goomy",
+   "Marill",
+   "Miltank",
+   "Skiddo",
+   "Stantler"
+  ],
+  "families": 11,
+  "pokemon": 19
+ },
+ "Prankster": {
+  "was": "Prankster",
+  "wasText": "Gives priority to a status move.",
+  "hint": "",
+  "who": [
+   "Banette-Mega",
+   "Cottonee",
+   "Jolbeat",
+   "Klefki",
+   "Meowstic",
+   "Murkrow",
+   "Purrloin",
+   "Riolu",
+   "Sableye",
+   "Tornadus"
+  ],
+  "families": 10,
+  "pokemon": 15
+ },
+ "Sand Force": {
+  "was": "Sand Force",
+  "wasText": "Boosts the power of Rock-, Ground-, and Steel-type moves in a sandstorm.",
+  "hint": "",
+  "who": [
+   "Diglett",
+   "Drilbur",
+   "Garchomp-Mega",
+   "Hippopotas",
+   "Landorus",
+   "Neurego",
+   "Nosepass",
+   "Roggenrola",
+   "Shellos",
+   "Steelix-Mega",
+   "Wackitt"
+  ],
+  "families": 11,
+  "pokemon": 20
+ },
+ "Iron Barbs": {
+  "was": "Iron Barbs",
+  "wasText": "Inflicts damage to the attacker on contact with iron barbs.",
+  "hint": "",
+  "who": [
+   "Ferroseed",
+   "Snagghoul",
+   "Togedemaru"
+  ],
+  "families": 3,
+  "pokemon": 4
+ },
+ "Zen Mode": {
+  "was": "Zen Mode",
+  "wasText": "Changes the Pokémon's shape when HP is half or less.",
+  "hint": "",
+  "who": [
+   "Darmanitan"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Royal Decree": {
+  "was": "Victory Star",
+  "wasText": "Boosts the accuracy of its allies and itself.",
+  "hint": "",
+  "who": [
+   "Victini"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Turboblaze": {
+  "was": "Turboblaze",
+  "wasText": "Moves can be used on the target regardless of its Abilities.",
+  "hint": "Same question as Mold Breaker.",
+  "who": [
+   "Kyurem-White"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Teravolt": {
+  "was": "Teravolt",
+  "wasText": "Moves can be used on the target regardless of its Abilities.",
+  "hint": "Same question as Mold Breaker.",
+  "who": [
+   "Kyurem-Black"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Aroma Veil": {
+  "was": "Aroma Veil",
+  "wasText": "Protects itself and its allies from attacks that limit their move choices.",
+  "hint": "",
+  "who": [
+   "Spritzee"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Flower Veil": {
+  "was": "Flower Veil",
+  "wasText": "Ally Grass-type Pokémon are protected from status conditions and the lowering of their stats.",
+  "hint": "",
+  "who": [
+   "Comfey",
+   "Flabebe"
+  ],
+  "families": 2,
+  "pokemon": 5
+ },
+ "Cheek Pouch": {
+  "was": "Cheek Pouch",
+  "wasText": "Restores HP as well when the Pokémon eats a Berry.",
+  "hint": "",
+  "who": [
+   "Bunnelby",
+   "Dedenne"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Versatility": {
+  "was": "Protean",
+  "wasText": "Changes the Pokémon's type to the type of the move it's about to use.",
+  "hint": "",
+  "who": [
+   "Froakie",
+   "Guzzleon",
+   "Kecleon"
+  ],
+  "families": 3,
+  "pokemon": 5
+ },
+ "Fur Coat": {
+  "was": "Fur Coat",
+  "wasText": "Halves the damage from physical moves.",
+  "hint": "",
+  "who": [
+   "Furfrou",
+   "Persian-Mega"
+  ],
+  "families": 2,
+  "pokemon": 11
+ },
+ "Magician": {
+  "was": "Magician",
+  "wasText": "The Pokémon steals the held item of a Pokémon it hits with a move.",
+  "hint": "",
+  "who": [
+   "Fennekin",
+   "Hoopa",
+   "Klefki"
+  ],
+  "families": 3,
+  "pokemon": 7
+ },
+ "Bulletproof": {
+  "was": "Bulletproof",
+  "wasText": "Protects the Pokémon from some ball and bomb moves.",
+  "hint": "",
+  "who": [
+   "Chespin",
+   "Jangmo-o"
+  ],
+  "families": 2,
+  "pokemon": 7
+ },
+ "Competitive": {
+  "was": "Competitive",
+  "wasText": "Boosts the Sp. Atk stat sharply when a stat is lowered.",
+  "hint": "",
+  "who": [
+   "Gothita",
+   "Jigglypuff",
+   "Meowstic-F",
+   "Milotic"
+  ],
+  "families": 4,
+  "pokemon": 8
+ },
+ "Strong Jaw": {
+  "was": "Strong Jaw",
+  "wasText": "The Pokémon's strong jaw boosts the power of its biting moves.",
+  "hint": "",
+  "who": [
+   "Bruxish",
+   "Sharpedo-Mega",
+   "Tyrunt",
+   "Yungoos"
+  ],
+  "families": 4,
+  "pokemon": 6
+ },
+ "Refrigerate": {
+  "was": "Refrigerate",
+  "wasText": "Normal-type moves become Ice-type moves. The power of those moves is boosted a little.",
+  "hint": "",
+  "who": [
+   "Glalie-Mega",
+   "Primora"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Sweet Veil": {
+  "was": "Sweet Veil",
+  "wasText": "Prevents itself and ally Pokémon from falling asleep.",
+  "hint": "",
+  "who": [
+   "Bounsweet",
+   "Cutiefly",
+   "Swirlix"
+  ],
+  "families": 3,
+  "pokemon": 7
+ },
+ "Stance Change": {
+  "was": "Stance Change",
+  "wasText": "The Pokémon changes its form to Blade Forme when it uses an attack move, and changes to Shield Forme when it uses King's Shield.",
+  "hint": "",
+  "who": [
+   "Aegislash"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Gale Wings": {
+  "was": "Gale Wings",
+  "wasText": "Gives priority to Flying-type moves when the  Pokémon's HP is full.",
+  "hint": "",
+  "who": [
+   "Fletchling"
+  ],
+  "families": 1,
+  "pokemon": 3
+ },
+ "Mega Launcher": {
+  "was": "Mega Launcher",
+  "wasText": "Powers up aura and pulse moves.",
+  "hint": "",
+  "who": [
+   "Blastoise-Mega",
+   "Clauncher",
+   "Georupt-Steam"
+  ],
+  "families": 3,
+  "pokemon": 4
+ },
+ "Grassy Guard": {
+  "was": "Grass Pelt",
+  "wasText": "Boosts the Pokémon's Defense stat in  Grassy Terrain.",
+  "hint": "",
+  "who": [
+   "Skiddo"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Pungent Aroma": {
+  "was": "Symbiosis",
+  "wasText": "The Pokémon passes its item to an ally that has used up an item.",
+  "hint": "",
+  "who": [
+   "Flabebe",
+   "Oranguru"
+  ],
+  "families": 2,
+  "pokemon": 5
+ },
+ "Tough Claws": {
+  "was": "Tough Claws",
+  "wasText": "Powers up moves that make direct contact.",
+  "hint": "",
+  "who": [
+   "Aerodactyl-Mega",
+   "Binacle",
+   "Charizard-Mega-X",
+   "Lycanroc-Dusk",
+   "Metagross-Mega"
+  ],
+  "families": 5,
+  "pokemon": 7
+ },
+ "Pixilate": {
+  "was": "Pixilate",
+  "wasText": "Normal-type moves become Fairy-type moves. The power of those moves is boosted a little.",
+  "hint": "",
+  "who": [
+   "Altaria-Mega",
+   "Gardevoir-Mega",
+   "Sylveon"
+  ],
+  "families": 3,
+  "pokemon": 3
+ },
+ "Gooey": {
+  "was": "Gooey",
+  "wasText": "Contact with the Pokémon lowers the attacker's Speed stat.",
+  "hint": "",
+  "who": [
+   "Goomy",
+   "Regiflow-Mud"
+  ],
+  "families": 2,
+  "pokemon": 4
+ },
+ "Aerilate": {
+  "was": "Aerilate",
+  "wasText": "Normal-type moves become Flying-type moves. The power of those moves is boosted a little.",
+  "hint": "",
+  "who": [
+   "Pinsir-Mega",
+   "Salamence-Mega"
+  ],
+  "families": 2,
+  "pokemon": 2
+ },
+ "Parental Bond": {
+  "was": "Parental Bond",
+  "wasText": "Parent and child each attacks.",
+  "hint": "",
+  "who": [
+   "Kangaskhan-Mega"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Titanic": {
+  "was": "Dark Aura",
+  "wasText": "Powers up each Pokémon's Dark-type moves.",
+  "hint": "",
+  "who": [],
+  "families": 0,
+  "pokemon": 0
+ },
+ "Lunar Aura": {
+  "was": "Fairy Aura",
+  "wasText": "Powers up each Pokémon's Fairy-type moves.",
+  "hint": "",
+  "who": [],
+  "families": 0,
+  "pokemon": 0
+ },
+ "Estivation": {
+  "was": "Aura Break",
+  "wasText": "The effects of “Aura” Abilities are reversed to lower the power of affected moves.",
+  "hint": "",
+  "who": [
+   "Snorlax-Mega"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Stormy Seas": {
+  "was": "Primordial Sea",
+  "wasText": "The Pokémon changes the weather to nullify Fire-type attacks.",
+  "hint": "",
+  "who": [
+   "Dhelmise"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Sweltering Sun": {
+  "was": "Desolate Land",
+  "wasText": "The Pokémon changes the weather to nullify Water-type attacks.",
+  "hint": "",
+  "who": [],
+  "families": 0,
+  "pokemon": 0
+ },
+ "Guarding Gale": {
+  "was": "Delta Stream",
+  "wasText": "The Pokémon changes the weather to eliminate all of the Flying type's weaknesses.",
+  "hint": "",
+  "who": [],
+  "families": 0,
+  "pokemon": 0
+ },
+ "Stamina": {
+  "was": "Stamina",
+  "wasText": "Boosts the Defense stat when hit by an attack.",
+  "hint": "",
+  "who": [
+   "Mudbray"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Wimp Out": {
+  "was": "Wimp Out",
+  "wasText": "The Pokémon cowardly switches out when its HP becomes half or less.",
+  "hint": "",
+  "who": [
+   "Wimpod"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Tactical Retreat": {
+  "was": "Emergency Exit",
+  "wasText": "The Pokémon, sensing danger, switches out when its HP becomes half or less.",
+  "hint": "",
+  "who": [
+   "Golisopod",
+   "Scnypper"
+  ],
+  "families": 2,
+  "pokemon": 2
+ },
+ "Wind Rider": {
+  "was": "Water Compaction",
+  "wasText": "Boosts the Pokémon's Defense stat sharply when hit by a Water-type move.",
+  "hint": "From a newer game, but new in this one.",
+  "who": [
+   "Sandygast"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Merciless": {
+  "was": "Merciless",
+  "wasText": "The Pokémon's attacks become critical hits if the target is poisoned.",
+  "hint": "",
+  "who": [
+   "Mareanie"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Star Power": {
+  "was": "Shields Down",
+  "wasText": "When its HP becomes half or less, the Pokémon's shell breaks and it becomes aggressive.",
+  "hint": "",
+  "who": [
+   "Minior"
+  ],
+  "families": 1,
+  "pokemon": 8
+ },
+ "Stakeout": {
+  "was": "Stakeout",
+  "wasText": "Doubles the damage dealt to the target's replacement if the target switches out.",
+  "hint": "",
+  "who": [
+   "Yungoos"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Liquid Veil": {
+  "was": "Water Bubble",
+  "wasText": "Lowers the power of Fire-type moves done to the Pokémon and prevents the Pokémon from getting a burn.",
+  "hint": "",
+  "who": [
+   "Dewpider"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Steelworker": {
+  "was": "Steelworker",
+  "wasText": "Powers up Steel-type moves.",
+  "hint": "",
+  "who": [
+   "Cyndaquil",
+   "Dhelmise"
+  ],
+  "families": 2,
+  "pokemon": 3
+ },
+ "Berserk": {
+  "was": "Berserk",
+  "wasText": "Boosts the Pokémon's Sp. Atk stat when it takes a  hit that causes its HP to become half or less.",
+  "hint": "",
+  "who": [
+   "Drampa"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Slush Rush": {
+  "was": "Slush Rush",
+  "wasText": "Boosts the Pokémon's Speed stat in a hailstorm.",
+  "hint": "",
+  "who": [
+   "Cubchoo",
+   "Sandshrew-Alola"
+  ],
+  "families": 2,
+  "pokemon": 4
+ },
+ "Infected": {
+  "was": "Long Reach",
+  "wasText": "The Pokémon uses its moves without making contact with the target.",
+  "hint": "This is what Infectious turns others into. Should it be in the list at all?",
+  "who": [
+   "Rowlet"
+  ],
+  "families": 1,
+  "pokemon": 3
+ },
+ "Amplifier": {
+  "was": "Liquid Voice",
+  "wasText": "All sound-based moves become Water-type moves.",
+  "hint": "",
+  "who": [
+   "Popplio"
+  ],
+  "families": 1,
+  "pokemon": 3
+ },
+ "Triage": {
+  "was": "Triage",
+  "wasText": "Gives priority to a healing move.",
+  "hint": "It was on your own list of changed Abilities (November), but the text is the same as before.",
+  "who": [
+   "Comfey"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Galvanize": {
+  "was": "Galvanize",
+  "wasText": "Normal-type moves become Electric-type moves. The power of those moves is boosted a little.",
+  "hint": "",
+  "who": [
+   "Geodude"
+  ],
+  "families": 1,
+  "pokemon": 3
+ },
+ "Volt Rush": {
+  "was": "Surge Surfer",
+  "wasText": "Doubles the Pokémon's Speed stat on Electric Terrain.",
+  "hint": "",
+  "who": [
+   "Cyndaquil",
+   "Raichu"
+  ],
+  "families": 2,
+  "pokemon": 2
+ },
+ "Schooling": {
+  "was": "Schooling",
+  "wasText": "When it has a lot of HP, the Pokémon forms a powerful school. It stops schooling when its HP is low.",
+  "hint": "",
+  "who": [
+   "Wishiwashi-Solo"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Disguise": {
+  "was": "Disguise",
+  "wasText": "Once per battle, the shroud that covers the Pokémon can protect it from an attack.",
+  "hint": "",
+  "who": [
+   "Mimikyu"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Battle Bond": {
+  "was": "Battle Bond",
+  "wasText": "Defeating an opposing Pokémon strengthens the Pokémon's bond with its Trainer, and it becomes Ash-Greninja. Water Shuriken gets more powerful.",
+  "hint": "",
+  "who": [
+   "Greninja-Mega"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Power Construct": {
+  "was": "Power Construct",
+  "wasText": "Other Cells gather to aid when its HP becomes half or less. Then the Pokémon changes its form to Complete Forme.",
+  "hint": "",
+  "who": [
+   "Zygarde-10%"
+  ],
+  "families": 1,
+  "pokemon": 4
+ },
+ "Corrosion": {
+  "was": "Corrosion",
+  "wasText": "The Pokémon can poison the target even if it's a Steel or Poison type.",
+  "hint": "",
+  "who": [
+   "Salandit"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Comatose": {
+  "was": "Comatose",
+  "wasText": "It's always drowsing and will never wake up. It can attack without waking up.",
+  "hint": "",
+  "who": [
+   "Komala"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Elegance": {
+  "was": "Queenly Majesty",
+  "wasText": "Its majesty pressures the opposing Pokémon, making it unable to attack using priority moves.",
+  "hint": "",
+  "who": [
+   "Tsareena"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Innards Out": {
+  "was": "Innards Out",
+  "wasText": "Damages the attacker landing the finishing hit by the amount equal to its last HP.",
+  "hint": "",
+  "who": [
+   "Pyukumuku"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Dancer": {
+  "was": "Dancer",
+  "wasText": "When another Pokémon uses a dance move, it can use a dance move following it regardless of its Speed.",
+  "hint": "",
+  "who": [
+   "Oricorio"
+  ],
+  "families": 1,
+  "pokemon": 4
+ },
+ "Battery": {
+  "was": "Battery",
+  "wasText": "Powers up ally Pokémon's special moves.",
+  "hint": "",
+  "who": [
+   "Charjabug"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Fluffy": {
+  "was": "Fluffy",
+  "wasText": "Halves the damage taken from moves that make direct contact, but doubles that of Fire-type moves.",
+  "hint": "",
+  "who": [
+   "Stufful"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Dazzling": {
+  "was": "Dazzling",
+  "wasText": "Surprises the opposing Pokémon, making it unable to attack using priority moves.",
+  "hint": "It was on your own list of changed Abilities (November), but the text is the same as before.",
+  "who": [
+   "Bruxish"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Soul-Heart": {
+  "was": "Soul-Heart",
+  "wasText": "Boosts its Sp. Atk stat every time a Pokémon faints.",
+  "hint": "",
+  "who": [
+   "Magearna"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Tangling Hair": {
+  "was": "Tangling Hair",
+  "wasText": "Contact with the Pokémon lowers the attacker's Speed stat.",
+  "hint": "",
+  "who": [
+   "Drumtrio",
+   "Wackitt"
+  ],
+  "families": 2,
+  "pokemon": 2
+ },
+ "Receiver": {
+  "was": "Receiver",
+  "wasText": "The Pokémon copies the Ability of a defeated ally.",
+  "hint": "",
+  "who": [
+   "Passimian"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Refraction": {
+  "was": "Power of Alchemy",
+  "wasText": "The Pokémon copies the Ability of a defeated ally.",
+  "hint": "",
+  "who": [
+   "Grimer"
+  ],
+  "families": 1,
+  "pokemon": 2
+ },
+ "Proficiency": {
+  "was": "Beast Boost",
+  "wasText": "The Pokémon boosts its most proficient stat each time it knocks out a Pokémon.",
+  "hint": "",
+  "who": [
+   "Blacephalon",
+   "Buzzwole",
+   "Guzzlord",
+   "Nihilego",
+   "Poipole",
+   "Stakataka",
+   "Xurkitree"
+  ],
+  "families": 7,
+  "pokemon": 11
+ },
+ "RKS System": {
+  "was": "RKS System",
+  "wasText": "Changes the Pokémon's type to match the memory disc it holds.",
+  "hint": "",
+  "who": [
+   "Silvally"
+  ],
+  "families": 1,
+  "pokemon": 18
+ },
+ "Electric Surge": {
+  "was": "Electric Surge",
+  "wasText": "Turns the ground into Electric Terrain when the Pokémon enters a battle.",
+  "hint": "",
+  "who": [
+   "Tapu Koko"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Psychic Surge": {
+  "was": "Psychic Surge",
+  "wasText": "Turns the ground into Psychic Terrain when the Pokémon enters a battle.",
+  "hint": "",
+  "who": [
+   "Tapu Lele"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Misty Surge": {
+  "was": "Misty Surge",
+  "wasText": "Turns the ground into Misty Terrain when the Pokémon enters a battle.",
+  "hint": "",
+  "who": [
+   "Tapu Fini"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Grassy Surge": {
+  "was": "Grassy Surge",
+  "wasText": "Turns the ground into Grassy Terrain when the Pokémon enters a battle.",
+  "hint": "",
+  "who": [
+   "Tapu Bulu"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Full Metal Body": {
+  "was": "Full Metal Body",
+  "wasText": "Prevents other Pokémon's moves or Abilities from lowering the Pokémon's stats.",
+  "hint": "",
+  "who": [
+   "Solgaleo"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Energy Shield": {
+  "was": "Shadow Shield",
+  "wasText": "Reduces the amount of damage the Pokémon takes while its HP is full.",
+  "hint": "",
+  "who": [
+   "Lunala"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Resilient": {
+  "was": "Prism Armor",
+  "wasText": "Reduces the power of supereffective attacks taken.",
+  "hint": "",
+  "who": [
+   "Necrozma"
+  ],
+  "families": 1,
+  "pokemon": 1
+ },
+ "Neuroforce": {
+  "was": "Neuroforce",
+  "wasText": "Powers up moves that are super effective.",
+  "hint": "",
+  "who": [],
+  "families": 0,
+  "pokemon": 0
+ }
+}

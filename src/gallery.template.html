@@ -48,6 +48,8 @@
 <dialog id="ga-view" aria-labelledby="ga-title"></dialog>
 <dialog id="ga-big" aria-labelledby="ga-bigname"><div class="ga-top"><h2 id="ga-bigname"></h2></div><div class="ga-bigstage"></div><p>Scroll or pinch to zoom, drag to move around.</p></dialog>
 
+<!-- phones: the same bar as on the other pages. Not on a computer, the gallery has no sidebar there -->
+<script>try{if(matchMedia("(hover: none) and (pointer: coarse)").matches&&Math.min(screen.width,screen.height)<=820&&localStorage.getItem("remixForceDesktop")!=="1")document.write('<script src="./js/remix_doozdex_sidebar.js?"><\/script>')}catch(e){}</script>
 <script src="./js/remix_ditto.js?"></script>
 <script src="./js/remix_gallery.js?"></script>
 </body>

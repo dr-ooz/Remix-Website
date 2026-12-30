@@ -85,7 +85,7 @@
  "Sandy Stinger": {"show": "all", "hide": [["+1 crit rate, Poison STAB & resistance, Sand Force and Stakeout- in exchange for badly poisoning itself"]]},
  "Scaly Hood": {"show": "all", "hide": [["become poisoned, ignore crits, secondary effects & all passive damage, & take 1/4 from Fairy & Poison", "gain ???"]]},
  "Hard Scale": {"show": "all", "hide": [["Multiscale, +1 crit rate, and ignore passive damage and contact-based drawbacks"]]},
- "Clanging Scale": {"show": "all", "hide": [["Fighting STAB & the ability Amplifier. Harnesses Z-Power to use Clangorous Soulblaze as well"]]},
+ "Clanging Scale": {"show": "all", "hide": [["Fighting STAB & Amplifier. Attacks cost 1/8 HP; at full HP they get +1 priority. Harnesses Z-Power to use Clangorous Soulblaze as well"]]},
  "Shiny Scale": {"show": "all", "hide": [["boosts the Ariados & Salamence line's Dragon-type moves by 50%, and grants Magic Bounce", "grants the Ariados & Salamence lines ???"], [" Ariados line also takes 1/4 from Dragon.", "", ["Ariados"]]]},
  "Savage Scale": {"hide": [["effects of Moxie, Rough Skin and Stakeout"]]},
  "Heart Scale": {"hide": [["Refraction & Soul Heart"]]},

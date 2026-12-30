@@ -2037,6 +2037,8 @@ exports.REMIX_ITEM_EFFECTS = {
             "stab": [
                 "Fighting"
             ],
+            "selfDamagePct": 12.5,
+            "fullHpPriority": true,
             "abilities": [
                 "Amplifier"
             ]

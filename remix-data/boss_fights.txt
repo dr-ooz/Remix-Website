@@ -21,6 +21,7 @@
 75 | Sina | Heahea City
 74 | Dexio | Heahea City
 76-78 | Hau | Paniola Town
+ | Paniola Ranch double | Paniola Ranch
 79 | Gladion | Route 5
 143 | Lana | Brooklet Hill
 652 | Dulse | Route 6
@@ -35,36 +36,36 @@
 89 | Plumeria | Akala Outskirts
 90 | Olivia | Ruins of Life
 163 | Grimsley | Hano Grand Resort
+ | Lusamine | Aether Paradise
 == Ula'ula
 217-219 | Hau | Malie City
- | Lusamine | Malie Garden
- | Acerola + Nanu | Malie City
+ | Acerola + Nanu | Malie Garden
 165 | Molayne | Mount Hokulani
 138 | Guzma | Malie City
  | Hala | Route 12
  | Dexio + Sina | Route 12
 575 | Cynthia | Tapu Village
 238 | Plumeria | Route 15
-395 | Wally | Ula'ula Meadow
+394 | Wally | Ula'ula Meadow
 227 | Ryuki | Route 17
 235 | Guzma | Po Town
- | Anabel | Rocket Gym
- | Blue | Hano Grand Resort
- | Red | Hano Grand Resort
+129 | Anabel | Rocket Gym
+130 | Blue | Hano Grand Resort
+139 | Red | Hano Grand Resort
 555 | Dooz | Rocket Gym
  | Giovanni | Rocket Gym
 239 | Gladion | Aether House
 154 | Nanu | Malie City
 == Aether Paradise
-175 | Colress | Docks
+397 | Colress | Docks
 132 | Faba | Aether Paradise
 241, 442 | Faba + Colress | Aether Paradise
 500 | Dulse | Aether Paradise
 236 | Guzma | Aether Paradise
 131 | Lusamine | Aether Paradise
 == Poni
- | Wally | Poni Wilds
- | Cynthia | Poni Breaker Coast
+85 | Wally | Poni Wilds
+8 | Cynthia | Poni Breaker Coast
 501 | Dulse | Vast Poni Canyon
 145 | Plumeria | Vast Poni Canyon
  | Sina | Vast Poni Canyon

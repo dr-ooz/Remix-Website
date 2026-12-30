@@ -193,7 +193,7 @@ function getRecoil(gen, attacker, defender, move, damage, notation) {
         text = '50% recoil damage';
     }
     var selfPct = attacker.remixItemFx().selfDamagePct;
-    if (selfPct && !attacker.hasAbility('Magic Guard') && move.category !== 'Status') {
+    if (selfPct && max > 0 && !attacker.hasAbility('Magic Guard') && move.category !== 'Status') {
         var lost = toDisplay(notation, Math.floor(attacker.maxHP() * selfPct / 100), attacker.maxHP());
         recoil = [Number(lost), Number(lost)];
         text = (text ? text + ', ' : '') + "".concat(lost).concat(notation, " ").concat(attacker.item, " damage");

@@ -31,7 +31,7 @@ WORDS_FROM, TEST = REMIX, os.environ.get("TRAINER_TEST")   # a folder with copie
 if TEST:
     REMIX, MODS, HISTORY, TURN = TEST + "/remix/romfs", TEST + "/mods/romfs", TEST + "/history.json", TEST + "/INSTALLING NOW"
 PLAN, FROZEN = BASE + "/Notes 12-26/Boss plan.txt", BASE + "/StoryTests/placeholder teams"
-PAIRS = {19, 523, 527, 546, 241, 442, 91, 150, 349, 403, 127, 128}   # two Trainers side by side: each stays "single", double is untested there (story chat, 12-28)
+PAIRS = {19, 523, 527, 546, 241, 442, 91, 150, 349, 403, 127, 128, 281, 287, 329, 353}   # two Trainers side by side: each stays "single", double is untested there (story chat, 12-28)
 # written by older scripts that don't have team_lib's check: saving is fine, but their "off" then refuses or may not know the team
 OLDER = {227: "Ryuki's gate scene", 442: "the Faba and Colress scene", 88: "the Memorial Hill scene", 485: "the Trainers' School", 486: "the Trainers' School", 487: "the Trainers' School"}
 MOVED = "Moved or gone in the boss plan"

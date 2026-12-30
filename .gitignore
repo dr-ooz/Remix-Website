@@ -11,4 +11,9 @@ remix-data/.game_text_stamp
 # unfinished art gallery showcases never go public (finished ones: git add -f, and a line in ArtCollage/showcases done.txt)
 src/gallery/showcases/
 dist/gallery/showcases/
+# resized Pokemon: only Dooz sees them until they say so (12-29)
+src/gallery/resized/
+dist/gallery/resized/
+src/gallery/resized.json
+dist/gallery/resized.json
 tools/__pycache__/
