@@ -92,6 +92,9 @@ const lazy = <T,>(file: string) => {
 // ability -> the moves it affects (tbd: Dooz hasn't picked the moves in the game yet)
 export type AbilityMoves = { does: string; rule: string; moves?: string[]; tbd?: 1 };
 export const useAbilityMoves = lazy<Record<string, AbilityMoves[]>>("ability_moves.json");
+// move groups the search knows besides the MoveDex categories ("two-turn", "punch"), and more words for those categories
+export type MoveGroups = { groups: { name: string; words: string[]; moves: string[] }[]; words: Record<string, string[]> };
+export const useMoveGroups = lazy<MoveGroups>("move_groups.json");
 // every item that isn't a signature item (mon: its new text names a Pokemon, so the public view leaves it out)
 export type OtherItem = { icon?: number; desc: string; g: string; buffed?: 1; mon?: 1 }; // g: its group in remix-data/item_groups.txt
 export const useOtherItems = lazy<Record<string, OtherItem>>("other_items.json");

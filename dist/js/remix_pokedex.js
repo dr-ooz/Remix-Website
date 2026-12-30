@@ -305,10 +305,17 @@
 
 	// ---- "(Underlined)" in an ability's note marks the moves it affects, in this family only ----
 	var MARKS = [["b", "bold(?:ed)?"], ["u", "underlined?"], ["i", "italic(?:s|ized)?"]];
+	// Abilities with a list of moves say so by themselves, unless you wrote your own text for them: the first one in a family is bold, the next underlined, then italic
+	var LISTED = {"Iron Fist": 1, "Strong Jaw": 1, "Bloodbath": 1, "Sharpness": 1, "Mega Launcher": 1, "Showstopper": 1, "Amplifier": 1, "Wind Rider": 1, "Rapid Fire": "+3 priority"};
+	function autoMark(a, f) {
+		if (!f || !LISTED[a] || !abMoves[a] || /\b(bold|underlin|italic)/i.test(abNotes[a] || "")) return "";
+		var l = []; f.mons.forEach(function (n) { ((mon(n) || {}).abilities || []).forEach(function (x) { if (LISTED[x] && abMoves[x] && l.indexOf(x) < 0) l.push(x); }); });
+		var w = ["Bolded", "Underlined", "Italic"][l.indexOf(a)]; return w ? "<span class='pd-abn'>(" + w + " = " + (LISTED[a] === 1 ? "boosted" : LISTED[a]) + ")</span>" : "";
+	}
 	function abilityHtml(a, f) {
 		var own = (f && f.ab && f.ab[a]) || (doc.abilities && doc.abilities[a]);
 		var h = own || "<span class='pd-ab'>" + esc(a) + "</span>" + (abNotes[a] ? "<span class='pd-abn'>(" + esc(abNotes[a]) + ")</span>" : "");
-		return h;
+		return own ? h : h + autoMark(a, f);
 	}
 	function noteText(h) { return linesOf(h).join(" ").replace(/\([^)]*\b(bold(ed)?|underlined?|italic(s|ized)?)\b[^)]*\)/gi, "").replace(/\s+/g, " ").trim(); }
 	function marksOf(a, f) { var t = linesOf(abilityHtml(a, f)).join(" "); return MARKS.filter(function (m) { return new RegExp("\\b" + m[1] + "\\b", "i").test(t); }).map(function (m) { return m[0]; }); }
@@ -1216,8 +1223,9 @@
 
 	document.body.classList.add("mg-sitebg");
 	get = function (u) { return fetch(u, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); };
-	Promise.all([get("./" + FILE), get("./doozdex-sidebar/data.json"), get("./pokedex/vanilla_stats.json"), get("./pokedex/ability_notes.json"), get("./pokedex/ability_moves.json"), get("./pokedex/evolutions.json")]).then(function (a) {
-		abNotes = a[3]; abMoves = a[4]; evos = a[5]; dex = a[1].pokedex; moves = a[1].moves;
+	Promise.all([get("./" + FILE), get("./doozdex-sidebar/data.json"), get("./pokedex/vanilla_stats.json"), get("./pokedex/ability_notes.json"), get("./doozdex-sidebar/ability_moves.json"), get("./pokedex/evolutions.json")]).then(function (a) {
+		abNotes = a[3]; abMoves = {}; // the sidebar's lists (doozdex-sidebar/extra_data.py): the game's own flags, so they follow every install
+		Object.keys(a[4] || {}).forEach(function (k) { var l = []; a[4][k].forEach(function (r) { var mv = r.moves || r.soon; if (mv && !/^(Blocks|Hurts)/.test(r.does)) l = l.concat(mv); }); if (l.length) abMoves[k] = l; }); evos = a[5]; dex = a[1].pokedex; moves = a[1].moves;
 		Object.keys(a[2]).forEach(function (n) { vanilla[id(n)] = a[2][n]; });
 		doc = a[0]; base = JSON.stringify(doc);
 		var draft = null; try { draft = LOCAL && !PUB && JSON.parse(localStorage.getItem(K_DRAFT)); } catch (e) {}

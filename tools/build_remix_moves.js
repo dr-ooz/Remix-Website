@@ -45,6 +45,7 @@ for (const m of moves) {
 	const FLAG_FIELDS = {punch: "isPunch", sound: "isSound", bite: "isBite", bullet: "isBullet",
 		pulse: "isPulse", slicing: "isSlicing", wind: "isWind"};
 	for (const f of x.flags || []) {
+		if (f === "charge") continue; // only for the sidebar's search
 		if (FLAG_FIELDS[f]) d[FLAG_FIELDS[f]] = true;
 		else d.remix = Object.assign(d.remix || {}, {[f]: true}); // showstopper, dance
 	}
@@ -52,7 +53,7 @@ for (const m of moves) {
 	if (damaging && x.secondary) d.secondaries = true;
 	if (damaging && x.protect === false && !isZ(m.num)) d.breaksProtect = true; // Z-moves keep the 1/4-through-Protect rule
 	if (isZ(m.num)) d.isZ = true;
-	if (damaging && x.trap) d.remix = {trap: true};
+	if (damaging && x.trap) d.remix = Object.assign(d.remix || {}, {trap: true});
 	const fx = effects[m.name] || {};
 	const remix = Object.assign({}, d.remix || {}, fx.remix || {});
 	Object.assign(d, fx);

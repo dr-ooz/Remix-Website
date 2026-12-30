@@ -10,9 +10,9 @@ import json, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # pk3DS move flag bits used by Remix abilities (Iron Fist, Amplifier, Dancer, Sharpness, Strong Jaw,
-# Bulletproof, Mega Launcher, Showstopper, Wind Rider)
-FLAG_BITS = {7: "punch", 8: "sound", 16: "dance", 17: "slicing", 18: "bite", 19: "bullet",
-             20: "pulse", 22: "showstopper", 26: "wind"}
+# Bulletproof, Mega Launcher, Showstopper, Rapid Fire, Wind Rider); charge = takes a turn first (sidebar search)
+FLAG_BITS = {1: "charge", 7: "punch", 8: "sound", 16: "dance", 17: "slicing", 18: "bite", 19: "bullet",
+             20: "pulse", 22: "showstopper", 24: "rapidfire", 26: "wind"}
 EXTRAS = os.path.join(HERE, "..", "remix-data", "move_extras.json")
 
 # ---- game file reading (only needed with --romfs) ----

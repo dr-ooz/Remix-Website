@@ -179,7 +179,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "14": {
 "priority": -1,
@@ -257,7 +259,9 @@
 "secondary": true,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "20": {
 "priority": 0,
@@ -998,7 +1002,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "77": {
 "priority": 0,
@@ -1193,7 +1199,9 @@
 "secondary": true,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "92": {
 "priority": 0,
@@ -1700,7 +1708,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "131": {
 "priority": 0,
@@ -1869,7 +1879,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "144": {
 "priority": 6,
@@ -3795,7 +3807,9 @@
 "secondary": true,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "292": {
 "priority": 0,
@@ -4432,7 +4446,9 @@
 "secondary": true,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "341": {
 "priority": 0,
@@ -6083,7 +6099,9 @@
 "secondary": false,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "468": {
 "priority": 0,
@@ -6603,7 +6621,9 @@
 "secondary": false,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "508": {
 "priority": -1,
@@ -7201,7 +7221,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "554": {
 "priority": 0,
@@ -7214,7 +7236,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "555": {
 "priority": 0,
@@ -7370,7 +7394,9 @@
 "secondary": true,
 "trap": false,
 "protect": false,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "567": {
 "priority": 4,
@@ -7825,7 +7851,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "602": {
 "priority": 0,
@@ -8709,7 +8737,9 @@
 "secondary": true,
 "trap": false,
 "protect": true,
-"flags": []
+"flags": [
+"charge"
+]
 },
 "670": {
 "priority": 1,

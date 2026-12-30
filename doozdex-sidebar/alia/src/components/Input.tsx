@@ -35,6 +35,7 @@ export const Input = (props: InputProps) => {
       if (k.startsWith(q)) starts.push(n);
       // rankFirst: only at the start of a word ("ste" -> Georupt-Steam, not Cloyster / "interactionS TErrain")
       else if (local.rankFirst ? labelOf(n).split(/[^A-Za-z0-9]+/).some((w) => key(w).startsWith(q)) : k.includes(q)) has.push(n);
+      else if (typeof n !== "string" && q.length > 2 && (n.words as string[] | undefined)?.some((w) => key(w).startsWith(q))) has.push(n);
     }
     const r = (x: Suggestion) => (typeof x === "string" ? 0 : x.rank ?? 0);
     const by = (a: Suggestion, b: Suggestion) => r(a) - r(b);

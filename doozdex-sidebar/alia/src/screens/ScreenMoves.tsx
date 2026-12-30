@@ -4,7 +4,7 @@ import { PUBLIC_VIEW, isUnrevealed, revealCount } from "@/utils/reveals";
 import { RARITY_TIERS, rarityTier, moveSpread, isExclusive } from "@/utils/rarity";
 import { Star } from "@/components/Star";
 import { wantedMove, setWantedMove } from "@/utils/wantedMove";
-import { useCalcData, useEffectCats } from "@/utils/calcData";
+import { useCalcData, useEffectCats, useMoveGroups } from "@/utils/calcData";
 
 export type Order = "eff" | "a-z" | "num" | "pow" | "rare";
 
@@ -76,9 +76,15 @@ export function ScreenMoves() {
   // Effect = a mini MoveDex: clicking Effect opens the directory of the guide's categories (click it again to come
   // back to it); picking one lists just that category's moves in guide order, "All moves" lists every move that way
   const effectCats = useEffectCats();
+  // the groups the search knows on top of them: Two-Turn, Punching, Slicing... each with the words people type for it
+  const moveGroups = useMoveGroups();
+  const allGroups = createMemo(() => [
+    ...(effectCats() ?? []).map((c) => ({ ...c, words: moveGroups()?.words[c.name] ?? [] })),
+    ...(moveGroups()?.groups ?? []),
+  ]);
   const [catsOpen, setCatsOpen] = createSignal(false);
   const [effectPick, setEffectPick] = createSignal("");
-  const pickedCat = () => (effectCats() ?? []).find((c) => c.name === effectPick());
+  const pickedCat = () => allGroups().find((c) => c.name === effectPick());
   const moveCatPos = createMemo(() => {
     const pos: Record<string, number> = {};
     let n = 0;
@@ -102,7 +108,7 @@ export function ScreenMoves() {
   // (picking a type / category sets that filter, an effect lists its moves, a Pokemon shows its learnset)
   const suggestions = createMemo(() => [
     ...TYPES.filter((t) => t.value).map((t) => ({ label: t.label, tag: "Type", kind: "type", value: t.value, rank: 0 })),
-    ...(effectCats() ?? []).map((c) => ({ label: c.name, tag: "Effect", kind: "effect", value: c.name, rank: 1 })),
+    ...allGroups().map((c) => ({ label: c.name, tag: "Effect", kind: "effect", value: c.name, rank: 1, words: c.words })),
     ...CATEGORIES.filter((c) => c.value).map((c) => ({ label: c.label, tag: "Category", kind: "category", value: c.value, rank: 1 })),
     ...Object.values(pokedex() ?? {}).map((p) => ({ label: p.name, tag: "Pokémon", kind: "pokemon", value: p.name, rank: 2 })),
   ]);
@@ -131,13 +137,16 @@ export function ScreenMoves() {
   const wordStarts = (label: string, q: string) => {
     // at the start of any word, over several words too ("ability changing", "fake out var")
     const flat = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join(" ");
-    return !!flat(q) && ` ${flat(label)}`.includes(` ${flat(q)}`);
+    if (flat(q) && ` ${flat(label)}`.includes(` ${flat(q)}`)) return true;
+    // written another way: "twoturn" / "two-turn" / "multihit"
+    const w = flat(label).split(" "), k = flat(q).replace(/ /g, "");
+    return k.length > 3 && w.some((_, i) => w.slice(i).join("").startsWith(k));
   };
   const keywordMoves = createMemo(() => {
-    const q = searchFilter().trim().toLowerCase().replace(/[^a-z0-9 ]/g, "");
+    const q = searchFilter().trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const s = new Set<string>();
     if (q.length < 2) return s;
-    for (const c of effectCats() ?? []) if (wordStarts(c.name, q)) c.moves.forEach((m) => s.add(m));
+    for (const c of allGroups()) if (wordStarts(c.name, q) || (q.length > 2 && c.words.some((w) => wordStarts(w, q)))) c.moves.forEach((m) => s.add(m));
     return s;
   });
   // the typed effect's moves in the guide's order ("priority" -> the priority categories, top to bottom)
@@ -375,7 +384,7 @@ export function ScreenMoves() {
               </div>
               <div class="px-2 py-1 text-[11px] text-white/60 italic">Pick a category to list its moves. Click Effect to come back here.</div>
               <div class="flex-auto overflow-auto">
-                <For each={[{ name: "", moves: [] as string[] }, ...(effectCats() ?? [])]}>
+                <For each={[{ name: "", moves: [] as string[] }, ...allGroups()]}>
                   {(c) => (
                     <button
                       type="button"

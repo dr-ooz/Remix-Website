@@ -77,6 +77,17 @@ ONLY_LEARNABLE = set()
 def learnable(ability):
     return {m[0] for p in read(os.path.join(OUT, "data.json"))["pokedex"].values() if ability in p["abilities"] for m in p["learntMoves"]}
 known = read(os.path.join(OUT, "abilities.json"))
+# Dooz's lists that aren't in the game yet (his own page, "Not decided yet" stays out): shown as coming until the game has the flags
+PLAN, plan_at = {}, os.path.join(CALC, "..", "..", "Notes 12-26", "Move flags", "Move flags, final lists.txt")
+if os.path.exists(plan_at):
+    names_ok = {key(n): n for n in MOVES}
+    for m in re.finditer(r"^== (.+?) \(flag.*\n(.+)", open(plan_at, encoding="utf-8-sig").read(), re.M):
+        l = [x.strip() for x in m[2].split(",")]
+        for x in l:
+            if key(x) not in names_ok: print("  move flags list,", m[1] + ":", x, "is not a move")
+        PLAN[m[1].title()] = sorted(names_ok[key(x)] for x in l if key(x) in names_ok)
+LIST_OF = {"Iron Fist": "Punch", "Strong Jaw": "Bite", "Bloodbath": "Bite", "Sharpness": "Sharpness", "Mega Launcher": "Mega Launcher", "Showstopper": "Showstopper",
+           "Amplifier": "Sound", "Soundproof": "Sound", "Wind Rider": "Wind", "Bulletproof": "Bulletproof", "Dancer": "Dance", "Rapid Fire": "Rapid Fire"}
 out = {}
 for a, rules in T.items():
     if a not in known: print("  no such ability in Remix, left out:", a); continue
@@ -87,10 +98,42 @@ for a, rules in T.items():
             can = learnable(a)
             names = [n for n in names if key(n) in can]
         e = {"does": does, "rule": text}
-        if tbd and len(names) < 3: e["tbd"] = 1
+        if tbd and len(names) < 3:
+            e["tbd"] = 1
+            if PLAN.get(LIST_OF.get(a)): e["soon"] = PLAN[LIST_OF[a]]
         else: e["moves"] = names
         out.setdefault(a, []).append(e)
 write("ability_moves.json", out)
+
+# ---- move groups for the sidebar's move search ("two-turn", "punch", "slicing"): same flags as above, so they follow the game ----
+# words = what else people type for it. MOVEDEX = extra words for the MoveDex's own categories
+EX = read(os.path.join(RD, "move_extras.json"))
+says = lambda n, r: re.search(r, side[n].get("desc", ""), re.I)
+def two_turn(n): return "charge" in EX[str(side[n]["num"])].get("flags", []) and says(n, r"\b(a|1st|first|2nd|next) turn\b|on the (2nd|second)")
+GROUPS = [
+    ("Two-Turn Moves", "2 turn,charging,charge turn,charges first", [n for n in MOVES if two_turn(n)]),
+    ("Punching Moves", "punches,fist,iron fist", hits(flag("isPunch")), "Punch"),
+    ("Biting Moves", "bites,fangs,jaw,strong jaw", hits(flag("isBite")), "Bite"),
+    ("Slicing Moves", "slashing,cutting,sharp,sharpness,blades,piercing", hits(flag("isSlicing")), "Sharpness"),
+    ("Sound Moves", "noise,music,amplifier,soundproof", hits(flag("isSound")), "Sound"),
+    ("Ball and Bomb Moves", "bombs,bullets,blasts,bulletproof", hits(flag("isBullet")), "Bulletproof"),
+    ("Projectile Moves", "pulse,aura,launcher,mega launcher", hits(flag("isPulse")), "Mega Launcher"),
+    ("Showstopper Moves", "flashy,elegant,light moves", hits(flag("showstopper")), "Showstopper"),
+    ("Rapid Fire Moves", "", hits(flag("rapidfire")), "Rapid Fire"),
+    ("Wind Moves", "windy,wind rider", hits(flag("isWind")), "Wind"),
+    ("Dance Moves", "dancing,dancer", hits(flag("dance")), "Dance"),
+    ("Contact Moves", "touching,tough claws,rocky helmet", hits(flag("makesContact"))),
+    ("Flinching Moves", "flinches", [n for n in MOVES if says(n, r"\bflinch")]),
+    ("Moves That Never Miss", "cant miss,sure hit,always hits", [n for n in MOVES if att(MOVES[n]) and side[n]["acc"] > 100]),
+]
+MOVEDEX = {"Recovery Moves": "healing,heals", "HP Draining Attacks": "healing,heals,life steal", "Pivot Moves": "switching,switch out", "50% Crit Rate Moves": "critical hits,crits",
+           "Setup Moves": "boosting,stat boosts,buffs", "Debuffing Moves": "stat drops,lower stats", "Entry Hazards": "spikes,stealth rock", "Trapping Moves": "binding",
+           "Weather Interactions & Terrain Interactions": "rain,sun,snow,sandstorm", "Reliable Burning Moves": "burns", "Reliable Paralyzing Moves": "paralysis,paralyzes", "Reliable Poisoning Moves": "poisons"}
+def group(n, ws, ms, plan=""):
+    soon = len(ms) < 3 and plan in PLAN
+    return {"name": n + (" (coming)" if soon else ""), "words": [w for w in ws.split(",") if w], "moves": [key(m) for m in sorted(PLAN[plan] if soon else ms)]}
+write("move_groups.json", {"groups": [g for g in (group(*x) for x in GROUPS) if len(g["moves"]) > 2],
+                           "words": {n: w.split(",") for n, w in MOVEDEX.items()}})
 
 # ---- every other item ----
 descs, sig = read(os.path.join(RD, "item_descs.json")), read(os.path.join(RD, "signature_items.json"))
