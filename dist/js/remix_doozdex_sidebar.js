@@ -12,6 +12,7 @@
 	var TOUCH = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 	var PHONE = TOUCH && Math.min(screen.width, screen.height) <= 820;
 	var MOBILE = PHONE && load(KEY_DESKTOP) !== "1";
+	window.REMIX_PHONE = MOBILE; // remix_hq.js starts before the bar is built
 
 	function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 	function save(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
@@ -39,9 +40,15 @@
 		"body.dz-mobile{margin:0!important;overflow:hidden}" +
 		"body.dz-mobile:not(.dz-calc)>*:not(#dz-panel){display:none!important}" +
 		// the calc as a second tab of the mobile version (Dooz 12-27): the panel shrinks to its bar, the page below scrolls
-		"body.dz-mobile.dz-calc{overflow:auto;padding-top:46px}body.dz-mobile.dz-calc #dz-panel{height:auto}body.dz-mobile.dz-calc #dz-panel iframe{display:none}" +
-		"body.dz-mobile.dz-calc{--rx-nav-h:44px}body.dz-mobile #rx-nav{display:none!important}html:has(body.dz-mobile.dz-calc){scroll-padding-top:52px}" +
-		"#dz-mobilebar .dz-tab{flex:1 1 auto;min-height:32px;border-color:#8a5ab8;background:#2e2837}#dz-mobilebar .dz-full button{min-height:32px}#dz-mobilebar{gap:5px!important}#dz-mobilebar .dz-tab[aria-pressed=true]{background:#6b3fa0}" +
+		"body.dz-mobile.dz-calc{overflow:auto;padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}body.dz-mobile.dz-calc #dz-panel{height:auto;top:auto;bottom:0}body.dz-mobile.dz-calc #dz-panel iframe{display:none}" +
+		"body.dz-mobile.dz-calc{--rx-nav-h:0px}body.dz-mobile #rx-nav{display:none!important}html:has(body.dz-mobile.dz-calc){scroll-padding-top:var(--hq-top,8px)}" +
+		"body.dz-mobile #dz-mobilebar{order:9;gap:0!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;border:0!important;border-top:1px solid #4a4256!important}" +
+		"#dz-mobilebar .dz-tab{flex:1 1 0;min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;margin:0;border:0;border-radius:0;background:none;color:#b3a7c4;font:11px/1 Verdana,sans-serif}" +
+		"#dz-mobilebar .dz-tab i{display:flex;height:22px;align-items:center}#dz-mobilebar .dz-tab .rx-ti,#dz-more .rx-ti{width:22px;height:22px;color:inherit}#dz-mobilebar .dz-tab .rx-ti2,#dz-more .rx-ti2{height:16px;width:auto}" +
+		"#dz-mobilebar .dz-tab[aria-pressed=true]{color:#dcb8ff;background:#33264a;box-shadow:inset 0 3px #a06cf0;font-weight:bold}#dz-mobilebar .dz-tab[aria-expanded=true]{color:#fff;background:#33264a}" +
+		"#dz-more{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;border:1px solid #8a5ab8;border-radius:14px;background:#221d2a;box-shadow:0 6px 30px #000c;overflow:hidden}#dz-more[hidden]{display:none}" +
+		"#dz-more>*{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;margin:0;padding:14px 16px;border:0;border-bottom:1px solid #3a3246;border-radius:0;background:none;box-shadow:none;color:#fff!important;font:16px/1.2 Verdana,sans-serif;text-align:left;text-decoration:none}" +
+		"#dz-more>:last-child{border-bottom:0}#dz-more .rx-ti{color:#c9a6ef}#dz-more small{margin-left:auto;color:#a79ab8;font-size:12px}#dz-more .dz-soon{color:#8f869c!important}#dz-more [aria-current]{background:#33264a}" +
 		"body.dz-mobile #dz-panel{display:flex!important;flex-direction:column;width:100vw;height:100dvh;border:0;box-shadow:none;background:#17141c}" +
 		"body.dz-mobile #dz-panel iframe{flex:1 1 auto;height:auto;min-height:0}" +
 		"body.dz-mobile #dz-grip,body.dz-mobile #dz-close,body.dz-mobile #dz-reopen{display:none!important}" +
@@ -90,14 +97,29 @@
 			var here = location.pathname.split("/").pop() || "index.html", tabs = [], home = here === "index.html";
 			var show = function (page) { document.body.classList.toggle("dz-calc", page); window.scrollTo(0, 0); window.dispatchEvent(new Event("resize")); mark(); };
 			var mark = function () { var page = document.body.classList.contains("dz-calc"); tabs.forEach(function (b) { b.setAttribute("aria-pressed", b.on(page) ? "true" : "false"); }); };
-			[["DoozDex", function (p) { return !p; }, function () { if (home || frame) show(false); else location.href = "./index.html"; }],
-				["Calc", function (p) { return p && home; }, function () { if (home) show(true); else { try { sessionStorage.setItem("remixMobileCalc", "1"); } catch (e) {} location.href = "./index.html?gen=7"; } }],
-				["MoveDex", function (p) { return p && here === "moveguide.html"; }, function () { if (here === "moveguide.html") show(true); else location.href = "./moveguide.html"; }],
-				["Gallery", function (p) { return p && here === "gallery.html"; }, function () { if (here === "gallery.html") show(true); else location.href = "./gallery.html"; }]].forEach(function (t) {
-				var b = document.createElement("button"); b.type = "button"; b.className = "dz-tab"; b.textContent = t[0]; b.on = t[1]; b.onclick = t[2]; tabs.push(b);
+			// the tabs of the phone version, at the bottom (Dooz 12-30: "every tab on phones, looks good to me"); what doesn't fit is under More
+			var IC = window.REMIX_NAV_ICONS || [], NAV = window.REMIX_NAV || [], page = function (file) { return [function (p) { return p && here === file; }, function () { if (here === file) show(true); else location.href = "./" + file; }]; };
+			var svg = function (d) { return "<svg class='rx-ti' aria-hidden='true' viewBox='0 0 24 24'><path fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='" + d + "'/></svg>"; };
+			var sheet = document.createElement("div"); sheet.id = "dz-more"; sheet.hidden = true;
+			NAV.forEach(function (t, i) {
+				if (/^(PokéDex|MoveDex|Battle HQ)$/.test(t.label)) return;
+				var a = document.createElement(t.live ? "a" : "div"); a.innerHTML = (IC[i] || "") + "<span></span>"; a.lastChild.textContent = t.label;
+				if (t.live) { a.href = t.href; if (t.ext) { a.target = "_blank"; a.rel = "noopener"; } } else { a.className = "dz-soon"; a.appendChild(document.createElement("small")).textContent = "Coming soon"; }
+				if (t.href === "./" + here) a.setAttribute("aria-current", "page");
+				sheet.appendChild(a);
 			});
-			bar.querySelector("span").remove(); tabs.reverse().forEach(function (b) { bar.insertBefore(b, bar.firstChild); });
-			bar.querySelector(".dz-full button").textContent = "Full site"; bar.querySelector(".dz-full small").remove();
+			var full = document.createElement("button"); full.type = "button"; full.innerHTML = svg("M4 5h16v11H4zM9 20h6M12 16v4") + "<span>Full site</span><small>The computer version</small>";
+			full.onclick = function () { save(KEY_DESKTOP, "1"); location.reload(); }; sheet.appendChild(full);
+			var more = function (open) { sheet.hidden = !open; tabs[4].setAttribute("aria-expanded", open ? "true" : "false"); };
+			document.addEventListener("click", function (e) { if (!sheet.hidden && !sheet.contains(e.target) && !tabs[4].contains(e.target)) more(false); });
+			[["Search", svg("M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M15.500 15.500L21 21"), function (p) { return !p; }, function () { if (home || frame) show(false); else location.href = "./index.html"; }],
+				["PokéDex", IC[1]].concat(page("pokedex.html")), ["MoveDex", IC[2]].concat(page("moveguide.html")),
+				["Battle HQ", IC[3], function (p) { return p && home; }, function () { if (home) show(true); else { try { sessionStorage.setItem("remixMobileCalc", "1"); } catch (e) {} location.href = "./index.html?gen=7"; } }],
+				["More", svg("M5 12h.01M12 12h.01M19 12h.01"), function (p) { return p && here === "gallery.html"; }, null]].forEach(function (t) {
+				var b = document.createElement("button"); b.type = "button"; b.className = "dz-tab"; b.innerHTML = "<i>" + (t[1] || "") + "</i><span></span>"; b.lastChild.textContent = t[0]; b.on = t[2];
+				b.onclick = function () { if (!t[3]) return more(sheet.hidden); more(false); t[3](); }; tabs.push(b);
+			});
+			bar.textContent = ""; tabs.forEach(function (b) { bar.appendChild(b); }); panel.appendChild(sheet);
 			PAGE = !home; remixMobileTabs = mark;
 			var want = false; if (home) try { want = sessionStorage.getItem("remixMobileCalc") === "1"; sessionStorage.removeItem("remixMobileCalc"); } catch (e) {}
 			if (PAGE || want) document.body.classList.add("dz-calc");

@@ -198,17 +198,36 @@ body.dark .rf-allbtn.on, .rf-allbtn.on { background: linear-gradient(to bottom, 
 .bg-artbox { position: relative; }
 .pl-artswap, .pl-artreset { position: absolute; top: 4px; z-index: 5; width: 34px; height: 34px; border-radius: 8px; border: 2px solid #8a5ab8;
 	background: rgba(34, 29, 42, 0.92); color: #c9a6ef; font: bold 20px/1 sans-serif; cursor: pointer; opacity: 0; transition: opacity .12s; padding: 0; }
-.pl-artswap { right: 4px; }
-.pl-artreset { right: 42px; }
+.pl-artswap { right: 58px; }
+.pl-artreset { right: 96px; }
+.bg-artbox:not(:has(.pl-shiny)) .pl-artswap { right: 4px; } .bg-artbox:not(:has(.pl-shiny)) .pl-artreset { right: 42px; }
+.bg-artbox:not(:has(.pl-shiny)) .pl-artflip:not(.bg-bossflip) { top: 42px; }
 .bg-artbox:hover .pl-artswap, .bg-artbox:hover .pl-artreset { opacity: 1; }
 .pl-artswap:hover, .pl-artreset:hover { background: #3a2f55; }
-/* shiny art on / off: under the swap button; stays visible while it is on */
-.pl-shiny { position: absolute; top: 42px; right: 4px; z-index: 5; width: 34px; height: 34px; padding: 5px; border-radius: 8px; border: 2px solid #8a5ab8; background: rgba(34, 29, 42, 0.92); color: #c9a6ef; cursor: pointer; opacity: 0; transition: opacity .12s; }
-.pl-shiny svg { display: block; width: 100%; height: 100%; fill: currentColor; } .bg-artbox:hover .pl-shiny, .pl-shiny:focus-visible, .pl-shiny.pl-shiny-on { opacity: 1; } .pl-shiny:hover { background: #3a2f55; } .pl-shiny-on { color: #ffd84a; border-color: #ffd84a; }
-@media (hover: none) { .pl-shiny { opacity: 1; } }
+/* shiny art on / off: only a sparkle in the art's top right corner, no box (Dooz 12-30); the swap button sits left of it. Stays visible while it is on */
+.pl-shiny { position: absolute; top: 2px; right: 2px; z-index: 5; width: 52px; height: 52px; padding: 3px; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 2px #000) drop-shadow(0 1px 2px #000); color: #fff; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.pl-shiny svg { display: block; width: 100%; height: 100%; fill: currentColor; } .bg-artbox:hover .pl-shiny, .pl-shiny:focus-visible, .pl-shiny.pl-shiny-on { opacity: 1; } .pl-shiny:hover { background: none; transform: scale(1.15); } .pl-shiny-on { color: #ffd84a; }
+@media (hover: none) { .pl-shiny { opacity: .55; } .pl-shiny.pl-shiny-on { opacity: 1; } }
+/* flip the art: under the sparkle; drag a card's art onto another card to move it */
+.pl-artflip { position: absolute; top: 58px; right: 4px; z-index: 5; width: 34px; height: 34px; padding: 5px; border-radius: 8px; border: 2px solid #8a5ab8; background: rgba(34, 29, 42, 0.92); color: #fff; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.pl-artflip svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .pl-artflip[aria-pressed=true] svg { fill: #ffffff55; }
+.bg-artbox:hover .pl-artflip, .pl-artflip:focus-visible { opacity: 1; } .pl-artflip:hover { background: #3a2f55; } @media (hover: none) { .pl-artflip, .pl-artswap, .pl-artreset { opacity: 1; } }
+.bg-art.pl-flip { transform: scaleX(-1); } .bg-art.bg-flip { scale: -1 1; } .pl-artflip.bg-bossflip { opacity: 1; top: 4px; } .pl-moving { opacity: .45; } .pl-dropto { outline: 4px solid #c08bff; outline-offset: -2px; }
+/* touch: a move button under the flip one, and all of them big enough for a finger */
+.pl-artmove { display: none; } .pl-grid:not(:has(.bg-card + .bg-card)) .pl-artmove { display: none !important; }
+@media (hover: none) {
+	.pl-artmove { display: block; position: absolute; right: 4px; top: 124px; z-index: 5; border-radius: 8px; border: 2px solid #8a5ab8; background: rgba(34, 29, 42, 0.92); color: #fff; }
+	.pl-artmove svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+	#bg-row .pl-grid :is(.pl-artmove, .pl-artflip, .pl-artswap, .pl-artreset, .pl-shiny) { width: 54px; height: 54px; padding: 9px; font-size: 30px; }
+	#bg-row .pl-grid .pl-artflip { top: 64px; } #bg-row .pl-grid .pl-artswap { right: 64px; } #bg-row .pl-grid .pl-artreset { right: 124px; }
+	#bg-row .pl-grid .bg-artbox:not(:has(.pl-shiny)) .pl-artswap { right: 4px; } #bg-row .pl-grid .bg-artbox:not(:has(.pl-shiny)) .pl-artreset { right: 64px; }
+}
+.pl-tapmove .bg-card { cursor: pointer; } .pl-tapfrom { outline: 5px solid #ffd84a; outline-offset: -3px; } .pl-tapmove .bg-card:not(.pl-tapfrom) { outline: 4px dashed #c08bff; outline-offset: -3px; }
+.pl-tapsay { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 9999; background: #3a2f55; border: 2px solid #c08bff; color: #fff; border-radius: 10px; padding: 10px 16px; font: 600 15px/1.35 Verdana, sans-serif; text-align: center; width: max-content; max-width: 84vw; pointer-events: none; }
 .pl-arthint { font-size: 15px; text-align: center; opacity: .9; }
 .pl-arthint-btn { display: inline-block; width: 24px; height: 24px; line-height: 20px; border-radius: 6px; border: 2px solid #8a5ab8; background: rgba(34, 29, 42, 0.92); color: #c9a6ef; vertical-align: middle; }
 .pl-bottom-row { display: flex; gap: 10px; justify-content: center; }
+@media (max-width: 700px) { .pl-bottom-row { width: 100%; } .pl-bottom .pl-bottom-row > button { flex: 1 1 0; min-width: 0; margin: 0; padding: 8px 6px; } }
 .pl-bottom .pl-saveimg { width: auto; font-size: 16px; font-weight: bold; padding: 8px 20px; border-radius: 8px; cursor: pointer; }
 /* Mega checkbox on the Player layouts without an item cell: in the art's bottom corner */
 .bg-zall.pl-mega { position: absolute; left: 4px; top: 64px; z-index: 5; margin: 0; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,0.6); }
@@ -241,8 +260,8 @@ body.dz-calc .pl-bar { flex-wrap: wrap; font-size: 14px; }
 body.dz-calc .pl-bar-label { flex: 1 0 100%; text-align: center; }
 body.dz-calc .pl-bottom, body.dz-calc .pl-bar-slot { width: 100%; max-width: 100%; }
 /* the layouts are one joined block instead of a row of loose buttons (12-27) */
-.pl-modes { display: inline-flex; border: 1px solid #6a5a86; border-radius: 9px; overflow: hidden; background: #1e1a24; }
-.pl-modes .pl-mode { border: 0; border-radius: 0; background: none; padding: 5px 13px; } .pl-modes .pl-mode + .pl-mode { border-left: 1px solid #3f3650; }
+.pl-modes { display: inline-flex; flex-wrap: wrap; max-width: 100%; box-sizing: border-box; border: 1px solid #6a5a86; border-radius: 9px; overflow: hidden; background: #1e1a24; }
+.pl-modes .pl-mode { flex: 1 0 auto; border: 0; border-radius: 0; background: none; padding: 5px 13px; } .pl-modes .pl-mode + .pl-mode { border-left: 1px solid #3f3650; }
 .pl-modes .pl-mode:hover { background: #2e2740; } .pl-modes .pl-mode.on { background: #5b3a8c; }
 body.dz-calc .pl-modes { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
 body.dz-calc .pl-modes .pl-mode { border: 1px solid #3f3650; margin: -1px 0 0 -1px; padding: 9px 3px; font-size: 13px; white-space: normal; }
@@ -337,6 +356,10 @@ html.tb-open { overflow: hidden; }
 #tb .tb-top b { font-size: 19px; } #tb .tb-top span { color: #ffd35c; } #tb .tb-top button { margin-left: auto; }
 #tb .tb-body { flex: 1; min-height: 0; display: flex; }
 #tb .tb-list { flex: 0 0 290px; overflow-y: auto; border-right: 1px solid #4a4256; padding: 0 8px 20px; }
+#tb .tb-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; align-items: start; max-width: calc(var(--n) * 620px); }
+#tb .tb-none { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 4px 2px; } #tb .tb-none label { display: flex; align-items: center; gap: 10px; color: #b9b2c6; } #tb .tb-none input { width: 250px; }
+#tb .tb-role { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 38px; padding: 0 2px 5px; } #tb .tb-role b { font-size: 17px; color: #ffd35c; } #tb .tb-role label { color: #b9b2c6; }
+#tb .tb-rule { display: flex; gap: 16px; align-items: center; margin-top: 10px; padding: 9px 12px; background: #1d1925; border: 1px solid #4a4256; border-radius: 6px; } #tb .tb-rule p { margin: 0; flex: 1; line-height: 1.45; } #tb .tb-rule b { color: #ffd35c; margin-right: 6px; } #tb .tb-rule button { flex: none; }
 #tb .tb-list h3 { font-size: 14px; color: #c9b6f2; margin: 14px 4px 5px; }
 #tb .tb-list button { display: flex; gap: 9px; width: 100%; text-align: left; margin: 0 0 4px; padding: 6px 8px; background: #221d2a; border: 1px solid #3b3447; }
 #tb .tb-list button.on { border-color: #fff; background: #3c2d5c; } #tb .tb-list button b { flex: 0 0 26px; font-size: 16px; color: #ffd35c; }

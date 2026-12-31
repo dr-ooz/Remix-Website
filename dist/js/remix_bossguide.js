@@ -143,7 +143,8 @@ function plShinyId(species) {
 function plShinyOn(species, set) { return !!(bgSideNow === "p1" && plShinyId(species) && plGet("shiny", species, !!(set && set.shiny))); }
 function plShinyBtn(species, set) {
 	if (bgSideNow !== "p1" || !plShinyId(species) || plArtShown(species) === "own") return "";
-	var on = plShinyOn(species, set);
+	var on = plShinyOn(species, set), was = !!(set && set.shiny) || plGet("shiny", species, null) !== null;
+	if (!on && !was) return ""; // only shiny art has a sparkle (Dooz 12-30); one that was just switched off keeps a faint one while you point at it, so you can switch it back
 	return "<button type='button' class='pl-shiny" + (on ? " pl-shiny-on" : "") + "' data-sp='" + bgEsc(species) + "' aria-pressed='" + on + "' title='" + (on ? "Show the normal colors" : "Show it shiny") + "' aria-label='Shiny'>" +
 		"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M10 3l1.900 6.100L18 11l-6.100 1.900L10 19l-1.900-6.100L2 11l6.100-1.900zM18.500 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/></svg></button>";
 }
@@ -152,6 +153,30 @@ $(document).on("click", "#bg-row .pl-shiny", function (ev) {
 	plSet("shiny", this.getAttribute("data-sp"), this.getAttribute("aria-pressed") !== "true");
 	bgRenderSide("p1"); bgScaleAll();
 });
+var PL_FLIP_SVG = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v18M9 6L3 18h6zM15 6l6 12h-6z'/></svg>";
+// mirrored art, only in the player's own layout (kept in this browser)
+function plFlipBtn(species) {
+	if (bgSideNow !== "p1") return "";
+	var on = !!plGet("flip", species, false);
+	return "<button type='button' class='pl-artmove' aria-label='Move this Pokémon' title='Move this Pokémon'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'/></svg></button><button type='button' class='pl-artflip' data-sp='" + bgEsc(species) + "' aria-pressed='" + on + "' aria-label='Flip the art' title='" + (on ? "Turn it back around" : "Make it face the other way") + "'>" + PL_FLIP_SVG + "</button>";
+}
+$(document).on("click", "#bg-row .pl-artflip:not(.bg-bossflip)", function (ev) {
+	ev.stopPropagation(); ev.preventDefault();
+	plSet("flip", this.getAttribute("data-sp"), this.getAttribute("aria-pressed") !== "true");
+	bgRenderSide("p1"); bgScaleAll();
+});
+// a boss's Pokémon facing the other way: button only in edit mode, kept with the other edits (per fight)
+function bgBossFlip(label, species, html) {
+	if (bgSideNow === "p1") return html;
+	var k = "fx:" + label + ":" + species, on = !!bgEdit(k).v;
+	return (on ? html.replace("class='bg-art", "class='bg-flip bg-art") : html) + (bgEditing ? "<button type='button' class='pl-artflip bg-bossflip' data-fx='" + bgEsc(k) + "' aria-pressed='" + on + "' aria-label='Flip the art' title='Make it face the other way in this fight'>" + PL_FLIP_SVG + "</button>" : "");
+}
+$(document).on("click", "#bg-row .bg-bossflip", function (ev) {
+	ev.stopImmediatePropagation(); ev.preventDefault();
+	bgSetEdit(this.getAttribute("data-fx"), "v", this.getAttribute("aria-pressed") !== "true");
+	bgRenderSide("p2"); bgScaleAll();
+});
+function plFlipped(species, html) { return bgSideNow === "p1" && plGet("flip", species, false) ? html.replace("class='bg-art", "class='pl-flip bg-art") : html; }
 function bgArtSwapBtns(species) {
 	if (bgSideNow !== "p1") return "";
 	var more = plArtStops(species).length > 1;
@@ -223,10 +248,10 @@ function bgArt(species, set) {
 	var shown = bgSideNow === "p1" ? plArtShown(species) : "";
 	if (shown === "own") {
 		var pe = bgEdit("art:" + species);
-		return "<img class='bg-art pl-custom-art' src='" + bgPlayerArt[species] + "' alt='' draggable='false'" +
-			(pe.fs ? " style='height:" + pe.fs + "px;max-height:none'" : "") + ">" + bgArtSwapBtns(species);
+		return plFlipped(species, "<img class='bg-art pl-custom-art' src='" + bgPlayerArt[species] + "' alt='' draggable='false'" +
+			(pe.fs ? " style='height:" + pe.fs + "px;max-height:none'" : "") + ">") + bgArtSwapBtns(species) + plFlipBtn(species);
 	}
-	return bgArtStock(species, shown, plShinyOn(species, set)) + bgArtSwapBtns(species) + plShinyBtn(species, set);
+	return plFlipped(species, bgArtStock(species, shown, plShinyOn(species, set))) + bgArtSwapBtns(species) + plFlipBtn(species) + plShinyBtn(species, set);
 }
 function bgArtStock(species, number, shiny) {
 	var id = bgId(species), list = typeof REMIX_ART !== "undefined" ? REMIX_ART : [];
@@ -569,7 +594,7 @@ function bgCard(n, species, label, set, info) {
 			return "<span class='bg-type bg-t-" + bgEsc(t) + "'>" + bgEsc(t) + "</span>";
 		}).join("") + "</div></div>";
 	h += "<div class='bg-body'><div class='bg-artbox' data-set='" + bgEsc(species + " (" + label + ")") +
-		"' title='Click: load into the calc'>" + bgArt(form, set) + plBallHtml(set) + "</div><div class='bg-side'>";
+		"' title='Click: load into the calc'>" + bgBossFlip(label, species, bgArt(form, set)) + plBallHtml(set) + "</div><div class='bg-side'>";
 	var abDesc = REMIX_ABILITY_DESCS[set.ability] || "";
 	// "(Italic / Underline = Boosted)" only when this set has a move the ability boosts
 	var boosts = (BG_FLAG_BOOSTS[set.ability] || BG_RULE_BOOSTS[set.ability]) &&
@@ -596,6 +621,8 @@ function bgCard(n, species, label, set, info) {
 		var md = moves[mv] || {}, type = bgMoveType(form, set, mv, md.type || "Normal");
 		var ai = REMIX_MOVE_AI_BP[mv], bp = ai ? ai[0] : 0, boosted = ai && ai[0] !== ai[1];
 		var fp = mv === "Fling" && set.item && md.remix && md.remix.flingPower && md.remix.flingPower[set.item];
+		var fu = fp && md.remix.flingUsers && md.remix.flingUsers[set.item];
+		if (fu && fu.indexOf(species) < 0) fp = 30; // strong only when its own Pokémon throws it
 		if (fp) { bp = fp; boosted = false; }
 		var mn = bgMoveNote(mv, ai, info && info.doubles), note = mn.note, star = mn.star;
 		var zm = bgZMove(species, set, mv, type), zKey = label + "|" + species + "|" + slot, zOn = zm && bgZOn[zKey];
@@ -667,6 +694,9 @@ function bgTeam(side) {
 		});
 		if (!cards.length) return {empty: "Import your team (Import Sets From PkHex) to see it here."};
 		title = "Your Team"; key = "__player";
+		// the player's own order (cards dragged around); a Pokémon that's new to the team goes to the end
+		var own = plData.order || [], at = function (c) { var i = own.indexOf(c.species + "|" + c.label); return i === -1 ? own.length : i; };
+		cards = cards.map(function (c, i) { return [at(c), i, c]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
 	}
 	cards.forEach(function (c) { maxLv = Math.max(maxLv, c.set.level || 0); });
 	return {cards: cards, title: title, key: key, label: label, info: info, maxLv: maxLv};
@@ -701,7 +731,7 @@ function plBarHtml() {
 	return "<div class='pl-bar'><span class='pl-bar-label'>Layout:</span><span class='pl-modes'>" + PL_MODES.map(function (m) {
 		return "<button type='button' class='pl-mode" + (plMode() === m[0] ? " on" : "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
 	}).join("") + "</span><label class='pl-balls' title='Show the Poké Ball each Pokémon is in (from RemixHex) in the art&#39;s corner'><input type='checkbox'" + (plData.balls === false ? "" : " checked") + ">Show Poké Balls</label></div>" +
-		"<div class='pl-arthint'><b class='pl-arthint-btn'>&#8644;</b> on a Pokémon's art: " + (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches ? "<b>tap</b> to shuffle its art" : "<b>click</b> to shuffle its art, <b>right click</b> to add your own, if you want to recolor or draw your team") + "</div>";
+		"<div class='pl-arthint'><b class='pl-arthint-btn'>&#8644;</b> on a Pokémon's art: " + (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches ? "<b>tap</b> to shuffle its art. The two buttons under it flip it and move the Pokémon to another place" : "<b>click</b> to shuffle its art, <b>right click</b> to add your own, if you want to recolor or draw your team. The button under it flips the art, and dragging the art onto another card moves the Pokémon there") + "</div>";
 }
 function plHeader(t) {
 	return "<div class='bg-title pl-title'>" + plEd("span", "pl-tt", "top", "title", plGet("top", "title", "Player's Team"), "Player's Team") +
@@ -750,8 +780,55 @@ function plRenderHtml(t) {
 		// Guide = the boss guide card with move names only (CSS hides BP and blurbs); Full = the boss guide card
 		h += mode === "full" || mode === "guide" ? bgCard(i + 1, c.species, c.label, c.set, t.info) : plCard(i + 1, c, mode);
 	});
+	if (!bgEditing && t.cards.length > 1) h = h.replace(/<div class='bg-artbox([^>]*) title='Click: load into the calc'/g, "<div draggable='true' class='bg-artbox$1 title='Click: load into the calc. Drag it onto another Pokémon to move it there'");
 	return h + "</div>";
 }
+// drag a Pokémon's art onto another card: it takes that place, the others move along
+var plDragged = null;
+$(document).on("dragstart", "#bg-row .pl-grid .bg-artbox", function (ev) {
+	if (bgEditing) return;
+	plDragged = $(this).closest(".bg-card")[0];
+	ev.originalEvent.dataTransfer.effectAllowed = "move"; ev.originalEvent.dataTransfer.setData("text/plain", "");
+	$(plDragged).addClass("pl-moving");
+});
+$(document).on("dragover", "#bg-row .pl-grid .bg-card", function (ev) {
+	if (!plDragged) return;
+	ev.preventDefault();
+	if (!$(this).hasClass("pl-dropto")) { $(".pl-dropto").removeClass("pl-dropto"); if (this !== plDragged) $(this).addClass("pl-dropto"); }
+});
+$(document).on("drop", "#bg-row .pl-grid .bg-card", function (ev) {
+	if (!plDragged) return;
+	ev.preventDefault();
+	plMove(plDragged, this);
+});
+function plMove(card, target) {
+	var all = [].slice.call(target.parentNode.children), from = all.indexOf(card), to = all.indexOf(target), cards = bgTeam("p1").cards || [];
+	if (from === -1 || from === to || cards.length !== all.length) return;
+	cards.splice(to, 0, cards.splice(from, 1)[0]);
+	plData.order = cards.map(function (c) { return c.species + "|" + c.label; }); plSave();
+	bgRenderSide("p1"); bgScaleAll();
+}
+// touch: tap the move button, then tap the card whose place it should take (the button again = never mind)
+var plTapped = null;
+function plTapEnd() { plTapped = null; $(".pl-tapmove").removeClass("pl-tapmove"); $(".pl-tapfrom").removeClass("pl-tapfrom"); $(".pl-tapsay").remove(); }
+document.addEventListener("click", function (ev) {
+	var t = ev.target.closest ? ev.target : null, btn = t && t.closest("#bg-row .pl-artmove"), card = t && t.closest("#bg-row .pl-grid .bg-card");
+	if (plTapped && !document.contains(plTapped)) plTapEnd();
+	if (!plTapped && !btn) return;
+	if (plTapped) {
+		var from = plTapped;
+		plTapEnd();
+		if (!card) return; // a tap anywhere else only stops it
+		ev.stopPropagation(); ev.preventDefault();
+		plMove(from, card);
+		return;
+	}
+	ev.stopPropagation(); ev.preventDefault();
+	plTapped = card;
+	$(card).addClass("pl-tapfrom").parent().addClass("pl-tapmove");
+	$("<div class='pl-tapsay' role='status'>").text("Now tap the Pokémon whose place it should take").appendTo("body");
+}, true);
+$(document).on("dragend", function () { plDragged = null; $(".pl-dropto, .pl-moving").removeClass("pl-dropto pl-moving"); });
 
 $(document).on("change", "#bg-row .pl-balls input", function () {
 	plData.balls = this.checked; plSave(); bgRenderSide("p1"); bgScaleAll();
@@ -775,7 +852,7 @@ $(document).on("click", "#bg-row .pl-saveimg", function () {
 	btn.prop("disabled", true).text("Saving...");
 	plLoadShot(function () {
 		window.html2canvas(panel, {backgroundColor: "#000", useCORS: true, scale: 2,
-			ignoreElements: function (el) { return el.classList && (el.classList.contains("pl-artswap") || el.classList.contains("pl-artreset") || el.classList.contains("pl-shiny") || el.classList.contains("bg-mega")); }
+			ignoreElements: function (el) { return el.classList && (el.classList.contains("pl-artswap") || el.classList.contains("pl-artreset") || el.classList.contains("pl-artflip") || el.classList.contains("pl-artmove") || el.classList.contains("pl-shiny") || el.classList.contains("bg-mega")); }
 		}).then(function (cv) {
 			var a = document.createElement("a");
 			a.download = (plGet("top", "title", "Player's Team") || "team").replace(/[^\w -]+/g, "").trim() + ".png";

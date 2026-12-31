@@ -1,11 +1,11 @@
-import { wantedAbility, setWantedAbility } from "@/utils/wantedMove";
+import { wantedAbility, setWantedAbility, wantedSearch, setWantedSearch } from "@/utils/wantedMove";
 import { Portal } from "solid-js/web";
 import { statBars, ROW_H_BARS, SPRITE_SIZE, SPRITE_FILL } from "../components/Pokemon";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import clsx from "clsx";
 import type { JSX } from "solid-js/jsx-runtime";
 import { hiddenAbilities, hiddenLearns, revealCount, speciesKey, isSecret, PUBLIC_VIEW, isUnrevealed, spriteFile, itemMasked, itemTotal, hiddenNameParts } from "@/utils/reveals";
-import { useItemInfo, cutAny, itemIconUrl, useCalcData, useAbilityDescs, useAbilityMoves, useAbilityGroups, useOtherItems, useItemLocations } from "@/utils/calcData";
+import { useItemInfo, cutAny, itemIconUrl, useCalcData, useAbilityDescs, useAbilityMoves, useMoveGroups, useEffectCats, useAbilityGroups, useOtherItems, useItemLocations } from "@/utils/calcData";
 import { ITEM_ABILITIES, ANY_HOLDER_ITEMS, ITEM_ONLY_EFFECTS, DOOZIAN_ORDER, ANIMATED_TEXTURES, NEW_EVO_SECTIONS, NEW_EVO_COUNT, NEW_SPECIES, STILL_SINGLE, SINGLE_FORMS } from "@/utils/constants";
 import itemSummonsJson from "../../../../remix-data/item_summons.json";
 // weather / terrain abilities -> the signature items that summon the same thing (and which holders, and how)
@@ -1239,7 +1239,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     }
     return descHeights.get(key)!;
   };
-  const descExtra = (text: string) => Math.ceil(Math.max(0, textLines(text, 116) - 4) * 13.2); // 116: the arrow, the icon and the gaps
+  const descExtra = (text: string, fling?: string) => Math.ceil(Math.max(0, textLines(text, 116) + (fling ? textLines("Fling: " + fling, 116) : 0) - 4) * 13.2); // 116: the arrow, the icon and the gaps
 
   // where a related ability's Pokemon start in the list (-1: none are listed)
   const relSectionAt = (r: { name: string; tag: string }) => {
@@ -1290,7 +1290,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       // (a long folded label wraps its "(click to view them all)" onto a 2nd line: "Signature items that grant crit immunity")
       if (t === "header") return (r.sub ? 36 : 22) + (r.fold ? 4 + (r.fold.open ? 0 : newGridH(r.fold.mons.length)) + (!r.fold.open && r.label.length > 30 ? 16 : 0) : 0);
       if (t === "evocard") return CARD_H + Math.ceil(textLines(r.note, 24, r.marks) * 13.2) + cardRows(r.family).length * CARD_SPRITE_H + (r.famStart ? FAM_GAP : 0);
-      return t === "abhead" ? 26 + Math.ceil((textLines(r.desc, 18) + textLines(r.note, 18)) * 13.2) : t === "itemhead" ? ITEM_HEAD_H + descExtra(r.desc) + (r.loc ? ITEM_LOC_H : 0) + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
+      return t === "abhead" ? 26 + Math.ceil((textLines(r.desc, 18) + textLines(r.note, 18)) * 13.2) : t === "itemhead" ? ITEM_HEAD_H + descExtra(r.desc, itemInfo()?.[r.name]?.fling) + (r.loc ? ITEM_LOC_H : 0) + (r.how ? ITEM_HOW_H : 0) + (gapStarts().has(r) ? FAM_GAP : 0) : t === "forms" ? FORMS_H + (r.open ? 0 : stripH(r.species, r.mons.length)) : t === "evonote" && EVO_NOTES[r.note]!.mons.length === 1 ? NOTE_ONE_H : t === "seasons" || t === "evonote" ? SEASONS_TEXT_H + SEASONS_STRIP_H : (statBars() ? ROW_H_BARS : 58) + (r?.famStart ? FAM_GAP : 0);
     },
   });
 
@@ -1314,6 +1314,21 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       ? <>Pokémon <b>will</b> {verb} this {what}, but none of the Pokémon revealed so far {what === "ability" ? "have" : "know"} it.</>
       : `None of the Pokémon revealed so far ${verb} this ${word}.`;
   };
+
+  // a kind of move ("two-turn", "sharp") typed on this tab: the Moves tab lists them
+  const moveGroups = useMoveGroups(), effectCats = useEffectCats();
+  const moveKinds = createMemo(() => [
+    ...(moveGroups()?.groups ?? []).map((g) => ({ name: g.name, words: g.words, n: g.moves.length })),
+    ...(effectCats() ?? []).map((c) => ({ name: c.name, words: moveGroups()?.words[c.name] ?? [], n: c.moves.length })),
+  ]);
+  const typedKinds = createMemo(() => {
+    const flat = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join(" ");
+    const q = flat(searchText());
+    if (q.length < 3) return [];
+    const hit = (t: string) => ` ${flat(t)}`.includes(` ${q}`) || (q.length > 3 && flat(t).replace(/ /g, "").startsWith(q.replace(/ /g, "")));
+    return moveKinds().filter((k) => hit(k.name) || k.words.some(hit)).slice(0, 3);
+  });
+  const openKind = (name: string) => { setSearchText(""); (window as any).dzOpenMove?.(name); };
 
   const autoCompleteList = createMemo(() => Object.keys({ ...pokedex() }).toSorted());
 
@@ -1348,6 +1363,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
       ...[...moveOptions(), ...soonMoves()].filter((o) => o.value).map((o) => ({ label: o.label, tag: "Move", kind: "move", value: o.value, rank: 3 })),
       ...[...items].map((i) => ({ label: i, tag: "Item", kind: "item", value: i, rank: 4 })),
       ...FILTERS.map((f) => ({ ...f, rank: 5 })),
+      ...moveKinds().map((k) => ({ label: k.name, tag: "Moves", kind: "movekind", value: k.name, rank: 3, words: k.words })),
       // every way to avoid crits (Oblivious, Battle Armor, Good Fortune + their items)
       { label: "Crit immunity", tag: "Search", kind: "search", value: "crit immunity", rank: 2, keys: " critical hits crits immune no crits anti crit lucky chant" },
     ];
@@ -1368,6 +1384,12 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
     if (!w) return;
     setWantedAbility(""); setSearchText(""); setTypesFilter(["", ""]); setMovesFilter([]); setAbilityFilter([w, "", ""]);
   });
+  // a word from "How to use": typed into the search, with nothing else filtering
+  createEffect(() => {
+    const w = wantedSearch();
+    if (!w) return;
+    setWantedSearch(""); clearFilters(); setItemMode(""); setSearchText(w); parentRef?.scrollTo({ top: 0 });
+  });
   // the item list has no Pokemon to filter: opening it clears the filters, and picking any filter closes it
   const openItems = (m: "all" | "buffed" | "abilities") => {
     const next = itemMode() === m ? "" : m;
@@ -1376,6 +1398,7 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
   createEffect(on(activeCount, (n) => { if (n) setItemMode(""); }, { defer: true }));
   const pickSuggestion = (s: any) => {
     if (s.kind === "pokemon" || s.kind === "search") { setSearchText(s.value); return; }
+    if (s.kind === "movekind") { openKind(s.value); return; }
     setSearchText("");
     if (s.kind === "type") setTypesFilter((l) => put(l, s.value, (x) => !x, (x) => x === s.value));
     else if (s.kind === "ability") setAbilityFilter((l) => put(l, s.value, (x) => !x, (x) => x === s.value));
@@ -1790,6 +1813,13 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                 {soonNote()}
               </div>
             </Show>
+            <Show when={!counts().mons && !itemList() && typedKinds().length > 0 && cardAbilities().length + cardMoves().length === 0}>
+              <div class="mx-1 mt-1 flex flex-wrap justify-center gap-1">
+                <For each={typedKinds()}>{(k) => (
+                  <button type="button" class="cursor-pointer rounded border border-[#a878d8] bg-[#5a2e8c]/60 px-2 py-1 text-[12px] font-normal text-white hover:bg-[#5a2e8c]" onClick={() => openKind(k.name)}>See all {k.n} {k.name} ▸</button>
+                )}</For>
+              </div>
+            </Show>
             <Show when={doozState() === 1}>
               <label class="mx-auto mt-0.5 flex items-center gap-1 text-[11px] font-normal">
                 <span class="text-white/60">Show first:</span>
@@ -2063,6 +2093,9 @@ export const ScreenPokedex = (props: { datasetId: string; toolsSlot?: HTMLElemen
                     <div class="truncate text-[11px] leading-[1.2] italic">{(d as any).how}</div>
                   </Show>
                   <div class="dz-itemdesc text-[11px] leading-[1.2] text-white/80" style={{ "text-wrap": descExtra(d.desc) ? "balance" : undefined }}><span class="dz-any">{cutAny(d.name, d.desc)[0]}</span><For each={hiddenNameParts(cutAny(d.name, d.desc)[1])}>{(x) => (x.name ? <b class="font-extrabold text-white">{x.t}</b> : x.t)}</For></div>
+                  <Show when={itemInfo()?.[d.name]?.fling}>
+                    <div class="text-[11px] leading-[1.2] text-white/80"><b class="text-white">Fling:</b> {itemInfo()?.[d.name]?.fling}</div>
+                  </Show>
                   <Show when={d.loc}>
                     <div class="truncate text-[11px] leading-[1.25] text-white/60"><b>Location:</b> {d.loc}</div>
                   </Show>

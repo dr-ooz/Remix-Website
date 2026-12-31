@@ -37,6 +37,7 @@ export interface RemixItemFx {
     drainPct: number;
     drainIfAsleep: boolean;
     selfDamagePct: number;
+    fullHpPriority: boolean;
     drainType: string;
     drainFlag: string;
     healPct: number;

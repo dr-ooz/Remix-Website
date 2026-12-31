@@ -1,0 +1,40 @@
+# "How to use" in the sidebar (App.tsx reads this file). Lines with # are not shown.
+# [Title] = a row that folds open. **two stars** = bold. "Try:" lines become little examples you can click.
+
+[top]
+The quickest way to look anything up. Tap a question below to see how.
+
+[Look something up]
+Type it into the search bar: a Pokémon, a type, an Ability, a move or an item. It figures out what you mean.
+Try: Overgrow | Sludge Bomb | crit immunity
+A card shows up that tells you what it does, with everyone who has it below. The **✕** in the card's corner takes it away again.
+
+[Find the right Pokémon for my team]
+Stack filters as much as you want: 2 **types**, 3 **Abilities** and as many **moves** as you like.
+Click a move you picked to flip it to "doesn't learn it".
+Then sort by a stat. Click the same stat again to flip the order.
+The filters take up too much room? **Hide filters** folds them away, and they keep working.
+
+[See what I changed]
+**New Pokémon**, **New Evo Families**, **Type Changed** and **Signature Item** show only those. Click again for the opposite, and once more to turn it off.
+Click any Pokémon to see all its changes.
+
+[Learn what an Ability or item does]
+Hover over an Ability on any Pokémon to read it. Click it to see who else has it and which moves it affects.
+**View All Abilities**, **All Items** and **Buffed Items** show you the full lists, and you can search those by effect, too.
+
+[Find a move]
+Go to **Moves & Type Chart** and search by name, type or what it does.
+Try: Recoil | Priority | Punching
+Type a Pokémon's name to see everything it learns.
+Click a move for its options, double-click to open it in the MoveDex, right-click to see who learns it. The pin in its corner keeps it at the top.
+**Rarity** shows you which moves almost nobody gets.
+
+[Check a type matchup]
+In **Moves & Type Chart**, pick a Pokémon to see what hits it hard. Add its Ability and item, and the chart changes with them.
+Right below are the type chart changes and why I made them. There are only a few!
+
+[What else is on the site?]
+**Art Gallery**: every Doozian and new form, with before and after.
+**PokéDex** and **MoveDex**: every change to the Pokémon and the moves.
+**Battle HQ**: damage calculator, boss guide, team layout maker, and a guide to how the Trainers think.

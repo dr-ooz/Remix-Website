@@ -438,6 +438,7 @@ tr.mg-shortrow .mg-lbl2 { display: none; }
 	border: 1px solid #3a3246; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
 .mg-bar.mg-devbar:empty, .mg-bar.mg-devbar:has(.mg-edit-tools:empty) { display: none; }
 body:not(.dz-open) .mg-bar.mg-devbar { padding-left: 8px; }
+body.dz-mobile .mg-bar.mg-devbar { bottom: 72px; } /* above the phone tabs */
 .tocx-tools { display: flex; justify-content: flex-end; margin: -0.4cqi 0 -0.2cqi; }
 .tocx-tools .mg-btn { font-size: 12px; padding: 4px 10px; opacity: .85; }
 .tocx-tools .mg-btn:hover { opacity: 1; }

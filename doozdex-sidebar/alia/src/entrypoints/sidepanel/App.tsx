@@ -1,4 +1,5 @@
-import { setWantedMove, setWantedAbility } from "@/utils/wantedMove";
+import { setWantedMove, setWantedAbility, setWantedSearch } from "@/utils/wantedMove";
+import helpText from "../../../../../remix-data/how_to_use.txt?raw";
 import { PUBLIC_VIEW, revealCount } from "@/utils/reveals";
 import { useTypeChanges } from "@/utils/calcData";
 import { openTypeWindow } from "@/utils/typeWindow";
@@ -7,45 +8,50 @@ import { createSignal, onMount, For, Switch, Match, Show } from "solid-js";
 // tab labels, two lines each
 const TAB_LINES: Record<string, string[]> = { pokedex: ["Pokémon,", "Abilities & Items"], moves: ["Moves &", "Type Chart"] };
 
-// "How to use": what the sidebar does + the credit to Alia
-const HelpPanel = (props: { onClose: () => void }) => {
-  const H = (p: { t: string }) => <b class="mt-2 block text-[13px] text-[#c9a6ef]">{p.t}</b>;
+// "How to use": things you'd want to do, each one folds open (text: remix-data/how_to_use.txt) + the credit to Alia.
+// Try: words that really search, in the tab named by their row (moves: the Moves & Type Chart tab)
+const HELP = (() => {
+  const out: { t: string; l: string[] }[] = [];
+  for (const l of helpText.split(/\r?\n/)) {
+    if (!l.trim() || l.startsWith("#")) continue;
+    const m = /^\[(.+)\]$/.exec(l);
+    if (m) out.push({ t: m[1]!, l: [] }); else out[out.length - 1]?.l.push(l);
+  }
+  return out;
+})();
+const [helpRow, setHelpRow] = createSignal(1); // the open row; stays when the panel closes
+const HelpPanel = (props: { onClose: () => void; onTry: (word: string, moves: boolean) => void }) => {
+  const Rich = (p: { s: string }) => <For each={p.s.split(/\*\*(.+?)\*\*/)}>{(x, i) => (i() % 2 ? <b class="text-white">{x}</b> : x)}</For>;
+  const Line = (p: { s: string; moves: boolean }) => (
+    <Show when={p.s.startsWith("Try: ")} fallback={<p class="mb-1.5"><Rich s={p.s} /></p>}>
+      <p class="mb-1.5 flex flex-wrap items-baseline gap-x-2 text-[#b9b1c6]">
+        Try
+        <For each={p.s.slice(5).split("|").map((w) => w.trim())}>
+          {(w) => <button type="button" class="cursor-pointer border-b border-dashed border-[#c9a6ef] text-[#d9bcff] hover:text-white" title={`Search ${w}`} onClick={() => props.onTry(w, p.moves)}>{w}</button>}
+        </For>
+      </p>
+    </Show>
+  );
   return (
-    <div class="mx-1 mb-1 max-h-[60vh] shrink-0 overflow-auto rounded border-2 border-[#8a5ab8] bg-[#221d2a] p-2 text-xs leading-snug">
+    <div class="mx-1 mb-1 max-h-[70vh] shrink-0 overflow-auto rounded border-2 border-[#8a5ab8] bg-[#221d2a] p-2 text-[13px] leading-snug text-[#e6e0ee] [scrollbar-color:#8a5ab8_#221d2a]">
       <div class="flex items-center justify-between">
-        <b class="text-sm text-[#c9a6ef]">How to use the DoozDex sidebar</b>
-        <button class="cursor-pointer px-1 text-[#a59cb3]" onClick={() => props.onClose()}>✕</button>
+        <b class="text-sm text-[#c9a6ef]">How to use the DoozDex</b>
+        <button type="button" class="cursor-pointer px-1 text-[#a59cb3] hover:text-white" title="Close" onClick={() => props.onClose()}>✕</button>
       </div>
-      {/* the short version; everything else is in the drop-down (Dooz) */}
-      <ul class="ml-4 mt-1 list-disc">
-        <li><b>Search anything</b>: Pokémon, types, abilities, moves, items.</li>
-        <li><b>Click a Pokémon</b> to see all its changes.</li>
-        <li><b>The buttons</b> filter the list. Click one again for the opposite.</li>
-        <li><b>Moves & Type Chart</b>: what hits a Pokémon, and every move.</li>
-      </ul>
-      <details class="mt-2">
-      <summary class="cursor-pointer select-none rounded border border-[#8a5ab8] bg-[#17141c] px-2 py-1 font-bold text-[#c9a6ef]">All the details</summary>
-      <H t="Pokémon, Abilities & Items tab" />
-      <ul class="ml-4 list-disc">
-        <li><b>Search anything</b>: a Pokémon, type, ability, move, item or filter. Picking a type / ability / move from the suggestions adds it as a filter.</li>
-        <li><b>Click a Pokémon</b> to see its full changes, learnset and type chart.</li>
-        <li><b>Type</b> (up to 2, pick one twice for a pure type), <b>Abilities</b> (up to 3) and <b>Moves</b> (as many as you like): picks show as chips, ✕ removes one, click a move chip to switch between "learns it" and "doesn't learn it".</li>
-        <li><b>New Pokémon</b>: click once for Dooz's new Pokémon and Doozian forms (you can choose which section comes first), again for the ones that aren't, again for unchanged designs, again to turn it off.</li>
-        <li><b>Signature Item</b> and <b>Type Changed</b>: click for only those, again for only the ones without, again to turn off.</li>
-        <li><b>New Evo Families</b>: whole evolution families that gained a new Pokémon.</li>
-        <li><b>All Items</b> and <b>Buffed Items</b>: browse items. Type to search their names and effects, and click the arrow of a signature item to see its Pokémon.</li>
-        <li><b>Search an ability</b> to see what it does and every move it affects.</li>
-        <li><b>Sort</b> by dex order, A-Z or a stat (click again to reverse). Forms like Minior, Rotom or Castform fold into one row: click it to open them.</li>
-        <li><b>Clear Filters</b> resets everything; <b>Hide filters</b> folds the filter area away.</li>
-      </ul>
-      <H t="Moves & Type Chart tab" />
-      <ul class="ml-4 list-disc">
-        <li><b>Type Chart</b>: pick a Pokémon (and an ability / item) to see what hits it; under it is what Remix changed in the chart, and why; abilities that change the chart can be shown together. ⇅ Swap puts the Move Search on top.</li>
-        <li><b>Move Search</b>: type a type, an effect (Recoil, Priority, Setup...) or a move name; a Pokémon's full name lists its learnset.</li>
-        <li>Click a move for options, double-click to open it in the MoveDex (again to jump to its next spot), the corner pins it, right-click shows who learns it.</li>
-        <li><b>Effect</b> sorts by the MoveDex categories; <b>Rarity</b> by how many Pokémon learn a move (tiers can be hidden).</li>
-      </ul>
-      </details>
+      <For each={HELP[0]?.l}>{(l) => <p class="mt-0.5 mb-1.5 text-[12px] text-[#cfc7da]"><Rich s={l} /></p>}</For>
+      <For each={HELP.slice(1)}>
+        {(r, i) => (
+          <div class="border-t border-[#4a3d5c]">
+            <button type="button" class={cn("flex w-full cursor-pointer items-center justify-between rounded px-1 py-1.5 text-left text-[14px] font-bold hover:bg-[#2d2538]", helpRow() === i() + 1 ? "text-[#d9bcff]" : "text-white")}
+              aria-expanded={helpRow() === i() + 1} onClick={() => setHelpRow(helpRow() === i() + 1 ? 0 : i() + 1)}>
+              {r.t}<span class="text-[11px] text-[#c9a6ef]">{helpRow() === i() + 1 ? "▾" : "▸"}</span>
+            </button>
+            <Show when={helpRow() === i() + 1}>
+              <div class="px-1.5 pb-1"><For each={r.l}>{(l) => <Line s={l} moves={r.l.some((x) => x.includes("Moves & Type Chart"))} />}</For></div>
+            </Show>
+          </div>
+        )}
+      </For>
       <div class="mt-3 border-t border-[#8a5ab8]/50 pt-2 text-center [text-wrap:balance]">
         The basic sidebar functionality is built off of{" "}
         <a href="https://alicedcodes.github.io" target="_blank" rel="noopener" class="font-bold text-[#c9a6ef] underline">Alia</a>
@@ -213,7 +219,9 @@ const Layout = () => {
         </div>
       </Show>
       <Show when={helpOpen()}>
-        <HelpPanel onClose={() => setHelpOpen(false)} />
+        <HelpPanel onClose={() => setHelpOpen(false)} onTry={(w, moves) => {
+          setHelpOpen(false); setScreen(moves ? "moves" : "pokedex"); (moves ? setWantedMove : setWantedSearch)(w);
+        }} />
       </Show>
 
       <div class="flex flex-auto flex-col overflow-hidden">

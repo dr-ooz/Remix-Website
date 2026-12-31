@@ -781,7 +781,7 @@ function remixCombineHits(hits) {
     return out;
 }
 function calculateBasePowerSMSSSV(gen, attacker, defender, move, field, hasAteAbilityTypeChange, desc) {
-    var _a;
+    var _a, _b, _c, _d, _e, _f;
     var turnOrder = attacker.stats.spe > defender.stats.spe ? "first" : "last";
     var basePower;
     switch (move.remix && move.remix.noVanilla ? "" : move.name) {
@@ -907,8 +907,12 @@ function calculateBasePowerSMSSSV(gen, attacker, defender, move, field, hasAteAb
             }
             break;
         case "Fling":
-            basePower = (move.remix && move.remix.flingPower && attacker.item && move.remix.flingPower[attacker.item]) ||
-                (0, items_1.getFlingPower)(attacker.item);
+            basePower = (_c = (_b = (_a = move.remix) === null || _a === void 0 ? void 0 : _a.flingPower) === null || _b === void 0 ? void 0 : _b[attacker.item || ""]) !== null && _c !== void 0 ? _c : (0, items_1.getFlingPower)(attacker.item);
+            {
+                var own = (_e = (_d = move.remix) === null || _d === void 0 ? void 0 : _d.flingUsers) === null || _e === void 0 ? void 0 : _e[attacker.item || ""];
+                if (own && !own.includes(attacker.name))
+                    basePower = 30;
+            }
             desc.moveBP = basePower;
             desc.attackerItem = attacker.item;
             break;
@@ -936,7 +940,7 @@ function calculateBasePowerSMSSSV(gen, attacker, defender, move, field, hasAteAb
             desc.moveBP = basePower;
             break;
         case "Natural Gift":
-            if ((_a = attacker.item) === null || _a === void 0 ? void 0 : _a.includes("Berry")) {
+            if ((_f = attacker.item) === null || _f === void 0 ? void 0 : _f.includes("Berry")) {
                 var gift = (0, items_1.getNaturalGift)(gen, attacker.item);
                 basePower = gift.p;
                 desc.attackerItem = attacker.item;

@@ -504,3 +504,41 @@ $(document).ready(function () {
 		loadDefaultLists();
 	}
 });
+
+// Remix: drag Pokémon from RemixHex (one, several or the whole party) onto the calculator = the same as Import.
+// RemixHex sends the files and the set text together; only the text is used here.
+(function () {
+	function fromHex(ev) {
+		var t = ev.dataTransfer && ev.dataTransfer.types ? Array.prototype.slice.call(ev.dataTransfer.types) : [];
+		return t.indexOf("Files") > -1 && t.indexOf("text/plain") > -1 && !!document.querySelector(".import-team-text");
+	}
+	var away;
+	function sign(on) {
+		var s = document.getElementById("hex-drop");
+		if (!on) { if (s) s.remove(); return; }
+		if (s) return;
+		s = document.createElement("div");
+		s.id = "hex-drop";
+		s.textContent = "Drop to import";
+		s.style.cssText = "position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(18,16,23,.72);color:#fff;font:700 30px Verdana,sans-serif;border:3px solid #8a5ab8;box-sizing:border-box";
+		document.body.appendChild(s);
+	}
+	document.addEventListener("dragover", function (ev) {
+		if (!fromHex(ev)) return;
+		ev.preventDefault();
+		ev.dataTransfer.dropEffect = "copy";
+		sign(true);
+		clearTimeout(away);
+		away = setTimeout(function () { sign(false); }, 400); // dragover repeats all the time while something is held over the page
+	});
+	document.addEventListener("drop", function (ev) {
+		if (!fromHex(ev)) return;
+		ev.preventDefault();
+		clearTimeout(away);
+		sign(false);
+		var text = ev.dataTransfer.getData("text/plain").replace(/\r/g, "").trim();
+		if (!text) return;
+		document.querySelector(".import-team-text").value = text;
+		$("#import.bs-btn").trigger("click");
+	});
+})();

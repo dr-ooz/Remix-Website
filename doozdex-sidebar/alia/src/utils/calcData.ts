@@ -1,4 +1,4 @@
-import { itemText, itemIconHidden } from "@/utils/reveals";
+import { itemMasked, itemText, itemIconHidden } from "@/utils/reveals";
 // calc_data.json, built by tools/build_sidebar_calc.js with the calc's own engine (so the sidebar matches the calc):
 //  charts[pokemon id]["ability|item"] = 18 multipliers in CHART_TYPES order ("|" = types alone; a combo is only
 //  listed when it changes something), movePower[move id] = effective power the way the AI counts it.
@@ -20,7 +20,7 @@ export const useCalcData = () => {
 };
 
 // items.json (build_data.py): signature item -> {icon (img/items/bitem_<id>.png), in-game description, semi rank}
-export type ItemInfo = { icon?: number; desc: string; any?: string; order?: number; group?: number };
+export type ItemInfo = { icon?: number; desc: string; any?: string; fling?: string; order?: number; group?: number };
 const [itemInfo, setItemInfo] = createSignal<Record<string, ItemInfo> | null>(null);
 let itemsStarted = false;
 export const useItemInfo = () => {
@@ -32,6 +32,7 @@ export const useItemInfo = () => {
         if (!d) return;
         for (const [name, i] of Object.entries(d as Record<string, ItemInfo>)) {
           i.desc = itemText(name, i.desc);
+          if (itemMasked(name)) delete i.fling; // Dooz's Fling note stays hidden as long as the item does
           if (itemIconHidden(name)) i.icon = "secret" as any; // the "?" icon
         }
         setItemInfo(d);

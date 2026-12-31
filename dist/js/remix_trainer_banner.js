@@ -43,7 +43,7 @@ var remixTrainerBanner = (function () {
 			"<span class='bg-tpick' role='button' tabindex='0' title='Click to see another trainer'><span class='tn-name'>" + esc(title) + "</span><span class='bg-caret'>&#9662;</span></span>" + (t.maxLv ? "<span class='tn-lv'>Level " + t.maxLv + "</span>" : "") + "</div>" +
 			(writing || wh || we ? "<div class='tn-st'>" + place("where", "Where", wh, writing) + place("when", "When", we, writing) + "</div>" : "") +
 			(bars.length ? "<div class='tn-bars'>" + bars.map(function (b) { return "<button type='button' class='bn-bar bn-" + b.k + (b.on ? " on" : "") + "' data-bn='" + b.k + "' aria-expanded='" + b.on + "'><span>" + b.name + "</span>" + (b.full ? "<em>written</em>" : "") + "<i></i></button>"; }).join("") + "</div>" : "") +
-			"</div></div><div class='tn-help'><b>Every BP next to a move name is what the switch-in AI sees it as.</b> Hover over any Ability, Item or Move for details. Click a Pok&eacute;mon to jump to its changes.</div>");
+			"</div></div><div class='tn-help'><b>Every BP next to a move name is what the switch-in AI sees it as.</b> " + (matchMedia("(hover: none)").matches || innerWidth < 768 ? "Tap" : "Hover over") + " any Ability, Item or Move for details. " + (matchMedia("(hover: none)").matches || innerWidth < 768 ? "Tap" : "Click") + " a Pok&eacute;mon to jump to its changes.</div>");
 		host.children(".bn").attr("style", vars);
 		if (w) { var i = el.find("[data-w=" + w[0] + "]")[0]; if (i) { i.focus(); i.setSelectionRange(w[1], w[1]); } }
 		fit(); return el;

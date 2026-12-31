@@ -1144,8 +1144,13 @@ export function calculateBasePowerSMSSSV(
       break;
     case "Fling":
       // Remix: custom Fling powers per item (remix-data/move_effects.json -> remix.flingPower)
-      basePower = (move.remix && move.remix.flingPower && attacker.item && move.remix.flingPower[attacker.item]) ||
-        getFlingPower(attacker.item);
+      // 0 counts too: that item can't be thrown (Light Ball)
+      basePower = move.remix?.flingPower?.[attacker.item || ""] ?? getFlingPower(attacker.item);
+      // items that are only strong when their own Pokemon throw them (switched on with tools/fling_users.js)
+      {
+        const own = move.remix?.flingUsers?.[attacker.item || ""];
+        if (own && !own.includes(attacker.name)) basePower = 30;
+      }
       desc.moveBP = basePower;
       desc.attackerItem = attacker.item;
       break;

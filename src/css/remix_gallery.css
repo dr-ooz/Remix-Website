@@ -475,3 +475,4 @@ html:has(#ga), html:has(#ga) body { min-width: 0; }      /* the cells fit any wi
 	#ga #ga-shiny, #ga #ga-moving, #ga #ga-every { padding: 6px 9px; font-size: 13px; }
 }
 .ga-moves[hidden] { display: none; }
+.ga-credit { box-sizing: border-box; margin: 28px 0 4px; padding: 0 4px; text-align: right; font-size: 12px; line-height: 1.5; color: #a99cc0; } .ga-credit a { color: inherit; text-decoration: underline; } .ga-credit a:hover, .ga-credit a:focus-visible { color: #fff; }

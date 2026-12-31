@@ -406,7 +406,7 @@
   }
  },
  "Fairy Flower": {
-  "desc": "A delicate flower that boosts Fairy by 20%. If held by Comfey, the Flabebe or Cutiefly line, they gain Big Root, Seed Sower, & Sap Sipper.",
+  "desc": "A delicate flower that boosts Fairy by 20%. If held by Comfey, the Flabébé or Cutiefly line, they gain Big Root, Seed Sower, & Sap Sipper.",
   "mons": {
    "Comfey": "A delicate flower that boosts Fairy by 20%. If held by Comfey, it gains Big Root, Seed Sower, & Sap Sipper.",
    "Flabebe": "A delicate flower that boosts Fairy by 20%. If held by Flabebe, it gains Big Root, Seed Sower, & Sap Sipper.",

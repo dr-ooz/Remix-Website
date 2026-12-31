@@ -158,13 +158,13 @@
 			var looks = {}, styled = function (o, segs) { if (segs.some(function (s) { return s[1]; })) o.segs = segs; return o; };
 			(TEST ? bitsOf(html) : linesOf(html).map(function (x) { return {text: x, segs: []}; })).forEach(function (line) {
 				var t = line.text;
-				if (/^[*†]+\s*(No|Only)\b/i.test(t)) return; // the key under the list
-				var m = /^(?:(\d{1,3}|ev)(?:\.\s*|\s+))?\+?\s*(.+?)\s*([*†]*)\s*(?:\(([^)]*)\))?\s*([*†]*)$/i.exec(t), v = m && moves[id(m[2])];
+				if (/^(?:\*\d+|[*†]+)\s*(No|Only)\b/i.test(t)) return; // the key under the list
+				var m = /^(?:(\d{1,3}|ev)(?:\.\s*|\s+))?\+?\s*(.+?)\s*(\*\d+|[*†]*)\s*(?:\(([^)]*)\))?\s*(\*\d+|[*†]*)$/i.exec(t), v = m && moves[id(m[2])];
 				if (!v || (level && (!m[1] || +m[1] > 100))) { // not a move: a note of yours, it stays where it is
 					if (v) bad.push(v.name + " needs a level, like “15. " + v.name + "”, so it's only a note for now");
 					if (!/^none$/i.test(t)) notes.push(styled({after: last, text: t}, line.segs)); return;
 				}
-				var set = starred[m[3] || m[5]] || who, named = null;
+				var mark = m[3] || m[5], set = starred[OLD_MARK[mark] || mark] || who, named = null;
 				if (m[4]) { // "(Infernape)" or "(No Chimchar)"
 					named = who.filter(function (n) { return m[4].split(/[\/,&]/).some(function (x) { return id(x.replace(/^\s*(no|only|not)\b/i, "")) === id(n); }); });
 					if (named.length) set = /^\s*(no|not)\b/i.test(m[4]) ? who.filter(function (n) { return named.indexOf(n) < 0; }) : named;
@@ -348,16 +348,58 @@
 			return "<span class='pd-mystery' aria-hidden='true'>" + sprite(n, 1.7) + "<svg viewBox='0 0 7 10' shape-rendering='crispEdges'><path fill='#000' d='M0 0h7v6H5v1H1V5h1V4H0zM1 6h5v4H1z'/><path fill='#fff' d='M2 1h3v1H2zM1 2h1v1H1zM5 2h1v2H5zM4 4h1v1H4zM3 5h1v1H3zM3 7h1v2H3z'/></svg></span>";
 		}).join("");
 	}
+	// art that was drawn facing left: shown mirrored, so every face looks right (Dooz 12-30). Only in the display, the pictures stay as they are
+	var FLIP = " absol absolmega accelgor aerodactyl aerodactylmega aggron aggronmega altaria ampharos anorith arbok arcanine armaldo articuno avicero barboach bayleef beautifly beldum bidoof blastoisemega blitzle bounsour bruxish chansey charizard charizardmegay charjabug charmander chatot cherrimsunshine chesnaught chesnaughtmega chikorita chimecho clauncher clawitzer cloyster cobalion corsola cranidos croagunk cyndaquil decidueye deerling deino delibird dewgong diglett donphan dragalgemega dragonair dunsparce dusclops duskull eelektross eelektrossmega ekans excadrill fearow flareon fletchinder fletchling floatzel fraxure froakie frogadier furfrou furfroudandy furfroudebutante furfrouheart furfroukabuki furfroulareine furret gallade gardevoir gastly gastrodoneast genesect gible girafarig glameow gogoat goldeen golem goomy gorochu grahamer greninja grubbin gulpin gyaradosmega hakamoo heatmor helioptile herakuna herdier hippopotas honchkrow hoopa horsea houndoom houndoommega igglybuff jangmoo jolteon joltik kabuto kabutops kangaskhanmega keldeoresolute kingdra kinglermega kirlia kricketot krokorok kyuremblack lampent landorustherian lanturn latias latios leafeon ledian lickitung linoone litleo litten lombre lucario lumineon lunare luxray lycanrocdusk lycanrocmidnight magby mamoswine mandibuzz mankey mantine mareep meowstic metapod mewlong mienshao miltank mimikyu miniorblaze miniordraco miniorfrost miniorsurge miniortidal miniortwinkle miniorverdant moltres mudsdale munna murkrow musharna naganadel necrozma neurego nidorina ninetales ninjask noivern nosepass omanyte omastar oricoriopau oricoriosensu oshawott pangoro paras parasect patrat pawniard pelipper persianmega phione pidgey pidove piloswine pindle politoed ponyta popplio porygonz pyroar quagsire quilladin qwilfish raikou ralts rampardos rapidash raticate raticateplague relicanth remoraid rockruff rotom rotommow salamencemega salandit sandshrewalola sandslash sawsbuck scolipede scraggy seadra sealeo seedot seel servine sharpedo shayminsky shellos shieldon skiddo skitty skorupi skrelp sliggoo slowbro sneasel snivy snorlaxmega snover spheal spoink squirtle stantler steelixmega stufful stunky suicune sunkern surskit swablu swalot swanna taillow talonflame tauros tepig timburr tirtouga torchic tornadustherian torracat totodile toucannon toxicroak tropius trumbeak turtwig typenull tyranitar tyrantrum tyrogue tyrunt umbreon unfezant venusaurmega victreebrew vikavolt wailord wartortle weavile whirlipede wigglytuff wimpod wingull wishiwashischool wishiwashisolo wobbuffet woobat wooper wurmple xatu yanmega zapdos zoroark zygarde10 zygarde50 zygardecore ";
 	function art(name) {
 		var slug = name.toLowerCase().normalize("NFD").replace(/[^a-z0-9 -]/g, "").replace(/ +/g, "-"), i = id(name);
 		var urls = ["https://img.pokemondb.net/artwork/vector/large/" + slug + ".png", "https://img.pokemondb.net/artwork/vector/" + slug + ".png", "./doozdex-sidebar/calcsprites/" + i + ".png"];
 		if (REMIX_ART.indexOf(i) >= 0) urls.unshift("./img/art/" + i + ".webp");
 		else if (typeof REMIX_DREAM !== "undefined" && REMIX_DREAM[i]) urls.unshift("./img/art/dream/" + REMIX_DREAM[i][0] + "-" + REMIX_DREAM[i][1] + ".webp");
-		return "<img class='pd-art' src='" + urls[0] + "' data-fb='" + urls.slice(1).join("|") + "' alt='" + esc(name) + "'>";
+		return pictured(name, urls, FLIP.indexOf(" " + i + " ") >= 0);
 	}
+	// Doozdex art, the game's render or its idle video: the small button in the picture's corner switches the whole page, the art is always
+	// the default (Dooz's list). Renders and videos lie in the Showcases folder and aren't part of the site, so the button is only on this PC.
+	var SHOWCASES = "http://localhost:8792/Showcases/", KINDS = {art: ["Doozdex art", "render"], render: ["Render from the game", "video"], video: ["Video from the game", "art"]}, K_PIC = "remixPokedexPicture", clips = null;
+	var ICON = {art: "<path d='M3 17l1-4L13.5 3.5l3 3L7 16z'/>", render: "<path d='M10 2l7 4v8l-7 4-7-4V6zM3 6l7 4 7-4M10 10v8'/>", video: "<path d='M6 3.5v13l10.5-6.5z'/>"};
+	var pic = "art"; try { if (LOCAL && !PUB && KINDS[localStorage.getItem(K_PIC)]) pic = localStorage.getItem(K_PIC); } catch (e) {}
+	// the videos call Mega Mewtwo Y just Mewtwo, there is no render of the normal one
+	function shot(name) { return name === "Mewtwo-Mega-Y" ? "Mewtwo" : name === "Mewtwo" ? "Mewtwo-Base" : name; }
+	function pictured(name, urls, flip) {
+		var n = shot(name), v = !editing && pic === "video" && clips && clips[n] && clips[n].front, now = editing ? "art" : pic, h;
+		var img = function (u, turned) { return "<img class='pd-art" + (turned ? " pd-flip" : "") + "'" + (flip ? " data-flip='1'" : "") + " src=\"" + u[0] + "\" data-fb=\"" + u.slice(1).join("|") + "\" alt='" + esc(name) + "'>"; };
+		if (v && v.b.idle) {
+			// as close as the whole movement allows, for both angles, like in the gallery: then the logo in the video's corner stays whole
+			var near = function (b) { return Math.min(1.9, Math.max(1, .94 / Math.max(b[2] - b[0], b[3] - b[1]))); }, b = v.b.idle, back = clips[n].back, z = Math.min(near(b), back && back.b.idle ? near(back.b.idle) : 9);
+			var at = [0, 1].map(function (i) { return Math.min(0, Math.max(1 - z, .5 - (b[i] + b[i + 2]) / 2 * z)) * 100; });
+			h = "<span class='pd-vid'><video muted loop playsinline preload='none' aria-label='" + esc(name) + "' src=\"" + SHOWCASES + "Animations/videos/" + encodeURIComponent(n + "-front-idle") + ".mp4?" + v.s.idle + "\" style='transform:translate(" + at[0] + "%," + at[1] + "%) scale(" + z + ")'></video></span>";
+		} else if (now === "art") h = img(urls, flip);
+		else h = img([SHOWCASES + "All%20renders/" + encodeURIComponent(n + " - front") + ".png"].concat(urls), false);
+		if (!LOCAL || PUB || editing) return h;
+		return "<span class='pd-pic'>" + h + "<button type='button' class='pd-picb' aria-label='" + KINDS[pic][0] + ". Switch to: " + KINDS[KINDS[pic][1]][0] + "' title='" + KINDS[pic][0] + ". Click for: " + KINDS[KINDS[pic][1]][0] + "'><svg viewBox='0 0 20 20' aria-hidden='true'>" + ICON[pic] + "</svg></button></span>";
+	}
+	function loadClips() {
+		return new Promise(function (ok) {
+			if (clips) { ok(); return; }
+			var s = document.createElement("script"); s.src = SHOWCASES + "Animations/videos/list.js?" + Date.now(); s.onload = function () { clips = window.remixVideos || {}; ok(); }; s.onerror = function () { s.remove(); ok(); }; document.head.appendChild(s);
+		});
+	}
+	// only what is on the screen moves
+	var calm = matchMedia("(prefers-reduced-motion: reduce)"), onScreen = window.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { if (calm.matches) e.target.preload = "auto"; else e.target.play().catch(function () {}); } else e.target.pause(); }); }, {rootMargin: "80px"}) : null;
+	function watch(el) { if (onScreen) $$(".pd-vid video", el).forEach(function (v) { onScreen.observe(v); }); }
+	document.addEventListener("click", function (e) {
+		var b = e.target.closest && e.target.closest(".pd-picb"); if (!b) return;
+		e.stopPropagation(); pic = KINDS[pic][1]; try { localStorage.setItem(K_PIC, pic); } catch (x) {}
+		var td = b.closest("td"), tr = td.parentNode, fam = b.closest(".pd-fam").id, i = tr.getAttribute("data-i"), j = td.getAttribute("data-j"), y = b.getBoundingClientRect().top;
+		(pic === "video" ? loadClips() : Promise.resolve()).then(function () {
+			render(); // the button you clicked stays under the mouse
+			var n = $("#" + CSS.escape(fam) + " tr[data-i='" + i + "'] td[data-j='" + j + "'] .pd-picb"); if (n) { scrollBy(0, n.getBoundingClientRect().top - y); n.focus({preventScroll: true}); }
+		});
+	}, true);
 	document.addEventListener("error", function (e) {
 		var im = e.target; if (!im.classList || !im.classList.contains("pd-art")) return;
 		var fb = (im.getAttribute("data-fb") || "").split("|").filter(Boolean); if (!fb.length) return;
+		if (/img\/art\//.test(im.src) || /calcsprites/.test(fb[0])) im.classList.remove("pd-flip"); // another picture than the one it was meant for
+		else if (im.src.indexOf(SHOWCASES) === 0 && im.getAttribute("data-flip")) im.classList.add("pd-flip"); // no render: the art as always
 		im.setAttribute("data-fb", fb.slice(1).join("|")); im.src = fb[0];
 	}, true);
 	function typeBox(t) { return "<span class='pd-type' style='background:linear-gradient(" + remixTypeTop(T[t]) + "," + T[t] + ");color:" + remixTypeText(T[t], t) + "'><img src='./doozdex-sidebar/icons/" + t + ".svg?v=2' alt=''><b>" + t + "</b></span>"; }
@@ -375,6 +417,7 @@
 		var v = moves[m[0]]; if (!v) return esc(m[0]);
 		return "<a class='pd-mv" + (famMarks[m[0]] || "") + "' data-mv=\"" + esc(m[0]) + "\" data-ty='" + moveType(v, p) + "' style='color:" + T[moveType(v, p)] + "'>" + esc(v.name) + "</a>";
 	}
+	var OLD_MARK = {"*": "*1", "**": "*2", "***": "*3", "†": "*4", "††": "*5", "†††": "*6"}; // typed the old way still works
 	function famMoves(who, how) {
 		var by = {}, out = [], kind = function (m) { return how === "level" ? typeof m[1] === "number" : m[1] === how; };
 		who = who.filter(function (n) { return ((mon(n) || {}).learntMoves || []).some(kind); });
@@ -387,14 +430,13 @@
 			});
 		});
 		if (how === "level") out.sort(function (a, b) { return a.m[1] - b.m[1]; });
-		// the stars: the most common "can't learn it" gets one star, the next one two...
+		// the stars are numbered: the most common "can't learn it" is *1, the next one *2... (Dooz 12-30)
 		var count = {}; out.forEach(function (o) { o.no = who.filter(function (n) { return o.has.indexOf(n) < 0; }).join("/"); if (o.no) count[o.no] = (count[o.no] || 0) + 1; });
 		var sets = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
-		var MARK = ["*", "**", "***", "†", "††", "†††"];
-		out.forEach(function (o) { o.star = !o.no ? "" : MARK[sets.indexOf(o.no)] || "†††"; });
+		out.forEach(function (o) { o.star = !o.no ? "" : "*" + (sets.indexOf(o.no) + 1); });
 		return {list: out, key: sets.map(function (x, i) { // "No Chimchar/Monferno" is shorter as "Only Infernape"
 			var no = x.split("/"), has = who.filter(function (n) { return no.indexOf(n) < 0; });
-			return (MARK[i] || "†††") + (has.length < no.length ? "Only " + esc(has.join("/")) : "No " + esc(x));
+			return "*" + (i + 1) + " " + (has.length < no.length ? "Only " + esc(has.join("/")) : "No " + esc(x));
 		})};
 	}
 	// order: the box was filled with every TM or tutor move, so it keeps that list's order
@@ -726,6 +768,7 @@
 		el.className = "pd-fam" + (open[f.id] ? " pd-open" : "") + (editing && cur === f.id ? " pd-cur" : "");
 		el.innerHTML = html; if (kids) { kids.forEach(drawFam); return; }
 		if (!open[f.id] || lk) return; // only a banner: nothing to measure
+		watch(el);
 		if (batch) batch.push(function () { snug(f, el); }); else { fit(); snug(f, el); }
 		if (editor && editor.on && cur === f.id) editor.mark();
 	}
@@ -755,7 +798,7 @@
 		batch = []; list.forEach(drawFam); var later = batch; batch = null; fit(); later.forEach(function (go) { go(); });
 		if (editor && editor.on && cur) editor.mark();
 		var all = doc.families.every(function (f) { return open[f.id]; });
-		$("#pd-top").innerHTML = "<h1 class='pd-h1'>Pokémon Changes</h1><div class='pd-hint'>" + (matchMedia("(hover: none)").matches || innerWidth < 768 ? "Tap an ability or a move to see what it does." : "Hover over abilities and moves to see exactly what they do. Click them to see even more detail.") + "</div><button type='button' class='mg-btn pd-all' data-act='all'>" + (all ? "Close all" : "Open all") + "</button>";
+		$("#pd-top").innerHTML = "<h1 class='pd-h1'>PokéDex - Pokémon Changes</h1><div class='pd-hint'>" + (matchMedia("(hover: none)").matches || innerWidth < 768 ? "Tap an ability or a move to see what it does." : "Hover over abilities and moves to see exactly what they do. Click them to see even more detail.") + "</div><button type='button' class='mg-btn pd-all' data-act='all'>" + (all ? "Close all" : "Open all") + "</button>";
 		$("#pd-add").innerHTML = "";
 		if (editing) $("#pd-top").insertAdjacentHTML("beforeend", "<div class='pd-addbox'><b>Go to</b><input class='pd-find' list='pd-names' placeholder='Any Pokémon' title='Opens its family to edit'><b>Own window</b><input class='pd-own' list='pd-names' placeholder='Pokémon, separated by commas' title='A window with exactly these Pokémon, if the family below is not how you want it'><label><input type='checkbox' class='pd-each'> One drop-down per Pokémon</label><button type='button' class='mg-btn' data-act='add'>＋ Add</button><span class='pd-adderr'></span></div>" +
 			"<datalist id='pd-names'>" + Object.keys(dex).map(function (i) { return "<option value=\"" + esc(dex[i].name) + "\">"; }).join("") + "</datalist>");
@@ -763,7 +806,7 @@
 	}
 	function fit() {
 		var w = $("#pd-list").clientWidth - 6; // less the window's own border
-		$$("table.pd").forEach(function (t) { var b = t.closest(".pd-kids"), k = b ? b.clientWidth : w; k = (k > 0 ? k : w) / +t.getAttribute("data-w"); t.style.zoom = Math.max(innerWidth < 768 ? 0.55 : 0.3, t.classList.contains("rse-grid") ? Math.min(1, k) : k); }); // always as wide as its banner (Dooz 12-28), and inside a family there is less room
+		$$("table.pd").forEach(function (t) { var b = t.closest(".pd-kids"), k = b ? b.clientWidth : w; k = (k > 0 ? k : w) / +t.getAttribute("data-w"); t.style.zoom = Math.max(innerWidth < 768 ? 0.55 : 0.3, t.classList.contains("rse-grid") ? Math.min(1, k) : k); t.style.setProperty("--iz", 1 / t.style.zoom); }); // always as wide as its banner (Dooz 12-28), and inside a family there is less room
 	}
 	// texts shrink a little to stay inside their cell (rows keep their height, so stats and moves stay lined up), and moves until the longest
 	// name fits. A size you picked yourself is never touched.
@@ -798,10 +841,24 @@
 		var up = parentOf(f); if (up && !open[up.id]) { open[up.id] = 1; toggled(up); }
 		if (!open[f.id]) { open[f.id] = 1; toggled(f); }
 		var el = box(f), n = f.mons.map(id).indexOf(id(name)), at = $$("td.pd-hname", el)[n], glow = at || $(".pd-head", el);
-		((n > 0 && at) || el).scrollIntoView({behavior: now ? "auto" : "smooth", block: "start"});
+		land((n > 0 && at) || el, now);
 		glow.classList.remove("pd-flash"); void glow.offsetWidth; glow.classList.add("pd-flash");
 		return true;
 	}
+	// banners that were never on the screen only have a guessed height, so one scroll to a far one ends too early. Far away: there at once, and
+	// again until it stands still. Close by: the smooth scroll, put right at its end. Your own scrolling stops it
+	function land(el, now) {
+		var mine = ++land.n, tries = 0, off = function () { land.n++; }, near = !now && Math.abs(el.getBoundingClientRect().top) < innerHeight * 1.5;
+		["wheel", "touchstart", "mousedown", "keydown"].forEach(function (k) { window.addEventListener(k, off, {passive: true, once: true}); });
+		var again = function () {
+			if (mine !== land.n || !el.isConnected) return;
+			var y = scrollY; el.scrollIntoView({behavior: "auto", block: "start"}); if (++tries < 12 && (tries < 3 || Math.abs(scrollY - y) > 1)) setTimeout(again, 30);
+		};
+		if (!near) { again(); return; }
+		el.scrollIntoView({behavior: "smooth", block: "start"});
+		if ("onscrollend" in window) window.addEventListener("scrollend", again, {once: true}); else setTimeout(again, 900);
+	}
+	land.n = 0;
 	window.remixDexJump = function (name) { if (!jump(name)) return false; try { history.replaceState(null, "", "#mon=" + encodeURIComponent(name)); } catch (e) {} return true; };
 	function fromHash() { var m = /^#mon=(.+)$/.exec(location.hash); if (m) setTimeout(function () { jump(decodeURIComponent(m[1]), true); }, 60); }
 	window.addEventListener("hashchange", fromHash);
@@ -1230,7 +1287,7 @@
 
 	document.body.classList.add("mg-sitebg");
 	get = function (u) { return fetch(u, {cache: "no-cache"}).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); };
-	Promise.all([get("./" + FILE), get("./doozdex-sidebar/data.json"), get("./pokedex/vanilla_stats.json"), get("./pokedex/ability_notes.json"), get("./doozdex-sidebar/ability_moves.json"), get("./pokedex/evolutions.json")]).then(function (a) {
+	Promise.all([get("./" + FILE), get("./doozdex-sidebar/data.json"), get("./pokedex/vanilla_stats.json"), get("./pokedex/ability_notes.json"), get("./doozdex-sidebar/ability_moves.json"), get("./pokedex/evolutions.json"), pic === "video" && loadClips()]).then(function (a) {
 		abNotes = a[3]; abMoves = {}; // the sidebar's lists (doozdex-sidebar/extra_data.py): the game's own flags, so they follow every install
 		Object.keys(a[4] || {}).forEach(function (k) { var l = []; a[4][k].forEach(function (r) { var mv = r.moves || r.soon; if (mv && !/^(Blocks|Hurts|Not very)/.test(r.does)) l = l.concat(mv); }); if (l.length) abMoves[k] = l; }); evos = a[5]; dex = a[1].pokedex; moves = a[1].moves;
 		Object.keys(a[2]).forEach(function (n) { vanilla[id(n)] = a[2][n]; });

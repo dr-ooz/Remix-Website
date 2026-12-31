@@ -580,6 +580,13 @@ SEMI_SIGNATURE = FEATURED_FIRST
 # Solar Panel is a signature item)
 semi_end = max([featured.index(i) for i in ("Cell Battery", "Shell Bell", "Spoiled Milk", "Black Sludge") if i in featured] or [-1])
 
+# Dooz's own Fling notes (remix-data/fling_notes.txt); empty ones are left out
+fling_notes = {}
+for _l in open(os.path.join(CALC, "remix-data", "fling_notes.txt"), encoding="utf8"):
+    _n, _, _t = _l.partition(":")
+    if not _l.startswith("#") and _t.strip():
+        if _n.strip() not in sig_items: print("WARNING fling_notes.txt: not a signature item:", _n)
+        fling_notes[_n.strip()] = _t.strip()
 item_info = {}
 _by_mon = json.load(open(os.path.join(CALC, "remix-data", "item_by_mon.json"), encoding="utf8"))
 for name in sig_items:
@@ -592,6 +599,7 @@ for name in sig_items:
     _any = ((_by_mon.get(name) or {}).get("mons") or {}).get("*", "").rstrip(".")
     if _any and info["desc"].startswith(_any): info["any"] = _any
     info["group"] = 1 if info["order"] <= semi_end else 2
+    if name in fling_notes: info["fling"] = fling_notes[name]
     item_info[name] = info
 with open(os.path.join(OUT, "items.json"), "w", encoding="utf8") as f:
     json.dump(item_info, f, ensure_ascii=False, separators=(",", ":"))

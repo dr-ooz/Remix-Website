@@ -151,7 +151,7 @@ const REMIX_ABILITIES: Record<string, TypeChart> = {
 // (with a *) and says what they do
 export const ABILITY_NOTES: Record<string, string> = {
   "Wind Rider": "Immune to wind moves",
-  Bulletproof: "Immune to ball and bomb moves",
+  Bulletproof: "Ball, bomb and similar moves are at most not very effective",
   Soundproof: "Immune to sound moves",
   "Punk Rock": "Takes half damage from sound moves",
   "Queenly Majesty": "Immune to priority moves",

@@ -67,8 +67,43 @@
 		if (c[4] && c[4].go) cls += " mg-go";
 		return cls;
 	}
+	// misspelled words that are fixed in the game (December 30): put right only while SHOWING the guide. The saved text (move_guide.json, from the sheet)
+	// stays as it is, so a new import from the sheet can't bring them back on the page. The editor shows the real text. To undo: empty this list.
+	var SPELLING = {
+		"alseep": "asleep",
+		"terrian": "terrain",
+		"chlrophyll": "chlorophyll",
+		"sucession": "succession",
+		"telekinectic": "telekinetic",
+		"itensifies": "intensifies",
+		"permanantly": "permanently",
+		"surving": "surviving",
+		"protecive": "protective",
+		"violenty": "violently",
+		"Hairyama": "Hariyama",
+		"ennchanted": "enchanted",
+		"vicously": "viciously",
+		"outmanuevers": "outmaneuvers",
+		"aggresively": "aggressively",
+		"magificent": "magnificent",
+		"substiute": "substitute",
+		"authorative": "authoritative",
+		"emiting": "emitting",
+		"This hit 2-5": "This hits 2-5",
+		"concentrated shockwave of": "concentrated shockwaves of",
+		"The users relaxes": "The user relaxes",
+		"fires of a ball": "fires off a ball"
+	};
+	var SPELL_RE = new RegExp("\\b(" + Object.keys(SPELLING).join("|") + ")\\b", "g");
+	// phones and tablets: "tap", not "click" (only what is shown, the text in the file stays)
+	var TOUCH = matchMedia("(hover: none)").matches || innerWidth < 768;
+	function spell(h) {
+		if (editing) return h;
+		h = h.replace(SPELL_RE, function (w) { return SPELLING[w] || w; });
+		return TOUCH ? h.replace(/\b([Cc])lick (this dropdown|any card|a header)/g, function (w, c, what) { return (c === "C" ? "Tap " : "tap ") + what; }) : h;
+	}
 	function cellHtml(c, r) {
-		var h = c[3];
+		var h = spell(c[3]);
 		if (isMoveRow(r)) {
 			// the sheet pushed a second sentence onto line 2 with a run of spaces: make that a real line break
 			h = h.replace(/(\S)[  ]{4,}(?=\S)/g, "$1<br>");
